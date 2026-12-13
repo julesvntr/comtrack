@@ -51,7 +51,7 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
 
 
-def git_log(limit=150):
+def git_log(limit=100):
     commits = []
     for line in git("log", "--no-merges", f"-n{limit * 3}", "--format=%H%x09%cI%x09%s").splitlines():
         sha, when, subject = line.split("\t", 2)
