@@ -5,6 +5,7 @@
     "Flows",
     "Stress",
     "Prices",
+    "Refining",
     "Analysis",
     "Dark traffic",
     "Simulator",
@@ -1071,6 +1072,199 @@
       ],
       "data": [
         "docs/data/simulator.json"
+      ]
+    },
+    {
+      "id": "crack_diesel",
+      "group": "Refining",
+      "name": "Diesel crack spread",
+      "unit": "USD per barrel",
+      "pages": [
+        "refined.html"
+      ],
+      "definition": "Price of ultra-low-sulfur diesel in New York Harbor minus Brent: the gross margin of turning a barrel of crude into diesel, and the transatlantic diesel price.",
+      "sources": [
+        "eia"
+      ],
+      "source_detail": "EIA daily spot prices EER_EPD2DXL0_PF4_Y35NY_DPG (USD per gallon) and RBRTE (USD per barrel).",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Daily spot prices, published by the EIA with a lag of a few days.",
+      "as_of": {
+        "file": "refined.json",
+        "path": "snapshot.diesel_nyh.date"
+      },
+      "method": "Diesel price x 42 gallons per barrel minus Brent, each trading day where both are quoted; charts average the days into weeks ending Friday. Tile: latest day, change on a year, average over 2019-2025 ({{refined.json:snapshot.diesel_nyh.avg_2019_2025|1}} USD).",
+      "uncertainty": "Exact arithmetic on published assessments. Spot assessments of physical trades are noisier day to day than futures settlements, hence the weekly averages on the charts.",
+      "limitations": [
+        "A US hub, not Northwest Europe or Singapore, whose benchmarks are licensed.",
+        "A crack is not a refinery margin: no yields, operating costs, biofuel credits or freight."
+      ],
+      "code": [
+        "collectors/refined.py",
+        "analysis/refined_margins.py"
+      ],
+      "data": [
+        "docs/data/refined_daily.csv",
+        "docs/data/refined.json"
+      ]
+    },
+    {
+      "id": "crack_jet",
+      "group": "Refining",
+      "name": "Jet fuel crack spread",
+      "unit": "USD per barrel",
+      "pages": [
+        "refined.html"
+      ],
+      "definition": "Price of kerosene-type jet fuel on the US Gulf Coast minus Brent.",
+      "sources": [
+        "eia"
+      ],
+      "source_detail": "EIA daily spot prices EER_EPJK_PF4_RGC_DPG and RBRTE.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Daily spot prices, published by the EIA with a lag of a few days.",
+      "as_of": {
+        "file": "refined.json",
+        "path": "snapshot.jet_usgc.date"
+      },
+      "method": "Jet price x 42 minus Brent per trading day, weekly averages on the charts. Average since the closure: {{refined.json:snapshot.jet_usgc.crisis_mean|1}} USD.",
+      "uncertainty": "Exact arithmetic on published assessments.",
+      "limitations": [
+        "Gulf Coast jet is the US export grade; European and Asian jet prices are licensed and not shown."
+      ],
+      "code": [
+        "collectors/refined.py",
+        "analysis/refined_margins.py"
+      ],
+      "data": [
+        "docs/data/refined_daily.csv",
+        "docs/data/refined.json"
+      ]
+    },
+    {
+      "id": "crack_gasoline",
+      "group": "Refining",
+      "name": "Gasoline crack spread",
+      "unit": "USD per barrel",
+      "pages": [
+        "refined.html"
+      ],
+      "definition": "Price of conventional regular gasoline in New York Harbor minus Brent.",
+      "sources": [
+        "eia"
+      ],
+      "source_detail": "EIA daily spot prices EER_EPMRU_PF4_Y35NY_DPG and RBRTE.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Daily spot prices, published by the EIA with a lag of a few days.",
+      "as_of": {
+        "file": "refined.json",
+        "path": "snapshot.gasoline_nyh.date"
+      },
+      "method": "Gasoline price x 42 minus Brent per trading day, weekly averages on the charts.",
+      "uncertainty": "Exact arithmetic on published assessments.",
+      "limitations": [
+        "Conventional gasoline, not the RBOB futures grade; summer and winter grade switches add seasonal jumps."
+      ],
+      "code": [
+        "collectors/refined.py",
+        "analysis/refined_margins.py"
+      ],
+      "data": [
+        "docs/data/refined_daily.csv",
+        "docs/data/refined.json"
+      ]
+    },
+    {
+      "id": "crack_321",
+      "group": "Refining",
+      "name": "3-2-1 crack spread",
+      "unit": "USD per barrel",
+      "pages": [
+        "refined.html"
+      ],
+      "definition": "Two barrels of gasoline plus one of diesel, minus three barrels of crude, per barrel of crude: the textbook gross margin of a refinery. US Gulf Coast products against WTI, and New York Harbor products against Brent.",
+      "sources": [
+        "eia"
+      ],
+      "source_detail": "EIA daily spot prices for conventional gasoline and ULSD at the US Gulf Coast and New York Harbor, RWTC and RBRTE.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Daily spot prices, published by the EIA with a lag of a few days.",
+      "as_of": {
+        "file": "refined.json",
+        "path": "snapshot.c321_usgc.date"
+      },
+      "method": "(2 x gasoline + 1 x ULSD) x 42 / 3 minus crude, per trading day; percentile = share of trading days since January 2019 with a lower value ({{refined.json:snapshot.c321_usgc.pctile|0}} for the Gulf Coast spread).",
+      "uncertainty": "Exact arithmetic on published assessments.",
+      "limitations": [
+        "A 2:1 gasoline to diesel yield is a convention; real yields depend on the refinery and the crude."
+      ],
+      "code": [
+        "collectors/refined.py",
+        "analysis/refined_margins.py"
+      ],
+      "data": [
+        "docs/data/refined_daily.csv",
+        "docs/data/refined.json"
+      ]
+    },
+    {
+      "id": "product_stocks",
+      "group": "Refining",
+      "name": "US product stocks against their five-year range",
+      "unit": "million barrels; percent",
+      "pages": [
+        "refined.html"
+      ],
+      "definition": "US stocks of distillate, motor gasoline and kerosene-type jet fuel, compared with the same week in each of the five previous years, and in days of demand.",
+      "sources": [
+        "eia"
+      ],
+      "source_detail": "EIA Weekly Petroleum Status Report: WDISTUS1, WGTSTUS1, WKJSTUS1 (stocks) and WDIUPUS2, WGFUPUS2, WKJUPUS2 (product supplied).",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Weekly, latest EIA report.",
+      "as_of": {
+        "file": "refined.json",
+        "path": "stocks.distillate.latest.w"
+      },
+      "method": "Five-year range: lowest, average and highest of the closest report within three days of the same date in each of the five previous years (EIA convention). Gap = stocks / five-year average - 1 (distillate now {{refined.json:stocks.distillate.latest.gap_pct|1}} %). Days of demand = stocks / 4-week average of product supplied.",
+      "uncertainty": "Weekly EIA stocks are estimates from a survey and are revised in the monthly data; week-to-week moves of 1 to 2 % are within normal survey noise.",
+      "limitations": [
+        "US stocks only: a window on the Atlantic Basin, not on global product balances.",
+        "Product supplied measures disappearance from primary stocks, not final consumption."
+      ],
+      "code": [
+        "collectors/refined.py",
+        "analysis/refined_margins.py"
+      ],
+      "data": [
+        "docs/data/refined_weekly.csv",
+        "docs/data/refined.json"
+      ]
+    },
+    {
+      "id": "diesel_inventory_model",
+      "group": "Refining",
+      "name": "Diesel crack not explained by US inventories",
+      "unit": "USD per barrel",
+      "pages": [
+        "refined.html"
+      ],
+      "definition": "Diesel crack minus the level implied by US distillate stocks: the part of the diesel margin that inventories do not explain, read as chokepoint and export-curb risk.",
+      "sources": [
+        "eia"
+      ],
+      "source_detail": "Diesel crack as above; EIA weekly distillate stocks.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Weekly.",
+      "as_of": {
+        "file": "refined.json",
+        "path": "model.latest.w"
+      },
+      "method": "OLS of the weekly diesel crack on the distillate stock gap to its five-year average (%), with a constant, on {{refined.json:model.n_calib|0}} calm weeks from 2015 (shock windows, Covid, Hurricane Harvey and Winter Storm Uri left out). Residual = crack - fitted value; average since the closure {{refined.json:model.crisis_mean_resid|1}} USD.",
+      "uncertainty": "Residual standard deviation on calm weeks {{refined.json:model.resid_sd|1}} USD; slope t-statistic {{refined.json:model.slope_t|1}} (Newey-West, 8 lags), R² {{refined.json:model.r2|2}}.",
+      "limitations": [
+        "One regressor: the residual also contains refinery outages, freight, weather and export curbs by Russia and China.",
+        "US stocks proxy a global balance."
+      ],
+      "code": [
+        "analysis/refined_margins.py"
+      ],
+      "data": [
+        "docs/data/refined.json"
       ]
     }
   ]

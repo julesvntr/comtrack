@@ -15,7 +15,7 @@
   // Site map: one place to add a page.
   const NAV = [
     ['Monitor', [['map.html', 'Flow map'], ['stress.html', 'Stress index'], ['radar.html', 'Radar'], ['dark.html', 'Dark tankers']]],
-    ['Analysis', [['analyse.html', 'Hormuz vs Brent'], ['premium.html', 'Risk premium'], ['backtest.html', 'Backtest'], ['simulator.html', 'Simulator']]],
+    ['Analysis', [['analyse.html', 'Hormuz vs Brent'], ['premium.html', 'Risk premium'], ['refined.html', 'Refined products'], ['backtest.html', 'Backtest'], ['simulator.html', 'Simulator']]],
     ['Research', [['research/hormuz-note.html', 'Research note'], ['brief/', 'Weekly brief'], ['methodology.html', 'Methods'], ['data.html', 'Open data']]],
   ];
   const here = location.pathname.replace(/^.*\/docs\//, '').replace(/^\/comtrack\//, '').replace(/^\//, '');

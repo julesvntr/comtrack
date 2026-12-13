@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comtrack: refined products, crack spreads and the chokepoints</title>
+<meta name="description" content="Diesel, jet fuel and gasoline crack spreads against Brent and WTI, US product stocks against their five-year range, and what the Red Sea and Hormuz crises did to refining margins. Free EIA data, recomputed weekly.">
+<link rel="canonical" href="https://julesvntr.github.io/comtrack/refined.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Comtrack">
+<meta property="og:title" content="Comtrack: refined products, crack spreads and the chokepoints">
+<meta property="og:description" content="Diesel, jet fuel and gasoline crack spreads against Brent and WTI, US product stocks against their five-year range, and what the Red Sea and Hormuz crises did to refining margins. Free EIA data, recomputed weekly.">
+<meta property="og:url" content="https://julesvntr.github.io/comtrack/refined.html">
+<meta property="og:image" content="https://julesvntr.github.io/comtrack/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hormuz tanker transits against Brent since 2025, with the latest chokepoint figures">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Jules Ventre">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/comtrack.css">
+<script src="assets/site.js"></script>
+<style>
+  :root { --diesel: var(--c1); --jet: var(--c2); --gasoline: var(--c3); --nyh: var(--c5); --fit: var(--text-2);
+         --band-fair: color-mix(in srgb, var(--text-3) 18%, transparent); --crisis: var(--band);
+         --excl: color-mix(in srgb, var(--text-3) 9%, transparent); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid3 .fig { margin: 0; }
+  @media (max-width: 860px) { .grid3 { grid-template-columns: 1fr; } }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Refined products: what the chokepoints do to refining margins</h1>
+  <p class="lead">Crude is only half the oil market. Ships carry diesel, jet fuel and gasoline too, and the chokepoints cut those flows as well. This page tracks the price of each product over crude (the crack spread, a refiner's gross margin), US product stocks against their normal range, and how much of the diesel margin inventories cannot explain. Free EIA data, recomputed every week.</p>
+  <div class="stamp" id="stamp">Loading...</div>
+
+  <div class="tiles" id="tiles"></div>
+  <div class="callout" id="takeaway"></div>
+
+  <h2>1. Crack spreads since 2019</h2>
+  <div class="fig" id="f-cracks">
+    <div class="title" data-metric="crack_gasoline">Product cracks against Brent, USD per barrel, weekly average of daily spot prices</div>
+    <div class="cap">Diesel: ultra-low-sulfur diesel, New York Harbor. Jet: kerosene-type jet fuel, US Gulf Coast. Gasoline: conventional regular, New York Harbor. Red shading: Hormuz closure since 1 March 2026. The last week can be incomplete (see tooltip).</div>
+  </div>
+  <p id="txt-cracks"></p>
+
+  <div class="fig" id="f-321">
+    <div class="title">3-2-1 crack spread, USD per barrel: three barrels of crude into two of gasoline and one of diesel</div>
+    <div class="cap">US Gulf Coast products against WTI (the textbook US refinery margin) and New York Harbor products against Brent (the Atlantic Basin version).</div>
+  </div>
+  <p id="txt-321"></p>
+  <div class="tbl"><table id="t-snap"></table></div>
+  <p class="note">Latest daily spot close. Percentile: share of trading days since January 2019 with a lower crack. Jet minus diesel (the "regrade") is positive when jet is the scarcer middle distillate.</p>
+
+  <h2>2. Why chokepoints move product margins more than crude</h2>
+  <p id="txt-why"></p>
+  <div class="tbl"><table id="t-events"></table></div>
+  <p class="note">Mean weekly crack over the 4 weeks before each shock and the 8 weeks after; peak: highest weekly average in the 8 weeks after. Same shock dates as the <a href="premium.html">crude risk premium</a>.</p>
+  <p id="txt-events"></p>
+
+  <h2 data-metric="product_stocks">3. US product stocks against their five-year range</h2>
+  <div class="grid3">
+    <div class="fig" id="f-st-distillate"><div class="title">Distillate stocks, million barrels</div></div>
+    <div class="fig" id="f-st-gasoline"><div class="title">Gasoline stocks, million barrels</div></div>
+    <div class="fig" id="f-st-jet"><div class="title">Jet fuel stocks, million barrels</div></div>
+  </div>
+  <p class="note">Grey band: lowest to highest level for the same week over the five previous years (EIA convention); dashed line: their average. Weekly Petroleum Status Report, since January 2024 for legibility.</p>
+  <div class="tbl"><table id="t-stocks"></table></div>
+  <p id="txt-stocks"></p>
+
+  <h2>4. How much of the diesel margin do inventories explain?</h2>
+  <div class="fig" id="f-model">
+    <div class="title" data-metric="diesel_inventory_model">Diesel crack against its inventory-implied level, USD per barrel</div>
+    <div class="cap">Inventory-implied level: regression of the weekly diesel crack on the gap between US distillate stocks and their five-year average, calibrated on calm weeks from 2015 (grey shading: weeks left out). Red shading: Hormuz closure.</div>
+  </div>
+  <p id="txt-model"></p>
+
+  <h2>5. Limits, to state before they are asked</h2>
+  <ul>
+    <li><b>US hubs only.</b> The benchmarks that matter most for the chokepoints are Northwest Europe (ICE low-sulfur gasoil, Platts jet CIF) and Singapore (gasoil, jet, naphtha). They are licensed and cannot be republished; the EIA stopped publishing free Rotterdam and Singapore spot prices. New York Harbor is the free proxy: it is the end of the transatlantic diesel arbitrage, so it moves with Europe, but it is not Europe, and the page has no free naphtha price, the product most exposed to Hormuz.</li>
+    <li><b>Simple cracks, not refinery margins.</b> A crack is product minus crude. It ignores yields, operating costs, natural gas and hydrogen, credits for blending biofuels (RINs) and freight. The 3-2-1 is the usual shorthand for a US refinery; a European or Asian refinery with a different crude slate and yield earns something else.</li>
+    <li><b>Gasoline grades.</b> The gasoline cracks use conventional regular gasoline, not RBOB futures, and summer and winter grades switch in spring and autumn, which adds seasonal jumps that are not market news.</li>
+    <li><b>A one-factor inventory model.</b> US distillate stocks are a decent but partial gauge of the global middle distillate balance. The residual mixes chokepoint risk with everything the model leaves out: export curbs by Russia and China, refinery outages, freight, weather. As for crude, calling it a chokepoint effect is a reading checked against event dates, not a measurement.</li>
+    <li><b>Daily spot, weekly averages.</b> EIA spot prices are assessments of physical trades published with a lag of a few days, not exchange settlements. The charts average them by week to remove noise; the tiles show the latest daily close.</li>
+  </ul>
+
+  <h2>Method and sources</h2>
+  <p class="note" id="method"></p>
+</main>
+
+<script>
+const fmt = (v, k = 1) => v == null ? 'n/a' : v.toLocaleString('en-US', { minimumFractionDigits: k, maximumFractionDigits: k });
+const sgn = (v, k = 1) => v == null ? 'n/a' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), k);
+const enDate = s => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const css = n => `var(${n})`;
+function niceStep(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+function placeTip(tip, fig, ev, wide = 210) {
+  const fb = fig.getBoundingClientRect();
+  let left = ev.clientX - fb.left + 14; if (left > fb.width - wide) left = ev.clientX - fb.left - wide;
+  tip.style.left = Math.max(0, left) + 'px'; tip.style.top = (ev.clientY - fb.top - 10) + 'px'; tip.style.display = 'block';
+}
+
+// Time-series chart: one y-axis, optional band, shaded windows, event marks, crosshair tooltip.
+function timeChart(fig, rows, o) {
+  const W = o.small ? CT.width(fig, 320) : CT.width(fig, 940), ML = 40, MR = 10, MT = 10, PH = o.ph || 260, H = MT + PH + 24;
+  if (o.legend) {
+    const leg = document.createElement('div'); leg.className = 'legend';
+    leg.innerHTML = o.legend.map(l => `<span><i class="${l.sq ? 'sq' : ''}" style="background:${l.color}"></i>${l.name}</span>`).join('');
+    fig.appendChild(leg);
+  }
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.aria }, fig);
+  const t0 = Date.parse(rows[0].w), t1 = Date.parse(rows[rows.length - 1].w);
+  const x = s => ML + (Math.min(Math.max(Date.parse(s), t0), t1) - t0) / (t1 - t0) * (W - ML - MR);
+  const vals = [];
+  rows.forEach(r => o.keys.forEach(k => { if (r[k] != null) vals.push(r[k]); }));
+  let lo = Math.min(...vals, o.zero ? 0 : Infinity), hi = Math.max(...vals);
+  const step = niceStep((hi - lo) / (o.small ? 4 : 5)); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+  const y = v => MT + PH - (v - lo) / (hi - lo) * PH;
+  (o.windows || []).forEach(wd => {
+    if (wd.to < rows[0].w || wd.from > rows[rows.length - 1].w) return;
+    const a = x(wd.from), b = x(wd.to);
+    el('rect', { x: a, y: MT, width: Math.max(1, b - a), height: PH, fill: wd.fill }, svg);
+  });
+  for (let v = lo; v <= hi + 1e-9; v += step) {
+    el('line', { x1: ML, x2: W - MR, y1: y(v), y2: y(v), stroke: Math.abs(v) < 1e-9 && o.zero ? css('--text-2') : css('--grid'), 'stroke-width': 1 }, svg);
+    const t = el('text', { x: ML - 6, y: y(v) + 4, 'text-anchor': 'end' }, svg); t.textContent = fmt(v, 0);
+  }
+  if (o.band) {
+    const [kl, kh] = o.band, pts = rows.filter(r => r[kl] != null && r[kh] != null);
+    if (pts.length) {
+      const d = pts.map((r, i) => (i ? 'L' : 'M') + x(r.w).toFixed(1) + ',' + y(r[kh]).toFixed(1)).join('') +
+        pts.slice().reverse().map(r => 'L' + x(r.w).toFixed(1) + ',' + y(r[kl]).toFixed(1)).join('') + 'Z';
+      el('path', { d, fill: css('--band-fair'), stroke: 'none' }, svg);
+    }
+  }
+  o.lines.forEach(s => {
+    let d = '', pen = false;
+    rows.forEach(r => {
+      const v = r[s.key];
+      if (v == null) { pen = false; return; }
+      d += (pen ? 'L' : 'M') + x(r.w).toFixed(1) + ',' + y(v).toFixed(1); pen = true;
+    });
+    el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': s.width || 2, 'stroke-linejoin': 'round', 'stroke-dasharray': s.dash || '' }, svg);
+  });
+  (o.marks || []).forEach((m, i) => {
+    const mx = x(m.d);
+    el('line', { x1: mx, x2: mx, y1: MT, y2: MT + PH, stroke: css('--text-2'), 'stroke-dasharray': '2 3', 'stroke-width': 1 }, svg);
+    const tt = el('text', { x: mx + 3, y: MT + 10 + (i % 2) * 12 }, svg); tt.textContent = m.t;
+  });
+  const y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1).getUTCFullYear();
+  for (let yr = y0 + 1; yr <= y1; yr++) {
+    const t = el('text', { x: x(yr + '-01-01'), y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = o.small ? "'" + String(yr).slice(2) : yr;
+  }
+  const cross = el('line', { y1: MT, y2: MT + PH, stroke: css('--text-2'), 'stroke-width': 1, visibility: 'hidden' }, svg);
+  const dots = o.lines.map(s => ({ s, c: el('circle', { r: 4, fill: s.color, stroke: css('--surface'), 'stroke-width': 2, visibility: 'hidden' }, svg) }));
+  const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
+  const hit = el('rect', { x: ML, y: 0, width: W - ML - MR, height: H, fill: 'transparent' }, svg);
+  CT.hover(hit, ev => {
+    const b = svg.getBoundingClientRect(), sx = (ev.clientX - b.left) / b.width * W;
+    let best = rows[0], bd = 1e18;
+    rows.forEach(r => { const dd = Math.abs(x(r.w) - sx); if (dd < bd) { bd = dd; best = r; } });
+    const xx = x(best.w);
+    cross.setAttribute('x1', xx); cross.setAttribute('x2', xx); cross.setAttribute('visibility', 'visible');
+    dots.forEach(dd => {
+      const v = best[dd.s.key];
+      if (v == null) { dd.c.setAttribute('visibility', 'hidden'); return; }
+      dd.c.setAttribute('cx', xx); dd.c.setAttribute('cy', y(v)); dd.c.setAttribute('visibility', 'visible');
+    });
+    tip.innerHTML = o.tip(best);
+    placeTip(tip, fig, ev, o.small ? 170 : 210);
+  });
+  CT.leave(hit, () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); dots.forEach(dd => dd.c.setAttribute('visibility', 'hidden')); });
+}
+
+fetch('data/refined.json').then(r => r.json()).then(a => {
+  const S = a.snapshot, rows = a.weekly, cs = a.crisis_start, M = a.model, ST = a.stocks;
+  const last = rows[rows.length - 1];
+  const crisisWin = { from: cs, to: last.w, fill: css('--crisis') };
+  const ev = Object.fromEntries(a.events.map(e => [e.id, e]));
+  const D = S.diesel_nyh, J = S.jet_usgc, G = S.gasoline_nyh, C = S.c321_usgc, R = S.regrade_usgc, Dst = ST.distillate.latest;
+  document.getElementById('stamp').textContent = 'Computed on ' + enDate(a.generated_at.slice(0, 10)) + '; spot prices to ' + enDate(a.latest_day) + ', stocks to the week ending ' + enDate(Dst.w) + '.';
+
+  document.getElementById('tiles').innerHTML = [
+    ['Diesel crack, New York Harbor', fmt(D.last, 1) + ' USD/bbl', sgn(D.chg_1y, 1) + ' on a year; 2019-2025 average ' + fmt(D.avg_2019_2025, 0), 'crack_diesel'],
+    ['Jet crack, US Gulf Coast', fmt(J.last, 1) + ' USD/bbl', sgn(J.chg_1y, 1) + ' on a year; 2019-2025 average ' + fmt(J.avg_2019_2025, 0), 'crack_jet'],
+    ['3-2-1 crack, Gulf Coast vs WTI', fmt(C.last, 1) + ' USD/bbl', 'percentile ' + fmt(C.pctile, 0) + ' since 2019', 'crack_321'],
+    ['US distillate stocks', fmt(Dst.v, 1) + ' mb', sgn(Dst.gap_pct, 0) + ' % against the five-year average; ' + fmt(Dst.cover_days, 0) + ' days of demand', 'product_stocks'],
+  ].map(t => `<div class="tile" data-metric="${t[3]}"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('');
+
+  const ratio = D.crisis_mean && D.avg_2019_2025 ? D.crisis_mean / D.avg_2019_2025 : null;
+  document.getElementById('takeaway').innerHTML = `<b>In one sentence.</b> Since the Hormuz closure the New York Harbor diesel crack has averaged ${fmt(D.crisis_mean, 0)} USD a barrel, ${ratio ? fmt(ratio, 1) + ' times' : ''} its 2019-2025 average, with a peak of ${fmt(D.crisis_peak, 0)} USD on ${enDate(D.crisis_peak_date)}; ${M ? `US distillate stocks explain only part of it, leaving ${sgn(M.crisis_mean_resid, 0)} USD a barrel on average that inventories cannot account for` : 'inventories alone do not explain it'}. The chokepoints hit middle distillates hardest because the Gulf and India export diesel and jet to Europe, and the US Gulf Coast refiners who fill the gap are paid through the crack.`;
+
+  const marks = a.events.map(e => ({ d: e.date, t: { ukraine: 'Ukraine', redsea: 'Red Sea', hormuz: 'Hormuz' }[e.id] }));
+  timeChart(document.getElementById('f-cracks'), rows, {
+    keys: ['diesel_nyh', 'jet_usgc', 'gasoline_nyh'], zero: true, windows: [crisisWin], marks, aria: 'Diesel, jet and gasoline cracks against Brent since 2019',
+    legend: [{ name: 'Diesel', color: css('--diesel') }, { name: 'Jet', color: css('--jet') }, { name: 'Gasoline', color: css('--gasoline') }],
+    lines: [{ key: 'gasoline_nyh', color: css('--gasoline') }, { key: 'jet_usgc', color: css('--jet') }, { key: 'diesel_nyh', color: css('--diesel') }],
+    tip: r => `Week to ${enDate(r.w)}${r.days < 5 ? ' (' + r.days + ' days)' : ''}<br>Diesel: <b>${fmt(r.diesel_nyh, 1)}</b><br>Jet: <b>${fmt(r.jet_usgc, 1)}</b><br>Gasoline: <b>${fmt(r.gasoline_nyh, 1)}</b><br>Brent: ${fmt(r.brent, 2)}`,
+  });
+  timeChart(document.getElementById('f-321'), rows, {
+    keys: ['c321_usgc', 'c321_nyh'], zero: true, ph: 220, windows: [crisisWin], marks, aria: '3-2-1 crack spreads since 2019',
+    legend: [{ name: 'US Gulf Coast vs WTI', color: css('--diesel') }, { name: 'New York Harbor vs Brent', color: css('--nyh') }],
+    lines: [{ key: 'c321_nyh', color: css('--nyh') }, { key: 'c321_usgc', color: css('--diesel') }],
+    tip: r => `Week to ${enDate(r.w)}<br>3-2-1 Gulf Coast: <b>${fmt(r.c321_usgc, 1)}</b><br>3-2-1 New York: <b>${fmt(r.c321_nyh, 1)}</b><br>WTI ${fmt(r.wti, 2)}, Brent ${fmt(r.brent, 2)}`,
+  });
+
+  const order = ['diesel_nyh', 'jet_usgc', 'gasoline_nyh', 'c321_usgc', 'c321_nyh', 'regrade_usgc'];
+  document.getElementById('t-snap').innerHTML = '<tr><th>Crack, USD/bbl</th><th class="num">Latest</th><th class="num">1 week</th><th class="num">1 year</th><th class="num">Percentile</th><th class="num">Avg 2019-25</th><th class="num">Avg since closure</th><th class="num">Peak since closure</th></tr>' +
+    order.filter(k => S[k]).map(k => { const s = S[k]; return `<tr><td>${s.label}</td><td class="num"><b>${fmt(s.last, 1)}</b></td><td class="num">${sgn(s.chg_1w, 1)}</td><td class="num">${sgn(s.chg_1y, 1)}</td><td class="num">${fmt(s.pctile, 0)}</td><td class="num">${fmt(s.avg_2019_2025, 1)}</td><td class="num">${fmt(s.crisis_mean, 1)}</td><td class="num">${fmt(s.crisis_peak, 1)}<br><span class="note">${s.crisis_peak_date ? enDate(s.crisis_peak_date) : ''}</span></td></tr>`; }).join('');
+
+  const pre = rows.filter(r => r.w < '2022-01-01'), y22 = rows.filter(r => r.w >= '2022-01-01' && r.w < '2023-01-01');
+  const mx = (rr, k) => rr.reduce((b, r) => r[k] != null && (b == null || r[k] > b[k]) ? r : b, null);
+  const mn = (rr, k) => rr.reduce((b, r) => r[k] != null && (b == null || r[k] < b[k]) ? r : b, null);
+  const pk22 = mx(y22, 'diesel_nyh'), jetLow = mn(rows.filter(r => r.w < '2021-01-01'), 'jet_usgc');
+  const last13 = rows.slice(-13), pkR = mx(last13, 'diesel_nyh'), lastFull = rows.filter(r => r.days >= 4).slice(-1)[0];
+  const LP = a.latest_prices_usd_bbl, bw = LP.brent - LP.wti;
+  document.getElementById('txt-cracks').innerHTML = `Three regimes stand out. From 2019 to 2021 the diesel crack moved between ${fmt(mn(pre, 'diesel_nyh').diesel_nyh, 0)} and ${fmt(mx(pre, 'diesel_nyh').diesel_nyh, 0)} USD a barrel, and in 2020 the jet crack fell to ${fmt(jetLow.jet_usgc, 1)} USD when air travel stopped. In 2022 the invasion of Ukraine and the loss of Russian diesel exports to Europe took the diesel crack to ${fmt(pk22.diesel_nyh, 0)} USD in the week to ${enDate(pk22.w)}, the highest weekly level in this sample. Since March 2026 the Hormuz closure has kept margins high for longer rather than higher: the weekly peak is lower than in 2022, but the average since the closure is diesel ${fmt(D.crisis_mean, 0)} USD, jet ${fmt(J.crisis_mean, 0)} and gasoline ${fmt(G.crisis_mean, 0)}, against ${fmt(D.avg_2019_2025, 0)}, ${fmt(J.avg_2019_2025, 0)} and ${fmt(G.avg_2019_2025, 0)} over 2019-2025. Gasoline moves least: the Gulf exports little of it and US gasoline supply is mostly domestic. ${pkR && lastFull && pkR.diesel_nyh - lastFull.diesel_nyh > 10 ? `The latest move is down: the diesel crack has fallen from ${fmt(pkR.diesel_nyh, 0)} USD in the week to ${enDate(pkR.w)} to ${fmt(lastFull.diesel_nyh, 0)} in the week to ${enDate(lastFull.w)}, and to ${fmt(D.last, 0)} on ${enDate(D.date)}, with US refineries running near capacity (section 3). ` : ''}The jet minus diesel spread is ${sgn(R.last, 1)} USD a barrel${R.last > 0 ? ': jet is the scarcer of the two.' : ': diesel is the scarcer of the two.'}`;
+  document.getElementById('txt-321').innerHTML = `The two 3-2-1 spreads tell the same story with one twist: ${Math.abs(C.last - S.c321_nyh.last) > 8 ? `a Gulf Coast refiner buying WTI earns ${fmt(C.last, 0)} USD a barrel, an East Coast margin priced on Brent only ${fmt(S.c321_nyh.last, 0)}. The gap is the Brent-WTI spread, ${fmt(bw, 1)} USD on ${enDate(a.latest_day)}: with Gulf crude stuck, waterborne Brent-linked barrels are scarce while inland US crude is not, and US refiners with access to it keep most of the product price.` : `the Gulf Coast spread against WTI and the New York spread against Brent are close (Brent-WTI ${fmt(bw, 1)} USD on ${enDate(a.latest_day)}).`}`;
+
+  document.getElementById('txt-why').innerHTML = `A chokepoint closure removes crude, but it removes products in a more concentrated way. The Gulf has built large export refineries (Ruwais in the UAE, Jubail and Yanbu in Saudi Arabia, Al-Zour in Kuwait) whose diesel and jet go west through Bab el-Mandeb and Suez, and whose naphtha and LPG go east to Asian petrochemical plants. In 2025 the Middle East shipped a record 519,000 barrels a day of diesel to Europe, three fifths of it from Saudi Arabia (S&P Global Commodities at Sea), and Kuwait alone supplied jet fuel equal to 36 % of EU and UK consumption (OPIS). <b>Red Sea, from late 2023:</b> the cargoes did not disappear but went around the Cape of Good Hope, nearly 35 days from the Gulf to Rotterdam instead of 19 (EIA), so Europe's diesel cost more freight and arrived later, and US Gulf Coast diesel took a larger share of European imports. That is a freight and timing shock: it shows in European diesel more than in crude. <b>Hormuz, from March 2026:</b> the barrels themselves were stuck, and the products most exposed to the Gulf repriced first. Asian margins rose to the highest in nearly four years in the first week, with the Singapore jet crack above 52 USD and the gasoil crack above 48 USD (LSEG data reported by Reuters, 4 March 2026), and the Northwest Europe jet crack jumped 17 USD to 49 USD in one session (OPIS). The EIA reports that the New York Harbor distillate and jet cracks more than doubled on a year earlier in the second quarter and almost tripled in the third, that US distillate exports set a second-quarter record of 1.56 million barrels a day and jet exports more than doubled their five-year average, and that US refiners ran the most crude for a third quarter since 2019 (Today in Energy, 15 July and 5 October 2026). The crack is the price that pulls Atlantic Basin barrels east.`;
+
+  const cr = ['diesel_nyh', 'jet_usgc', 'gasoline_nyh', 'c321_usgc'];
+  const lab = { diesel_nyh: 'Diesel', jet_usgc: 'Jet', gasoline_nyh: 'Gasoline', c321_usgc: '3-2-1 USGC' };
+  document.getElementById('t-events').innerHTML = '<tr><th>Shock</th>' + cr.map(k => `<th class="num">${lab[k]}: before</th><th class="num">after</th>`).join('') + '</tr>' +
+    a.events.map(e => `<tr><td>${e.label}<br><span class="note">${enDate(e.date)}</span></td>` + cr.map(k => { const c = e.cracks[k]; return `<td class="num">${fmt(c.before, 1)}</td><td class="num"><b>${fmt(c.after, 1)}</b></td>`; }).join('') + '</tr>').join('');
+  const dd = id => ev[id] && ev[id].cracks.diesel_nyh, jj = id => ev[id] && ev[id].cracks.jet_usgc;
+  document.getElementById('txt-events').innerHTML = `Diesel crack before and after, USD a barrel: Ukraine ${fmt(dd('ukraine').before, 0)} to ${fmt(dd('ukraine').after, 0)}, Red Sea ${fmt(dd('redsea').before, 0)} to ${fmt(dd('redsea').after, 0)}, Hormuz ${fmt(dd('hormuz').before, 0)} to ${fmt(dd('hormuz').after, 0)}. Jet: Ukraine ${fmt(jj('ukraine').before, 0)} to ${fmt(jj('ukraine').after, 0)}, Red Sea ${fmt(jj('redsea').before, 0)} to ${fmt(jj('redsea').after, 0)}, Hormuz ${fmt(jj('hormuz').before, 0)} to ${fmt(jj('hormuz').after, 0)}. ${dd('redsea').after - dd('redsea').before < 5 ? 'The Red Sea barely shows in the New York Harbor crack: rerouting raised the cost of Gulf diesel landed in Europe, which a US hub only sees through the transatlantic arbitrage, and in the winter of 2023-24 US distillate stocks were rebuilding. ' : ''}The ranking is the same as for the crude premium: a shock that removes barrels with no alternative route (Ukraine for Russian diesel, Hormuz for Gulf products) moves margins, a shock that lengthens the route moves freight.`;
+
+  const recent = '2024-01-01';
+  ['distillate', 'gasoline', 'jet'].forEach(p => {
+    const rr = ST[p].rows.filter(r => r.w >= recent);
+    timeChart(document.getElementById('f-st-' + p), rr, {
+      small: true, ph: 170, keys: ['v', 'lo', 'hi'], band: ['lo', 'hi'], windows: [crisisWin], aria: ST[p].label + ' stocks against their five-year range',
+      lines: [{ key: 'avg', color: css('--fit'), dash: '4 3', width: 1.5 }, { key: 'v', color: css('--diesel') }],
+      tip: r => `Week to ${enDate(r.w)}<br><b>${fmt(r.v, 1)}</b> mb<br>5-yr range ${fmt(r.lo, 0)} to ${fmt(r.hi, 0)}<br>${sgn(r.gap_pct, 0)} % vs average`,
+    });
+  });
+  document.getElementById('t-stocks').innerHTML = '<tr><th>US stocks, week to ' + enDate(Dst.w) + '</th><th class="num">Million barrels</th><th class="num">vs 5-yr average</th><th class="num">5-yr range</th><th class="num">Days of demand</th><th class="num">A year earlier</th></tr>' +
+    ['distillate', 'gasoline', 'jet'].map(p => { const s = ST[p], L = s.latest, Y = s.year_ago || {}; return `<tr><td>${s.label}</td><td class="num"><b>${fmt(L.v, 1)}</b></td><td class="num">${sgn(L.gap_pct, 1)} %</td><td class="num">${fmt(L.lo, 0)} to ${fmt(L.hi, 0)}</td><td class="num">${fmt(L.cover_days, 1)}</td><td class="num">${fmt(Y.v, 1)} (${sgn(Y.gap_pct, 0)} %)</td></tr>`; }).join('');
+  const Gs = ST.gasoline.latest, Js = ST.jet.latest, F = a.fundamentals || {};
+  document.getElementById('txt-stocks').innerHTML = `Distillate stocks are ${Math.abs(Dst.gap_pct) < 2 ? 'close to' : Dst.gap_pct < 0 ? fmt(-Dst.gap_pct, 0) + ' % below' : fmt(Dst.gap_pct, 0) + ' % above'} their five-year average for the time of year, gasoline ${Math.abs(Gs.gap_pct) < 2 ? 'close to it' : Gs.gap_pct < 0 ? fmt(-Gs.gap_pct, 0) + ' % below' : fmt(Gs.gap_pct, 0) + ' % above'}, jet ${Math.abs(Js.gap_pct) < 2 ? 'close to it' : Js.gap_pct < 0 ? fmt(-Js.gap_pct, 0) + ' % below' : fmt(Js.gap_pct, 0) + ' % above'}. Inventories are the shock absorber of the product market: a crack is high when stocks are low, because a refiner is then paid to run harder and a trader to ship barrels where they are scarce. US stocks are a window on the Atlantic Basin, not the world, but when Europe and Asia bid for US diesel and jet, US stocks are where it shows. Days of demand: stocks divided by the 4-week average of product supplied.${F.refinery_utilization ? ` Refiners are answering the price: utilization was ${fmt(F.refinery_utilization.last, 1)} % in the week to ${enDate(F.refinery_utilization.w)} against ${fmt(F.refinery_utilization.avg5y, 1)} % on average for the time of year (highest weekly reading since 2015: ${fmt(F.refinery_utilization.max_since_2015, 1)} %), crude runs ${fmt(F.crude_runs.last / 1000, 2)} million barrels a day, and distillate exports averaged ${fmt(F.distillate_exports.avg4 / 1000, 2)} million barrels a day over four weeks against ${fmt(F.distillate_exports.avg5y / 1000, 2)} normally.` : ''}`;
+
+  if (M) {
+    timeChart(document.getElementById('f-model'), M.rows, {
+      keys: ['crack', 'fit'], zero: true, windows: [...a.excluded.filter(e => e.id !== 'hormuz').map(e => ({ from: e.from, to: e.to, fill: css('--excl') })), crisisWin],
+      aria: 'Diesel crack against its inventory-implied level',
+      legend: [{ name: 'Diesel crack', color: css('--diesel') }, { name: 'Inventory-implied', color: css('--fit') }],
+      lines: [{ key: 'fit', color: css('--fit'), dash: '5 3' }, { key: 'crack', color: css('--diesel') }],
+      tip: r => `Week to ${enDate(r.w)}<br>Crack: <b>${fmt(r.crack, 1)}</b><br>Implied: <b>${fmt(r.fit, 1)}</b><br>Stocks ${sgn(r.gap_pct, 0)} % vs 5-yr avg<br>Unexplained: <b>${sgn(r.resid, 1)}</b>`,
+    });
+    const L = M.latest;
+    const sig = M.slope < 0 && M.slope_t < -1.96;
+    document.getElementById('txt-model').innerHTML = `On ${M.n_calib} calm weeks (${enDate(M.calib_from)} to ${enDate(M.calib_to)}), ${sig ? `each point of distillate stocks below their five-year average adds ${fmt(-M.slope, 2)} USD a barrel to the diesel crack (t = ${fmt(-M.slope_t, 1)}, Newey-West), around a normal level of ${fmt(M.const, 1)} USD when stocks are at their average` : `the stock gap does not explain the diesel crack (slope ${fmt(M.slope, 2)}, t = ${fmt(M.slope_t, 1)}, Newey-West): the implied level is close to a constant ${fmt(M.const, 1)} USD`}; the fit has an R² of ${fmt(M.r2, 2)} and a residual standard deviation of ${fmt(M.resid_sd, 1)} USD. Since the closure the crack has run ${sgn(M.crisis_mean_resid, 1)} USD a barrel above what US inventories imply on average, with a peak of ${sgn(M.crisis_peak_resid, 1)} USD in the week to ${enDate(M.crisis_peak_week)}; in the latest week the gap is ${sgn(L.resid, 1)} USD (crack ${fmt(L.crack, 1)}, implied ${fmt(L.fit, 1)}). ${Math.abs(L.resid) > 2 * M.resid_sd ? 'That is more than twice the normal noise: the market is still paying for something US stocks do not show, the closed strait and the export curbs elsewhere.' : 'That is within twice the normal noise: the diesel margin is again roughly what inventories justify, and what is left of the shock is in the stock level itself.'} This is the product-market twin of the <a href="premium.html">crude risk premium</a>: a fundamentals anchor, and a residual read as geopolitics.`;
+  }
+
+  document.getElementById('method').innerHTML = `Daily spot prices from the EIA (series RBRTE, RWTC and the EER_ product series at New York Harbor, the US Gulf Coast, Los Angeles and Mont Belvieu), weekly stocks and product supplied from the EIA Weekly Petroleum Status Report; collected every Monday by <code>collectors/refined.py</code>, computed by <code>analysis/refined_margins.py</code>. Product prices in USD per gallon are multiplied by 42 to get USD per barrel. Cracks are computed per day where every leg trades, then averaged into weeks ending Friday. Five-year range: the same week in each of the five previous years (closest report within three days). Inventory model: OLS of the weekly New York Harbor diesel crack on the US distillate stock gap to its five-year average, in percent, with a constant, on weeks from 2015 outside the shock windows (Abqaiq, Covid, Ukraine, Red Sea, the 12-day war, Hurricane Harvey, Winter Storm Uri, Hormuz). Data in the repository: <a href="data/refined_daily.csv">refined_daily.csv</a>, <a href="data/refined_weekly.csv">refined_weekly.csv</a>, <a href="data/refined.json">refined.json</a>. Sources cited in the text: EIA, <a href="https://www.eia.gov/todayinenergy/detail.php?id=61363">Red Sea attacks increase shipping times</a> (1 February 2024), <a href="https://www.eia.gov/todayinenergy/detail.php?id=67865">second quarter 2026</a> and <a href="https://www.eia.gov/todayinenergy/detail.php?id=68245">third quarter 2026</a> market reviews; S&P Global, <a href="https://www.spglobal.com/energy/en/news-research/latest-news/crude-oil/010726-middle-east-diesel-exports-to-europe-hit-record-high-in-2025">Middle East diesel exports to Europe</a> (7 January 2026); OPIS, <a href="https://www.opis.com/resources/energy-market-news-from-opis/hormuz-closure-poses-direct-threat-to-europes-jet-fuel-supply-security/">Hormuz closure and Europe's jet fuel</a> (6 March 2026); Reuters via Hydrocarbon Processing, <a href="https://www.hydrocarbonprocessing.com/news/2026/03/asia-refining-margins-rocket-to-highest-in-nearly-4-years-on-hormuz-supply-disruption/">Asia refining margins</a> (5 March 2026).`;
+}).catch(e => { document.getElementById('stamp').textContent = 'Data could not be loaded: ' + e.message; });
+</script>
+</body>
+</html>
