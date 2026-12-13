@@ -22,9 +22,9 @@ def test_flow():
               pos(5, 41.1, 29.05), static(5, 81)]:     # pétrolier au Bosphore
         t.handle(m)
     s = t.snapshot()
-    assert len(s["hormuz"]["tankers"]) == 1 and s["hormuz"]["other"] == 1 and s["hormuz"]["unknown"] == 1
-    assert len(s["bosphore"]["tankers"]) == 1
-    assert sum(len(z["tankers"]) for z in s.values()) == 2
+    assert s["hormuz"]["tankers"] == 1 and s["hormuz"]["other"] == 1 and s["hormuz"]["unknown"] == 1
+    assert s["bosphore"]["tankers"] == 1
+    assert sum(z["tankers"] for z in s.values()) == 2
     assert ais.is_tanker(80) and ais.is_tanker(89) and not ais.is_tanker(79) and not ais.is_tanker(90)
 
 def test_class_b_static():
@@ -33,7 +33,7 @@ def test_class_b_static():
     t.handle({"type": "event", "msg_type": "StaticDataReport", "mmsi": 9,
               "message": {"ReportA": {"Valid": False, "Name": ""}, "ReportB": {"Valid": True, "ShipType": 80}}})
     t.handle({"type": "welcome"})
-    assert len(t.snapshot()["hormuz"]["tankers"]) == 1
+    assert t.snapshot()["hormuz"]["tankers"] == 1
 
 def test_output(tmp_path=None):
     cps = ais.load_chokepoints()
@@ -45,6 +45,8 @@ def test_output(tmp_path=None):
     ais.write_outputs(t.snapshot(), cps, 60, datetime.now(timezone.utc))
     out = json.loads((d / "ais_latest.json").read_text())
     assert out["chokepoints"][0]["id"] == "hormuz" and out["chokepoints"][0]["tanker_count"] == 1
+    raw = (d / "ais_latest.json").read_text()
+    assert "mmsi" not in raw and "lat\"" not in raw  # aucune donnée individuelle publiée
     rows = (d / "history.csv").read_text().splitlines()
     assert len(rows) == 1 + len(cps)
 
