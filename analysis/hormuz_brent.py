@@ -155,6 +155,7 @@ def regime_stats(weeks, pw, eia):
                      "brent_min": rnd(min(y), 2) if y else None, "brent_max": rnd(max(y), 2) if y else None,
                      "brent_vol_ann_pct": rnd(vol(y), 1), "spread_mean": rnd(mean(spread), 2),
                      "spread_max": rnd(max(spread), 2) if spread else None,
+                     "brent_vol_52w_pct": rnd(vol(y[-53:]), 1),
                      "corr_levels": rnd(pearson(x, y))}
     return out
 

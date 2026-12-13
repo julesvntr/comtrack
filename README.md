@@ -10,6 +10,7 @@ Une tâche GitHub Actions tourne chaque lundi, lance quatre collecteurs indépen
 - **Échantillon AIS** : écoute de 15 minutes du flux AIS terrestre gratuit d'Open Waters (agrégation AISHub, stations volontaires, flux nordiques), pétroliers de type AIS 80 à 89 comptés par goulet. Sert de contrôle indépendant là où la couverture le permet.
 - Fondamentaux pétrole de l'EIA (Brent, WTI, stocks de brut US, SPR, production, importations, exportations), collectés à chaque exécution dans `docs/data/eia.json` (séries définies dans `docs/data/eia_series.json`).
 - **Incidents aux goulets** : événements extraits de la presse mondiale par le GDELT Project (fichiers Events 2.0, publiés toutes les 15 minutes). Sont retenus les événements localisés précisément dans le rayon d'un goulet et dont l'article traite de navigation ou de pétrole, classés en attaque, saisie, coercition, perturbation, militaire, sanctions ou actualité. Chaque semaine : `docs/data/gdelt.json` (articles et points pour la carte) et `docs/data/gdelt_history.csv` (compteurs hebdomadaires, amorcés sur 8 semaines). Un niveau d'alerte compare la semaine aux 12 précédentes. Réglages dans `docs/data/gdelt_config.json`.
+- **Analyse Ormuz face au Brent** ([page](https://julesvntr.github.io/comtrack/analyse.html)) : `analysis/hormuz_brent.py` recalcule chaque semaine, après la collecte, les passages hebdomadaires contre le Brent depuis 2019 (corrélations en variations avec décalages, comparaison de quatre épisodes de rupture, écart Brent-WTI, redistribution du trafic entre goulets) dans `docs/data/analysis.json`. Constat : aucune relation en temps normal, un choc de prix seulement quand la route n'a pas de substitut (Ormuz 2026, contre la mer Rouge 2024 contournée par le Cap), puis un compteur bloqué près de zéro qui ne dit plus rien du prix.
 - Site statique (GitHub Pages) qui lit ces fichiers, avec la tendance par goulet et par série. Aucun serveur, coût nul.
 
 ## Limites assumées
@@ -27,7 +28,7 @@ Une tâche GitHub Actions tourne chaque lundi, lance quatre collecteurs indépen
 
 Tests : `pip install -r requirements.txt pytest && pytest -q` (lancés aussi par GitHub Actions à chaque push).
 
-Test local : `pip install -r requirements.txt && python collectors/portwatch.py && python collectors/eia.py && python collectors/gdelt.py && LISTEN_SECONDS=60 python collectors/ais.py`, puis `python -m http.server -d docs`.
+Test local : `pip install -r requirements.txt && python collectors/portwatch.py && python collectors/eia.py && python collectors/gdelt.py && LISTEN_SECONDS=60 python collectors/ais.py && python analysis/hormuz_brent.py`, puis `python -m http.server -d docs`.
 
 ## Sources et licences
 - **Comptages agrégés uniquement.** Le site étant statique, tout fichier affiché est téléchargeable, donc redistribué. Les conditions d'AISHub, principale source d'Open Waters, interdisent de redistribuer positions et traces mais autorisent les statistiques dérivées. Le collecteur AIS garde donc positions et identifiants en mémoire et n'écrit que des comptages par goulet.
@@ -38,4 +39,4 @@ Test local : `pip install -r requirements.txt && python collectors/portwatch.py 
 GitHub désactive les tâches planifiées d'un dépôt public après 60 jours sans activité. Ici, chaque exécution committe ses données, donc le dépôt reste actif.
 
 ## Feuille de route
-Fait : passages aux goulets (PortWatch), échantillon AIS, fondamentaux EIA, incidents (GDELT). À venir : analyse flux et incidents contre prix, puis autres matières premières.
+Fait : passages aux goulets (PortWatch), échantillon AIS, fondamentaux EIA, incidents (GDELT), analyse Ormuz face au Brent. À venir : incidents contre prix, estimations de volumes hors AIS, puis autres matières premières.
