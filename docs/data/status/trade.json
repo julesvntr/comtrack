@@ -1,0 +1,130 @@
+{
+ "workflow": "trade",
+ "schedule": "3rd of each month, 07:00 UTC",
+ "overdue_days": 33,
+ "generated_at": "2026-12-13T22:52:33+00:00",
+ "last_run": null,
+ "summary": {
+  "ok": 3,
+  "late": 0,
+  "failed": 0,
+  "unknown": 3
+ },
+ "steps": [
+  {
+   "id": "baci",
+   "kind": "collector",
+   "label": "Country-to-country crude trade (annual)",
+   "script": "collectors/baci.py",
+   "sources": [
+    "cepii_baci"
+   ],
+   "output": "crude_trade.csv",
+   "cadence": "yearly release (January), two-year lag",
+   "max_age_days": 800,
+   "observed": "2024",
+   "observed_end": "2024-12-31",
+   "age_days": 712,
+   "last_run": null,
+   "last_outcome": null,
+   "last_success": null,
+   "history": [],
+   "status": "ok"
+  },
+  {
+   "id": "eia_imports",
+   "kind": "collector",
+   "label": "U.S. crude imports by origin (monthly)",
+   "script": "collectors/eia_imports.py",
+   "sources": [
+    "eia"
+   ],
+   "output": "us_crude_imports.csv",
+   "cadence": "monthly, two to three-month lag",
+   "max_age_days": 110,
+   "observed": "2026-09",
+   "observed_end": "2026-09-30",
+   "age_days": 74,
+   "last_run": null,
+   "last_outcome": null,
+   "last_success": null,
+   "history": [],
+   "status": "ok"
+  },
+  {
+   "id": "comtrade",
+   "kind": "collector",
+   "label": "Monthly crude imports by origin",
+   "script": "collectors/comtrade.py",
+   "sources": [
+    "un_comtrade"
+   ],
+   "output": "crude_trade_monthly.csv",
+   "cadence": "monthly, reporters file late",
+   "max_age_days": 120,
+   "observed": "2026-10",
+   "observed_end": "2026-10-31",
+   "age_days": 43,
+   "last_run": null,
+   "last_outcome": null,
+   "last_success": null,
+   "history": [],
+   "status": "ok"
+  },
+  {
+   "id": "flows",
+   "kind": "model",
+   "label": "Crude flow map (routes, chokepoint volumes)",
+   "script": "analysis/crude_flows.py",
+   "sources": [],
+   "output": "crude_flows.json",
+   "cadence": "monthly",
+   "max_age_days": null,
+   "observed": null,
+   "observed_end": null,
+   "age_days": null,
+   "last_run": null,
+   "last_outcome": null,
+   "last_success": null,
+   "history": [],
+   "status": "unknown"
+  },
+  {
+   "id": "simulator",
+   "kind": "model",
+   "label": "Simulator exposure, rebuilt on the new flow map",
+   "script": "analysis/simulator.py",
+   "sources": [],
+   "output": "simulator.json",
+   "cadence": "monthly",
+   "max_age_days": null,
+   "observed": null,
+   "observed_end": null,
+   "age_days": null,
+   "last_run": null,
+   "last_outcome": null,
+   "last_success": null,
+   "history": [],
+   "status": "unknown"
+  },
+  {
+   "id": "open_data",
+   "kind": "model",
+   "label": "Open data catalogue, rebuilt on the new flow map",
+   "script": "analysis/open_data.py",
+   "sources": [],
+   "output": "v1/datapackage.json",
+   "cadence": "monthly",
+   "max_age_days": null,
+   "observed": null,
+   "observed_end": null,
+   "age_days": null,
+   "last_run": null,
+   "last_outcome": null,
+   "last_success": null,
+   "history": [],
+   "status": "unknown"
+  }
+ ],
+ "runs": []
+}

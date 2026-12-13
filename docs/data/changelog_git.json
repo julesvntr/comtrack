@@ -1,0 +1,211 @@
+{
+ "commits": [
+  {
+   "sha": "4279bb0",
+   "date": "2026-12-13",
+   "subject": "Flow map: 2020 fall restated after the EIA correction of U.S. imports"
+  },
+  {
+   "sha": "4219a01",
+   "date": "2026-12-13",
+   "subject": "Flow map: EIA names for four more origins, U.S. imports noted in the methodology, home page card"
+  },
+  {
+   "sha": "efe00f8",
+   "date": "2026-12-13",
+   "subject": "Weekly brief: refining margins bullet (diesel and jet cracks)"
+  },
+  {
+   "sha": "59c33c2",
+   "date": "2026-12-13",
+   "subject": "Refined products page: chokepoint link and LPG sections"
+  },
+  {
+   "sha": "2cbffd3",
+   "date": "2026-12-13",
+   "subject": "Refining margins: diesel residual against chokepoint transits, propane as a share of WTI"
+  },
+  {
+   "sha": "7e9a325",
+   "date": "2026-12-13",
+   "subject": "Simulator page: map of the usual routes and detours, one-click episodes"
+  },
+  {
+   "sha": "e14194f",
+   "date": "2026-12-13",
+   "subject": "Simulator inputs: route geometry of every lane and four sourced episodes (Red Sea 2024, Hormuz 2Q26, Panama drought, Malacca)"
+  },
+  {
+   "sha": "d3c16b1",
+   "date": "2026-12-13",
+   "subject": "Open data 1.1: refined product prices and stocks, crack spreads, crude trade (BACI, UN Comtrade) and modelled chokepoint volumes"
+  },
+  {
+   "sha": "ff6a3ed",
+   "date": "2026-12-13",
+   "subject": "Weekly brief: vary the sentences week to week, tidy GDELT headlines, 12-week charts"
+  },
+  {
+   "sha": "8ad9a0b",
+   "date": "2026-12-13",
+   "subject": "Use EIA imports by origin for every crude flow into the United States, annual and monthly"
+  },
+  {
+   "sha": "97cbd97",
+   "date": "2026-12-13",
+   "subject": "Flow map: name Taiwan, listed as Other Asia in the trade data"
+  },
+  {
+   "sha": "3e2338e",
+   "date": "2026-12-13",
+   "subject": "Trade flows page: Year or Month switch, monthly coverage shown, like-for-like chokepoint panel; UN Comtrade source and methodology"
+  },
+  {
+   "sha": "0001123",
+   "date": "2026-12-13",
+   "subject": "Monthly layer of the flow model: importer-reported Comtrade flows routed month by month, coverage per month and a fixed panel of reporters"
+  },
+  {
+   "sha": "704093a",
+   "date": "2026-12-13",
+   "subject": "README: refined products module and data sources"
+  },
+  {
+   "sha": "2bf7f22",
+   "date": "2026-12-13",
+   "subject": "Refined data: drop the Los Angeles diesel series (retired EIA id), rebuild the margins on the 2015-2026 history"
+  },
+  {
+   "sha": "8a6465c",
+   "date": "2026-12-13",
+   "subject": "Name the daily price step after its source"
+  },
+  {
+   "sha": "e2e5243",
+   "date": "2026-12-13",
+   "subject": "Collect monthly crude imports by origin from UN Comtrade (importer-reported, since 2023, with the free API key)"
+  },
+  {
+   "sha": "af0e65c",
+   "date": "2026-12-13",
+   "subject": "Simulator: importers and exporters of the crude routed through each chokepoint, from the crude flow map"
+  },
+  {
+   "sha": "a75e77d",
+   "date": "2026-12-13",
+   "subject": "Header: room for fifteen pages (menu below 1520 px)"
+  },
+  {
+   "sha": "e2412b4",
+   "date": "2026-12-13",
+   "subject": "Document the trade flows workflow, the flow model and the BACI licence"
+  },
+  {
+   "sha": "2e17bc4",
+   "date": "2026-12-13",
+   "subject": "Trade flows page: animated world map of crude oil trade since 2019, timeline, country view, Russia and Red Sea shifts, model check"
+  },
+  {
+   "sha": "cacc0e8",
+   "date": "2026-12-13",
+   "subject": "Route the crude trade matrix over sea lanes and pipelines: volumes per lane and per chokepoint since 2019, checked against EIA 2023"
+  },
+  {
+   "sha": "8dbe778",
+   "date": "2026-12-13",
+   "subject": "Refined products page: crack spreads, product stocks and what the chokepoints do to margins"
+  },
+  {
+   "sha": "c934b7c",
+   "date": "2026-12-13",
+   "subject": "Refining margins model: product cracks, US product stocks against their five-year range, inventory model of the diesel crack"
+  },
+  {
+   "sha": "d34832b",
+   "date": "2026-12-13",
+   "subject": "Methodology entries for the closure simulator; daily Brent in the simulator credited to the EIA"
+  },
+  {
+   "sha": "ec0e1f9",
+   "date": "2026-12-13",
+   "subject": "Header: room for thirteen pages (menu below 1380 px); popover closes when its figure is redrawn; sources for the simulator inputs"
+  },
+  {
+   "sha": "69b5479",
+   "date": "2026-12-13",
+   "subject": "Run the simulator in the weekly job; document it in the README and ARCHITECTURE.md"
+  },
+  {
+   "sha": "f37bac0",
+   "date": "2026-12-13",
+   "subject": "Simulator page: pick a chokepoint, a cut and a duration, change any assumption, share the scenario"
+  },
+  {
+   "sha": "6e20514",
+   "date": "2026-12-13",
+   "subject": "Chokepoint closure simulator: sourced inputs, model in Python and JavaScript, historical checks"
+  },
+  {
+   "sha": "e2b3a27",
+   "date": "2026-12-13",
+   "subject": "Methodology register: one entry per figure (source, licence, latest data, method, uncertainty, limits), methodology page and info buttons on every page"
+  },
+  {
+   "sha": "684b780",
+   "date": "2026-12-13",
+   "subject": "Info buttons: any element with data-metric opens its methodology entry; short source names; daily prices credited to the EIA"
+  },
+  {
+   "sha": "241268e",
+   "date": "2026-12-13",
+   "subject": "Trade flows workflow: own concurrency group so a weekly run cannot cancel it"
+  },
+  {
+   "sha": "f6e2ea7",
+   "date": "2026-12-13",
+   "subject": "Open data catalogue: stable CSV and JSON per dataset, a Frictionless datapackage, weekly dated releases"
+  },
+  {
+   "sha": "4a4e60f",
+   "date": "2026-12-13",
+   "subject": "Collect the country-to-country crude trade matrix from CEPII BACI (HS 2709, since 2019)"
+  },
+  {
+   "sha": "a728b1b",
+   "date": "2026-12-13",
+   "subject": "Refined collector: prices from 2015 and stocks from 2010 for calibration and seasonal ranges"
+  },
+  {
+   "sha": "0ec4551",
+   "date": "2026-12-13",
+   "subject": "Add a single register of data sources with licence and redistribution terms"
+  },
+  {
+   "sha": "bb1d403",
+   "date": "2026-12-13",
+   "subject": "Daily Brent and WTI closes from the EIA files (public domain), FRED only as a fallback"
+  },
+  {
+   "sha": "a63550a",
+   "date": "2026-12-13",
+   "subject": "Collect refined product spot prices and US product fundamentals from the EIA"
+  },
+  {
+   "sha": "e75cf43",
+   "date": "2026-12-13",
+   "subject": "Deploy the site with a dedicated Pages workflow (no Jekyll, one deployment at a time) (#10)"
+  },
+  {
+   "sha": "08e67ee",
+   "date": "2026-12-13",
+   "subject": "Flow map: Esri gray canvas basemap, CARTO tiles now require a key"
+  }
+ ],
+ "snapshots": [
+  {
+   "tag": "data-2026-12-13",
+   "date": "2026-12-13"
+  }
+ ],
+ "total_commits": 50
+}
