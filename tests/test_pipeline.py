@@ -56,3 +56,10 @@ def test_data_files_use_known_chokepoint_ids():
     cfg = json.loads((DATA / "gdelt_config.json").read_text(encoding="utf-8"))
     assert set(cfg["radius_km"]) <= IDS
     assert set(cfg["url_tags"]) | set(cfg["cameo_categories"].values()) <= set(cfg["severity"]) | {"news"}
+
+
+def test_csv_files_use_known_chokepoint_ids():
+    import csv
+    for name in ("portwatch.csv", "history.csv", "gdelt_history.csv", "gdelt_daily_history.csv", "sar_history.csv"):
+        with (DATA / name).open(newline="", encoding="utf-8") as f:
+            assert {r["chokepoint"] for r in csv.DictReader(f)} <= IDS, name
