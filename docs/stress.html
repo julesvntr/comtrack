@@ -103,7 +103,7 @@
 </main>
 <script>
 const NAME = { hormuz: 'Hormuz', bab_el_mandeb: 'Bab el-Mandeb', suez: 'Suez', malacca: 'Malacca',
-  bosphore: 'Turkish Straits', panama: 'Panama', cape: 'Cape (diversion)' };
+  bosporus: 'Turkish Straits', panama: 'Panama', cape: 'Cape (diversion)' };
 const SENS = { flows_only: 'Flows only (no incidents)', half_half: 'Flows and incidents 50/50',
   equal_chokepoint_weights: 'Equal chokepoint weights', calm_band_15pct: 'Calm band 15 % instead of 25 %' };
 const RAMP = ['#f2f7fe', '#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'];
@@ -227,7 +227,7 @@ fetch('data/stress_index.json').then(r => r.json()).then(d => {
       + '</td><td>' + sgn(c.transits_vs_normal_pct, 0) + ' %</td><td>' + fmt(c.I, 2) + '</td><td><b>' + fmt(c.S) + '</b></td><td>' + fmt(c.S_4w_ago) + '</td><td>' + fmt(c.contribution) + '</td></tr>').join('')
     + '<tr><td><b>Index</b></td><td>' + fmt(cps.reduce((a, c) => a + c.oil_mbd_2023, 0)) + '</td><td>100 %</td><td></td><td></td><td></td><td></td><td></td><td></td><td><b>' + fmt(L.csi) + '</b></td></tr>';
 
-  heat(document.getElementById('f-heat'), d.series, ['hormuz', 'bab_el_mandeb', 'suez', 'malacca', 'bosphore', 'panama', 'cape']);
+  heat(document.getElementById('f-heat'), d.series, ['hormuz', 'bab_el_mandeb', 'suez', 'malacca', 'bosporus', 'panama', 'cape']);
 
   const B = d.brent_link, l0 = B.weekly_change_lags;
   const best = l0.reduce((a, b) => Math.abs(b.r ?? 0) > Math.abs(a.r ?? 0) ? b : a);

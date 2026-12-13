@@ -23,7 +23,7 @@ def test_flow():
         t.handle(m)
     s = t.snapshot()
     assert s["hormuz"]["tankers"] == 1 and s["hormuz"]["other"] == 1 and s["hormuz"]["unknown"] == 1
-    assert s["bosphore"]["tankers"] == 1
+    assert s["bosporus"]["tankers"] == 1
     assert sum(z["tankers"] for z in s.values()) == 2
     assert ais.is_tanker(80) and ais.is_tanker(89) and not ais.is_tanker(79) and not ais.is_tanker(90)
 

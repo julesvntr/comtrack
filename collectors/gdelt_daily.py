@@ -28,8 +28,8 @@ import gdelt  # noqa: E402  (same filters, categories and dedup as the map)
 DATA = gdelt.DATA
 OUT = DATA / "gdelt_daily_history.csv"
 DAY_URL = "http://data.gdeltproject.org/events/{d}.export.CSV.zip"
-COLS = ["week", "chokepoint", "days", "articles", "incidents", "attaque", "saisie", "coercition",
-        "perturbation", "militaire", "contestation", "sanctions"]
+COLS = ["week", "chokepoint", "days", "articles", "incidents", "attack", "seizure", "coercion",
+        "disruption", "military", "protest", "sanctions"]
 CATS = COLS[5:]
 WORKERS = int(os.environ.get("GDELT_DAILY_WORKERS", "4"))
 

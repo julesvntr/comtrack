@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
-CHOKEPOINTS = ["hormuz", "bab_el_mandeb", "suez", "bonne_esperance", "malacca", "bosphore", "panama"]
+CHOKEPOINTS = ["hormuz", "bab_el_mandeb", "suez", "cape_good_hope", "malacca", "bosporus", "panama"]
 CRISIS_START = "2026-03-01"   # first day visible transits collapse (strikes of 28 Feb)
 MAX_LAG = 8                   # weeks
 
@@ -144,7 +144,7 @@ def regime_stats(weeks, pw, eia):
     h = pw.get("hormuz", {})
     cs = d(CRISIS_START)
     out = {}
-    for name, sel in (("avant", lambda w: w < cs), ("crise", lambda w: w >= week_end(cs) + timedelta(weeks=1))):
+    for name, sel in (("before", lambda w: w < cs), ("crisis", lambda w: w >= week_end(cs) + timedelta(weeks=1))):
         ws = [w for w in weeks if sel(w) and w in h and w in brent]
         x = [h[w] for w in ws]
         y = [brent[w] for w in ws]
@@ -229,7 +229,7 @@ def main():
                                         encoding="utf-8")
     r = out["regimes"]
     print(f"[analysis] {len(out['series'])} weeks; Brent since {out['brent_from']}; "
-          f"Hormuz {r['avant']['hormuz_mean']} -> {r['crise']['hormuz_mean']} tankers/day")
+          f"Hormuz {r['before']['hormuz_mean']} -> {r['crisis']['hormuz_mean']} tankers/day")
 
 
 if __name__ == "__main__":

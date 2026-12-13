@@ -28,8 +28,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
 NAMES = {"hormuz": "Strait of Hormuz", "bab_el_mandeb": "Bab el-Mandeb", "suez": "Suez Canal",
-         "malacca": "Strait of Malacca", "bosphore": "Turkish Straits (Bosphorus)", "panama": "Panama Canal",
-         "bonne_esperance": "Cape of Good Hope"}
+         "malacca": "Strait of Malacca", "bosporus": "Turkish Straits (Bosphorus)", "panama": "Panama Canal",
+         "cape_good_hope": "Cape of Good Hope"}
 
 
 def monday(d):

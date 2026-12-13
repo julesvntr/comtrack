@@ -107,7 +107,7 @@ def load_gdelt():
     with open(p, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             try:
-                wk = r.get("semaine") or r.get("week")  # column name before / after translation
+                wk = r["week"]
                 out[r["chokepoint"]][week_end(d(wk))] = int(r["incidents"])
             except (KeyError, ValueError, TypeError):
                 continue

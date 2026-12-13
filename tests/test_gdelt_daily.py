@@ -29,7 +29,7 @@ def test_match_v1_reuses_map_filters():
              v1_row(25.12, 56.33, "https://news.example/football-results"),
              v1_row(48.85, 2.35, "https://news.example/tanker-attacked")]
     out = gdelt_daily.match_v1(lines, PREP)
-    assert [(e["zone"], e["category"]) for e in out] == [("hormuz", "attaque")]
+    assert [(e["zone"], e["category"]) for e in out] == [("hormuz", "attack")]
 
 
 def test_week_rows_one_row_per_chokepoint():
@@ -37,7 +37,7 @@ def test_week_rows_one_row_per_chokepoint():
     rows = gdelt_daily.week_rows("2019-07-15", 7, ev, PREP)
     assert len(rows) == len(PREP["zones"])
     h = next(r for r in rows if r["chokepoint"] == "hormuz")
-    assert h["incidents"] == 1 and h["saisie"] == 1 and h["days"] == 7
+    assert h["incidents"] == 1 and h["seizure"] == 1 and h["days"] == 7
 
 
 def test_complete_weeks_stops_before_current_week():

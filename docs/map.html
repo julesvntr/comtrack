@@ -25,7 +25,7 @@
   .err { font-size: 11px; color: #b42318; }
   svg.spark { display: block; }
   .pill { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; background: #eef1f5; color: #344054; vertical-align: middle; }
-  .pill.haut { background: #fde2e1; color: #b42318; } .pill.hausse { background: #fef0c7; color: #93370d; }
+  .pill.high { background: #fde2e1; color: #b42318; } .pill.rising { background: #fef0c7; color: #93370d; }
   .inc { font-size: 12px; margin-top: 6px; line-height: 1.35; }
   .inc a { color: #1c2430; text-decoration: none; } .inc a:hover { text-decoration: underline; }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
@@ -173,13 +173,13 @@ getJson('data/stress_index.json').then(d => {
 // GDELT incidents: map points, one card per chokepoint with level, trend and headlines.
 // Category and level values are internal keys from the collector; labels are English.
 const CAT = {
-  'attaque': ['Attack', '#b42318'], 'saisie': ['Seizure', '#e04f16'], 'coercition': ['Coercion', '#dc6803'],
-  'perturbation': ['Disruption', '#6941c6'], 'militaire': ['Military', '#475467'],
-  'contestation': ['Protest', '#98a2b3'], 'sanctions': ['Sanctions', '#0e7090'], 'actualité': ['News', '#98a2b3']
+  'attack': ['Attack', '#b42318'], 'seizure': ['Seizure', '#e04f16'], 'coercion': ['Coercion', '#dc6803'],
+  'disruption': ['Disruption', '#6941c6'], 'military': ['Military', '#475467'],
+  'protest': ['Protest', '#98a2b3'], 'sanctions': ['Sanctions', '#0e7090'], 'news': ['News', '#98a2b3']
 };
 const PLURAL = { 'military': 'military', 'sanctions': 'sanctions', 'news': 'news' };
-const LEVEL = { 'élevé': 'haut', 'en hausse': 'hausse' };
-const LEVEL_LABEL = { 'élevé': 'high', 'en hausse': 'rising', 'normal': 'normal', 'n.d.': 'level n/a' };
+const LEVEL_CLASS = { high: 'high', rising: 'rising' };
+const LEVEL_LABEL = { high: 'high', rising: 'rising', normal: 'normal', 'n/a': 'level n/a' };
 const incidentLayer = L.layerGroup().addTo(map);
 L.control.layers(null, { 'Incidents (GDELT)': incidentLayer }, { collapsed: false, position: 'topright' }).addTo(map);
 
@@ -198,13 +198,13 @@ const gdeltHistory = fetch('data/gdelt_history.csv').then(r => r.ok ? r.text() :
 
 Promise.all([fetch('data/gdelt.json').then(r => r.json()), gdeltHistory]).then(([d, hist]) => {
   document.getElementById('gdelt-stamp').textContent = 'Week of ' + day(d.period.start) + ' to ' + day(d.period.end) + ', ' + d.period.end.slice(0, 4) + ' · collected ' + d.generated_at.slice(0, 10);
-  document.getElementById('gdelt-legend').innerHTML = ['attaque', 'saisie', 'coercition', 'perturbation', 'militaire', 'sanctions', 'actualité']
+  document.getElementById('gdelt-legend').innerHTML = ['attack', 'seizure', 'coercion', 'disruption', 'military', 'sanctions', 'news']
     .map(k => '<span><span class="dot" style="background:' + CAT[k][1] + '"></span>' + CAT[k][0] + '</span>').join('');
   const box = document.getElementById('incidents');
   d.chokepoints.forEach(c => {
     const zone = L.circle(c.center, { radius: c.radius_km * 1000, color: '#b42318', weight: 1, dashArray: '4 4', fill: false }).addTo(incidentLayer);
     c.items.slice().reverse().forEach(it => {
-      const [cat, color] = CAT[it.category] || CAT['actualité'];
+      const [cat, color] = CAT[it.category] || CAT['news'];
       const [dy, dx] = jitter(it.url);
       L.circleMarker([it.lat + dy, it.lon + dx], { radius: it.incident ? 5 : 3.5, color: color, weight: 1, fillColor: color, fillOpacity: it.incident ? 0.85 : 0.45 })
         .addTo(incidentLayer)
@@ -212,14 +212,14 @@ Promise.all([fetch('data/gdelt.json').then(r => r.json()), gdeltHistory]).then((
           + '<br><a href="' + esc(safeUrl(it.url)) + '" target="_blank" rel="noopener">' + esc(it.domain) + '</a>' + (it.articles > 1 ? ' · ' + it.articles + ' articles' : ''));
     });
     const series = hist.filter(r => r.chokepoint === c.id).map(r => Number(r.incidents));
-    const parts = Object.entries(c.counts).filter(([k]) => k !== 'actualité').sort((a, b) => b[1] - a[1])
+    const parts = Object.entries(c.counts).filter(([k]) => k !== 'news').sort((a, b) => b[1] - a[1])
       .map(([k, n]) => { const w = CAT[k] ? CAT[k][0].toLowerCase() : k; return n + ' ' + (n > 1 ? (PLURAL[w] || w + 's') : w); }).join(', ');
     const top = c.items.filter(it => it.incident).slice(0, 3).map(it =>
-      '<div class="inc"><span class="dot" style="background:' + (CAT[it.category] || CAT['actualité'])[1] + '"></span><a href="' + esc(safeUrl(it.url)) + '" target="_blank" rel="noopener">'
+      '<div class="inc"><span class="dot" style="background:' + (CAT[it.category] || CAT['news'])[1] + '"></span><a href="' + esc(safeUrl(it.url)) + '" target="_blank" rel="noopener">'
       + esc(short(it.title) || it.domain) + '</a> <span class="meta">' + esc(it.domain) + ', ' + day(it.date) + '</span></div>').join('');
     const el = document.createElement('div');
     el.className = 'card click';
-    el.innerHTML = '<b>' + esc(c.name) + ' <span class="pill ' + (LEVEL[c.level] || '') + '">' + esc(LEVEL_LABEL[c.level] || c.level) + '</span></b>'
+    el.innerHTML = '<b>' + esc(c.name) + ' <span class="pill ' + (LEVEL_CLASS[c.level] || '') + '">' + esc(LEVEL_LABEL[c.level] || c.level) + '</span></b>'
       + '<div class="row"><div><span class="n">' + c.incidents + '</span> <span class="meta">' + (c.incidents === 1 ? 'incident' : 'incidents') + ' · ' + c.articles + (c.articles === 1 ? ' article' : ' articles') + '</span><br><span class="meta">' + esc(parts || 'no classified incident') + '</span></div>'
       + spark(series, 90, 26, '#b42318') + '</div>' + top;
     el.onclick = e => { if (e.target.tagName !== 'A') map.fitBounds(zone.getBounds()); };

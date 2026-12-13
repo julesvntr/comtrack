@@ -108,8 +108,8 @@
 </main>
 
 <script>
-const CP = { hormuz: 'Hormuz', bab_el_mandeb: 'Bab el-Mandeb', suez: 'Suez', bonne_esperance: 'Cape of Good Hope',
-             malacca: 'Malacca', bosphore: 'Bosporus', panama: 'Panama' };
+const CP = { hormuz: 'Hormuz', bab_el_mandeb: 'Bab el-Mandeb', suez: 'Suez', cape_good_hope: 'Cape of Good Hope',
+             malacca: 'Malacca', bosporus: 'Bosporus', panama: 'Panama' };
 const fmt = (v, k = 1) => v == null ? 'n/a' : v.toLocaleString('en-US', { minimumFractionDigits: k, maximumFractionDigits: k });
 const sgn = (v, k = 0) => v == null ? 'n/a' : (v > 0 ? '+' : '') + fmt(v, k) + '%';
 const fmtDate = s => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -241,7 +241,7 @@ function xcorrChart(fig, lags, band) {
 }
 
 fetch('data/analysis.json').then(r => r.json()).then(a => {
-  const R = a.regimes, av = R.avant, cr = R.crise, ev = Object.fromEntries(a.events.map(e => [e.id, e]));
+  const R = a.regimes, av = R.before, cr = R.crisis, ev = Object.fromEntries(a.events.map(e => [e.id, e]));
   const rows = a.series.filter(r => r.w >= '2019-01-04');
   const last = [...rows].reverse().find(r => r.hormuz != null), lastB = [...rows].reverse().find(r => r.brent != null);
   rows.forEach(r => { r.spread = r.brent != null && r.wti != null ? +(r.brent - r.wti).toFixed(2) : null; });
@@ -270,7 +270,7 @@ fetch('data/analysis.json').then(r => r.json()).then(a => {
   xcorrChart(document.getElementById('f-xcorr'), xc.lags, band);
   const n0 = xc.lags.find(l => l.lag === 0);
   const others = Object.entries(a.cross_corr_others).filter(([k]) => k !== 'hormuz').map(([k, v]) => `${CP[k]} ${fmt(v.r0, 2)}`).join(', ');
-  const capeX = a.cross_corr_others.bonne_esperance;
+  const capeX = a.cross_corr_others.cape_good_hope;
   document.getElementById('txt-xcorr').innerHTML = `Over ${n0.n} pre-crisis weeks, the contemporaneous correlation between changes in transits and changes in Brent is ${fmt(n0.r, 2)}, below the ${fmt(band, 2)} threshold. ${out.length ? out.length + ' of 17 lags cross the threshold (' + out.map(l => (l.lag > 0 ? '+' : '') + l.lag + ': ' + fmt(l.r, 2)).join('; ') + '), which chance alone produces with this many tests.' : 'None of the 17 lags crosses the threshold: transits do not lead price, and price does not lead transits.'} In levels, the same pair nevertheless shows ${fmt(av.corr_levels, 2)}: two series drifting over time look alike without explaining anything, hence working in changes. At the other chokepoints, contemporaneous correlations are just as flat (${others}); only the Cape of Good Hope crosses the threshold at one lag (${(capeX.best_lag > 0 ? '+' : '') + capeX.best_lag} weeks, r = ${fmt(capeX.best_r, 2)}), probably driven by the single 2024 diversion episode rather than a stable relationship. Reading: the Hormuz flow is nearly inelastic in the short run, set by OPEC+ quotas and Gulf loading capacity; its weekly changes (loading schedules, weather, AIS coverage) are noise for the price, which forms on the global balance and on expectations. A transit counter is not a trading signal in normal conditions.`;
 
   const tE = document.getElementById('t-events');
@@ -295,7 +295,7 @@ fetch('data/analysis.json').then(r => r.json()).then(a => {
   const yy = a.crisis_yoy_pct;
   document.getElementById('t-yoy').innerHTML = '<tr><th>Chokepoint</th><th>Tanker transits since March 2026, versus the same weeks one year earlier</th></tr>' +
     Object.keys(CP).map(k => `<tr><td>${CP[k]}</td><td>${sgn(yy[k])}</td></tr>`).join('');
-  document.getElementById('txt-yoy').innerHTML = `The closure redistributes traffic more than it shifts it to another chokepoint: Malacca declines (${sgn(yy.malacca)}), with less Gulf crude heading to Asia; the Cape (${sgn(yy.bonne_esperance)}), Suez (${sgn(yy.suez)}) and Panama (${sgn(yy.panama)}) rise, consistent with Saudi exports rerouted via Yanbu and the Red Sea and Asian buyers turning to the Americas and West Africa. These are hypotheses: the count says nothing about the origin or destination of cargoes.`;
+  document.getElementById('txt-yoy').innerHTML = `The closure redistributes traffic more than it shifts it to another chokepoint: Malacca declines (${sgn(yy.malacca)}), with less Gulf crude heading to Asia; the Cape (${sgn(yy.cape_good_hope)}), Suez (${sgn(yy.suez)}) and Panama (${sgn(yy.panama)}) rise, consistent with Saudi exports rerouted via Yanbu and the Red Sea and Asian buyers turning to the Americas and West Africa. These are hypotheses: the count says nothing about the origin or destination of cargoes.`;
 }).catch(e => { document.getElementById('stamp').textContent = 'Loading error: ' + e; });
 </script>
 </body>

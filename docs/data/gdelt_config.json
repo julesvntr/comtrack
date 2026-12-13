@@ -1,14 +1,14 @@
 {
   "version": 2,
-  "note": "Settings of the GDELT Events collector. An event is kept if it is precisely geolocated (city or landmark, not a country centroid) within the radius of a chokepoint, and if the article URL contains a maritime word and no excluded word. A keyword covers its simple forms (s, es, ed, ing). Radii tuned on 2026-12-13 over 8 weeks of data: Suez at 100 km to exclude Cairo, Bab el-Mandeb at 280 km to exclude Sanaa and Marib (land war in Yemen). Identifiers follow chokepoints.json. Category and level values (attaque, saisie, élevé...) are internal keys, labelled in English on the site.",
+  "note": "Settings of the GDELT Events collector. An event is kept if it is precisely geolocated (city or landmark, not a country centroid) within the radius of a chokepoint, and if the article URL contains a maritime word and no excluded word. A keyword covers its simple forms (s, es, ed, ing). Radii tuned on 2026-12-13 over 8 weeks of data: Suez at 100 km to exclude Cairo, Bab el-Mandeb at 280 km to exclude Sanaa and Marib (land war in Yemen). Identifiers follow chokepoints.json.",
   "radius_km": {
     "hormuz": 300,
     "bab_el_mandeb": 280,
     "suez": 100,
     "malacca": 400,
-    "bosphore": 80,
+    "bosporus": 80,
     "panama": 100,
-    "bonne_esperance": 250
+    "cape_good_hope": 250
   },
   "maritime_words": [
     "tanker",
@@ -64,16 +64,16 @@
     "film"
   ],
   "cameo_categories": {
-    "18": "attaque",
-    "19": "attaque",
-    "20": "attaque",
-    "17": "coercition",
-    "13": "militaire",
-    "15": "militaire",
-    "14": "contestation"
+    "18": "attack",
+    "19": "attack",
+    "20": "attack",
+    "17": "coercion",
+    "13": "military",
+    "15": "military",
+    "14": "protest"
   },
   "url_tags": {
-    "attaque": [
+    "attack": [
       "attack",
       "missile",
       "drone",
@@ -83,7 +83,7 @@
       "struck",
       "rocket"
     ],
-    "saisie": [
+    "seizure": [
       "seize",
       "seized",
       "seizure",
@@ -94,7 +94,7 @@
       "piracy",
       "pirate"
     ],
-    "perturbation": [
+    "disruption": [
       "blocked",
       "blockade",
       "closure",
@@ -118,7 +118,7 @@
       "disrupt",
       "missing"
     ],
-    "militaire": [
+    "military": [
       "navy",
       "warship",
       "military",
@@ -137,20 +137,20 @@
     ]
   },
   "incident_categories": [
-    "attaque",
-    "saisie",
-    "coercition",
-    "perturbation",
-    "militaire"
+    "attack",
+    "seizure",
+    "coercion",
+    "disruption",
+    "military"
   ],
   "severity": [
-    "attaque",
-    "saisie",
-    "coercition",
-    "perturbation",
-    "militaire",
-    "contestation",
+    "attack",
+    "seizure",
+    "coercion",
+    "disruption",
+    "military",
+    "protest",
     "sanctions",
-    "actualité"
+    "news"
   ]
 }

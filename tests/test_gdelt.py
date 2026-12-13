@@ -38,7 +38,7 @@ def test_match_rows_filters_geo_and_maritime():
     out = gdelt.match_rows(lines, PREP)
     assert len(out) == 1
     e = out[0]
-    assert e["zone"] == "hormuz" and e["category"] == "attaque" and e["date"] == "2026-12-01T10:15Z"
+    assert e["zone"] == "hormuz" and e["category"] == "attack" and e["date"] == "2026-12-01T10:15Z"
     assert e["articles"] == 6
 
 
@@ -49,10 +49,10 @@ def test_report_is_not_port():
 
 def test_categorize_takes_most_severe():
     cat, tags = gdelt.categorize("04", "/iran-seizes-tanker-in-gulf", PREP)
-    assert cat == "saisie" and tags == ["saisie"]
-    assert gdelt.categorize("19", "/navy-escort-for-ships", PREP)[0] == "attaque"
+    assert cat == "seizure" and tags == ["seizure"]
+    assert gdelt.categorize("19", "/navy-escort-for-ships", PREP)[0] == "attack"
     assert gdelt.categorize("04", "/us-sanctions-shadow-fleet-tankers", PREP)[0] == "sanctions"
-    assert gdelt.categorize("04", "/port-reopens-after-holiday", PREP)[0] == "actualité"
+    assert gdelt.categorize("04", "/port-reopens-after-holiday", PREP)[0] == "news"
 
 
 def test_merge_one_entry_per_article():
@@ -62,7 +62,7 @@ def test_merge_one_entry_per_article():
     merged = gdelt.merge(ev, PREP)
     assert len(merged) == 1
     m = merged[0]
-    assert m["events"] == 2 and m["articles"] == 9 and m["category"] == "attaque"
+    assert m["events"] == 2 and m["articles"] == 9 and m["category"] == "attack"
     assert m["date"] == "2026-12-01T00:00Z" and m["lat"] == 13.1
 
 
@@ -81,13 +81,13 @@ def test_week_bounds_and_slots():
 
 
 def test_alert_level():
-    hist = [{"semaine": f"2026-10-{d:02d}", "chokepoint": "hormuz", "incidents": "2"} for d in (5, 12, 19, 26)]
-    assert gdelt.alert_level(hist, "hormuz", "2026-11-02", 6) == ("élevé", 3.0)
-    assert gdelt.alert_level(hist, "hormuz", "2026-11-02", 3) == ("en hausse", 1.5)
+    hist = [{"week": f"2026-10-{d:02d}", "chokepoint": "hormuz", "incidents": "2"} for d in (5, 12, 19, 26)]
+    assert gdelt.alert_level(hist, "hormuz", "2026-11-02", 6) == ("high", 3.0)
+    assert gdelt.alert_level(hist, "hormuz", "2026-11-02", 3) == ("rising", 1.5)
     assert gdelt.alert_level(hist, "hormuz", "2026-11-02", 2) == ("normal", 1.0)
     one = [dict(r, incidents="1") for r in hist]
     assert gdelt.alert_level(one, "hormuz", "2026-11-02", 2) == ("normal", 2.0)  # too few to conclude
-    assert gdelt.alert_level(hist[:3], "hormuz", "2026-11-02", 9)[0] == "n.d."
+    assert gdelt.alert_level(hist[:3], "hormuz", "2026-11-02", 9)[0] == "n/a"
 
 
 def test_collect_and_build(tmp_path):
@@ -108,7 +108,7 @@ def test_collect_and_build(tmp_path):
     by = {c["id"]: c for c in out["chokepoints"]}
     assert out["period"] == {"start": "2026-11-30", "end": "2026-12-06"}
     assert by["hormuz"]["incidents"] == 1 and by["hormuz"]["items"][0]["title"] == "Tanker attacked off fujairah"
-    assert by["panama"]["counts"] == {"perturbation": 1} and by["suez"]["articles"] == 0
+    assert by["panama"]["counts"] == {"disruption": 1} and by["suez"]["articles"] == 0
 
     path = tmp_path / "h.csv"
     rows = [gdelt.history_row("2026-11-30", z["id"], [i for i in items if i["zone"] == z["id"]], PREP)

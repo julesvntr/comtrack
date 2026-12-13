@@ -264,7 +264,7 @@ Promise.all([
     const tr = hz && hz.summary && hz.summary.latest && hz.summary.latest['transit estimate'];
     if (tr) s += ` Visible is not barrels: ${tr.source} still counted about ${fmt(tr.value, 0)} crossings a day in mid-${new Date(tr.period_end + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' })}, against ${fmt(tr.visible_per_day, 1)} visible.`;
     $('k1s').textContent = s;
-    if (an.regimes && an.regimes.crise) stamps.push('transits ' + day(an.regimes.crise.to));
+    if (an.regimes && an.regimes.crisis) stamps.push('transits ' + day(an.regimes.crisis.to));
   } else $('k1').textContent = 'n/a';
 
   // 2. Dark share on radar

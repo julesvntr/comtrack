@@ -14,7 +14,7 @@ def weeks(vals):
 
 
 def test_config_weights_and_episodes():
-    assert set(CFG["weights_mbd"]) == {"malacca", "hormuz", "bab_el_mandeb", "suez", "bosphore", "panama"}
+    assert set(CFG["weights_mbd"]) == {"malacca", "hormuz", "bab_el_mandeb", "suez", "bosporus", "panama"}
     assert abs(CFG["flow_weight"] + CFG["incident_weight"] - 1) < 1e-3
     for e in CFG["episodes"]:
         assert e["start"] < e["end"] and set(e["chokepoints"]) <= set(CFG["weights_mbd"])

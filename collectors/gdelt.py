@@ -10,9 +10,8 @@ For the last complete week (Monday to Sunday, UTC), the collector:
   - classifies them (CAMEO code, then URL keywords) as attack, seizure, coercion, disruption,
     military, protest, sanctions or plain news, and de-duplicates by article.
 
-Category and level values are stored as short internal keys (attaque, saisie, coercition,
-perturbation, militaire, contestation, sanctions, actualité; levels élevé, en hausse, normal, n.d.);
-the site maps them to English labels.
+Category keys: attack, seizure, coercion, disruption, military, protest, sanctions, news.
+Alert levels: high, rising, normal, n/a.
 
 Settings in docs/data/gdelt_config.json. Writes docs/data/gdelt.json (read by the map) and updates
 docs/data/gdelt_history.csv (one row per week and per chokepoint). GDELT_WEEKS=n (environment
@@ -49,8 +48,8 @@ C_ROOT, C_GOLDSTEIN, C_NARTICLES = 28, 30, 33
 C_GEO_TYPE, C_GEO_NAME, C_LAT, C_LON, C_ADDED, C_URL = 51, 52, 56, 57, 59, 60
 PRECISE_GEO = {"3", "4"}  # 3 = US city, 4 = non-US city or landmark; 1, 2, 5 = country or region
 
-HISTORY_COLS = ["semaine", "chokepoint", "articles", "incidents", "attaque", "saisie", "coercition",
-                "perturbation", "militaire", "contestation", "sanctions"]
+HISTORY_COLS = ["week", "chokepoint", "articles", "incidents", "attack", "seizure", "coercion",
+                "disruption", "military", "protest", "sanctions"]
 
 
 # --- configuration ---------------------------------------------------------------------------
@@ -142,7 +141,7 @@ def categorize(root, url_t, prep):
     """Most severe category between the CAMEO code and the URL keywords, plus the tags."""
     tags = [t for t, rx in prep["tags"].items() if rx.search(url_t)]
     cands = tags + ([prep["cameo"][root]] if root in prep["cameo"] else [])
-    cat = min(cands, key=lambda c: prep["rank"].get(c, 99)) if cands else "actualité"
+    cat = min(cands, key=lambda c: prep["rank"].get(c, 99)) if cands else "news"
     return cat, tags
 
 
@@ -236,19 +235,19 @@ def summarize_zone(items, prep):
 
 def alert_level(history_rows, zone, week, incidents):
     """Incidents this week versus the median of the previous 12 weeks (at least 4 known)."""
-    prev = sorted((r["semaine"], int(r["incidents"])) for r in history_rows
-                  if r["chokepoint"] == zone and r["semaine"] < week)
+    prev = sorted((r["week"], int(r["incidents"])) for r in history_rows
+                  if r["chokepoint"] == zone and r["week"] < week)
     prev = [v for _, v in prev[-12:]]
     if len(prev) < 4:
-        return "n.d.", None
+        return "n/a", None
     base = statistics.median(prev)
     if base == 0:
-        return ("élevé" if incidents >= 3 else "normal"), None
+        return ("high" if incidents >= 3 else "normal"), None
     ratio = round(incidents / base, 2)
     if ratio >= 2 and incidents >= 3:
-        return "élevé", ratio
+        return "high", ratio
     if ratio >= 1.3 and incidents >= 3:
-        return "en hausse", ratio
+        return "rising", ratio
     return "normal", ratio
 
 
@@ -260,7 +259,7 @@ def read_history(path):
 
 
 def write_history(path, rows):
-    rows = sorted(rows, key=lambda r: (r["semaine"], r["chokepoint"]))
+    rows = sorted(rows, key=lambda r: (r["week"], r["chokepoint"]))
     with path.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=HISTORY_COLS)
         w.writeheader()
@@ -269,7 +268,7 @@ def write_history(path, rows):
 
 def history_row(week, zone, items, prep):
     n, inc, counts = summarize_zone(items, prep)
-    row = {"semaine": week, "chokepoint": zone, "articles": n, "incidents": inc}
+    row = {"week": week, "chokepoint": zone, "articles": n, "incidents": inc}
     for c in HISTORY_COLS[4:]:
         row[c] = counts.get(c, 0)
     return row
@@ -322,7 +321,7 @@ def main():
             print(f"[gdelt] week of {week} too incomplete, skipped", file=sys.stderr)
             continue
         out = build(items, start, end, files, missing, prep, history)
-        history = [r for r in history if r["semaine"] != week]
+        history = [r for r in history if r["week"] != week]
         history += [history_row(week, z["id"], [i for i in items if i["zone"] == z["id"]], prep)
                     for z in prep["zones"]]
     if out is None:
