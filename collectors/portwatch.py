@@ -16,7 +16,7 @@ import csv
 import json
 import sys
 import urllib.parse
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from common import DATA, http_get, load_chokepoints
 
@@ -56,7 +56,7 @@ def to_records(rows, id_map):
         if cp is None or not d:
             continue
         if isinstance(d, (int, float)):  # some layers return epoch milliseconds
-            d = datetime.fromtimestamp(d / 1000, tz=timezone.utc).date().isoformat()
+            d = datetime.fromtimestamp(d / 1000, tz=UTC).date().isoformat()
         seen[(str(d)[:10], cp)] = (r.get("n_tanker"), r.get("capacity_tanker"), r.get("n_total"))
     return [(d, cp, *v) for (d, cp), v in sorted(seen.items())]
 

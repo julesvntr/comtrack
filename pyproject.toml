@@ -1,0 +1,21 @@
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+extend-exclude = ["docs"]
+src = ["collectors", "analysis"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I", "UP"]
+ignore = [
+    "E501",   # long lines: formulas and JSON-like literals read better unwrapped
+    "E702",   # a few short statements share a line on purpose
+    "E731",   # small lambdas as local helpers
+    "B905",   # zip() over series already aligned by construction
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["collectors", "analysis"]
+
+[tool.coverage.run]
+source = ["collectors", "analysis"]

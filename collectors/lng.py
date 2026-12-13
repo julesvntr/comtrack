@@ -27,11 +27,13 @@ import sys
 import urllib.parse
 import urllib.request
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fred import URL as FRED_URL, fetch as fred_fetch, parse_csv  # noqa: E402
+from fred import URL as FRED_URL  # noqa: E402
+from fred import fetch as fred_fetch
+from fred import parse_csv
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
@@ -90,7 +92,7 @@ def port_records(rows):
         if port is None or d is None:
             continue
         if isinstance(d, (int, float)):
-            d = datetime.fromtimestamp(d / 1000, tz=timezone.utc).date().isoformat()
+            d = datetime.fromtimestamp(d / 1000, tz=UTC).date().isoformat()
         d = str(d)[:10]
         if d < KEEP_FROM:
             continue
@@ -110,7 +112,7 @@ def collect_ports():
 # ---------- 2. AGSI+ EU storage ----------
 
 def fetch_storage(fetch=get_json, key=None, today=None):
-    today = today or datetime.now(timezone.utc).date().isoformat()
+    today = today or datetime.now(UTC).date().isoformat()
     headers = {"x-key": key} if key else {}
     rows, page = [], 1
     while True:
@@ -164,7 +166,7 @@ def price_rows(monthly, hh_daily):
     series["henry_hub"] = monthly_mean(hh_daily)
     months = sorted(set().union(*[set(s) for s in series.values()]))
     cols = list(FRED_MONTHLY) + ["henry_hub"]
-    return [[m] + [("%g" % series[c][m]) if m in series[c] else "" for c in cols]
+    return [[m] + [f"{series[c][m]:g}" if m in series[c] else "" for c in cols]
             for m in months if m >= KEEP_FROM[:7]]
 
 
@@ -176,7 +178,7 @@ def collect_prices(fetch=fred_fetch):
         raise RuntimeError("FRED gas series too short")
     rows = price_rows(monthly, hh)
     write_csv(DATA / "gas_prices_monthly.csv", ["month"] + list(FRED_MONTHLY) + ["henry_hub"], rows)
-    write_csv(DATA / "henry_hub_daily.csv", ["date", "henry_hub"], [[d, "%g" % v] for d, v in hh])
+    write_csv(DATA / "henry_hub_daily.csv", ["date", "henry_hub"], [[d, f"{v:g}"] for d, v in hh])
     return f"{len(rows)} months, Henry Hub daily to {hh[-1][0]}"
 
 

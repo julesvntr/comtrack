@@ -11,7 +11,7 @@ import io
 import json
 import sys
 from collections import defaultdict
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 from common import DATA, http_get
 
@@ -61,7 +61,7 @@ def get_series(sid):
 
 def build(series, getter=get_series, previous=None):
     previous = previous or {}
-    out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    out = {"generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
            "source": "Federal Reserve Bank of St. Louis, FRED (Board of Governors H.10 for the dollar index)",
            "series": []}
     for s in series:

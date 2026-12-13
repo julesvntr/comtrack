@@ -1,8 +1,5 @@
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "collectors"))
-import lng  # noqa: E402
+import lng
 
 
 def test_port_records_maps_ids_epoch_and_dedup():

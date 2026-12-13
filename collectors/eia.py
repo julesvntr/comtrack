@@ -13,7 +13,7 @@ flagged as an error in the file and the previous values are kept if they exist.
 import json
 import os
 import sys
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 from common import DATA, http_get
 
@@ -90,7 +90,7 @@ def summarize(points):
 
 def build(series, key, getter=get_series, previous=None):
     previous = previous or {}
-    out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    out = {"generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
            "source": "U.S. Energy Information Administration (EIA), public data",
            "series": []}
     for s in series:

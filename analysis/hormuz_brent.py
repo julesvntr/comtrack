@@ -9,7 +9,7 @@ Standard library only.
 """
 import json
 import math
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from series import CRISIS_START, DATA, chokepoint_names, d, mean, pearson, rnd, week_end, weekly_transits
 
@@ -176,7 +176,7 @@ def build():
         series.append(row)
 
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "crisis_start": CRISIS_START,
         "brent_from": min(brent).isoformat() if brent else None,
         "series": series,

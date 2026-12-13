@@ -25,7 +25,7 @@ import json
 import statistics
 import sys
 from collections import defaultdict
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 from email.utils import format_datetime
 from pathlib import Path
 
@@ -461,7 +461,7 @@ def build_brief(inp, w):
         cand.append((1.6, "dark", dark_bullet(dark)))
     cand.sort(key=lambda x: -x[0])
     picked, kinds = [], set()
-    for s, kind, text in cand:
+    for _, kind, text in cand:
         if kind != "flow" and kind in kinds:
             continue
         if kind == "flow" and sum(k == "flow" for k in kinds_list(picked)) >= 2:
@@ -478,7 +478,7 @@ def build_brief(inp, w):
 
     end = w + timedelta(days=6)
     return {"week": w.isoformat(), "week_end": end.isoformat(), "published": (end + timedelta(days=1)).isoformat(),
-            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "title": title_for(c, px, flows), "bullets": bullets,
             "csi": c, "chokepoints": flows, "cape_vs_normal_pct": rnd(100 * cape, 0) if cape is not None else None,
             "prices": px, "eia": eia, "premium": prem, "incidents": inc, "headlines": heads,
@@ -632,7 +632,7 @@ def brief_body(b):
 def rss(briefs):
     items = []
     for b in briefs[:20]:
-        pub = datetime.combine(date.fromisoformat(b["published"]), time(6, 0), tzinfo=timezone.utc)
+        pub = datetime.combine(date.fromisoformat(b["published"]), time(6, 0), tzinfo=UTC)
         link = f"{SITE}/brief/{b['week']}.html"
         desc = "<ul>" + "".join(f"<li>{E(x['text'])}</li>" for x in b["bullets"]) + "</ul>"
         items.append(f"""  <item>
@@ -643,7 +643,7 @@ def rss(briefs):
     <description>{E(desc)}</description>
   </item>""")
     last = briefs[0]["published"] if briefs else date.today().isoformat()
-    built = format_datetime(datetime.combine(date.fromisoformat(last), time(6, 0), tzinfo=timezone.utc))
+    built = format_datetime(datetime.combine(date.fromisoformat(last), time(6, 0), tzinfo=UTC))
     return f"""<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>

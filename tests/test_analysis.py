@@ -1,9 +1,6 @@
-import sys
 from datetime import date, timedelta
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "analysis"))
-import hormuz_brent as hb  # noqa: E402
+import hormuz_brent as hb
 
 
 def test_week_end_friday():

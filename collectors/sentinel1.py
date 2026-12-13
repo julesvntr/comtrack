@@ -37,8 +37,9 @@ from pathlib import Path
 
 import numpy as np
 import requests
-from common import DATA
 from scipy import ndimage
+
+from common import DATA
 
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1"
 TOKEN_URL = "https://planetarycomputer.microsoft.com/api/sas/v1/token/sentinel-1-grd"
@@ -59,9 +60,9 @@ function setup() {
 }
 function evaluatePixel(s) {
   if (!s.dataMask) return [0];
-  return [Math.max(1, Math.min(65535, Math.sqrt(s.VV) * %s))];
+  return [Math.max(1, Math.min(65535, Math.sqrt(s.VV) * AMP_SCALE))];
 }
-""" % AMP_SCALE
+""".replace("AMP_SCALE", str(AMP_SCALE))
 
 # Straits watched by radar. Suez is left out: the canal is narrower than the
 # coastal buffer, so a land mask at this resolution hides it entirely.
@@ -202,9 +203,9 @@ def search_scenes(bbox_lonlat: list[float], start: dt.date, end: dt.date) -> lis
     }
     url = f"{STAC}/search"
     while url:
-        js = with_retries(lambda: requests.post(url, json=body, timeout=60)).json()
+        js = with_retries(lambda url=url, body=body: requests.post(url, json=body, timeout=60)).json()
         items += js.get("features", [])
-        nxt = next((l for l in js.get("links", []) if l.get("rel") == "next"), None)
+        nxt = next((link for link in js.get("links", []) if link.get("rel") == "next"), None)
         if nxt and nxt.get("body"):
             url, body = nxt["href"], nxt["body"]
         else:
@@ -283,7 +284,7 @@ def cdse_passes(sess: requests.Session, bbox_lonlat: list[float], start: dt.date
         "filter-lang": "cql2-text",
     }
     while True:
-        js = with_retries(lambda: sess.post(CDSE_CATALOG, json=body, timeout=60)).json()
+        js = with_retries(lambda body=body: sess.post(CDSE_CATALOG, json=body, timeout=60)).json()
         feats += js.get("features", [])
         nxt = js.get("context", {}).get("next")
         if not nxt:
@@ -294,7 +295,7 @@ def cdse_passes(sess: requests.Session, bbox_lonlat: list[float], start: dt.date
 
 def merge_slices(feats: list[dict], gap_s: int = 600) -> list[dict]:
     """Slices of one pass are seconds apart: group by platform within gap_s."""
-    rows = sorted(((f["properties"]["datetime"], f["properties"].get("platform", ""), f["id"]) for f in feats))
+    rows = sorted((f["properties"]["datetime"], f["properties"].get("platform", ""), f["id"]) for f in feats)
     passes: list[dict] = []
     for when, platform, fid in rows:
         t = dt.datetime.fromisoformat(when.replace("Z", "+00:00"))
@@ -345,7 +346,7 @@ def cdse_read(sess: requests.Session, pas: dict, bbox_lonlat: list[float], pixel
             "output": {"width": w, "height": h, "responses": [{"identifier": "default", "format": {"type": "image/tiff"}}]},
             "evalscript": EVALSCRIPT,
         }
-        r = with_retries(lambda: sess.post(CDSE_PROCESS, json=req, headers={"Accept": "image/tiff"}, timeout=180))
+        r = with_retries(lambda req=req: sess.post(CDSE_PROCESS, json=req, headers={"Accept": "image/tiff"}, timeout=180))
         with MemoryFile(r.content) as mem, mem.open() as ds:
             amp[r0:r0 + h, c0:c0 + w] = ds.read(1).astype("float64")
     valid = amp > 0
@@ -555,7 +556,7 @@ def main() -> int:
         print(f"Backfill {start}..{end}: {len(history_rows)} passes added to the history", flush=True)
         return 0
     out = {
-        "updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "updated": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "window": [start.isoformat(), end.isoformat()],
         "method": dict(PARAMS),
         "credit": f"Contains modified Copernicus Sentinel data {end.year}, processed by comtrack. Scenes via {via}.",

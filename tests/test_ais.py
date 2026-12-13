@@ -1,8 +1,10 @@
-import json, sys, tempfile
+import json
+import tempfile
+from datetime import UTC, datetime
 from pathlib import Path
-from datetime import datetime, timezone
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "collectors"))
+
 import ais
+
 
 def pos(mmsi, lat, lon):
     return {"type": "event", "msg_type": "PositionReport", "mmsi": mmsi, "lat": lat, "lon": lon, "time": "t",
@@ -42,7 +44,7 @@ def test_output(tmp_path=None):
     d = Path(tempfile.mkdtemp())
     (d / "chokepoints.json").write_text("{}")
     ais.DATA = d
-    ais.write_outputs(t.snapshot(), cps, 60, datetime.now(timezone.utc))
+    ais.write_outputs(t.snapshot(), cps, 60, datetime.now(UTC))
     out = json.loads((d / "ais_latest.json").read_text())
     assert out["chokepoints"][0]["id"] == "hormuz" and out["chokepoints"][0]["tanker_count"] == 1
     raw = (d / "ais_latest.json").read_text()

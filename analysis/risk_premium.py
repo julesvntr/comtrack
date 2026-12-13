@@ -22,9 +22,10 @@ import csv
 import json
 import math
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import numpy as np
+
 from series import CRISIS_START, DATA, d, rnd, week_end, weekly_transits
 
 HAC_LAGS = 8                 # Newey-West lags (weeks); residuals are very persistent
@@ -96,9 +97,9 @@ def newey_west_se(X, resid, lags):
     n, k = X.shape
     xu = X * resid[:, None]
     S = xu.T @ xu
-    for l in range(1, min(lags, n - 1) + 1):
-        w = 1 - l / (lags + 1)
-        G = xu[l:].T @ xu[:-l]
+    for lag in range(1, min(lags, n - 1) + 1):
+        w = 1 - lag / (lags + 1)
+        G = xu[lag:].T @ xu[:-lag]
         S += w * (G + G.T)
     XtX_inv = np.linalg.pinv(X.T @ X)
     V = XtX_inv @ S @ XtX_inv
@@ -329,7 +330,7 @@ def build():
                                        ["hormuz_gap"]),
     }
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "crisis_start": CRISIS_START,
         "excluded": EXCLUDED,
         "model": model,

@@ -17,7 +17,7 @@ import asyncio
 import csv
 import json
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from common import DATA, load_chokepoints
 
@@ -155,7 +155,7 @@ def main():
     tracker = Tracker(chokepoints)
     drops = asyncio.run(listen(token, seconds, tracker))
     print(f"[ais] {len(tracker.ships)} ships seen in {seconds}s, {drops} reconnection(s)")
-    write_outputs(tracker.snapshot(), chokepoints, seconds, datetime.now(timezone.utc))
+    write_outputs(tracker.snapshot(), chokepoints, seconds, datetime.now(UTC))
 
 
 if __name__ == "__main__":

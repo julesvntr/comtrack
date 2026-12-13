@@ -1,8 +1,5 @@
-import sys
-from datetime import datetime, timezone
-from pathlib import Path
+from datetime import UTC, datetime
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "collectors"))
 import gdelt
 
 CFG, CHOKES = gdelt.load_config()
@@ -73,7 +70,7 @@ def test_headline_from_url():
 
 
 def test_week_bounds_and_slots():
-    now = datetime(2026, 12, 13, 15, 0, tzinfo=timezone.utc)  # Sunday
+    now = datetime(2026, 12, 13, 15, 0, tzinfo=UTC)  # Sunday
     start, end = gdelt.week_bounds(now)
     assert start.isoformat()[:10] == "2026-11-30" and end.isoformat()[:10] == "2026-12-07"
     s = list(gdelt.slots(start, end))
@@ -91,7 +88,7 @@ def test_alert_level():
 
 
 def test_collect_and_build(tmp_path):
-    start, end = gdelt.week_bounds(datetime(2026, 12, 13, tzinfo=timezone.utc))
+    start, end = gdelt.week_bounds(datetime(2026, 12, 13, tzinfo=UTC))
 
     def fetcher(ts, prep):
         if ts.endswith("0000"):  # one file per hour is "missing"

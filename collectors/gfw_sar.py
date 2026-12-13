@@ -25,7 +25,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from common import DATA, UA, load_chokepoints
 
@@ -95,7 +95,7 @@ def main(fetch=fetch_report):
         return
     cps = {c["id"]: c for c in load_chokepoints()}
     end = date.today().isoformat()
-    out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "dataset": DATASET,
+    out = {"generated_at": datetime.now(UTC).isoformat(timespec="seconds"), "dataset": DATASET,
            "source": "Global Fishing Watch (globalfishingwatch.org), Copernicus Sentinel-1, CC BY-NC 4.0",
            "areas": {}}
     for cp in AREAS:

@@ -6,7 +6,7 @@ instead of failing the weekly run.
 """
 import csv
 import json
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont

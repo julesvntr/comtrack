@@ -22,7 +22,7 @@ import json
 import math
 import statistics
 from collections import defaultdict
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import series
@@ -265,7 +265,7 @@ def build(transits, incidents, brent, cfg):
         series.append(row)
     inc_weeks = sorted(set().union(*[set(v) for v in incidents.values()])) if incidents else []
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "name": "Chokepoint Stress Index",
         "sources": ["IMF PortWatch (tanker transits)", "GDELT Project (incidents, daily event files)",
                     "U.S. EIA (oil flows by chokepoint, Brent)"],

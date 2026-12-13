@@ -1,10 +1,7 @@
-import sys
-from pathlib import Path
 
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "collectors"))
 import sentinel1 as s1
 
 
@@ -130,9 +127,10 @@ def test_merge_slices_groups_one_pass():
 
 
 def test_cdse_read_assembles_tiles(monkeypatch):
-    rasterio = pytest.importorskip("rasterio")
-    from rasterio.io import MemoryFile
+    pytest.importorskip("rasterio")
     import datetime as dt
+
+    from rasterio.io import MemoryFile
 
     calls = []
 
@@ -156,7 +154,7 @@ def test_cdse_read_assembles_tiles(monkeypatch):
                 return Resp(mem.read())
 
     monkeypatch.setattr(s1, "CDSE_MAX_PX", 100)
-    t = dt.datetime(2026, 11, 1, 2, 0, tzinfo=dt.timezone.utc)
+    t = dt.datetime(2026, 11, 1, 2, 0, tzinfo=dt.UTC)
     pas = {"start": t, "end": t, "id": "x", "orbit": "descending", "platform": "sentinel-1a"}
     inten, lats, lons, valid = s1.cdse_read(Sess(), pas, [56.0, 26.0, 56.1, 26.06], 0.0005)
     assert inten.shape == (120, 200) and len(calls) == 4
@@ -185,7 +183,7 @@ def test_sas_token_per_container(monkeypatch):
 
 
 def test_backfill_updates_history_only(monkeypatch, tmp_path):
-    import json, shutil
+    import shutil
     shutil.copy(s1.DATA / "chokepoints.json", tmp_path / "chokepoints.json")
     monkeypatch.setattr(s1, "DATA", tmp_path)
     monkeypatch.setenv("SAR_START", "2026-01-01")

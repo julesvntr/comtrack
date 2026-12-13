@@ -28,9 +28,10 @@ Only aggregates are written; no vessel position or identity.
 import csv
 import json
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from series import DATA, chokepoint_names, d, rnd
+
 COMMON_PREWAR_MBD = 20.9   # EIA, crude and products through Hormuz, H1 2025
 MIN_DAYS = 3               # minimum PortWatch days inside a period to compute the visible count
 BASELINES = {              # 12 months before the shock that the estimates are measured against
@@ -166,7 +167,7 @@ def sar_summary(sar, today):
 
 
 def build(pw, estimates, sar=None, today=None):
-    now = today or datetime.now(timezone.utc)
+    now = today or datetime.now(UTC)
     out = {"generated_at": now.isoformat(timespec="seconds"),
            "common_prewar_mbd": COMMON_PREWAR_MBD, "chokepoints": {}, "sar": sar, "sar_summary": sar_summary(sar, now)}
     names = chokepoint_names()

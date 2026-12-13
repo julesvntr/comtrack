@@ -2,8 +2,11 @@ name: Tests
 
 on:
   push:
-    paths-ignore: ["docs/data/**"]
+    paths-ignore: ["docs/data/**", "docs/brief/**"]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -13,5 +16,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt pytest
-      - run: pytest -q
+          cache: pip
+      - run: pip install -r requirements.txt pytest pytest-cov ruff
+      - name: Lint
+        run: ruff check .
+      - name: Tests with coverage
+        run: pytest -q --cov --cov-report=term-missing:skip-covered --cov-report=markdown-append:$GITHUB_STEP_SUMMARY

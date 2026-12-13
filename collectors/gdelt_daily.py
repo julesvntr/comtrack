@@ -16,7 +16,7 @@ import os
 import sys
 import urllib.error
 from concurrent.futures import ProcessPoolExecutor
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import gdelt  # same filters, categories and dedup as the map
 from common import DATA, http_get
@@ -111,7 +111,7 @@ def complete_weeks(start, today):
 def main():
     _init()
     prep = _PREP
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
     if os.environ.get("GDELT_DAILY_FROM"):
         start = date.fromisoformat(os.environ["GDELT_DAILY_FROM"])
     else:

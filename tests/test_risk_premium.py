@@ -1,12 +1,9 @@
 import math
-import sys
 from datetime import date, timedelta
-from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "analysis"))
-import risk_premium as rp  # noqa: E402
+import risk_premium as rp
 
 WEEKS = [date(2019, 1, 4) + timedelta(weeks=i) for i in range(300)]
 

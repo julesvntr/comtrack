@@ -36,12 +36,13 @@ import csv
 import json
 import math
 from bisect import bisect_right
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
-import risk_premium as rp
 from scipy import stats
+
+import risk_premium as rp
 from series import CRISIS_START as _CRISIS
 from series import DATA, rnd, week_end
 
@@ -450,7 +451,7 @@ def build(prices=None, csi=None, prem=None):
     strategies, curves = [], {}
     rules = make_rules(rows)
     starts = []
-    for sid, _, kind, rule in rules:
+    for _, _, kind, rule in rules:
         if kind == "signal":
             s = strategy_returns(rows, rule)
             if s:
@@ -475,7 +476,7 @@ def build(prices=None, csi=None, prem=None):
 
     n_tests = len([o for o in oos if o["predictor"] != "prem_pub"])
     return {
-        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "question": "Do the Chokepoint Stress Index and the geopolitical risk premium anticipate Brent, "
                     "the Brent-WTI spread or Brent volatility, with only the information available at the time?",
         "timing": {

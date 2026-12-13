@@ -1,15 +1,10 @@
 import math
-import sys
 from datetime import date, timedelta
-from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "analysis"))
-sys.path.insert(0, str(ROOT / "collectors"))
-import backtest as bt  # noqa: E402
-import prices_daily as pdl  # noqa: E402
+import backtest as bt
+import prices_daily as pdl
 
 D0 = date(2019, 1, 1)
 

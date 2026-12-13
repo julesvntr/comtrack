@@ -1,8 +1,5 @@
-import sys
 from datetime import date, timedelta
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "analysis"))
 import weekly_brief as wb
 
 W = date(2026, 11, 30)

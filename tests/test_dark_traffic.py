@@ -1,12 +1,7 @@
-import sys
-from datetime import date, timedelta
-from pathlib import Path
+from datetime import UTC, date, timedelta
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "analysis"))
-sys.path.insert(0, str(ROOT / "collectors"))
-import dark_traffic as dt  # noqa: E402
-import gfw_sar  # noqa: E402
+import dark_traffic as dt
+import gfw_sar
 
 
 def row(**kw):
@@ -86,12 +81,12 @@ def test_gfw_year_chunks():
 
 
 def test_sar_summary():
-    from datetime import datetime, timezone
+    from datetime import datetime
     months = [{"month": f"2025-{m:02d}", "matched": 50, "unmatched": 50} for m in range(3, 13)]
     months += [{"month": "2026-01", "matched": 50, "unmatched": 50}, {"month": "2026-02", "matched": 50, "unmatched": 50}]
     months += [{"month": f"2026-{m:02d}", "matched": 25, "unmatched": 75} for m in range(9, 13)]
     sar = {"areas": {"hormuz": {"months": months}}}
-    s = dt.sar_summary(sar, datetime(2026, 12, 13, tzinfo=timezone.utc))["hormuz"]
+    s = dt.sar_summary(sar, datetime(2026, 12, 13, tzinfo=UTC))["hormuz"]
     assert s["baseline_dark_share"] == 0.5 and s["baseline_months"] == 12
     assert s["recent_months"] == ["2026-09", "2026-10", "2026-11"]   # December is incomplete
     assert s["recent_dark_share"] == 0.75 and s["recent_unmatched_per_month"] == 75

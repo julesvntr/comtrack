@@ -31,7 +31,7 @@ import sys
 import urllib.error
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from urllib.parse import unquote, urlparse
 
 from common import DATA, http_get, load_chokepoints
@@ -118,7 +118,7 @@ def iso_added(s):
 
 def week_bounds(now=None, weeks_back=1):
     """Monday 00:00 UTC of the target complete week (weeks_back=1: the last one) and the next Monday."""
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     this_monday = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
     start = this_monday - timedelta(weeks=weeks_back)
     return start, start + timedelta(weeks=1)
@@ -278,7 +278,7 @@ def collect_week(start, end, prep, fetcher=fetch_slot, workers=WORKERS):
 
 def build(items, start, end, files, missing, prep, history_rows):
     week = start.date().isoformat()
-    out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    out = {"generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
            "source": "GDELT Project, Events 2.0 (events extracted from world news)",
            "period": {"start": week, "end": (end - timedelta(days=1)).date().isoformat()},
            "files": files, "files_missing": missing, "chokepoints": []}

@@ -83,7 +83,7 @@ def scenario_figure():
         p.append(f'<rect x="{sx(a):.1f}" y="{y - 6}" width="{sx(b) - sx(a):.1f}" height="14" rx="4" fill="{BRENT}" fill-opacity="{0.35 + pr / 100:.2f}"/>')
         p.append(f'<circle cx="{sx(m):.1f}" cy="{y + 1}" r="4.5" fill="#fff" stroke="{TEXT}" stroke-width="2"/>')
         p.append(f'<text x="{sx(b) + 8:.1f}" y="{y + 5}" style="font-size:11px;fill:{TEXT}">{a} to {b}</text>')
-    for v, lab, dash in [(FUT, f"Futures 11 Dec: {FUT}", "4 3"), (EV, f"Probability-weighted: {EV}", "")]:
+    for v, dash in [(FUT, "4 3"), (EV, "")]:
         p.append(f'<line x1="{sx(v):.1f}" x2="{sx(v):.1f}" y1="10" y2="160" stroke="{TEXT}" stroke-width="1.5" stroke-dasharray="{dash}"/>')
     p.append(f'<text x="{sx(FUT) - 4:.1f}" y="10" text-anchor="end" style="font-size:10px;fill:{TEXT}">Futures 11 Dec: {FUT}</text>')
     p.append(f'<text x="{sx(EV) + 4:.1f}" y="10" style="font-size:10px;fill:{TEXT}">Probability-weighted: {EV}</text>')
