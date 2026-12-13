@@ -16,12 +16,13 @@ flowchart LR
     S1[Sentinel-1 via Planetary Computer]
     GFW[Global Fishing Watch]
     GIE[GIE AGSI+]
+    BACI[CEPII BACI trade matrix]
   end
   subgraph Collectors["collectors/"]
-    portwatch & eia & refined & fred & prices_daily & gdelt & gdelt_daily & ais & sentinel1 & gfw_sar & lng
+    portwatch & eia & refined & fred & prices_daily & gdelt & gdelt_daily & ais & sentinel1 & gfw_sar & lng & baci
   end
   subgraph Models["analysis/"]
-    hormuz_brent & stress_index & risk_premium & refined_margins & backtest & dark_traffic & simulator & weekly_brief & og_image & site_data & open_data
+    hormuz_brent & stress_index & risk_premium & refined_margins & backtest & dark_traffic & simulator & weekly_brief & og_image & site_data & open_data & crude_flows
   end
   Sources --> Collectors -->|CSV / JSON| D[(docs/data)]
   D --> Models --> D
@@ -84,6 +85,20 @@ When the data commit lands on `main`, a GitHub release tagged `data-YYYY-MM-DD` 
 Inputs of the workflow: `sar_start` (radar window start) and `sar_end` (radar backfill: when set,
 only `sar_history.csv` is extended and the recent view is left as it is).
 
+## Trade flows run (`trade.yml`)
+
+Third of each month, 07:00 UTC, or by hand (input `force` downloads BACI again). Country-to-country
+trade comes from yearly releases, so it has its own workflow and its own concurrency group.
+
+| Order | Step | Reads | Writes |
+|---|---|---|---|
+| 1 | `collectors/baci.py` | CEPII page (version check), then the BACI HS17 archive (about 1 GB) only for a new release | `crude_trade.csv`, `crude_trade_meta.json` |
+| 2 | `analysis/crude_flows.py` | `crude_trade.csv`, `crude_terminals.json`, `portwatch.csv` | `crude_flows.json` (flow map, about 30 s with `searoute`) |
+
+`crude_flows.json` keeps each route's geometry once: segments shared by the same set of routes are
+merged into chains, routes list their chains, flows list their routes with the volume on each, and
+`docs/flows.html` rebuilds the line widths for any year or country in the browser.
+
 ## Data conventions
 
 - **Chokepoint ids** come from `docs/data/chokepoints.json` and are the same everywhere:
@@ -100,7 +115,7 @@ only `sar_history.csv` is extended and the recent view is left as it is).
 - **Open data, v1.** Columns of `docs/data/v1/` are never removed or renamed and units never change;
   new columns go at the end. A dataset is published only if none of the sources whose values it
   contains is `link_only` in `sources.json`; its terms are those of its strictest source.
-- **Hand-curated inputs:** `chokepoints.json`, `eia_series.json`, `refined_series.json`, `gdelt_config.json`,
+- **Hand-curated inputs:** `crude_terminals.json` (crude terminals per country, pipelines, canal shares and the EIA benchmark of the flow map), `chokepoints.json`, `eia_series.json`, `refined_series.json`, `gdelt_config.json`,
   `stress_config.json`, `dark_estimates.csv` (one row per published estimate, with its source),
   `simulator_config.json` (chokepoint flows, bypasses, elasticities and shipping inputs, each with its
   source; its `lanes` block is written by the offline tool `analysis/simulator_routes.py`, which needs `searoute`).
