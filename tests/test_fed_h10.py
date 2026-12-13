@@ -1,20 +1,32 @@
+import io
+import zipfile
+
 import fed_h10
 
-CSV = ('"Series Description","Broad Dollar Index -- Nominal, Daily","Major Dollar Index -- Nominal, Daily"\n'
-       '"Unit:","Number","Number"\n"Multiplier:","1","1"\n"Currency:","NA","NA"\n'
-       '"Unique Identifier:","H10/H10/JRXWTFB_N.B","H10/H10/JRXWTFN_N.B"\n'
-       '"Time Period","JRXWTFB_N.B","JRXWTFN_N.B"\n'
-       "2026-11-26,ND,ND\n2026-11-27,123.9881,116.7645\n2026-11-30,124.3334,117.3717\n2026-12-04,124.5892,117.4684\n")
+XML = b"""<?xml version="1.0" encoding="UTF-8"?>
+<message:MessageGroup xmlns:message="http://www.SDMX.org/resources/SDMXML/schemas/v1_0/message"
+  xmlns:frb="http://www.federalreserve.gov/structure/compact/common" xmlns:kf="http://www.federalreserve.gov/structure/compact/H10_H10">
+ <frb:DataSet>
+  <kf:Series FREQ="9" FX="MAJ" SERIES_NAME="JRXWTFN_N.B"><frb:Obs OBS_STATUS="A" OBS_VALUE="117.4" TIME_PERIOD="2026-12-04" /></kf:Series>
+  <kf:Series FREQ="9" FX="BRD" SERIES_NAME="JRXWTFB_N.B">
+   <frb:Obs OBS_STATUS="A" OBS_VALUE="123.9881" TIME_PERIOD="2026-11-27" />
+   <frb:Obs OBS_STATUS="ND" OBS_VALUE="-9999" TIME_PERIOD="2026-11-26" />
+   <frb:Obs OBS_STATUS="A" OBS_VALUE="124.5892" TIME_PERIOD="2026-12-04" />
+  </kf:Series>
+ </frb:DataSet>
+</message:MessageGroup>"""
 
 
-def test_parse_csv_reads_the_broad_index_and_skips_no_data():
-    assert fed_h10.parse_csv(CSV, "JRXWTFB_N.B") == [("2026-11-27", 123.9881), ("2026-11-30", 124.3334), ("2026-12-04", 124.5892)]
+def test_parse_xml_reads_the_broad_index_and_skips_no_data():
+    assert fed_h10.parse_xml(XML, "JRXWTFB_N.B") == [("2026-11-27", 123.9881), ("2026-12-04", 124.5892)]
 
 
-def test_package_id_is_the_token_before_the_label():
-    html = ('<input value="' + "a" * 32 + '"><label>Other</label><input value="' + "0f" * 16 + '">'
-            "<label>H.10 Statistical Release - Daily Indexes [csv]</label><input value=\"" + "b" * 32 + '">')
-    assert fed_h10.package_id(html) == "0f" * 16
+def test_read_zip_returns_the_data_file():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("H10_struct.xml", b"<x/>")
+        z.writestr("H10_data.xml", XML)
+    assert fed_h10.read_zip(buf.getvalue()) == XML
 
 
 def test_weekly_mean_friday_weeks():
@@ -26,5 +38,10 @@ def test_build_keeps_previous_on_failure():
     def boom():
         raise RuntimeError("down")
     prev = {"usd_broad": {"points": [["2026-12-04", 124.45]]}}
-    s = fed_h10.build(fed_h10.SERIES, text_getter=boom, previous=prev)["series"][0]
+    s = fed_h10.build(fed_h10.SERIES, xml_getter=boom, previous=prev)["series"][0]
     assert s["points"] == [["2026-12-04", 124.45]] and "error" in s
+
+
+def test_build_flags_a_short_series():
+    s = fed_h10.build(fed_h10.SERIES, xml_getter=lambda: XML)["series"][0]
+    assert "error" in s  # two weeks only: the file is kept rather than truncated

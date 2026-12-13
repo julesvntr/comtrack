@@ -40,12 +40,12 @@
       "name": "H.10 Foreign Exchange Rates, nominal broad dollar index",
       "publisher": "Board of Governors of the Federal Reserve System",
       "url": "https://www.federalreserve.gov/releases/h10/",
-      "data_url": "https://www.federalreserve.gov/datadownload/Choose.aspx?rel=H10",
+      "data_url": "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip",
       "licence": "Public domain (U.S. federal government work)",
       "licence_url": "https://www.federalreserve.gov/disclaimer.htm",
       "attribution": "Source: Board of Governors of the Federal Reserve System, H.10",
       "redistribution": "open",
-      "terms_note": "Board data are in the public domain and may be reused with a citation. Read from the Board's Data Download Program, whose preformatted packages the Board plans to retire on 31 March 2027.",
+      "terms_note": "Board data are in the public domain and may be reused with a citation. Read from the XML file published with each H.10 release (FRB_h10_xml.zip), which stays available after the Board retires the Data Download Program packages on 31 March 2027.",
       "collectors": [
         "collectors/fed_h10.py"
       ]
