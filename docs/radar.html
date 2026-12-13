@@ -44,7 +44,7 @@
 </head>
 <body>
 <main>
-  <nav><a href="./">Home</a> · <a href="map.html">Chokepoint map</a> · <a href="analyse.html">Hormuz vs Brent</a> · <a href="dark.html">Dark tankers</a> · <b>Radar view</b> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
+  <nav><a href="./">Home</a> · <a href="map.html">Chokepoint map</a> · <a href="stress.html">Stress index</a> · <a href="analyse.html">Hormuz vs Brent</a> · <a href="research/hormuz-note.html">Research note</a> · <a href="premium.html">Risk premium</a> · <a href="backtest.html">Backtest</a> · <a href="dark.html">Dark tankers</a> · <b>Radar view</b> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
   <h1>Hormuz and Bab el-Mandeb seen by radar, AIS or not</h1>
   <p class="lead">Free AIS receivers see nothing in the Gulf or the Red Sea, and AIS-based counts miss every ship that switches its transponder off. Sentinel-1 radar images the sea through cloud and at night: each pass is scanned here for ships, whatever they broadcast.</p>
   <div class="stamp" id="stamp">Loading...</div>
@@ -71,7 +71,7 @@
     <li><b>Images.</b> Copernicus Sentinel-1 GRD scenes (C-band radar, IW mode, VV polarisation) read from the Microsoft Planetary Computer catalogue (or, as a backup, the Copernicus Data Space Ecosystem). Each strait is imaged every few days, at about 02:00 or 14:30 UTC depending on the orbit. A pass covers the box in one snapshot: these are ships <i>present</i> at that moment, not transits over a day.</li>
     <li><b>Detection.</b> Only the strait's box is read, at about 40 m resolution. Land and a 1.5 km coastal strip are masked. A pixel is kept when it is at least 8 dB brighter than the surrounding sea (2 km window, ship excluded); bright pixels are grouped into objects of at least two pixels (roughly ships over 40-50 m). Objects found at the same place on at least three dates are treated as fixed structures and dropped.</li>
     <li><b>Size.</b> Length is estimated from the shape of each object on a blurred 40 m image: a rough cut, used only to separate tanker-sized objects (200 m and above, Aframax to VLCC) from smaller craft.</li>
-    <li><b>Dark vessels.</b> Ships seen by radar but not in AIS are "dark". Comtrack has no AIS feed in these straits to match each detection, so the radar count is compared with AIS-based transit counts (IMF PortWatch). Global Fishing Watch's own detections, matched ship by ship against AIS, give the dark share directly on the <a href="dark.html">dark tankers page</a> once its token is set.</li>
+    <li><b>Dark vessels.</b> Ships seen by radar but not in AIS are "dark". Comtrack has no AIS feed in these straits to match each detection, so the radar count is compared with AIS-based transit counts (IMF PortWatch). Global Fishing Watch's own detections, matched ship by ship against AIS, give the dark share directly: see the radar section of the <a href="dark.html">dark tankers page</a>.</li>
     <li><b>Limits.</b> Small boats, ships moored alongside a coast or inside the Suez Canal (narrower than the coastal mask) are missed; rain cells and very rough sea can add false detections. Counts from passes on different orbits cover different parts of the box: compare like with like using the sea area covered.</li>
   </ul>
   <p class="note" id="credits">Contains modified Copernicus Sentinel data, processed by comtrack. Scenes via Microsoft Planetary Computer. Transits: UN Global Platform; IMF PortWatch.</p>
