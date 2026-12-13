@@ -18,10 +18,10 @@ flowchart LR
     GIE[GIE AGSI+]
   end
   subgraph Collectors["collectors/"]
-    portwatch & eia & fred & prices_daily & gdelt & gdelt_daily & ais & sentinel1 & gfw_sar & lng
+    portwatch & eia & refined & fred & prices_daily & gdelt & gdelt_daily & ais & sentinel1 & gfw_sar & lng
   end
   subgraph Models["analysis/"]
-    hormuz_brent & stress_index & risk_premium & backtest & dark_traffic & simulator & weekly_brief & og_image & site_data & open_data
+    hormuz_brent & stress_index & risk_premium & refined_margins & backtest & dark_traffic & simulator & weekly_brief & og_image & site_data & open_data
   end
   Sources --> Collectors -->|CSV / JSON| D[(docs/data)]
   D --> Models --> D
@@ -55,6 +55,7 @@ matters only where a model reads another model's output.
 | 1 | `collectors/eia.py` | EIA API v2 (if `EIA_API_KEY`) or public history files | `eia.json` |
 | 2 | `collectors/fred.py` | FRED | `fred.json` |
 | 3 | `collectors/prices_daily.py` | EIA daily Brent and WTI spot files (FRED as fallback) | `prices_daily.csv` |
+| 3b | `collectors/refined.py` | EIA daily product spot prices, weekly product stocks, demand and refinery runs (series in `refined_series.json`) | `refined_daily.csv`, `refined_weekly.csv` |
 | 4 | `collectors/portwatch.py` | PortWatch ArcGIS API, full history every run | `portwatch.csv` |
 | 5 | `collectors/lng.py` | PortWatch ports, GIE AGSI+, FRED gas prices | `lng_ports.csv`, `eu_gas_storage.csv`, `gas_prices_monthly.csv`, `henry_hub_daily.csv` |
 | 6 | `collectors/gdelt.py` | GDELT 2.0, 672 files for the last week | `gdelt.json`, `gdelt_history.csv` |
@@ -65,6 +66,7 @@ matters only where a model reads another model's output.
 | 11 | `analysis/hormuz_brent.py` | `portwatch.csv`, `eia.json` | `analysis.json` |
 | 12 | `analysis/stress_index.py` | `portwatch.csv`, `gdelt_daily_history.csv`, `eia.json`, `stress_config.json` | `stress_index.json` |
 | 13 | `analysis/risk_premium.py` | `eia.json`, `fred.json`, `portwatch.csv`, `gdelt_daily_history.csv` | `risk_premium.json` |
+| 13b | `analysis/refined_margins.py` | `refined_daily.csv`, `refined_weekly.csv` | `refined.json` |
 | 14 | `analysis/backtest.py` | `prices_daily.csv`, `stress_index.json`, `eia.json`, `fred.json` | `backtest.json` |
 | 15 | `analysis/dark_traffic.py` | `portwatch.csv`, `dark_estimates.csv`, `gfw_sar.json` | `dark_traffic.json` |
 | 15b | `analysis/simulator.py` | `simulator_config.json`, `portwatch.csv`, `prices_daily.csv`, `risk_premium.json` | `simulator.json` |
@@ -98,7 +100,7 @@ only `sar_history.csv` is extended and the recent view is left as it is).
 - **Open data, v1.** Columns of `docs/data/v1/` are never removed or renamed and units never change;
   new columns go at the end. A dataset is published only if none of the sources whose values it
   contains is `link_only` in `sources.json`; its terms are those of its strictest source.
-- **Hand-curated inputs:** `chokepoints.json`, `eia_series.json`, `gdelt_config.json`,
+- **Hand-curated inputs:** `chokepoints.json`, `eia_series.json`, `refined_series.json`, `gdelt_config.json`,
   `stress_config.json`, `dark_estimates.csv` (one row per published estimate, with its source),
   `simulator_config.json` (chokepoint flows, bypasses, elasticities and shipping inputs, each with its
   source; its `lanes` block is written by the offline tool `analysis/simulator_routes.py`, which needs `searoute`).
@@ -119,7 +121,7 @@ All optional: the pipeline runs without any of them.
 
 | Secret | Used by | Without it |
 |---|---|---|
-| `EIA_API_KEY` | `eia.py` | public EIA history files |
+| `EIA_API_KEY` | `eia.py`, `refined.py` | public EIA history files |
 | `OPENWATERS_TOKEN` | `ais.py` | anonymous access, enough for the seven boxes |
 | `GFW_API_TOKEN` | `gfw_sar.py` | step skipped, previous file kept |
 | `CDSE_CLIENT_ID`, `CDSE_CLIENT_SECRET` | `sentinel1.py` | anonymous Planetary Computer access |

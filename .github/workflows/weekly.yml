@@ -113,6 +113,10 @@ jobs:
         id: backtest
         continue-on-error: true
         run: python analysis/backtest.py
+      - name: Refining margins (cracks, product stocks, inventory model)
+        id: refined_margins
+        continue-on-error: true
+        run: python analysis/refined_margins.py
       - name: Visible versus estimated traffic (dark tankers)
         id: dark
         continue-on-error: true

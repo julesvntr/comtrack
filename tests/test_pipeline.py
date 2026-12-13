@@ -63,3 +63,11 @@ def test_csv_files_use_known_chokepoint_ids():
     for name in ("portwatch.csv", "history.csv", "gdelt_history.csv", "gdelt_daily_history.csv", "sar_history.csv"):
         with (DATA / name).open(newline="", encoding="utf-8") as f:
             assert {r["chokepoint"] for r in csv.DictReader(f)} <= IDS, name
+
+
+def test_refined_margins_builds():
+    import refined_margins
+    out = refined_margins.build()
+    assert out["snapshot"]["diesel_nyh"]["last"] is not None
+    assert out["model"] and out["model"]["n_calib"] > 60
+    assert {"distillate", "gasoline", "jet"} <= set(out["stocks"])
