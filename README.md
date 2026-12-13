@@ -1,5 +1,10 @@
 # Comtrack
 
+[![Tests](https://github.com/julesvntr/comtrack/actions/workflows/tests.yml/badge.svg)](https://github.com/julesvntr/comtrack/actions/workflows/tests.yml)
+[![Weekly collection](https://github.com/julesvntr/comtrack/actions/workflows/weekly.yml/badge.svg)](https://github.com/julesvntr/comtrack/actions/workflows/weekly.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab)
+[![Ruff](https://img.shields.io/badge/lint-ruff-261230)](https://docs.astral.sh/ruff/)
+
 **The Strait of Hormuz closed in March 2026. Its tankers went dark, and Brent priced it.** Comtrack is a weekly monitor of oil flows through the world's chokepoints, built only from free public data, that follows the story from counting ships to a probability-weighted price call.
 
 Site: https://julesvntr.github.io/comtrack/
@@ -24,7 +29,7 @@ Chokepoint Stress Index, the project's own weekly indicator: **41.0** (week of 3
 Built by Jules Ventre.
 
 ## How it works
-A GitHub Actions job runs every Monday, launches independent collectors (one failing does not stop the others) and commits the results to `docs/data/`.
+A GitHub Actions job runs every Monday, launches independent collectors (one failing does not stop the others) and commits the results to `docs/data/`. Data flow, file formats, workflow steps and conventions: [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Chokepoint transits (main source)**: daily tanker counts from IMF PortWatch, since 2019, in `docs/data/portwatch.csv`. They cover all seven chokepoints, the Middle East included.
 - **AIS sample**: a 15-minute capture of the free terrestrial AIS feed from Open Waters (AISHub aggregation, volunteer stations, Nordic feeds), counting tankers of AIS types 80 to 89 per chokepoint. Serves as an independent check where coverage allows.
 - **EIA oil fundamentals** (Brent, WTI, US crude stocks, SPR, production, imports, exports), collected on every run into `docs/data/eia.json` (series defined in `docs/data/eia_series.json`).
@@ -54,9 +59,7 @@ A GitHub Actions job runs every Monday, launches independent collectors (one fai
 5. Optional: a free non-commercial Global Fishing Watch token (globalfishingwatch.org/our-apis/tokens) in the `GFW_API_TOKEN` secret, for radar detections.
 6. Actions tab > "Weekly collection" > Run workflow for the first run. To backfill the radar history, give a start date (`sar_start`, e.g. 2025-12-01).
 
-Tests: `pip install -r requirements.txt pytest && pytest -q` (also run by GitHub Actions on every push).
-
-Local run: `pip install -r requirements.txt && python collectors/portwatch.py && python collectors/eia.py && python collectors/gdelt.py && LISTEN_SECONDS=60 python collectors/ais.py && python analysis/hormuz_brent.py && python analysis/dark_traffic.py && python analysis/stress_index.py && python collectors/prices_daily.py && python analysis/backtest.py && python analysis/weekly_brief.py`, then `python -m http.server -d docs`.
+Tests and local run: `pip install -r requirements.txt pytest ruff && ruff check . && pytest -q`, then any collector or model with `python collectors/<name>.py` or `python analysis/<name>.py`, and `python -m http.server -d docs` for the site (details in [ARCHITECTURE.md](ARCHITECTURE.md#running-locally)).
 
 ## Sources and licences
 - **Aggregate counts only.** Since the site is static, every file it shows can be downloaded, hence redistributed. The terms of AISHub, the main source behind Open Waters, forbid redistributing positions and tracks but allow derived statistics. The AIS collector therefore keeps positions and identifiers in memory and writes only counts per chokepoint.

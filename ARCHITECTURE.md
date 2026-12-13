@@ -1,0 +1,125 @@
+# Architecture
+
+Comtrack is a batch pipeline with a static front end. Once a week a GitHub Actions job runs the
+collectors, then the models, and commits every output to `docs/data/`. GitHub Pages serves `docs/`
+as it is: the pages fetch the JSON and CSV files and draw the charts in the browser. There is no
+server, no database and no paid service.
+
+```mermaid
+flowchart LR
+  subgraph Sources["Free public sources"]
+    PW[IMF PortWatch]
+    EIA[U.S. EIA]
+    FRED[FRED]
+    GD[GDELT event files]
+    OW[Open Waters AIS stream]
+    S1[Sentinel-1 via Planetary Computer]
+    GFW[Global Fishing Watch]
+    GIE[GIE AGSI+]
+  end
+  subgraph Collectors["collectors/"]
+    portwatch & eia & fred & prices_daily & gdelt & gdelt_daily & ais & sentinel1 & gfw_sar & lng
+  end
+  subgraph Models["analysis/"]
+    hormuz_brent & stress_index & risk_premium & backtest & dark_traffic & weekly_brief & og_image & site_data
+  end
+  Sources --> Collectors -->|CSV / JSON| D[(docs/data)]
+  D --> Models --> D
+  D --> Site[Static pages in docs/]
+```
+
+## Repository layout
+
+| Path | Content |
+|---|---|
+| `collectors/` | One script per source. Each downloads, filters and writes its own files in `docs/data/`. |
+| `collectors/common.py` | Shared paths, User-Agent, HTTP GET and the chokepoint list. |
+| `analysis/` | Models and derived outputs. They read `docs/data/` only and never call the network. |
+| `analysis/series.py` | Shared calendar, weekly transit aggregation and small statistics helpers. |
+| `docs/` | The site (one HTML page per model, no build step) and its data. |
+| `docs/data/` | Every input and output, committed: the history is the git log. |
+| `tests/` | Unit tests per script, plus `test_pipeline.py`, which rebuilds every model from the committed data. |
+| `.github/workflows/` | `weekly.yml` (collection), `tests.yml` (lint and tests on every push). |
+
+## Weekly run (`weekly.yml`)
+
+Monday 06:00 UTC, or by hand from the Actions tab. Every step has `continue-on-error`, so one
+failing source never blocks the others: a collector that fails keeps its previous file. The order
+matters only where a model reads another model's output.
+
+| Order | Step | Reads | Writes |
+|---|---|---|---|
+| 1 | `collectors/eia.py` | EIA API v2 (if `EIA_API_KEY`) or public history files | `eia.json` |
+| 2 | `collectors/fred.py` | FRED | `fred.json` |
+| 3 | `collectors/prices_daily.py` | FRED daily Brent and WTI | `prices_daily.csv` |
+| 4 | `collectors/portwatch.py` | PortWatch ArcGIS API, full history every run | `portwatch.csv` |
+| 5 | `collectors/lng.py` | PortWatch ports, GIE AGSI+, FRED gas prices | `lng_ports.csv`, `eu_gas_storage.csv`, `gas_prices_monthly.csv`, `henry_hub_daily.csv` |
+| 6 | `collectors/gdelt.py` | GDELT 2.0, 672 files for the last week | `gdelt.json`, `gdelt_history.csv` |
+| 7 | `collectors/gdelt_daily.py` | GDELT 1.0 daily files, last 3 weeks | `gdelt_daily_history.csv` |
+| 8 | `collectors/ais.py` | Open Waters stream, 15 minutes | `ais_latest.json`, `history.csv` |
+| 9 | `collectors/sentinel1.py` | Sentinel-1 GRD scenes, last 6 weeks | `sar.json`, `sar_history.csv` |
+| 10 | `collectors/gfw_sar.py` | GFW 4Wings API (if `GFW_API_TOKEN`) | `gfw_sar.json` |
+| 11 | `analysis/hormuz_brent.py` | `portwatch.csv`, `eia.json` | `analysis.json` |
+| 12 | `analysis/stress_index.py` | `portwatch.csv`, `gdelt_daily_history.csv`, `eia.json`, `stress_config.json` | `stress_index.json` |
+| 13 | `analysis/risk_premium.py` | `eia.json`, `fred.json`, `portwatch.csv`, `gdelt_daily_history.csv` | `risk_premium.json` |
+| 14 | `analysis/backtest.py` | `prices_daily.csv`, `stress_index.json`, `eia.json`, `fred.json` | `backtest.json` |
+| 15 | `analysis/dark_traffic.py` | `portwatch.csv`, `dark_estimates.csv`, `gfw_sar.json` | `dark_traffic.json` |
+| 16 | `analysis/weekly_brief.py` | the model outputs above | `briefs/`, `docs/brief/` (pages and RSS) |
+| 17 | `analysis/og_image.py` | `portwatch.csv`, `prices_daily.csv`, `risk_premium.json`, `stress_index.json` | `docs/og.png` |
+| 18 | `analysis/site_data.py` | `portwatch.csv` | `portwatch_recent.csv` |
+
+The job then commits `docs/data`, `docs/brief` and `docs/og.png` as `comtrack-bot`, rebasing on the
+latest `main` (this run's data wins a conflict) with three retries. A final step fails the run and
+lists the failed steps if any step failed, so a broken source shows up as a red run and an email.
+
+Inputs of the workflow: `sar_start` (radar window start) and `sar_end` (radar backfill: when set,
+only `sar_history.csv` is extended and the recent view is left as it is).
+
+## Data conventions
+
+- **Chokepoint ids** come from `docs/data/chokepoints.json` and are the same everywhere:
+  `hormuz`, `bab_el_mandeb`, `suez`, `malacca`, `bosporus`, `panama`, `cape_good_hope`.
+- **Weeks.** EIA weeks end on Friday; the models that compare with prices use Friday-ending weeks
+  (`series.week_end`). The stress index and GDELT use Monday-starting weeks (`series.monday`).
+  A week counts only if all seven days of transits are present.
+- **No look-ahead** where it matters: the stress index uses expanding windows, the backtest
+  refits the premium on past data only and respects publication lags.
+- **GDELT categories:** attack, seizure, coercion, disruption, military, protest, sanctions, news.
+  Alert levels: high, rising, normal, n/a. Severity weights in `stress_config.json`.
+- **Aggregates only.** AIS positions, ship identities and radar detections stay in memory; only
+  counts per chokepoint and a coarse density grid are written (licence terms of AISHub, GFW).
+- **Hand-curated inputs:** `chokepoints.json`, `eia_series.json`, `gdelt_config.json`,
+  `stress_config.json`, `dark_estimates.csv` (one row per published estimate, with its source).
+
+## Secrets
+
+All optional: the pipeline runs without any of them.
+
+| Secret | Used by | Without it |
+|---|---|---|
+| `EIA_API_KEY` | `eia.py` | public EIA history files |
+| `OPENWATERS_TOKEN` | `ais.py` | anonymous access, enough for the seven boxes |
+| `GFW_API_TOKEN` | `gfw_sar.py` | step skipped, previous file kept |
+| `CDSE_CLIENT_ID`, `CDSE_CLIENT_SECRET` | `sentinel1.py` | anonymous Planetary Computer access |
+| `PC_SDK_SUBSCRIPTION_KEY` | `sentinel1.py` | anonymous rate limits |
+| `AGSI_API_KEY` | `lng.py` | anonymous AGSI+ access |
+
+## Quality
+
+- `ruff check .` (settings in `pyproject.toml`) and `pytest` run on every push (`tests.yml`), with
+  the coverage table in the run summary.
+- Tests never touch the network: collectors are tested on fixtures and fake fetchers, models on
+  synthetic series and on the committed data (`tests/test_pipeline.py`).
+- Dependencies: the standard library for most scripts; numpy and scipy for the econometrics and the
+  radar detector, rasterio and global-land-mask for the radar, requests for the radar APIs,
+  websockets for AIS, xlrd for the EIA history files, Pillow for the preview card.
+
+## Running locally
+
+```bash
+pip install -r requirements.txt pytest ruff
+ruff check . && pytest -q
+python collectors/portwatch.py && python collectors/eia.py   # any collector, in any order
+python analysis/stress_index.py                               # models read docs/data only
+python -m http.server -d docs                                 # then open http://localhost:8000
+```

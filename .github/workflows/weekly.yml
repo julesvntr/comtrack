@@ -17,6 +17,11 @@ on:
 permissions:
   contents: write
 
+# Runs queue instead of overlapping: two runs would race to commit the same data files.
+concurrency:
+  group: weekly-collection
+  cancel-in-progress: false
+
 jobs:
   collect:
     runs-on: ubuntu-latest
