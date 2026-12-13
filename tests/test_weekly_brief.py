@@ -99,3 +99,20 @@ def test_spark_svg_has_one_path_and_last_value():
     svg = wb.spark_svg(pts, "csi", "Stress index", lambda v: f"{v:.1f}", "red")
     assert svg.count("<path") == 1 and ">41.1<" in svg
     assert wb.spark_svg(pts, "brent", "Brent", str, "red") == ""
+
+
+def test_week_margins_reads_only_the_week_and_before():
+    from datetime import date, timedelta
+
+    import weekly_brief as wb
+    w = date(2026, 11, 30)
+    refined = {}
+    for k in range(-14, 14):
+        d = w + timedelta(days=k)
+        refined[d] = {"brent": 84.0, "ulsd_nyh": (3.0 if k < 0 else 3.5) if k < 7 else 9.9, "jet_usgc": 2.5}
+    refined[date(2020, 1, 2)] = {"brent": 60.0, "ulsd_nyh": 2.0, "jet_usgc": 1.8}
+    m = wb.week_margins(refined, w)
+    assert m["diesel"]["crack"] == round(3.5 * 42 - 84, 1)          # the following week's 9.9 is ignored
+    assert m["diesel"]["chg"] == round(0.5 * 42, 1)
+    assert m["diesel"]["avg_2019_2025"] == round(2.0 * 42 - 60, 1)
+    assert "rose" in wb.margins_bullet(m)

@@ -130,6 +130,17 @@ def load_radar():
     return out
 
 
+def load_refined():
+    """Daily refined product and crude spot prices (collectors/refined.py) as {date: {column: value}}."""
+    p = DATA / "refined_daily.csv"
+    out = {}
+    if p.exists():
+        with open(p, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                out[date.fromisoformat(r["date"])] = {k: float(v) for k, v in r.items() if k != "date" and v}
+    return out
+
+
 def load_inputs():
     cfg = si.load_config()
     transits = si.load_transits()
@@ -138,7 +149,8 @@ def load_inputs():
     return {"cfg": cfg, "transits": transits, "scores": scores, "csi": si.aggregate(scores, cfg),
             "cape": si.diversion(transits, cfg), "prices": load_prices(), "eia": load_eia(),
             "premium": load_json("risk_premium.json"), "incidents": load_incident_rows(),
-            "gdelt": load_json("gdelt.json"), "radar": load_radar(), "gfw": load_json("gfw_sar.json")}
+            "gdelt": load_json("gdelt.json"), "radar": load_radar(), "gfw": load_json("gfw_sar.json"),
+            "refined": load_refined()}
 
 
 # --------------------------------------------------------------------------------------------- analysis
@@ -162,6 +174,37 @@ def week_prices(prices, w):
             "brent_hi": max(p[1] for p in cur), "brent_lo": min(p[1] for p in cur),
             "brent_52w_hi": max(p[1] for p in window), "brent_52w_lo": min(p[1] for p in window),
             "spread_52w_max": rnd(max(p[1] - p[2] for p in window), 2)}
+
+
+def week_margins(refined, w):
+    """Weekly average diesel and jet cracks against Brent (USD/bbl) for week w and the week before.
+
+    Diesel: New York Harbor ULSD; jet: US Gulf Coast. Only days up to the week's Sunday are read, so a
+    brief never uses later prices."""
+    if not refined:
+        return None
+
+    def avg(lo, hi, col):
+        v = [p[col] * 42 - p["brent"] for d, p in refined.items() if lo <= d <= hi and col in p and "brent" in p]
+        return sum(v) / len(v) if v else None
+
+    end = w + timedelta(days=6)
+    out = {}
+    for name, col in (("diesel", "ulsd_nyh"), ("jet", "jet_usgc")):
+        cur, prev = avg(w, end, col), avg(w - timedelta(days=7), w - timedelta(days=1), col)
+        if cur is None or prev is None:
+            return None
+        out[name] = {"crack": rnd(cur), "chg": rnd(cur - prev), "avg_2019_2025": rnd(avg(date(2019, 1, 1), date(2025, 12, 31), col))}
+    return out
+
+
+def margins_bullet(m):
+    d, j = m["diesel"], m["jet"]
+    verb = lambda x: "rose" if x > 0 else "fell" if x < 0 else "held"
+    txt = (f"Refining margins: the New York Harbor diesel crack {verb(d['chg'])} {money(abs(d['chg']))} to {money(d['crack'])} a barrel"
+           f" over Brent on the week's average, {d['crack'] / d['avg_2019_2025']:.1f} times its 2019-2025 average,"
+           f" and the Gulf Coast jet crack {verb(j['chg'])} to {money(j['crack'])}")
+    return txt + " (EIA spot prices)."
 
 
 def week_eia(eia, w):
@@ -450,6 +493,7 @@ def week_context(inp, w):
             "eia": week_eia(inp["eia"], w), "premium": week_premium(inp["premium"], w),
             "incidents": week_incidents(inp["incidents"], w, inp["cfg"]), "headlines": week_headlines(inp["gdelt"], w),
             "radar": week_radar(inp["radar"], w), "dark": week_dark(inp["gfw"], w),
+            "margins": week_margins(inp.get("refined"), w),
             "cape": 100 * cape if cape is not None else None,
             "cape_prev": 100 * cape_prev if cape_prev is not None else None}
 
@@ -488,6 +532,11 @@ def candidates(inp, ctx):
             cand.append((1.0, "radar", "radar", b, max(moves, default=0)))
     if ctx["dark"] and ctx["dark"]["new"]:
         cand.append((1.6, "dark", "dark", dark_bullet(ctx["dark"]), 2.0))
+    m = ctx.get("margins")
+    if m and m["diesel"]["avg_2019_2025"]:
+        level = m["diesel"]["crack"] / m["diesel"]["avg_2019_2025"]
+        move = abs(m["diesel"]["chg"]) / 6
+        cand.append((0.3 + move + max(0, level - 1.5) / 2, "margins", "margins", margins_bullet(m), move))
     return sorted(cand, key=lambda x: -x[0])
 
 
@@ -552,7 +601,7 @@ def build_brief(inp, w):
             "title": title_for(c, px, ctx["flows"]), "bullets": bullets,
             "csi": c, "chokepoints": ctx["flows"], "cape_vs_normal_pct": rnd(ctx["cape"], 0),
             "prices": px, "eia": ctx["eia"], "premium": ctx["premium"], "incidents": ctx["incidents"],
-            "headlines": ctx["headlines"], "radar": ctx["radar"], "dark": ctx["dark"], "spark": spark_series(inp, w)}
+            "headlines": ctx["headlines"], "radar": ctx["radar"], "dark": ctx["dark"], "margins": ctx.get("margins"), "spark": spark_series(inp, w)}
 
 
 # --------------------------------------------------------------------------------------------- rendering
