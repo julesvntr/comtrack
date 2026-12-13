@@ -16,7 +16,7 @@
   const NAV = [
     ['Monitor', [['map.html', 'Flow map'], ['stress.html', 'Stress index'], ['radar.html', 'Radar'], ['dark.html', 'Dark tankers']]],
     ['Analysis', [['analyse.html', 'Hormuz vs Brent'], ['premium.html', 'Risk premium'], ['backtest.html', 'Backtest']]],
-    ['Research', [['research/hormuz-note.html', 'Research note'], ['brief/', 'Weekly brief']]],
+    ['Research', [['research/hormuz-note.html', 'Research note'], ['brief/', 'Weekly brief'], ['data.html', 'Open data']]],
   ];
   const here = location.pathname.replace(/^.*\/docs\//, '').replace(/^\/comtrack\//, '').replace(/^\//, '');
   const page = (here.match(/((research|brief)\/)?[^/]*$/) || [''])[0] || 'index.html';
@@ -66,7 +66,7 @@
       const f = document.createElement('footer');
       f.className = 'site-footer';
       f.innerHTML = `<div class="in"><div><a class="brand" href="${base}">${LOGO}comtrack</a><div>World oil flows through the seven maritime chokepoints, rebuilt every week from free public data. Research project by Jules Ventre, not investment advice.</div>
-        <div style="margin-top:8px"><a href="https://github.com/julesvntr/comtrack">Code and data on GitHub</a></div></div>
+        <div style="margin-top:8px"><a href="https://github.com/julesvntr/comtrack">Code on GitHub</a> · <a href="${base}data.html">Open data (CSV, JSON)</a></div></div>
         <div class="src">Sources: UN Global Platform and IMF PortWatch; U.S. Energy Information Administration; FRED, Federal Reserve Bank of St. Louis; GDELT Project; Global Fishing Watch; contains modified Copernicus Sentinel data, scenes via Microsoft Planetary Computer; traffic estimates from Kpler, Vortexa and IEA as cited on each page. Map tiles © Esri, HERE, Garmin, OpenStreetMap contributors.</div></div>`;
       document.body.append(f);
     }

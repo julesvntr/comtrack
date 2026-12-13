@@ -21,7 +21,7 @@ flowchart LR
     portwatch & eia & fred & prices_daily & gdelt & gdelt_daily & ais & sentinel1 & gfw_sar & lng
   end
   subgraph Models["analysis/"]
-    hormuz_brent & stress_index & risk_premium & backtest & dark_traffic & weekly_brief & og_image & site_data
+    hormuz_brent & stress_index & risk_premium & backtest & dark_traffic & weekly_brief & og_image & site_data & open_data
   end
   Sources --> Collectors -->|CSV / JSON| D[(docs/data)]
   D --> Models --> D
@@ -39,6 +39,8 @@ flowchart LR
 | `docs/` | The site (one HTML page per model, no build step) and its data. |
 | `docs/assets/` | Shared look of the site: `comtrack.css` (design tokens, light and dark themes), `site.js` (header, footer, theme switch, chart helpers; add a page to its `NAV` list), `flows.js` (schematic tanker lanes for the maps), self-hosted fonts (SIL OFL) and Leaflet (BSD-2). |
 | `docs/data/` | Every input and output, committed: the history is the git log. |
+| `docs/data/v1/` | Open data catalogue: stable CSV and JSON per dataset and `datapackage.json`, rebuilt by `analysis/open_data.py`; never edit by hand. Shown on `docs/data.html`. |
+| `docs/data/sources.json` | Single register of sources: licence, credit line, redistribution level (open, attribution, non_commercial, link_only). |
 | `tests/` | Unit tests per script, plus `test_pipeline.py`, which rebuilds every model from the committed data. |
 | `.github/workflows/` | `weekly.yml` (collection), `tests.yml` (lint and tests on every push). |
 
@@ -68,10 +70,13 @@ matters only where a model reads another model's output.
 | 16 | `analysis/weekly_brief.py` | the model outputs above | `briefs/`, `docs/brief/` (pages and RSS) |
 | 17 | `analysis/og_image.py` | `portwatch.csv`, `prices_daily.csv`, `risk_premium.json`, `stress_index.json` | `docs/og.png` |
 | 18 | `analysis/site_data.py` | `portwatch.csv` | `portwatch_recent.csv` |
+| 19 | `analysis/open_data.py` | the files above, `sources.json` | `v1/` (open data catalogue: CSV, JSON, `datapackage.json`) |
 
 The job then commits `docs/data`, `docs/brief` and `docs/og.png` as `comtrack-bot`, rebasing on the
 latest `main` (this run's data wins a conflict) with three retries. A final step fails the run and
 lists the failed steps if any step failed, so a broken source shows up as a red run and an email.
+When the data commit lands on `main`, a GitHub release tagged `data-YYYY-MM-DD` stores a zip of
+`docs/data/v1/`: the dated snapshots of the open data.
 
 Inputs of the workflow: `sar_start` (radar window start) and `sar_end` (radar backfill: when set,
 only `sar_history.csv` is extended and the recent view is left as it is).
@@ -89,6 +94,9 @@ only `sar_history.csv` is extended and the recent view is left as it is).
   Alert levels: high, rising, normal, n/a. Severity weights in `stress_config.json`.
 - **Aggregates only.** AIS positions, ship identities and radar detections stay in memory; only
   counts per chokepoint and a coarse density grid are written (licence terms of AISHub, GFW).
+- **Open data, v1.** Columns of `docs/data/v1/` are never removed or renamed and units never change;
+  new columns go at the end. A dataset is published only if none of the sources whose values it
+  contains is `link_only` in `sources.json`; its terms are those of its strictest source.
 - **Hand-curated inputs:** `chokepoints.json`, `eia_series.json`, `gdelt_config.json`,
   `stress_config.json`, `dark_estimates.csv` (one row per published estimate, with its source).
 

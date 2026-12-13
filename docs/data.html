@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comtrack: open data</title>
+<meta name="description" content="Free, documented CSV and JSON files behind comtrack: daily tanker transits through seven oil chokepoints, Brent and WTI, US fundamentals, a chokepoint stress index, a Brent risk premium, incidents and satellite radar counts.">
+<link rel="canonical" href="https://julesvntr.github.io/comtrack/data.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Comtrack">
+<meta property="og:title" content="Comtrack: open data">
+<meta property="og:description" content="Free, documented CSV and JSON files behind comtrack: daily tanker transits through seven oil chokepoints, Brent and WTI, US fundamentals, a chokepoint stress index, a Brent risk premium, incidents and satellite radar counts.">
+<meta property="og:url" content="https://julesvntr.github.io/comtrack/data.html">
+<meta property="og:image" content="https://julesvntr.github.io/comtrack/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hormuz tanker transits against Brent since 2025, with the latest chokepoint figures">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Jules Ventre">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/comtrack.css">
+<script src="assets/site.js"></script>
+<style>
+  .ds { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 20px; margin: 14px 0; }
+  .ds h3 { margin: 0 0 4px; font-size: 17px; }
+  .ds .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-2); margin: 8px 0; font-variant-numeric: tabular-nums; }
+  .ds .dl { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .ds .dl a { font-size: 13px; font-weight: 600; border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; text-decoration: none; background: var(--surface-2); }
+  .ds details { margin-top: 8px; }
+  .ds summary { cursor: pointer; font-size: 13px; color: var(--text-2); }
+  .terms { font-size: 11.5px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; border-radius: 4px; padding: 2px 7px; border: 1px solid currentColor; }
+  .terms.open { color: var(--pos); } .terms.attribution { color: var(--c1); } .terms.non_commercial { color: var(--neg); }
+  pre { font-family: var(--mono); font-size: 13px; line-height: 1.55; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; overflow-x: auto; }
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+  .fields td:first-child { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+  .fields td:nth-child(2), .fields td:nth-child(3) { white-space: nowrap; }
+  .fields td { text-align: left; vertical-align: top; }
+  .fields th, #t-terms td, #t-terms th { text-align: left; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Open data</h1>
+  <p class="lead">Every number on this site comes from free public sources, and the files behind it are yours to reuse: stable CSV and JSON files with a documented schema, updated every Monday, with dated snapshots. Aggregates only: no vessel position or identity is published.</p>
+  <div class="stamp" id="stamp">Loading...</div>
+  <div class="tiles" id="tiles"></div>
+
+  <h2>1. Datasets</h2>
+  <p>Base URL: <code>https://julesvntr.github.io/comtrack/data/v1/</code>. Each dataset comes as <code>&lt;name&gt;.csv</code> (one header row, ISO dates, empty cell = no value) and <code>&lt;name&gt;.json</code> (metadata, field list, then one record per row). The full catalogue, machine-readable, is <a href="data/v1/datapackage.json">datapackage.json</a> (<a href="https://specs.frictionlessdata.io/data-package/">Frictionless Data Package</a>: field types, units, primary keys, sources, terms).</p>
+  <div id="catalogue"></div>
+
+  <h2>2. Quick start</h2>
+  <p><b>Shell.</b></p>
+  <pre><code>curl -sO https://julesvntr.github.io/comtrack/data/v1/chokepoint_transits_daily.csv
+head -3 chokepoint_transits_daily.csv</code></pre>
+  <p><b>Python (pandas).</b> Weekly tanker transits through Hormuz against Brent:</p>
+  <pre><code>import pandas as pd
+
+BASE = "https://julesvntr.github.io/comtrack/data/v1/"
+transits = pd.read_csv(BASE + "chokepoint_transits_daily.csv", parse_dates=["date"])
+prices = pd.read_csv(BASE + "oil_prices_daily.csv", parse_dates=["date"], index_col="date")
+
+hormuz = (transits.query("chokepoint == 'hormuz'")
+          .set_index("date")["tankers"].resample("W-FRI").mean())
+weekly = pd.concat({"hormuz_tankers_per_day": hormuz,
+                    "brent": prices["brent"].resample("W-FRI").last()}, axis=1)
+print(weekly.dropna().tail())</code></pre>
+  <p><b>Python, from the catalogue.</b> Every file with its documented types:</p>
+  <pre><code>import pandas as pd, requests
+
+BASE = "https://julesvntr.github.io/comtrack/data/v1/"
+pkg = requests.get(BASE + "datapackage.json", timeout=30).json()
+frames = {}
+for r in pkg["resources"]:
+    dates = [f["name"] for f in r["schema"]["fields"] if f["type"] == "date"]
+    frames[r["name"]] = pd.read_csv(BASE + r["path"], parse_dates=dates)
+    print(r["name"], r["rows"], "rows, last", r["last_observation"], "|", r["terms"])</code></pre>
+  <p><b>JavaScript.</b></p>
+  <pre><code>const r = await fetch("https://julesvntr.github.io/comtrack/data/v1/chokepoint_stress_index_weekly.json");
+const { data, credit } = await r.json();
+console.log(data.at(-1), credit);</code></pre>
+
+  <h2>3. Versions and snapshots</h2>
+  <ul>
+    <li><b>Stable layout.</b> Files under <code>/data/v1/</code> never lose a column and never change a unit or a meaning. New columns may be appended at the end, so read columns by name. A breaking change would go to <code>/data/v2/</code>, with v1 kept alongside.</li>
+    <li><b>Revisions.</b> Rows can change when a source revises its history: PortWatch and the EIA both do, and the collectors re-read the full history every week.</li>
+    <li><b>Point-in-time copies.</b> Every weekly collection is published as a <a href="https://github.com/julesvntr/comtrack/releases">GitHub release</a> (tag <code>data-YYYY-MM-DD</code>) with a zip of this folder, so a result can be reproduced on the data of a given week. The git history of <a href="https://github.com/julesvntr/comtrack/tree/main/docs/data/v1">docs/data/v1</a> also keeps every change.</li>
+    <li><b>Built by code.</b> <a href="https://github.com/julesvntr/comtrack/blob/main/analysis/open_data.py">analysis/open_data.py</a> writes the folder at the end of each weekly run from the working files of the site; <code>tests/test_open_data.py</code> checks schemas, unique keys and that no vessel identity or position slips in.</li>
+  </ul>
+
+  <h2>4. Terms of reuse</h2>
+  <p>A dataset keeps the terms of the strictest source whose values it contains, listed in <a href="https://github.com/julesvntr/comtrack/blob/main/docs/data/sources.json">sources.json</a>. Comtrack's own derived values (indices, model outputs, counts from its radar detector) are offered under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> within those terms. Always keep the credit line given with each dataset.</p>
+  <div class="tbl"><table id="t-terms"><tr><th>Label</th><th>What you may do</th></tr>
+    <tr><td><span class="terms open">open</span></td><td>Any reuse, including commercial, with the credit line.</td></tr>
+    <tr><td><span class="terms attribution">attribution</span></td><td>Reuse allowed with the credit line.</td></tr>
+    <tr><td><span class="terms non_commercial">non-commercial</span></td><td>Research, teaching, personal and other non-commercial reuse, with the credit line. Commercial use needs the consent of the source (IMF for PortWatch, Global Fishing Watch).</td></tr>
+  </table></div>
+
+  <h3>Not published, and why</h3>
+  <div id="notpub"></div>
+
+  <h2>5. How to cite</h2>
+  <pre><code>Ventre, J. (2026). Comtrack open data: seaborne oil chokepoints, prices and risk (v1).
+https://julesvntr.github.io/comtrack/data.html, accessed YYYY-MM-DD.
++ the credit line of each dataset used.</code></pre>
+  <p class="note">Data are provided as is, without warranty. Counts from AIS measure what transmits, not what sails: during the 2026 Hormuz closure most tankers crossed dark (see <a href="dark.html">dark tankers</a>). Each model has its method and limits on its own page.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const day = s => !s ? 'n/a' : s.length === 7 ? `${MON[+s.slice(5) - 1]} ${s.slice(0, 4)}` : `${+s.slice(8)} ${MON[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}`;
+const kb = b => b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+const TERMS = { open: 'open', attribution: 'attribution', non_commercial: 'non-commercial' };
+
+fetch('data/v1/datapackage.json').then(r => r.json()).then(p => {
+  const res = p.resources;
+  const last = res.map(r => r.last_observation).filter(Boolean).filter(s => s.length === 10).sort().at(-1);
+  $('stamp').textContent = `Catalogue v${p.version}, built ${day(p.created.slice(0, 10))}, latest observation ${day(last)}`;
+  const rows = res.reduce((a, r) => a + r.rows, 0);
+  $('tiles').innerHTML = [
+    ['Datasets', res.length], ['Rows', rows.toLocaleString('en-US')],
+    ['History from', day(res.map(r => r.first_observation).filter(s => s && s.length === 10).sort()[0])],
+    ['Updated', 'Weekly'],
+  ].map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+  $('catalogue').innerHTML = res.map(r => `<div class="ds" id="${esc(r.name)}">
+    <h3>${esc(r.title)}</h3>
+    <div class="meta"><code>${esc(r.name)}</code><span class="terms ${esc(r.redistribution)}">${TERMS[r.redistribution]}</span>
+      <span>${esc(r.frequency)}</span>
+      <span>${r.rows.toLocaleString('en-US')} rows${r.first_observation ? `, ${day(r.first_observation)} to ${day(r.last_observation)}` : ''}</span></div>
+    <p>${esc(r.description)}</p>
+    <div class="dl"><a href="data/v1/${esc(r.path)}" download>CSV, ${kb(r.bytes_csv)}</a><a href="data/v1/${esc(r.json)}">JSON</a></div>
+    <p class="note"><b>Credit:</b> ${esc(r.credit)}. <b>Sources:</b> ${r.sources.map(s => `<a href="${esc(s.path)}">${esc(s.title)}</a>`).join(', ')}${r.model_inputs.length ? ` (model inputs, not republished: ${r.model_inputs.map(esc).join(', ')})` : ''}.</p>
+    <details><summary>Schema: ${r.schema.fields.length} columns, key ${r.schema.primaryKey.map(esc).join(' + ')}</summary>
+      <div class="tbl"><table class="fields"><tr><th>Column</th><th>Type</th><th>Unit</th><th>Meaning</th></tr>
+      ${r.schema.fields.map(f => `<tr><td>${esc(f.name)}</td><td>${esc(f.type)}</td><td>${esc(f.unit || '')}</td><td>${esc(f.description)}</td></tr>`).join('')}
+      </table></div></details>
+  </div>`).join('');
+
+  $('notpub').innerHTML = '<ul>' + p.not_published.map(n => `<li><b>${esc(n.name.replaceAll('_', ' '))}</b>${n.file ? ` (<code>${esc(n.file)}</code>)` : ''}: ${esc(n.reason)} <a href="${esc(n.link)}">Source</a>.</li>`).join('') + '</ul>';
+}).catch(() => { $('stamp').textContent = 'Catalogue not available yet.'; });
+</script>
+</body>
+</html>

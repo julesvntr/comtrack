@@ -61,6 +61,14 @@ A GitHub Actions job runs every Monday, launches independent collectors (one fai
 
 Tests and local run: `pip install -r requirements.txt pytest ruff && ruff check . && pytest -q`, then any collector or model with `python collectors/<name>.py` or `python analysis/<name>.py`, and `python -m http.server -d docs` for the site (details in [ARCHITECTURE.md](ARCHITECTURE.md#running-locally)).
 
+## Open data
+The datasets behind the site are published as stable, documented files under `https://julesvntr.github.io/comtrack/data/v1/`, catalogued on the [open data page](https://julesvntr.github.io/comtrack/data.html) and in [`datapackage.json`](docs/data/v1/datapackage.json) (Frictionless Data Package: types, units, keys, sources, terms). Ten datasets: daily tanker transits through seven chokepoints, daily Brent and WTI, weekly US fundamentals, the Chokepoint Stress Index, the Brent risk premium, weekly incidents, radar ship counts, radar detections without AIS, the AIS sample and the chokepoint reference table. Each weekly collection is also published as a dated [release](https://github.com/julesvntr/comtrack/releases) (tag `data-YYYY-MM-DD`). A dataset is published only where every source it contains allows it (register in [`docs/data/sources.json`](docs/data/sources.json)); FRED series and quoted commercial estimates are linked, not republished.
+
+```python
+import pandas as pd
+df = pd.read_csv("https://julesvntr.github.io/comtrack/data/v1/chokepoint_transits_daily.csv", parse_dates=["date"])
+```
+
 ## Licence and data licences
 The code is under the [MIT licence](LICENSE). The data files in `docs/data/` are derived from the sources below and keep their terms: reuse them with the credit shown, and check each source's terms for commercial use.
 

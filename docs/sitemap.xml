@@ -9,6 +9,7 @@
   <url><loc>https://julesvntr.github.io/comtrack/analyse.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://julesvntr.github.io/comtrack/dark.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://julesvntr.github.io/comtrack/radar.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://julesvntr.github.io/comtrack/data.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://julesvntr.github.io/comtrack/backtest.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://julesvntr.github.io/comtrack/research/hormuz-note.pdf</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>
