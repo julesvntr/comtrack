@@ -1,0 +1,263 @@
+{
+ "week": "2026-11-23",
+ "week_end": "2026-11-29",
+ "published": "2026-11-30",
+ "generated_at": "2026-12-13T20:26:14+00:00",
+ "title": "Brent jumps 7.7% to $99.91 with Hormuz still shut",
+ "bullets": [
+  {
+   "kind": "csi",
+   "text": "The Chokepoint Stress Index rose 4.0 points to 45.1 (severe), higher than 99% of weeks since 2019; Hormuz accounts for 69% of the reading."
+  },
+  {
+   "kind": "prices",
+   "text": "Brent rose $7.15 (+7.7%) to close the week at $99.91; WTI $83.44 (-4.7%), so the Brent-WTI spread is $16.47 (+11.30 on the week). On the weekly average Brent of $95.43, the fundamentals model puts fair value at $82.20: a geopolitical premium of +13.2 USD, which widened on the week (+1.4)."
+  },
+  {
+   "kind": "cape",
+   "text": "Tanker traffic round the Cape of Good Hope runs +61% against normal, down 36 points on the week: cargoes for Europe and Asia still go round Africa."
+  },
+  {
+   "kind": "stocks",
+   "text": "US commercial crude stocks built 3.3 mb to 422.2 mb (-5.3 mb on a year); the SPR released 3.0 mb and holds 270 mb (EIA)."
+  },
+  {
+   "kind": "flow",
+   "text": "Hormuz: 3 tanker transits (0.4 a day) against a normal of 381, -99%: the strait is still shut to visible traffic."
+  }
+ ],
+ "csi": {
+  "value": 45.1,
+  "chg_1w": 4.0,
+  "regime": "severe",
+  "percentile": 99.0,
+  "top": [
+   "hormuz",
+   "bab_el_mandeb",
+   "bosporus"
+  ],
+  "top_share": 69.0
+ },
+ "chokepoints": [
+  {
+   "id": "malacca",
+   "name": "Strait of Malacca",
+   "transits": 498,
+   "normal": 522.0,
+   "vs_normal_pct": -5.0,
+   "prev_vs_normal_pct": 2.0,
+   "per_day": 71.1,
+   "S": 3.1,
+   "S_prev": 0.0
+  },
+  {
+   "id": "hormuz",
+   "name": "Strait of Hormuz",
+   "transits": 3,
+   "normal": 381.0,
+   "vs_normal_pct": -99.0,
+   "prev_vs_normal_pct": -99.0,
+   "per_day": 0.4,
+   "S": 99.5,
+   "S_prev": 99.7
+  },
+  {
+   "id": "bab_el_mandeb",
+   "name": "Bab el-Mandeb",
+   "transits": 54,
+   "normal": 150.0,
+   "vs_normal_pct": -64.0,
+   "prev_vs_normal_pct": -61.0,
+   "per_day": 7.7,
+   "S": 76.1,
+   "S_prev": 61.3
+  },
+  {
+   "id": "suez",
+   "name": "Suez Canal",
+   "transits": 98,
+   "normal": 111.0,
+   "vs_normal_pct": -12.0,
+   "prev_vs_normal_pct": -5.0,
+   "per_day": 14.0,
+   "S": 7.8,
+   "S_prev": 3.6
+  },
+  {
+   "id": "bosporus",
+   "name": "Turkish Straits (Bosphorus)",
+   "transits": 94,
+   "normal": 156.0,
+   "vs_normal_pct": -40.0,
+   "prev_vs_normal_pct": -32.0,
+   "per_day": 13.4,
+   "S": 26.6,
+   "S_prev": 21.5
+  },
+  {
+   "id": "panama",
+   "name": "Panama Canal",
+   "transits": 79,
+   "normal": 94.0,
+   "vs_normal_pct": -16.0,
+   "prev_vs_normal_pct": -6.0,
+   "per_day": 11.3,
+   "S": 10.9,
+   "S_prev": 4.2
+  }
+ ],
+ "cape_vs_normal_pct": 61.0,
+ "prices": {
+  "date": "2026-11-27",
+  "brent": 99.91,
+  "wti": 83.44,
+  "spread": 16.47,
+  "brent_prev": 92.76,
+  "wti_prev": 87.59,
+  "spread_prev": 5.17,
+  "brent_chg": 7.15,
+  "brent_chg_pct": 7.7,
+  "wti_chg": -4.15,
+  "wti_chg_pct": -4.7,
+  "brent_hi": 99.91,
+  "brent_lo": 91.2,
+  "brent_52w_hi": 138.21,
+  "brent_52w_lo": 59.93,
+  "spread_52w_max": 37.62
+ },
+ "eia": {
+  "stocks": {
+   "level_mb": 422.2,
+   "chg_mb": 3.3,
+   "yoy_mb": -5.3
+  },
+  "spr": {
+   "level_mb": 270.5,
+   "chg_mb": -3.0,
+   "yoy_mb": -141.2
+  }
+ },
+ "premium": {
+  "premium_usd": 13.2,
+  "premium_pct": 14.9,
+  "fair": 82.2,
+  "brent": 95.43,
+  "chg_usd": 1.4,
+  "inside_band": true
+ },
+ "incidents": [
+  {
+   "id": "hormuz",
+   "incidents": 59,
+   "articles": 79,
+   "normal_12w": 49.0,
+   "ratio": 1.2,
+   "top": [
+    [
+     "attacks",
+     28
+    ],
+    [
+     "disruptions",
+     21
+    ]
+   ]
+  },
+  {
+   "id": "bab_el_mandeb",
+   "incidents": 21,
+   "articles": 26,
+   "normal_12w": 19.5,
+   "ratio": 1.07,
+   "top": [
+    [
+     "attacks",
+     18
+    ],
+    [
+     "seizures",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "malacca",
+   "incidents": 3,
+   "articles": 11,
+   "normal_12w": 3.5,
+   "ratio": 0.89,
+   "top": [
+    [
+     "military activity",
+     2
+    ],
+    [
+     "disruptions",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "suez",
+   "incidents": 3,
+   "articles": 7,
+   "normal_12w": 2.0,
+   "ratio": 1.33,
+   "top": [
+    [
+     "attacks",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "bosporus",
+   "incidents": 1,
+   "articles": 3,
+   "normal_12w": 1.0,
+   "ratio": 1.0,
+   "top": [
+    [
+     "military activity",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "cape_good_hope",
+   "incidents": 0,
+   "articles": 3,
+   "normal_12w": 0.5,
+   "ratio": 0.67,
+   "top": []
+  },
+  {
+   "id": "panama",
+   "incidents": 0,
+   "articles": 1,
+   "normal_12w": 1.0,
+   "ratio": 0.5,
+   "top": []
+  }
+ ],
+ "headlines": [],
+ "radar": {
+  "bab_el_mandeb": {
+   "passes": 2,
+   "vessels_mean": 16.0,
+   "vs_prewar_pct": 31.0
+  },
+  "hormuz": {
+   "passes": 5,
+   "vessels_mean": 108.0,
+   "vs_prewar_pct": -21.0
+  }
+ },
+ "dark": {
+  "month": "2026-10",
+  "dark_share_pct": 65.0,
+  "prev_pct": 63.0,
+  "unmatched": 1487,
+  "new": false
+ }
+}
