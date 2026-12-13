@@ -30,6 +30,7 @@ import datetime as dt
 import json
 import math
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -219,8 +220,25 @@ def with_retries(call, tries: int = 6, wait: float = 15.0):
             time.sleep(wait * (attempt + 1))
 
 
-def sas_token() -> str:
-    return with_retries(lambda: requests.get(TOKEN_URL, timeout=30)).json()["token"]
+SAS_URL = "https://planetarycomputer.microsoft.com/api/sas/v1/token"
+_tokens: dict[tuple[str, str], str] = {}
+
+
+def sas_token(href: str | None = None) -> str:
+    """Read-only SAS token for the blob container holding href.
+
+    The per-collection endpoint (TOKEN_URL) answers 502 from GitHub's runners
+    every time, while the storage account/container form works from everywhere:
+    use it whenever the asset URL names an Azure blob container.
+    """
+    m = re.match(r"https://([a-z0-9]+)\.blob\.core\.windows\.net/([^/?]+)/", href or "")
+    if not m:
+        return with_retries(lambda: requests.get(TOKEN_URL, timeout=30)).json()["token"]
+    key = (m.group(1), m.group(2))
+    if key not in _tokens:
+        url = f"{SAS_URL}/{key[0]}/{key[1]}"
+        _tokens[key] = with_retries(lambda: requests.get(url, timeout=30)).json()["token"]
+    return _tokens[key]
 
 
 def read_window(href: str, bbox_lonlat: list[float], pixel_deg: float, decimate: int = 4):
@@ -346,7 +364,6 @@ def main() -> int:
     start_env = os.environ.get("SAR_START")
     start = dt.date.fromisoformat(start_env) if start_env else end - dt.timedelta(days=int(os.environ.get("SAR_LOOKBACK_DAYS", "42")))
     max_scenes = int(os.environ.get("SAR_MAX_SCENES", "40"))
-    token = sas_token()
     result, history_rows, errors = {}, [], []
     for cp_id in TARGETS:
         cp = cps[cp_id]
@@ -366,7 +383,7 @@ def main() -> int:
                 if not asset:
                     continue
                 try:
-                    got = read_window(asset["href"] + "?" + token, bbox, PARAMS["pixel_deg"])
+                    got = read_window(asset["href"] + "?" + sas_token(asset["href"]), bbox, PARAMS["pixel_deg"])
                 except Exception as exc:  # one bad scene should not stop the run
                     errors.append(f"{cp_id} {it['id']}: {exc}")
                     print("  skip", it["id"], exc, flush=True)

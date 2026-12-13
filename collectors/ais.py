@@ -108,20 +108,32 @@ async def listen(token, seconds, tracker):
     for c in tracker.chokepoints:
         (la1, lo1), (la2, lo2) = c["bbox"]
         boxes.append([min(la1, la2), min(lo1, lo2), max(la1, la2), max(lo1, lo2)])
-    async with websockets.connect(url, open_timeout=20, max_size=2**22) as ws:
-        await ws.recv()  # "welcome" frame
-        await ws.send(json.dumps({"type": "subscribe", "bbox": boxes, "snapshot": True}))
-        loop = asyncio.get_running_loop()
-        end = loop.time() + seconds
-        while loop.time() < end:
-            try:
-                raw = await asyncio.wait_for(ws.recv(), timeout=max(1, end - loop.time()))
-            except asyncio.TimeoutError:
-                break
-            try:
-                tracker.handle(json.loads(raw))
-            except (ValueError, TypeError):
-                continue
+    # The public stream drops connections now and then ("no close frame received"):
+    # reconnect until the listening window is over and keep what was counted so far.
+    loop = asyncio.get_running_loop()
+    end = loop.time() + seconds
+    drops = 0
+    while loop.time() < end:
+        try:
+            async with websockets.connect(url, open_timeout=20, max_size=2**22) as ws:
+                await ws.recv()  # "welcome" frame
+                await ws.send(json.dumps({"type": "subscribe", "bbox": boxes, "snapshot": True}))
+                while loop.time() < end:
+                    try:
+                        raw = await asyncio.wait_for(ws.recv(), timeout=max(1, end - loop.time()))
+                    except asyncio.TimeoutError:
+                        return drops
+                    try:
+                        tracker.handle(json.loads(raw))
+                    except (ValueError, TypeError):
+                        continue
+        except (OSError, asyncio.TimeoutError, websockets.exceptions.WebSocketException) as e:
+            drops += 1
+            print(f"[ais] connection lost ({type(e).__name__}), reconnecting ({drops})", flush=True)
+            if drops > 30:
+                raise
+            await asyncio.sleep(min(30, 2 * drops))
+    return drops
 
 
 def write_outputs(per, chokepoints, seconds, now):
@@ -156,7 +168,8 @@ def main():
     seconds = int(os.environ.get("LISTEN_SECONDS", "900"))
     chokepoints = load_chokepoints()
     tracker = Tracker(chokepoints)
-    asyncio.run(listen(token, seconds, tracker))
+    drops = asyncio.run(listen(token, seconds, tracker))
+    print(f"[ais] {len(tracker.ships)} ships seen in {seconds}s, {drops} reconnection(s)")
     write_outputs(tracker.snapshot(), chokepoints, seconds, datetime.now(timezone.utc))
 
 
