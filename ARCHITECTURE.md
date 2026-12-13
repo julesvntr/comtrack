@@ -43,7 +43,9 @@ flowchart LR
 | `docs/data/v1/` | Open data catalogue: stable CSV and JSON per dataset and `datapackage.json`, rebuilt by `analysis/open_data.py`; never edit by hand. Shown on `docs/data.html`. |
 | `docs/data/sources.json` | Single register of sources: licence, credit line, redistribution level (open, attribution, non_commercial, link_only). |
 | `tests/` | Unit tests per script, plus `test_pipeline.py`, which rebuilds every model from the committed data, and `test_consistency.py`, which fails when an output is older than its inputs. |
-| `.github/workflows/` | `weekly.yml` (collection), `tests.yml` (lint and tests on every push). |
+| `.github/workflows/` | `weekly.yml` (collection), `trade.yml` (monthly trade flows), `pages.yml` (deploys `docs/`, builds the commit log of the changelog page), `tests.yml` (lint and tests on every push). |
+| `docs/data/status/` | Data status per workflow (`weekly.json`, `trade.json`): outcome, last success and freshness of every step, written by `analysis/data_status.py`, shown on `docs/status.html`. |
+| `docs/data/changelog.json` | Curated changelog, shown on `docs/changelog.html` and rendered as `CHANGELOG.md` by `analysis/changelog.py --md`. |
 
 ## Weekly run (`weekly.yml`)
 
@@ -75,6 +77,7 @@ matters only where a model reads another model's output.
 | 17 | `analysis/og_image.py` | `portwatch.csv`, `prices_daily.csv`, `risk_premium.json`, `stress_index.json` | `docs/og.png` |
 | 18 | `analysis/site_data.py` | `portwatch.csv` | `portwatch_recent.csv` |
 | 19 | `analysis/open_data.py` | the files above, `sources.json` | `v1/` (open data catalogue: CSV, JSON, `datapackage.json`) |
+| 20 | `analysis/data_status.py` | outcome of every step above (`toJSON(steps)`), the data files | `status/weekly.json` (runs even if earlier steps failed) |
 
 The job then commits `docs/data`, `docs/brief` and `docs/og.png` as `comtrack-bot`, rebasing on the
 latest `main` (this run's data wins a conflict) with three retries. A final step fails the run and
