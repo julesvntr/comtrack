@@ -7,6 +7,7 @@
     "Prices",
     "Analysis",
     "Dark traffic",
+    "Simulator",
     "Backtest",
     "Research note"
   ],
@@ -853,6 +854,224 @@
         "docs/research/hormuz-note.html"
       ],
       "data": []
+    },
+    {
+      "id": "sim_affected_flow",
+      "group": "Simulator",
+      "name": "Oil affected by a closure",
+      "unit": "million barrels a day",
+      "pages": [
+        "simulator.html"
+      ],
+      "definition": "Oil that stops crossing the chokepoint in the scenario: the chokepoint's baseline flow times the cut chosen on the slider, also shown as a share of world supply.",
+      "sources": [
+        "eia",
+        "portwatch"
+      ],
+      "source_detail": "EIA World Oil Transit Chokepoints, Table 1 (crude and products, last updated 3 March 2026), first half of 2025 or 2023 baseline; world supply from the same table (STEO of February 2026). Visible tankers a day: PortWatch mean over the baseline period.",
+      "frequency": "Scenario output computed in the browser, not a dated series. The figure follows the sliders and the assumptions panel; the date shown is that of the sourced inputs.",
+      "as_of": {
+        "value": "2026-03-03"
+      },
+      "method": "affected = baseline flow x cut. Share = affected / world supply of the same baseline.",
+      "uncertainty": "The EIA rounds flows to 0.1 million barrels a day; Bab el-Mandeb and Suez overlap, so their flows must not be added.",
+      "limitations": [
+        "A 2025 or 2023 baseline: a chokepoint already disrupted (Hormuz since March 2026) carries far less today."
+      ],
+      "code": [
+        "analysis/simulator.py",
+        "docs/assets/simulator-model.js"
+      ],
+      "data": [
+        "docs/data/simulator_config.json",
+        "docs/data/simulator.json"
+      ]
+    },
+    {
+      "id": "sim_net_loss",
+      "group": "Simulator",
+      "name": "Net loss to the market",
+      "unit": "million barrels a day",
+      "pages": [
+        "simulator.html"
+      ],
+      "definition": "Barrels that neither pipelines nor a longer sea route nor emergency offsets can bring to market: the part of the shock that moves the price.",
+      "sources": [
+        "eia",
+        "iea"
+      ],
+      "source_detail": "Spare pipeline capacity around each chokepoint from the EIA (for Hormuz, about 4.7 million b/d through the East-West and Abu Dhabi pipelines, March 2026); share with another sea route and offsets are assumptions shown and editable on the page.",
+      "frequency": "Scenario output computed in the browser, not a dated series. The figure follows the sliders and the assumptions panel; the date shown is that of the sourced inputs.",
+      "as_of": {
+        "value": "2026-03-03"
+      },
+      "method": "piped = min(affected, spare pipeline capacity); rerouted = (affected - piped) x share with a sea alternative; stranded = the rest; net loss = stranded - offsets (emergency stocks, spare capacity outside the area).",
+      "uncertainty": "Pipeline spare capacity is the weakest input: for Hormuz the EIA put unused capacity at 2.6 million b/d in June 2025 and 4.7 in March 2026. Switching between the two moves the net loss of a full closure by about 2 million b/d.",
+      "limitations": [
+        "Static: no ramp-up of pipelines, no demand response within the period, no ship-to-ship or dark flows (which carried about half of pre-war Hormuz volumes in late 2026)."
+      ],
+      "code": [
+        "analysis/simulator.py",
+        "docs/assets/simulator-model.js"
+      ],
+      "data": [
+        "docs/data/simulator_config.json"
+      ]
+    },
+    {
+      "id": "sim_brent_delta",
+      "group": "Simulator",
+      "name": "Brent move in the scenario",
+      "unit": "USD per barrel",
+      "pages": [
+        "simulator.html"
+      ],
+      "definition": "Change in Brent implied by the net loss, under a central set of short-run elasticities, with an elastic and an inelastic case as the range.",
+      "sources": [
+        "literature",
+        "eia",
+        "fred"
+      ],
+      "source_detail": "Elasticities: Caldara, Cavallo and Iacoviello (2019), Journal of Monetary Economics (central and inelastic); Baumeister and Hamilton (2019), American Economic Review (elastic). Starting price: the fair value of the risk premium model by default, or the latest Brent close.",
+      "frequency": "Scenario output computed in the browser, not a dated series. The figure follows the sliders and the assumptions panel; the date shown is that of the sourced inputs. The starting fair value is refreshed every Monday.",
+      "as_of": {
+        "file": "simulator.json",
+        "path": "brent_fair.week"
+      },
+      "method": "delta Brent / Brent = (net loss / world supply) / (supply elasticity + |demand elasticity|). Central: supply 0.10, demand -0.14; inelastic: 0.08 and -0.08; elastic: 0.15 and -0.35.",
+      "uncertainty": "The range between the elastic and inelastic cases is wide (a factor of about three on the move), and is the honest uncertainty: published estimates of short-run oil elasticities disagree that much. Under four weeks, inventories absorb much of the shock and the range is an upper bound. The historical check (section 4) compares the model with the Red Sea 2024 and Hormuz 2026 episodes.",
+      "limitations": [
+        "An order of magnitude, not a forecast: no expectations, no futures curve, no OPEC+ reaction.",
+        "Linear in the loss: very large losses would trigger demand destruction that the elasticities do not capture."
+      ],
+      "code": [
+        "analysis/simulator.py",
+        "docs/assets/simulator-model.js"
+      ],
+      "data": [
+        "docs/data/simulator_config.json",
+        "docs/data/simulator.json"
+      ]
+    },
+    {
+      "id": "sim_tankers",
+      "group": "Simulator",
+      "name": "Extra tankers and sea days",
+      "unit": "VLCC equivalents; days",
+      "pages": [
+        "simulator.html"
+      ],
+      "definition": "Extra sailing days of a laden tanker on the detour, and the number of VLCCs the rerouted barrels tie up, as a share of the world oil tanker fleet.",
+      "sources": [
+        "marnet",
+        "unctad"
+      ],
+      "source_detail": "Detour distances: representative lanes routed with and without the chokepoint on the MARNET maritime network (Eurostat, searoute package). Fleet: UNCTAD Review of Maritime Transport 2024, oil tanker fleet of 665 million dwt on 1 January 2024.",
+      "frequency": "Scenario output computed in the browser, not a dated series. The figure follows the sliders and the assumptions panel; the date shown is that of the sourced inputs. Lanes are re-routed by hand (analysis/simulator_routes.py).",
+      "as_of": {
+        "value": "2024"
+      },
+      "method": "Extra days one way = extra nautical miles / (speed x 24), at 13 knots by default. Extra barrels on water = rerouted barrels a day x extra days for the round trip; VLCC equivalents = that volume / 2 million barrels. Fleet share = VLCC equivalents x 2 million barrels / 7.33 barrels a tonne, over the fleet's dwt.",
+      "uncertainty": "Speed and cargo size are round assumptions (editable): slow steaming at 11 knots adds about 18 % to the days and tankers needed. Each chokepoint uses two or three lanes, not the full trade matrix.",
+      "limitations": [
+        "Ballast legs back to the loading port are counted with the same distance; real fleets reposition differently."
+      ],
+      "code": [
+        "analysis/simulator_routes.py",
+        "docs/assets/simulator-model.js"
+      ],
+      "data": [
+        "docs/data/simulator_config.json"
+      ]
+    },
+    {
+      "id": "sim_detour_cost",
+      "group": "Simulator",
+      "name": "Detour cost per barrel",
+      "unit": "USD per barrel",
+      "pages": [
+        "simulator.html"
+      ],
+      "definition": "Extra freight paid on each rerouted barrel because of the longer voyage, and the total over the scenario.",
+      "sources": [
+        "baltic_exchange",
+        "marnet"
+      ],
+      "source_detail": "Daily cost of 70,000 USD: Baltic Exchange VLCC time-charter equivalent of about 39,400 USD a day (12 months to 2Q25, Baltic Tanker Investor Indices) plus about 30,000 USD a day of fuel, an assumption shown on the page.",
+      "frequency": "Scenario output computed in the browser, not a dated series. The figure follows the sliders and the assumptions panel; the date shown is that of the sourced inputs.",
+      "as_of": {
+        "value": "2025"
+      },
+      "method": "Cost per barrel = extra round-trip days x daily cost / cargo (2 million barrels). Total = cost per barrel x rerouted barrels over the duration.",
+      "uncertainty": "Freight is the most volatile input: VLCC spot rates traded several times above the 2025 average during the 2026 crisis, which would multiply the cost per barrel in proportion. The page lets the reader change the daily cost.",
+      "limitations": [
+        "War-risk insurance premiums and port costs are not included."
+      ],
+      "code": [
+        "docs/assets/simulator-model.js"
+      ],
+      "data": [
+        "docs/data/simulator_config.json"
+      ]
+    },
+    {
+      "id": "sim_stock_cover",
+      "group": "Simulator",
+      "name": "Emergency stock cover",
+      "unit": "days",
+      "pages": [
+        "simulator.html"
+      ],
+      "definition": "How many days IEA members' public emergency stocks could replace the stranded flow.",
+      "sources": [
+        "iea"
+      ],
+      "source_detail": "IEA, 11 March 2026: member countries hold over 1.2 billion barrels of public emergency stocks, plus 600 million barrels of obligated industry stocks (not counted).",
+      "frequency": "Scenario output computed in the browser, not a dated series. The figure follows the sliders and the assumptions panel; the date shown is that of the sourced inputs.",
+      "as_of": {
+        "value": "2026-03-11"
+      },
+      "method": "Days = 1.2 billion barrels / stranded barrels a day.",
+      "uncertainty": "An upper bound: stocks cannot all be drawn at once (maximum draw rates are far below the stock level), and the 400 million barrels released in March 2026 have already reduced them.",
+      "limitations": [
+        "Ignores non-IEA stocks (China) and commercial inventories."
+      ],
+      "code": [
+        "docs/assets/simulator-model.js"
+      ],
+      "data": [
+        "docs/data/simulator_config.json"
+      ]
+    },
+    {
+      "id": "sim_episodes",
+      "group": "Simulator",
+      "name": "Model against observed episodes",
+      "unit": "mb/d; USD per barrel",
+      "pages": [
+        "simulator.html"
+      ],
+      "definition": "The simulator run on the Red Sea attacks (2024 against 2023) and the Hormuz closure (May 2026) with the observed fall in flows, compared with the observed loss and Brent.",
+      "sources": [
+        "eia"
+      ],
+      "source_detail": "Flows after the shock: EIA (Bab el-Mandeb 4.1 million b/d in 2024; Hormuz 4.9 million b/d in 2Q26). Observed shut-in: EIA STEO of December 2026 (10.9 million b/d in May 2026). Brent: monthly averages of daily EIA closes over the windows shown.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run.",
+      "as_of": {
+        "file": "simulator.json",
+        "path": "generated_at"
+      },
+      "method": "Same formulas and defaults as the page, with the cut set to the observed fall in flows.",
+      "uncertainty": "Two episodes: a sanity check of orders of magnitude, not a calibration.",
+      "limitations": [
+        "Observed prices also carry expectations and policy responses (stock releases) that the model leaves out."
+      ],
+      "code": [
+        "analysis/simulator.py"
+      ],
+      "data": [
+        "docs/data/simulator.json"
+      ]
     }
   ]
 }

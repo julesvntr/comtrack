@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-13T21:15:42Z",
+ "generated_at": "2026-12-13T21:18:35Z",
  "brent_latest": {
   "date": "2026-12-08",
   "usd": 101.36,
-  "source": "FRED, DCOILBRENTEU (EIA Europe Brent spot)"
+  "source": "EIA, Europe Brent spot price FOB (RBRTE, daily)"
  },
  "brent_fair": {
   "usd": 81.79,

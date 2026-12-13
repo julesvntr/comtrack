@@ -184,7 +184,7 @@ def build(cfg, closes, baselines, premium=None):
     last_date, last_close = closes[-1] if closes else (None, None)
     return {
         "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "brent_latest": {"date": last_date, "usd": last_close, "source": "FRED, DCOILBRENTEU (EIA Europe Brent spot)"},
+        "brent_latest": {"date": last_date, "usd": last_close, "source": "EIA, Europe Brent spot price FOB (RBRTE, daily)"},
         "brent_fair": fair_value(premium),
         "names": {cp: names.get(cp, cp) for cp in cfg["chokepoints"]},
         "extra_nm": {cp: extra_nm(cfg, cp) for cp in cfg["chokepoints"]},
