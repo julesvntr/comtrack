@@ -72,6 +72,15 @@ const parseCsv = t => { const [h, ...rows] = t.trim().split('\n'); const k = h.s
 const getCsv = url => fetch(url).then(r => r.ok ? r.text() : '').then(t => t ? parseCsv(t) : []).catch(() => []);
 const getJson = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
 const NAMES = { hormuz: 'Strait of Hormuz', bab_el_mandeb: 'Bab el-Mandeb' };
+const TRACK_COLORS = ['#1f5fae', '#257de0', '#6aa8ec', '#a9cdf4'];
+// passes from the same orbit track share a time of day and image the same part of the box
+const trackOf = p => { const [h, m] = p.time_utc.split(':').map(Number); return Math.round((h * 60 + m) / 15); };
+function tracks(passes) {
+  const by = {};
+  passes.forEach(p => (by[trackOf(p)] = by[trackOf(p)] || []).push(p));
+  return Object.values(by).map(ps => ({ passes: ps, time: ps[0].time_utc, sea: Math.round(ps.reduce((a, p) => a + +p.sea_km2, 0) / ps.length) }))
+    .sort((a, b) => b.sea - a.sea).map((t, i) => ({ ...t, color: TRACK_COLORS[i % TRACK_COLORS.length] }));
+}
 const fmtDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 function chart(el, cp, passes, transits, dark) {
@@ -91,9 +100,12 @@ function chart(el, cp, passes, transits, dark) {
   months.forEach(d => s += `<text x="${x(d.toISOString().slice(0, 10))}" y="${H - 8}" text-anchor="middle">${d.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })}</text>`);
   if (tr.length) s += `<polyline fill="none" stroke="var(--ais)" stroke-width="1.6" points="${tr.map(t => `${x(t.date)},${y(+t.n_tanker)}`).join(' ')}"/>`;
   dk.forEach(t => s += `<rect x="${x(t.date) - 3}" y="${y(+t.unmatched)}" width="6" height="${H - m.b - y(+t.unmatched)}" fill="var(--dark)" opacity=".5"/>`);
-  passes.forEach(p => {
-    s += `<circle cx="${x(p.date)}" cy="${y(+p.vessels)}" r="5" fill="var(--sar)" data-tip="${fmtDate(p.date)} ${p.time_utc} UTC: <b>${p.vessels}</b> ships, ${p.large_vessels} tanker-sized (${Number(p.sea_km2).toLocaleString('en-GB')} km² of sea imaged)"/>`;
-    s += `<circle cx="${x(p.date)}" cy="${y(+p.large_vessels)}" r="3.5" fill="none" stroke="var(--sar)" stroke-width="1.5"/>`;
+  tracks(passes).forEach(t => {
+    s += `<polyline fill="none" stroke="${t.color}" stroke-width="1" opacity=".5" points="${t.passes.map(p => `${x(p.date)},${y(+p.vessels)}`).join(' ')}"/>`;
+    t.passes.forEach(p => {
+    s += `<circle cx="${x(p.date)}" cy="${y(+p.vessels)}" r="5" fill="${t.color}" data-tip="${fmtDate(p.date)} ${p.time_utc} UTC: <b>${p.vessels}</b> ships, ${p.large_vessels} tanker-sized (${Number(p.sea_km2).toLocaleString('en-GB')} km² of sea imaged)"/>`;
+    s += `<circle cx="${x(p.date)}" cy="${y(+p.large_vessels)}" r="3.5" fill="none" stroke="${t.color}" stroke-width="1.5"/>`;
+    });
   });
   s += '</svg>';
   el.insertAdjacentHTML('beforeend', s + '<div class="tip"></div>');
@@ -120,12 +132,14 @@ Promise.all([getJson('data/sar.json'), getCsv('data/sar_history.csv'), getCsv('d
     if (last) {
       const sameDay = transits.find(t => t.date === last.date);
       tiles.insertAdjacentHTML('beforeend', `<div class="tile"><div class="k">${NAMES[cp]}, last radar pass</div><div class="v">${last.vessels} ships</div><div class="s">${last.large_vessels} tanker-sized · ${fmtDate(last.date)} ${last.time_utc} UTC${sameDay ? ` · AIS tanker transits that day: ${sameDay.n_tanker}` : ''}</div></div>`);
-      const recent = passes.slice(-6), avg = recent.reduce((a, p) => a + +p.large_vessels, 0) / recent.length;
+      const main = tracks(passes)[0], recent = main.passes.slice(-4);
+      const avg = recent.reduce((a, p) => a + +p.vessels, 0) / recent.length, avgL = recent.reduce((a, p) => a + +p.large_vessels, 0) / recent.length;
       const lastPw = transits.slice(-28), pwAvg = lastPw.length ? lastPw.reduce((a, t) => a + +t.n_tanker, 0) / lastPw.length : null;
-      take.push(`${NAMES[cp]}: ${avg.toFixed(1)} tanker-sized ships on average in the box at each of the last ${recent.length} radar passes` + (pwAvg !== null ? `, against ${pwAvg.toFixed(1)} AIS tanker transits per day on PortWatch over its last four weeks.` : '.'));
+      take.push(`${NAMES[cp]}: ${Math.round(avg)} ships (${Math.round(avgL)} tanker-sized) on average at the last ${recent.length} passes of the widest track (${main.time} UTC, ${main.sea.toLocaleString('en-GB')} km² of sea)` + (pwAvg !== null ? `, against ${pwAvg.toFixed(1)} AIS tanker transits per day on PortWatch over its last four weeks.` : '.'));
     }
     const fig = document.createElement('div'); fig.className = 'fig';
-    fig.innerHTML = `<div class="title">${NAMES[cp]}</div><div class="legend"><span><i style="background:var(--sar)"></i>ships detected by radar, per pass</span><span><i style="border:1.5px solid var(--sar)"></i>of which tanker-sized</span><span><i class="line" style="background:var(--ais)"></i>AIS tanker transits per day (PortWatch)</span></div>`;
+    const trk = tracks(passes).map(t => `<span><i style="background:${t.color}"></i>ships detected, ${t.time} UTC passes (${t.sea.toLocaleString('en-GB')} km² of sea)</span>`).join('');
+    fig.innerHTML = `<div class="title">${NAMES[cp]}</div><div class="cap">Each colour is one orbit track: same time of day, same part of the box. Compare points of one colour with each other.</div><div class="legend">${trk}<span><i style="border:1.5px solid var(--sar)"></i>of which tanker-sized (rough size estimate)</span><span><i class="line" style="background:var(--ais)"></i>AIS tanker transits per day (PortWatch)</span></div>`;
     charts.appendChild(fig);
     chart(fig, cp, passes, transits, dark);
     const c = sar.chokepoints[cp];
