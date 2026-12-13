@@ -20,47 +20,19 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/comtrack.css">
+<script src="assets/site.js"></script>
 <style>
-  :root { --surface: #fff; --surface-2: #f6f8fa; --border: #d9dee5; --text: #1c2430; --text-2: #5b6675; --grid: #e6e9ee;
-          --sar: #257de0; --ais: #f47230; --dark: #1c2430; }
-  html, body { margin: 0; font-family: system-ui, sans-serif; color: var(--text); background: var(--surface-2); }
-  main { max-width: 980px; margin: 0 auto; padding: 24px 18px 60px; }
-  a { color: #2b6cb0; }
-  nav { font-size: 13px; margin-bottom: 14px; }
-  h1 { font-size: 26px; margin: 0 0 6px; line-height: 1.2; }
-  h2 { font-size: 18px; margin: 34px 0 8px; }
-  p, li { font-size: 15px; line-height: 1.55; }
-  .lead { font-size: 16px; color: var(--text-2); margin: 0 0 18px; }
-  .stamp, .note { font-size: 12px; color: var(--text-2); line-height: 1.5; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 16px 0 6px; }
-  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
-  .tile .k { font-size: 12px; color: var(--text-2); }
-  .tile .v { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 4px; }
-  .tile .s { font-size: 12px; color: var(--text-2); margin-top: 2px; }
-  .fig { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px 8px; margin: 12px 0; position: relative; }
-  .fig .title { font-size: 14px; font-weight: 600; }
-  .fig .cap { font-size: 12px; color: var(--text-2); margin: 2px 0 6px; line-height: 1.4; }
-  .legend { font-size: 12px; color: var(--text-2); display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 4px; }
-  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 5px; }
-  .legend i.line { width: 14px; height: 3px; border-radius: 2px; vertical-align: 3px; }
-  svg { display: block; width: 100%; height: auto; overflow: visible; }
-  svg text { font-size: 11px; fill: var(--text-2); }
-  .maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
-  .map { height: 300px; border-radius: 6px; }
-  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
-         padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); display: none; white-space: nowrap; z-index: 500; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: right; font-variant-numeric: tabular-nums; }
-  th:first-child, td:first-child { text-align: left; }
-  th { font-weight: 600; color: var(--text-2); font-size: 12px; }
-  .tbl { overflow-x: auto; }
-  .callout { background: #fff8e6; border: 1px solid #f4d58d; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; margin: 14px 0; }
+  :root { --sar: var(--c1); --ais: var(--c2); --dark: var(--text); }
+  .legend i { width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; }
+  .legend i.line { width: 16px; height: 3px; border-radius: 2px; vertical-align: 3px; }
+  .maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .map { height: 320px; border-radius: 10px; border: 1px solid var(--border); }
 </style>
 </head>
 <body>
 <main>
-  <nav><a href="./">Home</a> · <a href="map.html">Chokepoint map</a> · <a href="stress.html">Stress index</a> · <a href="analyse.html">Hormuz vs Brent</a> · <a href="research/hormuz-note.html">Research note</a> · <a href="premium.html">Risk premium</a> · <a href="backtest.html">Backtest</a> · <a href="dark.html">Dark tankers</a> · <b>Radar view</b> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
   <h1>Hormuz and Bab el-Mandeb seen by radar, AIS or not</h1>
   <p class="lead">Free AIS receivers see nothing in the Gulf or the Red Sea, and AIS-based counts miss every ship that switches its transponder off. Sentinel-1 radar images the sea through cloud and at night: each pass is scanned here for ships, whatever they broadcast.</p>
   <div class="stamp" id="stamp">Loading...</div>
@@ -92,14 +64,14 @@
   </ul>
   <p class="note" id="credits">Contains modified Copernicus Sentinel data, processed by comtrack. Scenes via Microsoft Planetary Computer. Transits: UN Global Platform; IMF PortWatch.</p>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="assets/vendor/leaflet/leaflet.js"></script>
 <script>
 const parseCsv = t => { const [h, ...rows] = t.trim().split('\n'); const k = h.split(',');
   return rows.map(r => Object.fromEntries(r.split(',').map((v, i) => [k[i], v]))); };
 const getCsv = url => fetch(url).then(r => r.ok ? r.text() : '').then(t => t ? parseCsv(t) : []).catch(() => []);
 const getJson = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
 const NAMES = { hormuz: 'Strait of Hormuz', bab_el_mandeb: 'Bab el-Mandeb' };
-const TRACK_COLORS = ['#1f5fae', '#257de0', '#6aa8ec', '#a9cdf4'];
+const TRACK_COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c5)'];
 // passes from the same orbit track share a time of day and image the same part of the box
 const trackOf = p => { const [h, m] = p.time_utc.split(':').map(Number); return Math.round((h * 60 + m) / 15); };
 function tracks(passes) {
@@ -113,7 +85,7 @@ const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const fmtDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 function chart(el, cp, passes, transits, dark) {
-  const W = 900, H = 230, m = { l: 40, r: 12, t: 10, b: 26 };
+  const W = CT.width(el, 900), H = 230, m = { l: 40, r: 12, t: 10, b: 26 };
   const days = passes.map(p => p.date).concat(transits.map(t => t.date));
   if (!passes.length) { el.innerHTML += '<p class="note">No radar pass processed yet.</p>'; return; }
   const t0 = Date.parse(passes[0].date) - 14 * 864e5, t1 = Date.parse(passes[passes.length - 1].date) + 3 * 864e5;
@@ -140,9 +112,8 @@ function chart(el, cp, passes, transits, dark) {
   el.insertAdjacentHTML('beforeend', s + '<div class="tip"></div>');
   const tip = el.querySelector('.tip');
   el.querySelectorAll('[data-tip]').forEach(c => {
-    c.addEventListener('mouseenter', () => { tip.innerHTML = c.dataset.tip; tip.style.display = 'block'; });
-    c.addEventListener('mousemove', e => { const b = el.getBoundingClientRect(); tip.style.left = (e.clientX - b.left + 12) + 'px'; tip.style.top = (e.clientY - b.top - 10) + 'px'; });
-    c.addEventListener('mouseleave', () => tip.style.display = 'none');
+    CT.hover(c, e => { tip.innerHTML = c.dataset.tip; tip.style.display = 'block'; const b = el.getBoundingClientRect(); tip.style.left = (e.clientX - b.left + 12) + 'px'; tip.style.top = (e.clientY - b.top - 10) + 'px'; });
+    CT.leave(c, () => tip.style.display = 'none');
   });
 }
 
@@ -188,10 +159,10 @@ Promise.all([getJson('data/sar.json'), getCsv('data/sar_history.csv'), getCsv('d
     if (c && window.L) {
       const box = document.createElement('div'); box.className = 'map'; maps.appendChild(box);
       const map = L.map(box, { scrollWheelZoom: false, attributionControl: true }).fitBounds(c.bbox);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '© OpenStreetMap' }).addTo(map);
-      L.rectangle(c.bbox, { color: '#5b6675', weight: 1, fill: false, dashArray: '4 4' }).addTo(map);
+      CT.basemap(map);
+      L.rectangle(c.bbox, { color: '#8b9099', weight: 1, fill: false, dashArray: '4 4' }).addTo(map);
       const mx = Math.max(1, ...c.grid.map(g => g.detections));
-      c.grid.forEach(g => L.rectangle([[g.lat, g.lon], [g.lat + 0.1, g.lon + 0.1]], { stroke: false, fillColor: '#257de0', fillOpacity: 0.15 + 0.7 * g.detections / mx })
+      c.grid.forEach(g => L.rectangle([[g.lat, g.lon], [g.lat + 0.1, g.lon + 0.1]], { stroke: false, fillColor: '#3b82f6', fillOpacity: 0.15 + 0.7 * g.detections / mx })
         .bindTooltip(`${g.detections} detections`).addTo(map));
       L.control.attribution({ prefix: false }).addTo(map);
       map.attributionControl.addAttribution(NAMES[cp]);

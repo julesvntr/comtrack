@@ -20,52 +20,15 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/comtrack.css">
+<script src="assets/site.js"></script>
 <style>
-  :root {
-    --surface: #ffffff; --surface-2: #f6f8fa; --border: #d9dee5;
-    --text: #1c2430; --text-2: #5b6675; --grid: #e6e9ee;
-    --brent: #257de0; --fair: #5b6675; --band: rgba(91, 102, 117, .14); --prem: #f47230; --flows: #f47230;
-    --crisis: rgba(236, 70, 71, .08); --excl: rgba(91, 102, 117, .07);
-  }
-  html, body { margin: 0; font-family: system-ui, sans-serif; color: var(--text); background: var(--surface-2); }
-  main { max-width: 980px; margin: 0 auto; padding: 24px 18px 60px; }
-  a { color: #2b6cb0; }
-  nav { font-size: 13px; margin-bottom: 14px; }
-  h1 { font-size: 26px; margin: 0 0 6px; line-height: 1.2; }
-  h2 { font-size: 18px; margin: 34px 0 8px; }
-  p, li { font-size: 15px; line-height: 1.55; }
-  .lead { font-size: 16px; color: var(--text-2); margin: 0 0 18px; }
-  .stamp { font-size: 12px; color: var(--text-2); }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 16px 0 6px; }
-  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
-  .tile .k { font-size: 12px; color: var(--text-2); }
-  .tile .v { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 4px; }
-  .tile .s { font-size: 12px; color: var(--text-2); margin-top: 2px; }
-  .fig { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px 8px; margin: 12px 0; position: relative; }
-  .fig .title { font-size: 14px; font-weight: 600; }
-  .fig .cap { font-size: 12px; color: var(--text-2); margin: 2px 0 6px; line-height: 1.4; }
-  .legend { font-size: 12px; color: var(--text-2); display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 4px; }
-  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 5px; }
-  .legend i.sq { height: 10px; vertical-align: -1px; }
-  svg { display: block; width: 100%; height: auto; overflow: visible; }
-  svg text { font-size: 11px; fill: var(--text-2); font-family: system-ui, sans-serif; }
-  svg .lbl { fill: var(--text); font-weight: 600; }
-  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
-         padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); display: none; white-space: nowrap; z-index: 2; }
-  .tip b { font-variant-numeric: tabular-nums; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); }
-  th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: right; font-variant-numeric: tabular-nums; }
-  th:first-child, td:first-child { text-align: left; }
-  th { font-weight: 600; color: var(--text-2); font-size: 12px; }
-  .tbl { border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; margin: 12px 0; }
-  .note { font-size: 12px; color: var(--text-2); line-height: 1.5; }
-  .callout { background: #fff8e6; border: 1px solid #f4d58d; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; margin: 14px 0; }
-  code { font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
+  :root { --brent: var(--c1); --fair: var(--text-2); --band-fair: color-mix(in srgb, var(--text-3) 18%, transparent); --prem: var(--c2); --flows: var(--c2);
+         --crisis: var(--band); --excl: color-mix(in srgb, var(--text-3) 9%, transparent); }
 </style>
 </head>
 <body>
 <main>
-  <nav><a href="./">Home</a> · <a href="map.html">Chokepoint map</a> · <a href="stress.html">Stress index</a> · <a href="analyse.html">Hormuz vs Brent</a> · <a href="research/hormuz-note.html">Research note</a> · <b>Risk premium</b> · <a href="backtest.html">Backtest</a> · <a href="dark.html">Dark tankers</a> · <a href="radar.html">Radar view</a> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
   <h1>How much of the Brent price is geopolitics? A simple, transparent estimate</h1>
   <p class="lead">A fair value for Brent built from fundamentals (US inventories, the Strategic Petroleum Reserve, US production, the dollar), calibrated on calm weeks only. The gap between the market price and that fair value is read as the geopolitical risk premium, then confronted with tanker transits at the chokepoints. Recomputed every week from free data.</p>
   <div class="stamp" id="stamp">Loading...</div>
@@ -132,7 +95,7 @@ function el(tag, attrs, parent) {
   if (parent) parent.appendChild(e);
   return e;
 }
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const css = n => `var(${n})`;
 function niceStep(raw) {
   const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
   return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
@@ -145,7 +108,7 @@ function placeTip(tip, fig, ev, wide = 210) {
 
 // Time-series chart: one y-axis, optional band, shaded windows, event marks, crosshair tooltip.
 function timeChart(fig, rows, o) {
-  const W = 940, ML = 46, MR = 14, MT = 10, PH = o.ph || 260, H = MT + PH + 24;
+  const W = CT.width(fig, 940), ML = 46, MR = 14, MT = 10, PH = o.ph || 260, H = MT + PH + 24;
   const leg = document.createElement('div'); leg.className = 'legend';
   leg.innerHTML = o.legend.map(l => `<span><i class="${l.sq ? 'sq' : ''}" style="background:${l.color}"></i>${l.name}</span>`).join('');
   fig.appendChild(leg);
@@ -170,7 +133,7 @@ function timeChart(fig, rows, o) {
     const [kl, kh] = o.band, pts = rows.filter(r => r[kl] != null && r[kh] != null);
     const d = pts.map((r, i) => (i ? 'L' : 'M') + x(r.w).toFixed(1) + ',' + y(r[kh]).toFixed(1)).join('') +
       pts.slice().reverse().map(r => 'L' + x(r.w).toFixed(1) + ',' + y(r[kl]).toFixed(1)).join('') + 'Z';
-    el('path', { d, fill: css('--band'), stroke: 'none' }, svg);
+    el('path', { d, fill: css('--band-fair'), stroke: 'none' }, svg);
   }
   if (o.area) {
     const k = o.area.key, pts = rows.filter(r => r[k] != null);
@@ -197,10 +160,10 @@ function timeChart(fig, rows, o) {
     const t = el('text', { x: x(yr + '-01-01'), y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = yr;
   }
   const cross = el('line', { y1: MT, y2: MT + PH, stroke: css('--text-2'), 'stroke-width': 1, visibility: 'hidden' }, svg);
-  const dots = o.lines.map(s => ({ s, c: el('circle', { r: 4, fill: s.color, stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' }, svg) }));
+  const dots = o.lines.map(s => ({ s, c: el('circle', { r: 4, fill: s.color, stroke: css('--surface'), 'stroke-width': 2, visibility: 'hidden' }, svg) }));
   const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
   const hit = el('rect', { x: ML, y: 0, width: W - ML - MR, height: H, fill: 'transparent' }, svg);
-  hit.addEventListener('mousemove', ev => {
+  CT.hover(hit, ev => {
     const b = svg.getBoundingClientRect(), sx = (ev.clientX - b.left) / b.width * W;
     let best = rows[0], bd = 1e18;
     rows.forEach(r => { const dd = Math.abs(x(r.w) - sx); if (dd < bd) { bd = dd; best = r; } });
@@ -214,13 +177,13 @@ function timeChart(fig, rows, o) {
     tip.innerHTML = o.tip(best);
     placeTip(tip, fig, ev);
   });
-  hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); dots.forEach(dd => dd.c.setAttribute('visibility', 'hidden')); });
+  CT.leave(hit, () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); dots.forEach(dd => dd.c.setAttribute('visibility', 'hidden')); });
 }
 
 function scatter(fig, pts, crisisStart) {
-  const W = 940, H = 300, ML = 46, MR = 14, MT = 10, MB = 34;
+  const W = CT.width(fig, 940), H = 300, ML = 46, MR = 14, MT = 10, MB = 34;
   const leg = document.createElement('div'); leg.className = 'legend';
-  leg.innerHTML = `<span><i class="sq" style="background:#9fb7d4"></i>Before the closure</span><span><i class="sq" style="background:${css('--prem')}"></i>Since 1 March 2026</span>`;
+  leg.innerHTML = `<span><i class="sq" style="background:var(--muted-bar)"></i>Before the closure</span><span><i class="sq" style="background:${css('--prem')}"></i>Since 1 March 2026</span>`;
   fig.appendChild(leg);
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Premium against Hormuz transit gap' }, fig);
   const xs = pts.map(p => p.hormuz_gap), ys = pts.map(p => p.prem_pct);
@@ -239,13 +202,13 @@ function scatter(fig, pts, crisisStart) {
   const t = el('text', { x: W - MR, y: H - 2, 'text-anchor': 'end' }, svg); t.textContent = 'visible Hormuz transits, change on a year earlier';
   const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
   pts.slice().sort((a, b) => (a.w >= crisisStart) - (b.w >= crisisStart)).forEach(p => {
-    const c = el('circle', { cx: x(p.hormuz_gap), cy: y(p.prem_pct), r: 4, fill: p.w >= crisisStart ? css('--prem') : '#9fb7d4', stroke: '#fff', 'stroke-width': 1.5 }, svg);
+    const c = el('circle', { cx: x(p.hormuz_gap), cy: y(p.prem_pct), r: 4, fill: p.w >= crisisStart ? css('--prem') : css('--muted-bar'), stroke: css('--surface'), 'stroke-width': 1.5 }, svg);
     const hit = el('circle', { cx: x(p.hormuz_gap), cy: y(p.prem_pct), r: 9, fill: 'transparent' }, svg);
-    hit.addEventListener('mousemove', ev => {
+    CT.hover(hit, ev => {
       tip.innerHTML = `Week to ${enDate(p.w)}<br>Transits: <b>${sgnUsd(p.hormuz_gap, 0)} %</b><br>Premium: <b>${sgnUsd(p.prem_pct, 1)} %</b> (${sgnUsd(p.prem_usd, 1)} USD)`;
       placeTip(tip, fig, ev, 190);
     });
-    hit.addEventListener('mouseleave', () => tip.style.display = 'none');
+    CT.leave(hit, () => tip.style.display = 'none');
     void c;
   });
 }
@@ -269,7 +232,7 @@ fetch('data/risk_premium.json').then(r => r.json()).then(a => {
   const windows = [...excl, { from: cs, to: S.latest_week, fill: css('--crisis') }];
   timeChart(document.getElementById('f-fair'), rows, {
     keys: ['brent', 'fair', 'lo', 'hi'], band: ['lo', 'hi'], windows, aria: 'Brent and fundamentals fair value since 2019',
-    legend: [{ name: 'Brent spot', color: css('--brent') }, { name: 'Fair value', color: css('--fair') }, { name: 'Noise band (95 %)', color: css('--band'), sq: true }],
+    legend: [{ name: 'Brent spot', color: css('--brent') }, { name: 'Fair value', color: css('--fair') }, { name: 'Noise band (95 %)', color: css('--band-fair'), sq: true }],
     lines: [{ key: 'fair', color: css('--fair'), dash: '5 3' }, { key: 'brent', color: css('--brent') }],
     tip: r => `Week to ${enDate(r.w)}<br>Brent: <b>${fmt(r.brent, 2)}</b><br>Fair value: <b>${fmt(r.fair, 2)}</b> (${fmt(r.lo, 0)} to ${fmt(r.hi, 0)})<br>Premium: <b>${sgnUsd(r.prem_usd)} USD</b>${r.calib ? '' : '<br><span class="note">not in calibration</span>'}`,
   });
@@ -278,7 +241,7 @@ fetch('data/risk_premium.json').then(r => r.json()).then(a => {
   timeChart(document.getElementById('f-prem'), rows, {
     keys: ['prem_usd'], zero: true, ph: 220, windows: [{ from: cs, to: S.latest_week, fill: css('--crisis') }], aria: 'Estimated geopolitical risk premium since 2019',
     legend: [{ name: 'Premium, USD per barrel', color: css('--prem') }],
-    area: { key: 'prem_usd', fill: 'rgba(244, 114, 48, .14)' },
+    area: { key: 'prem_usd', fill: 'var(--accent-soft)' },
     lines: [{ key: 'prem_usd', color: css('--prem') }],
     marks: a.events.map(e => ({ d: e.date, t: { abqaiq: 'Abqaiq', ukraine: 'Ukraine', redsea: 'Red Sea', war12: '12-day war', hormuz: 'Hormuz' }[e.id] })),
     tip: r => `Week to ${enDate(r.w)}<br>Premium: <b>${sgnUsd(r.prem_usd)} USD</b> (${sgnUsd(r.prem_pct)} %)`,

@@ -20,50 +20,15 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/comtrack.css">
+<script src="assets/site.js"></script>
 <style>
-  :root {
-    --surface: #ffffff; --surface-2: #f6f8fa; --border: #d9dee5;
-    --text: #1c2430; --text-2: #5b6675; --grid: #e6e9ee;
-    --vol: #257de0; --vis: #f47230; --trn: #00b894; --oth: #8a94a3; --crisis: rgba(236, 70, 71, .08);
-  }
-  html, body { margin: 0; font-family: system-ui, sans-serif; color: var(--text); background: var(--surface-2); }
-  main { max-width: 980px; margin: 0 auto; padding: 24px 18px 60px; }
-  a { color: #2b6cb0; }
-  nav { font-size: 13px; margin-bottom: 14px; }
-  h1 { font-size: 26px; margin: 0 0 6px; line-height: 1.2; }
-  h2 { font-size: 18px; margin: 34px 0 8px; }
-  h3 { font-size: 14px; margin: 18px 0 6px; }
-  p, li { font-size: 15px; line-height: 1.55; }
-  .lead { font-size: 16px; color: var(--text-2); margin: 0 0 18px; }
-  .stamp { font-size: 12px; color: var(--text-2); }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 16px 0 6px; }
-  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
-  .tile .k { font-size: 12px; color: var(--text-2); }
-  .tile .v { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 4px; }
-  .tile .s { font-size: 12px; color: var(--text-2); margin-top: 2px; }
-  .fig { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px 8px; margin: 12px 0; position: relative; }
-  .fig .title { font-size: 14px; font-weight: 600; }
-  .fig .cap { font-size: 12px; color: var(--text-2); margin: 2px 0 6px; line-height: 1.4; }
-  .legend { font-size: 12px; color: var(--text-2); display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 4px; }
-  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 5px; }
-  svg { display: block; width: 100%; height: auto; overflow: visible; }
-  svg text { font-size: 11px; fill: var(--text-2); font-family: system-ui, sans-serif; }
-  svg .lbl { fill: var(--text); font-weight: 600; }
-  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
-         padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); display: none; white-space: nowrap; z-index: 2; }
-  .tip b { font-variant-numeric: tabular-nums; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); }
-  th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: right; font-variant-numeric: tabular-nums; }
-  th:first-child, td:first-child, #t-est td:nth-child(2), #t-est th:nth-child(2), #t-est td:nth-child(3), #t-est th:nth-child(3) { text-align: left; }
-  th { font-weight: 600; color: var(--text-2); font-size: 12px; }
-  .tbl { border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; margin: 12px 0; }
-  .note { font-size: 12px; color: var(--text-2); line-height: 1.5; }
-  .callout { background: #fff8e6; border: 1px solid #f4d58d; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; margin: 14px 0; }
+  :root { --vol: var(--c1); --vis: var(--c2); --trn: var(--c3); --oth: var(--c4); --crisis: var(--band); }
+  #t-est td:nth-child(2), #t-est th:nth-child(2), #t-est td:nth-child(3), #t-est th:nth-child(3) { text-align: left; }
 </style>
 </head>
 <body>
 <main>
-  <nav><a href="./">Home</a> · <a href="map.html">Chokepoint map</a> · <a href="stress.html">Stress index</a> · <a href="analyse.html">Hormuz vs Brent</a> · <a href="research/hormuz-note.html">Research note</a> · <a href="premium.html">Risk premium</a> · <a href="backtest.html">Backtest</a> · <b>Dark tankers</b> · <a href="radar.html">Radar view</a> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
   <h1>Dark tankers: how much Hormuz traffic the AIS count misses</h1>
   <p class="lead">Tankers seen crossing on AIS (IMF PortWatch) set against every published estimate of what actually crosses (Kpler, Vortexa, IEA, EIA, Windward), converted into the same unit. Only aggregates: no vessel position or identity is published.</p>
   <div class="stamp" id="stamp">Loading...</div>
@@ -133,7 +98,7 @@ function figure(value) {
 }
 
 function mainChart(fig, h) {
-  const W = 920, H = 340, m = { l: 40, r: 16, t: 12, b: 28 };
+  const W = CT.width(fig, 920), H = 340, m = { l: 40, r: 16, t: 12, b: 28 };
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Visible tanker transits and published estimates, Strait of Hormuz' }, fig);
   const t0 = new Date(h.baseline_period[0] + 'T00:00:00Z').getTime(), t1 = Date.now();
   const ymax = Math.ceil(Math.max(h.baseline_per_day, ...h.monthly_visible.map(r => r[1]), ...h.estimates.map(e => e.implied_per_day || 0)) / 10) * 10;
@@ -160,18 +125,18 @@ function mainChart(fig, h) {
     else if (e.kind === 'other AIS count') mk = el('rect', { x: cx - 4.5, y: cy - 4.5, width: 9, height: 9, fill: 'var(--surface)', stroke: c, 'stroke-width': 2 }, svg);
     else mk = el('circle', { cx, cy, r: 5.5, fill: c, stroke: 'var(--surface)', 'stroke-width': 2 }, svg);
     const hit = el('circle', { cx, cy, r: 14, fill: 'transparent', style: 'cursor:pointer' }, svg);
-    hit.addEventListener('mousemove', ev => {
+    CT.hover(hit, ev => {
       tip.innerHTML = `<b>${esc(e.source)}</b>, ${esc(period(e))}<br>${esc(figure(e))} (${esc(e.scope)})<br>Implied <b>${fmt(e.implied_per_day)}</b>/day · visible <b>${fmt(e.visible_per_day)}</b>/day`
         + (e.dark_share != null ? `<br>Dark share <b>${pct(e.dark_share)}</b>` : '');
       const fb = fig.getBoundingClientRect(); tip.style.display = 'block';
       tip.style.left = Math.min(ev.clientX - fb.left + 12, fb.width - 300) + 'px'; tip.style.top = (ev.clientY - fb.top - 10) + 'px';
     });
-    hit.addEventListener('mouseleave', () => tip.style.display = 'none');
+    CT.leave(hit, () => tip.style.display = 'none');
   });
 }
 
 function sarChart(fig, months) {
-  const W = 920, H = 260, m = { l: 44, r: 120, t: 12, b: 28 };
+  const W = CT.width(fig, 920), H = 260, m = { l: 44, r: 120, t: 12, b: 28 };
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Radar vessel detections per month at Hormuz, matched and not matched to AIS' }, fig);
   const n = months.length, ymax = Math.ceil(Math.max(...months.map(r => Math.max(r.matched, r.unmatched))) / 500) * 500;
   const x = i => m.l + i * (W - m.l - m.r) / (n - 1), y = v => H - m.b - v / ymax * (H - m.t - m.b);
@@ -182,7 +147,7 @@ function sarChart(fig, months) {
   months.forEach((r, i) => { if (r.month.endsWith('-01') || r.month.endsWith('-07')) el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, svg).textContent = MON[+r.month.slice(5) - 1] + ' ' + r.month.slice(0, 4); });
   const iw = months.findIndex(r => r.month >= '2026-03');
   if (iw >= 0) el('rect', { x: x(iw) - (x(1) - x(0)) / 2, y: m.t, width: W - m.r - x(iw) + (x(1) - x(0)) / 2, height: H - m.t - m.b, fill: 'var(--crisis)' }, svg);
-  [['unmatched', '#b42318', 'Not matched'], ['matched', 'var(--oth)', 'Matched']].forEach(([k, c, lab]) => {
+  [['unmatched', 'var(--neg)', 'Not matched'], ['matched', 'var(--oth)', 'Matched']].forEach(([k, c, lab]) => {
     el('path', { d: months.map((r, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(r[k]).toFixed(1)).join(' '), fill: 'none', stroke: c, 'stroke-width': 2 }, svg);
     const last = months[n - 1];
     el('text', { x: x(n - 1) + 8, y: y(last[k]) + 4, class: 'lbl' }, svg).textContent = lab + ' ' + fmt(last[k], 0);
@@ -190,7 +155,7 @@ function sarChart(fig, months) {
   const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
   const hit = el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' }, svg);
   const cross = el('line', { y1: m.t, y2: H - m.b, stroke: 'var(--text-2)', visibility: 'hidden' }, svg);
-  hit.addEventListener('mousemove', ev => {
+  CT.hover(hit, ev => {
     const bb = svg.getBoundingClientRect(), px = (ev.clientX - bb.left) * W / bb.width;
     const i = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / ((W - m.l - m.r) / (n - 1))))), r = months[i];
     cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
@@ -198,7 +163,7 @@ function sarChart(fig, months) {
     const fb = fig.getBoundingClientRect(); tip.style.display = 'block';
     tip.style.left = Math.min(ev.clientX - fb.left + 12, fb.width - 200) + 'px'; tip.style.top = (ev.clientY - fb.top - 10) + 'px';
   });
-  hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); });
+  CT.leave(hit, () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); });
 }
 
 function table(t, h) {
@@ -232,7 +197,7 @@ fetch('data/dark_traffic.json').then(r => r.json()).then(j => {
     const rm = ss.recent_months, span = MON[+rm[0].slice(5) - 1] + ' to ' + MON[+rm[rm.length - 1].slice(5) - 1] + ' ' + rm[rm.length - 1].slice(0, 4);
     $('sar').innerHTML = `<p>Global Fishing Watch detects vessels on Copernicus Sentinel-1 radar images, which see a ship whatever its transponder does, and matches each detection to AIS tracks. Over the Hormuz box, detections <b>not matched to any AIS track</b> went from ${fmt(ss.baseline_unmatched_per_month, 0)} a month before the war to ${fmt(ss.recent_unmatched_per_month, 0)} a month (${esc(span)}), while matched detections stayed level (${fmt(ss.baseline_matched_per_month, 0)} to ${fmt(ss.recent_matched_per_month, 0)}). The unmatched share rose from ${pct(ss.baseline_dark_share)} to ${pct(ss.recent_dark_share)}.</p>`
       + `<div class="fig" id="f-sar"><div class="title">Strait of Hormuz, radar vessel detections per month</div><div class="cap">Sentinel-1 detections inside the Hormuz box (Global Fishing Watch), split by whether an AIS track matches. Complete months only.</div>`
-      + `<div class="legend"><span><i style="background:#b42318"></i>Not matched to AIS (dark)</span><span><i style="background:var(--oth)"></i>Matched to AIS</span></div></div>`
+      + `<div class="legend"><span><i style="background:var(--neg)"></i>Not matched to AIS (dark)</span><span><i style="background:var(--oth)"></i>Matched to AIS</span></div></div>`
       + `<p><b>How to read it.</b> The radar independently confirms a doubling of non-broadcasting vessels around the strait, at the same time as PortWatch's count fell to almost nothing. It does not reproduce the 95-99% figure, and should not: detections cover every vessel of roughly 15 m and more, moving or at anchor, tankers or not, and many small craft never carried AIS (hence about half unmatched even before the war). A detection is not a transit, and levels depend on how many images were taken each month; the change in the unmatched count is the robust signal.</p>`
       + (sb ? `<p>Bab el-Mandeb, for comparison: matched detections went from ${fmt(sb.baseline_matched_per_month, 0)} to ${fmt(sb.recent_matched_per_month, 0)} a month (Saudi crude rerouted to Yanbu, visible on AIS) and unmatched ones from ${fmt(sb.baseline_unmatched_per_month, 0)} to ${fmt(sb.recent_unmatched_per_month, 0)}: the unmatched share stays around ${pct(sb.recent_dark_share)}, against ${pct(ss.recent_dark_share)} at Hormuz.</p>` : '')
       + '<details><summary class="note">Monthly table</summary><div class="tbl"><table><tr><th>Month</th><th>Hormuz matched</th><th>Hormuz not matched</th><th>Hormuz dark share</th></tr>'

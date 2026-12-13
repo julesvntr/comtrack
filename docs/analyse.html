@@ -20,50 +20,14 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/comtrack.css">
+<script src="assets/site.js"></script>
 <style>
-  :root {
-    --surface: #ffffff; --surface-2: #f6f8fa; --border: #d9dee5;
-    --text: #1c2430; --text-2: #5b6675; --grid: #e6e9ee;
-    --brent: #257de0; --flows: #f47230; --wti: #00b894; --crisis: rgba(236, 70, 71, .08);
-  }
-  html, body { margin: 0; font-family: system-ui, sans-serif; color: var(--text); background: var(--surface-2); }
-  main { max-width: 980px; margin: 0 auto; padding: 24px 18px 60px; }
-  a { color: #2b6cb0; }
-  nav { font-size: 13px; margin-bottom: 14px; }
-  h1 { font-size: 26px; margin: 0 0 6px; line-height: 1.2; }
-  h2 { font-size: 18px; margin: 34px 0 8px; }
-  h3 { font-size: 14px; margin: 18px 0 6px; }
-  p, li { font-size: 15px; line-height: 1.55; }
-  .lead { font-size: 16px; color: var(--text-2); margin: 0 0 18px; }
-  .stamp { font-size: 12px; color: var(--text-2); }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 16px 0 6px; }
-  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
-  .tile .k { font-size: 12px; color: var(--text-2); }
-  .tile .v { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 4px; }
-  .tile .s { font-size: 12px; color: var(--text-2); margin-top: 2px; }
-  .fig { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px 8px; margin: 12px 0; position: relative; }
-  .fig .title { font-size: 14px; font-weight: 600; }
-  .fig .cap { font-size: 12px; color: var(--text-2); margin: 2px 0 6px; line-height: 1.4; }
-  .legend { font-size: 12px; color: var(--text-2); display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 4px; }
-  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 5px; }
-  svg { display: block; width: 100%; height: auto; overflow: visible; }
-  svg text { font-size: 11px; fill: var(--text-2); font-family: system-ui, sans-serif; }
-  svg .lbl { fill: var(--text); font-weight: 600; }
-  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
-         padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); display: none; white-space: nowrap; z-index: 2; }
-  .tip b { font-variant-numeric: tabular-nums; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); }
-  th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: right; font-variant-numeric: tabular-nums; }
-  th:first-child, td:first-child { text-align: left; }
-  th { font-weight: 600; color: var(--text-2); font-size: 12px; }
-  .tbl { border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; margin: 12px 0; }
-  .note { font-size: 12px; color: var(--text-2); line-height: 1.5; }
-  .callout { background: #fff8e6; border: 1px solid #f4d58d; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; margin: 14px 0; }
+  :root { --brent: var(--c1); --flows: var(--c2); --wti: var(--c3); --crisis: var(--band); }
 </style>
 </head>
 <body>
 <main>
-  <nav><a href="./">Home</a> · <a href="map.html">Chokepoint map</a> · <a href="stress.html">Stress index</a> · <b>Hormuz vs Brent</b> · <a href="research/hormuz-note.html">Research note</a> · <a href="premium.html">Risk premium</a> · <a href="backtest.html">Backtest</a> · <a href="dark.html">Dark tankers</a> · <a href="radar.html">Radar view</a> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
   <h1>Hormuz vs Brent: what tanker transits tell you, and what they don't</h1>
   <p class="lead">Weekly tanker transits through Hormuz and the six other chokepoints (IMF PortWatch, since 2019) set against the Brent spot price (EIA). Recomputed every week with the map data.</p>
   <div class="stamp" id="stamp">Loading...</div>
@@ -136,11 +100,11 @@ function el(tag, attrs, parent) {
   if (parent) parent.appendChild(e);
   return e;
 }
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const css = n => `var(${n})`;
 
 // Stacked panels, one axis each, shared time axis, common crosshair and tooltip.
 function stacked(fig, rows, panels, opts = {}) {
-  const W = 940, ML = 46, MR = 14, PH = opts.ph || 150, GAP = 26, MT = 8;
+  const W = CT.width(fig, 940), ML = 46, MR = 14, PH = opts.ph || 150, GAP = 26, MT = 8;
   const H = MT + panels.length * PH + (panels.length - 1) * GAP + 24;
   const leg = document.createElement('div'); leg.className = 'legend';
   leg.innerHTML = panels.map(p => p.series.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join('')).join('');
@@ -199,10 +163,10 @@ function stacked(fig, rows, panels, opts = {}) {
   }
   // crosshair and tooltip
   const cross = el('line', { y1: MT, y2: H - 24, stroke: css('--text-2'), 'stroke-width': 1, visibility: 'hidden' }, svg);
-  const dots = panels.flatMap(p => p.series.map(s => ({ p, s, c: el('circle', { r: 4, fill: s.color, stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' }, svg) })));
+  const dots = panels.flatMap(p => p.series.map(s => ({ p, s, c: el('circle', { r: 4, fill: s.color, stroke: css('--surface'), 'stroke-width': 2, visibility: 'hidden' }, svg) })));
   const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
   const hit = el('rect', { x: ML, y: 0, width: W - ML - MR, height: H, fill: 'transparent' }, svg);
-  hit.addEventListener('mousemove', ev => {
+  CT.hover(hit, ev => {
     const b = svg.getBoundingClientRect(), sx = (ev.clientX - b.left) / b.width * W;
     let best = rows[0], bd = 1e18;
     rows.forEach(r => { const dd = Math.abs(x(r.w) - sx); if (dd < bd) { bd = dd; best = r; } });
@@ -220,7 +184,7 @@ function stacked(fig, rows, panels, opts = {}) {
     let left = ev.clientX - fb.left + 14; if (left > fb.width - 200) left = ev.clientX - fb.left - 200;
     tip.style.left = left + 'px'; tip.style.top = (ev.clientY - fb.top - 10) + 'px';
   });
-  hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); dots.forEach(o => o.c.setAttribute('visibility', 'hidden')); });
+  CT.leave(hit, () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); dots.forEach(o => o.c.setAttribute('visibility', 'hidden')); });
 }
 function niceStep(raw) {
   const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
@@ -228,7 +192,7 @@ function niceStep(raw) {
 }
 
 function xcorrChart(fig, lags, band) {
-  const W = 940, H = 220, ML = 46, MR = 14, MT = 10, MB = 30;
+  const W = CT.width(fig, 940), H = 220, ML = 46, MR = 14, MT = 10, MB = 30;
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Cross-correlations' }, fig);
   const lim = Math.max(0.3, ...lags.map(l => Math.abs(l.r || 0))) ;
   const y = v => MT + (lim - v) / (2 * lim) * (H - MT - MB);
@@ -237,21 +201,21 @@ function xcorrChart(fig, lags, band) {
     el('line', { x1: ML, x2: W - MR, y1: y(v), y2: y(v), stroke: v === 0 ? css('--text-2') : css('--grid') }, svg);
     const t = el('text', { x: ML - 6, y: y(v) + 4, 'text-anchor': 'end' }, svg); t.textContent = fmt(v, 1);
   });
-  [band, -band].forEach(b => el('line', { x1: ML, x2: W - MR, y1: y(b), y2: y(b), stroke: '#ec4647', 'stroke-dasharray': '4 3' }, svg));
+  [band, -band].forEach(b => el('line', { x1: ML, x2: W - MR, y1: y(b), y2: y(b), stroke: css('--neg'), 'stroke-dasharray': '4 3' }, svg));
   const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
   lags.forEach((l, i) => {
     const cx = ML + i * bw + bw / 2, r = l.r || 0, w = Math.min(22, bw - 4);
     const top = Math.min(y(r), y(0)), h = Math.max(1, Math.abs(y(r) - y(0)));
     const out = Math.abs(r) > band;
-    el('rect', { x: cx - w / 2, y: top, width: w, height: h, rx: 3, fill: out ? css('--flows') : '#9fb7d4' }, svg);
+    el('rect', { x: cx - w / 2, y: top, width: w, height: h, rx: 3, fill: out ? css('--flows') : css('--muted-bar') }, svg);
     const t = el('text', { x: cx, y: H - 12, 'text-anchor': 'middle' }, svg); t.textContent = (l.lag > 0 ? '+' : '') + l.lag;
     const hit = el('rect', { x: cx - bw / 2, y: MT, width: bw, height: H - MT - MB, fill: 'transparent' }, svg);
-    hit.addEventListener('mousemove', ev => {
+    CT.hover(hit, ev => {
       tip.innerHTML = `Lag ${l.lag > 0 ? '+' : ''}${l.lag} week${Math.abs(l.lag) === 1 ? '' : 's'}<br>r = <b>${fmt(l.r, 2)}</b> (n = ${l.n})`;
       const fb = fig.getBoundingClientRect(); tip.style.display = 'block';
       tip.style.left = Math.min(ev.clientX - fb.left + 12, fb.width - 170) + 'px'; tip.style.top = (ev.clientY - fb.top - 10) + 'px';
     });
-    hit.addEventListener('mouseleave', () => tip.style.display = 'none');
+    CT.leave(hit, () => tip.style.display = 'none');
   });
   const t = el('text', { x: W - MR, y: H - 0, 'text-anchor': 'end' }, svg); t.textContent = 'lag in weeks';
 }

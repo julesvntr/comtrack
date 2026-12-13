@@ -20,54 +20,17 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/comtrack.css">
+<script src="assets/site.js"></script>
 <style>
-  :root {
-    --surface: #ffffff; --surface-2: #f6f8fa; --border: #d9dee5;
-    --text: #1c2430; --text-2: #5b6675; --grid: #e6e9ee;
-    --s1: #257de0; --s2: #7c4dcc; --s3: #d9730d; --bench: #344054; --bench-2: #98a2b3; --ahead: #c2410c;
-    --pass: #e7f6ec; --pass-b: #1f7a3d; --crisis: rgba(217, 115, 13, .07);
-  }
-  html, body { margin: 0; font-family: system-ui, sans-serif; color: var(--text); background: var(--surface-2); }
-  main { max-width: 1000px; margin: 0 auto; padding: 24px 18px 60px; }
-  a { color: #2b6cb0; }
-  nav { font-size: 13px; margin-bottom: 14px; }
-  h1 { font-size: 26px; margin: 0 0 6px; line-height: 1.2; }
-  h2 { font-size: 18px; margin: 34px 0 8px; }
-  h3 { font-size: 14px; margin: 18px 0 6px; }
-  p, li { font-size: 15px; line-height: 1.55; }
-  .lead { font-size: 16px; color: var(--text-2); margin: 0 0 18px; }
-  .stamp { font-size: 12px; color: var(--text-2); }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 16px 0 6px; }
-  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
-  .tile .k { font-size: 12px; color: var(--text-2); }
-  .tile .v { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 4px; }
-  .tile .s { font-size: 12px; color: var(--text-2); margin-top: 2px; }
-  .fig { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px 8px; margin: 12px 0; position: relative; }
-  .fig .title { font-size: 14px; font-weight: 600; }
-  .fig .cap { font-size: 12px; color: var(--text-2); margin: 2px 0 6px; line-height: 1.4; }
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--text-2); margin: 4px 0 6px; }
-  .legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px; }
-  svg { display: block; width: 100%; height: auto; overflow: visible; }
-  svg text { font-size: 11px; fill: var(--text-2); font-family: system-ui, sans-serif; }
-  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
-         padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); display: none; white-space: nowrap; z-index: 2; }
-  .tip b { font-variant-numeric: tabular-nums; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); }
-  th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: right; font-variant-numeric: tabular-nums; }
-  th:first-child, td:first-child { text-align: left; }
-  th { font-weight: 600; color: var(--text-2); font-size: 12px; }
+  :root { --s1: var(--c1); --s2: var(--c5); --s3: var(--c2); --bench: var(--text); --bench-2: var(--text-3); --ahead: var(--neg);
+         --pass: color-mix(in srgb, var(--pos) 13%, transparent); --pass-b: var(--pos); --crisis: var(--band); }
   td.pass { background: var(--pass); color: var(--pass-b); font-weight: 600; }
   tr.ahead td { color: var(--text-2); font-style: italic; }
-  .tbl { border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; margin: 12px 0; }
-  .note { font-size: 12px; color: var(--text-2); line-height: 1.5; }
-  .callout { background: #eef5fe; border: 1px solid #b6d5f8; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; margin: 14px 0; }
-  .callout ul { margin: 4px 0; padding-left: 18px; } .callout li { font-size: 14px; }
-  code, .f { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
 </style>
 </head>
 <body>
 <main>
-  <nav><a href="./">Home</a> · <a href="map.html">Chokepoint map</a> · <a href="stress.html">Stress index</a> · <a href="analyse.html">Hormuz vs Brent</a> · <a href="research/hormuz-note.html">Research note</a> · <a href="premium.html">Risk premium</a> · <b>Backtest</b> · <a href="dark.html">Dark tankers</a> · <a href="radar.html">Radar view</a> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
   <h1>Do the stress index and the risk premium anticipate oil prices?</h1>
   <p class="lead">A deliberately simple, honest backtest. With only the information available at the time, does the Chokepoint Stress Index or the geopolitical risk premium help forecast Brent returns, the Brent-WTI spread or Brent volatility over 1 to 4 weeks, better than naive benchmarks? A null result is a result.</p>
   <div class="stamp" id="stamp">Loading...</div>
@@ -119,7 +82,7 @@ const dt = s => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'n
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NS = 'http://www.w3.org/2000/svg';
 function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const css = n => `var(${n})`;
 function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
 
 const STYLE = {
@@ -135,7 +98,7 @@ const TARG = { ret: 'Brent return', spread: 'Brent-WTI spread', vol: 'Brent vola
 const pass = s => s && s.r2_oos > 0 && s.cw_p < 0.05;
 
 function equity(fig, curves, ids, crisis) {
-  const W = 960, ML = 44, MR = 14, MT = 10, H = 300, PB = 24;
+  const W = CT.width(fig, 960), ML = 44, MR = 14, MT = 10, H = 300, PB = 24;
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Growth of 100 for each strategy' }, fig);
   const all = ids.flatMap(id => curves[id] || []);
   if (!all.length) return;
@@ -163,7 +126,7 @@ function equity(fig, curves, ids, crisis) {
   const cross = el('line', { y1: MT, y2: H - PB, stroke: css('--text-2'), 'stroke-width': 1, visibility: 'hidden' }, svg);
   const hit = el('rect', { x: ML, y: 0, width: W - ML - MR, height: H, fill: 'transparent' }, svg);
   const ref = curves.buy_hold;
-  hit.addEventListener('mousemove', ev => {
+  CT.hover(hit, ev => {
     const b = svg.getBoundingClientRect(), sx = (ev.clientX - b.left) / b.width * W;
     let bi = 0, bd = 1e9; ref.forEach((p, i) => { const dd = Math.abs(x(p[0]) - sx); if (dd < bd) { bd = dd; bi = i; } });
     const day = ref[bi][0], xx = x(day);
@@ -173,7 +136,7 @@ function equity(fig, curves, ids, crisis) {
     const fb = fig.getBoundingClientRect(), px = ev.clientX - fb.left;
     tip.style.left = Math.min(px + 12, fb.width - tip.offsetWidth - 6) + 'px'; tip.style.top = (ev.clientY - fb.top + 12) + 'px';
   });
-  hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); });
+  CT.leave(hit, () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); });
 }
 
 fetch('data/backtest.json').then(r => r.json()).then(d => {

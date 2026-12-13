@@ -20,54 +20,55 @@
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/comtrack.css">
+<script src="../assets/site.js"></script>
 <style>
-  :root { --text: #1c2430; --text-2: #5b6675; --border: #d9dee5; --accent: #257de0; --surface-2: #f6f8fa; }
-  html, body { margin: 0; background: var(--surface-2); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
-  main { max-width: 820px; margin: 0 auto; padding: 22px 18px 50px; background: #fff; }
-  nav { font-size: 12px; margin-bottom: 14px; }
-  nav a, a { color: #2b6cb0; }
-  .masthead { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px solid var(--accent); padding-bottom: 6px; font-size: 11px; color: var(--text-2); text-transform: uppercase; letter-spacing: .06em; }
+  main { max-width: 860px; }
+  .paper { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 34px 44px 40px; }
+  .masthead { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; align-items: baseline; border-bottom: 3px solid var(--accent); padding-bottom: 8px; font-size: 11px; color: var(--text-2); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
   .masthead b { color: var(--text); }
-  h1 { font-size: 25px; line-height: 1.2; margin: 14px 0 6px; }
-  .sub { font-size: 14px; color: var(--text-2); margin: 0 0 12px; }
-  .meta { font-size: 11.5px; color: var(--text-2); border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
-  h2 { font-size: 15px; margin: 20px 0 6px; color: var(--accent); text-transform: uppercase; letter-spacing: .03em; }
-  p, li { font-size: 13.5px; line-height: 1.5; }
-  p { margin: 6px 0; }
-  ul { margin: 6px 0; padding-left: 20px; }
-  li { margin: 3px 0; }
-  .keypoints { background: #eef5fd; border-left: 4px solid var(--accent); padding: 8px 14px 8px 10px; margin: 10px 0 4px; }
+  main h1 { font-size: clamp(28px, 4.2vw, 38px); margin: 20px 0 10px; }
+  .sub { font-family: var(--serif); font-size: 19px; line-height: 1.5; color: var(--text-2); margin: 0 0 16px; }
+  .meta { font-size: 12.5px; color: var(--text-3); border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; }
+  main h2 { font-family: var(--font); font-size: 13px; font-weight: 700; margin: 30px 0 8px; padding-top: 0; border-top: 0; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; }
+  p, li { font-size: 15.5px; line-height: 1.65; }
+  p { margin: 8px 0; }
+  ul { margin: 8px 0; padding-left: 22px; }
+  li { margin: 4px 0; }
+  .keypoints { background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 4px 10px 10px 4px; padding: 12px 18px 12px 16px; margin: 14px 0 6px; }
   .keypoints h2 { margin-top: 4px; }
-  table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 8px 0; }
-  th, td { border-bottom: 1px solid var(--border); padding: 4px 6px; text-align: right; font-variant-numeric: tabular-nums; vertical-align: top; }
-  th:first-child, td:first-child { text-align: left; }
-  th { color: var(--text-2); font-weight: 600; font-size: 11px; border-bottom: 1.5px solid var(--text-2); }
+  table { font-size: 13px; margin: 10px 0; }
+  th { border-bottom: 1.5px solid var(--text-3); }
   td.l, th.l { text-align: left; }
-  tr.hl td { background: #fff8e6; font-weight: 600; }
-  figure { margin: 10px 0; }
-  figure img { width: 100%; display: block; }
-  figcaption { font-size: 11px; color: var(--text-2); line-height: 1.4; margin-top: 2px; }
-  .fig-title { font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
-  .small { font-size: 11px; color: var(--text-2); line-height: 1.45; }
-  .disclaimer { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 8px; }
-  .dl { font-size: 12px; margin: 0 0 10px; }
+  tr.hl td { background: var(--warn-soft); font-weight: 600; }
+  figure { margin: 18px 0; }
+  figure img { width: 100%; display: block; background: #fff; border-radius: 8px; padding: 8px; border: 1px solid var(--border); }
+  figcaption { font-size: 12.5px; color: var(--text-2); line-height: 1.5; margin-top: 6px; }
+  .fig-title { font-size: 14px; font-weight: 640; margin-bottom: 6px; }
+  .small { font-size: 12.5px; color: var(--text-2); line-height: 1.55; }
+  .disclaimer { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 10px; }
+  .dl { margin: 0 0 14px; }
+  @media (max-width: 640px) { .paper { padding: 20px 16px 26px; margin: 0 -6px; border-radius: 10px; } .sub { font-size: 17px; } }
   @page { size: A4; margin: 14mm 14mm 14mm 14mm; }
   @media print {
-    html, body { background: #fff; }
     main { max-width: none; padding: 0; }
-    nav, .dl { display: none; }
+    .paper { border: 0; box-shadow: none; padding: 0; }
+    .dl, .eyebrow { display: none; }
+    main h1 { font-size: 21px; margin-top: 12px; }
+    .sub { font-size: 12.5px; }
     h2 { break-after: avoid; }
     figure, table, .keypoints { break-inside: avoid; }
-    p, li { font-size: 10.5px; }
+    figure img { border: 0; padding: 0; }
+    p, li { font-size: 10.5px; line-height: 1.5; }
     table { font-size: 9.5px; }
-    h1 { font-size: 21px; }
+    th, td { padding: 4px 6px; }
   }
 </style>
 </head>
 <body>
 <main>
-<nav><a href="../">Home</a> · <a href="../map.html">Chokepoint map</a> · <a href="../stress.html">Stress index</a> · <a href="../analyse.html">Hormuz vs Brent</a> · <b>Research note</b> · <a href="../premium.html">Risk premium</a> · <a href="../dark.html">Dark tankers</a> · <a href="../radar.html">Radar view</a> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
-<p class="dl"><a href="hormuz-note.pdf">Download PDF</a></p>
+<p class="dl"><a class="btn" href="hormuz-note.pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg>Download the PDF</a></p>
+<article class="paper">
 
 <div class="masthead"><span><b>Comtrack</b> · Commodities research</span><span>Crude oil · Strait of Hormuz</span><span>13 December 2026</span></div>
 
@@ -170,6 +171,7 @@
 <div class="disclaimer small">
 <p><b>Method and sources.</b> Transits: IMF PortWatch daily chokepoint data (AIS), aggregated weekly; prices: EIA weekly spot Brent and WTI; analysis code and data in the public <a href="https://github.com/julesvntr/comtrack">comtrack repository</a> (analysis/hormuz_brent.py, analysis/note_figures.py; risk premium model, dark-traffic estimates and stress index on their own pages). Futures settlements of 30 November and 11 December 2026, shut-ins and balances from the EIA Short-Term Energy Outlook (December 2026), flow estimates from Kpler and Rystad as reported in the press, incident counts from UKMTO and press reports. Probabilities and scenario ranges are the author's judgement. This note is an independent student project, not investment advice; figures may be revised.</p>
 </div>
+</article>
 </main>
 </body>
 </html>
