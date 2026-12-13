@@ -155,6 +155,8 @@ def main():
     tracker = Tracker(chokepoints)
     drops = asyncio.run(listen(token, seconds, tracker))
     print(f"[ais] {len(tracker.ships)} ships seen in {seconds}s, {drops} reconnection(s)")
+    if not tracker.ships:  # stream down: zeros would read as empty straits in the history
+        raise SystemExit("[ais] no message received, previous files kept")
     write_outputs(tracker.snapshot(), chokepoints, seconds, datetime.now(UTC))
 
 

@@ -65,10 +65,12 @@ def main():
     cps = [c for c in load_chokepoints() if c.get("portwatch_id")]
     id_map = {c["portwatch_id"]: c["id"] for c in cps}
     records = to_records(fetch_all(list(id_map)), id_map)
-    if not records:
-        print("[portwatch] no rows received", file=sys.stderr)
+    target = DATA / "portwatch.csv"
+    old = sum(1 for _ in target.open(encoding="utf-8")) - 1 if target.exists() else 0
+    if len(records) < 0.95 * old:  # partial answer: never shrink the history
+        print(f"[portwatch] {len(records)} rows against {old} stored, file kept", file=sys.stderr)
         sys.exit(1)
-    with (DATA / "portwatch.csv").open("w", newline="", encoding="utf-8") as f:
+    with target.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["date", "chokepoint", *FIELDS[2:]])
         w.writerows(records)
