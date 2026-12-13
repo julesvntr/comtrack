@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comtrack : flux pétroliers aux goulets stratégiques</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  html, body { height: 100%; margin: 0; font-family: system-ui, sans-serif; color: #1c2430; }
+  #wrap { display: grid; grid-template-columns: 340px 1fr; height: 100%; }
+  #side { padding: 16px; overflow-y: auto; border-right: 1px solid #d9dee5; background: #f6f8fa; }
+  #map { height: 100%; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .sub { font-size: 12px; color: #5b6675; margin-bottom: 12px; }
+  .card { background: #fff; border: 1px solid #d9dee5; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+  .card:hover { border-color: #2b6cb0; }
+  .card b { display: block; font-size: 14px; }
+  .card span { font-size: 12px; color: #5b6675; }
+  .n { font-size: 20px; font-weight: 600; color: #b7410e; }
+  #note { font-size: 11px; color: #5b6675; margin-top: 12px; line-height: 1.4; }
+  @media (max-width: 700px) { #wrap { grid-template-columns: 1fr; grid-template-rows: 45% 55%; } #side { order: 2; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="side">
+    <h1>Comtrack</h1>
+    <div class="sub" id="stamp">Chargement...</div>
+    <div id="list"></div>
+    <div id="note">
+      Échantillon hebdomadaire de pétroliers (type AIS 80 à 89) observés pendant une courte écoute du flux AIS terrestre gratuit d'Open Waters (agrégation AISHub et stations volontaires). Ce n'est pas un recensement : les navires sans signal, hors couverture ou à AIS éteint n'apparaissent pas.
+      Mise à jour une fois par semaine, choix assumé : site statique, coût nul.
+    </div>
+  </div>
+  <div id="map"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const map = L.map('map', { worldCopyJump: true }).setView([22, 40], 3);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap', maxZoom: 12 }).addTo(map);
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+fetch('data/ais_latest.json').then(r => r.json()).then(d => {
+  document.getElementById('stamp').textContent = 'Dernière collecte : ' + d.generated_at.replace('T', ' ').replace('+00:00', ' UTC') + ' (écoute ' + Math.round(d.listen_seconds / 60) + ' min)';
+  const list = document.getElementById('list');
+  d.chokepoints.forEach(c => {
+    const [[a, b], [e, f]] = c.bbox;
+    const rect = L.rectangle([[a, b], [e, f]], { color: '#2b6cb0', weight: 1, fillOpacity: 0.08 }).addTo(map);
+    rect.bindPopup('<b>' + esc(c.name) + '</b><br>' + esc(c.why) + '<br>Pétroliers observés : ' + c.tanker_count);
+    c.tankers.forEach(t => {
+      if (t.lat == null) return;
+      L.circleMarker([t.lat, t.lon], { radius: 4, color: '#b7410e', weight: 1, fillOpacity: 0.8 }).addTo(map)
+        .bindPopup('<b>' + esc(t.name || 'Sans nom') + '</b><br>MMSI ' + esc(t.mmsi) + '<br>Vitesse ' + esc(t.sog) + ' nd<br>Destination : ' + esc(t.destination || 'n.c.'));
+    });
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = '<b>' + esc(c.name) + '</b><span class="n">' + c.tanker_count + '</span> <span>pétroliers · ' + c.other_count + ' autres · ' + c.unknown_type_count + ' type inconnu</span>';
+    el.onclick = () => { map.fitBounds([[a, b], [e, f]]); rect.openPopup(); };
+    list.appendChild(el);
+  });
+}).catch(() => { document.getElementById('stamp').textContent = 'Aucune donnée pour le moment : lance la collecte une première fois.'; });
+</script>
+</body>
+</html>
