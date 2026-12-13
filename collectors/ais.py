@@ -2,8 +2,12 @@
 
 Écoute le flux Open Waters (v1, accès anonyme, sans clé) pendant N secondes sur les rectangles des goulets,
 retient les pétroliers (type AIS 80 à 89) et écrit :
-  - docs/data/ais_latest.json  : dernier instantané, lu par la carte
+  - docs/data/ais_latest.json  : comptages du dernier instantané, lus par la carte
   - docs/data/history.csv      : une ligne par goulet et par exécution
+
+Licence : seuls des comptages agrégés sont écrits. Les positions et identifiants (MMSI, nom, IMO)
+restent en mémoire le temps du calcul ; les conditions d'AISHub, principale source d'Open Waters,
+interdisent de redistribuer les positions brutes, mais autorisent les statistiques dérivées.
 
 Variables d'environnement :
   OPENWATERS_TOKEN   jeton Open Waters, facultatif (l'accès anonyme suffit pour ces zones)
@@ -78,7 +82,8 @@ class Tracker:
             ship.setdefault("name", "")
 
     def snapshot(self):
-        per = {c["id"]: {"tankers": [], "other": 0, "unknown": 0} for c in self.chokepoints}
+        """Comptages par goulet. Aucune donnée individuelle n'en sort."""
+        per = {c["id"]: {"tankers": 0, "other": 0, "unknown": 0} for c in self.chokepoints}
         for s in self.ships.values():
             if "lat" not in s:
                 continue
@@ -88,8 +93,7 @@ class Tracker:
             if s["type"] is None:
                 per[zone]["unknown"] += 1
             elif is_tanker(s["type"]):
-                per[zone]["tankers"].append({k: s.get(k) for k in
-                    ("mmsi", "name", "imo", "lat", "lon", "sog", "cog", "destination", "seen")})
+                per[zone]["tankers"] += 1
             else:
                 per[zone]["other"] += 1
         return per
@@ -126,7 +130,7 @@ def write_outputs(per, chokepoints, seconds, now):
         "generated_at": now.isoformat(timespec="seconds"),
         "listen_seconds": seconds,
         "coverage_note": "AIS terrestre agrégé par Open Waters (AISHub, stations volontaires, flux nordiques) : échantillon, pas un recensement.",
-        "sources": "Open Waters AIS (openwaters.io), AISHub",
+        "sources": "Data: AISHub contributors, via Open Waters (openwaters.io). Comptages agrégés uniquement.",
         "chokepoints": [],
     }
     rows = []
@@ -134,10 +138,9 @@ def write_outputs(per, chokepoints, seconds, now):
         z = per[c["id"]]
         out["chokepoints"].append({"id": c["id"], "name": c["name"], "center": c["center"],
                                    "bbox": c["bbox"], "why": c["why"],
-                                   "tanker_count": len(z["tankers"]),
-                                   "other_count": z["other"], "unknown_type_count": z["unknown"],
-                                   "tankers": z["tankers"]})
-        rows.append([now.date().isoformat(), c["id"], len(z["tankers"]), z["other"], z["unknown"], seconds])
+                                   "tanker_count": z["tankers"],
+                                   "other_count": z["other"], "unknown_type_count": z["unknown"]})
+        rows.append([now.date().isoformat(), c["id"], z["tankers"], z["other"], z["unknown"], seconds])
     (DATA / "ais_latest.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     hist = DATA / "history.csv"
     new = not hist.exists()
