@@ -28,6 +28,10 @@ jobs:
         id: portwatch
         continue-on-error: true
         run: python collectors/portwatch.py
+      - name: Incidents et actualité aux goulets (GDELT)
+        id: gdelt
+        continue-on-error: true
+        run: python collectors/gdelt.py
       - name: Collecte AIS
         id: ais
         continue-on-error: true
@@ -45,7 +49,7 @@ jobs:
           git pull --rebase origin main
           git push
       - name: Signaler un collecteur en échec
-        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.ais.outcome == 'failure'
+        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure'
         run: |
-          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / AIS: ${{ steps.ais.outcome }}"
+          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }}"
           exit 1
