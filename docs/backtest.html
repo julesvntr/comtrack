@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comtrack : Backtest of the stress index and the risk premium</title>
+<style>
+  :root {
+    --surface: #ffffff; --surface-2: #f6f8fa; --border: #d9dee5;
+    --text: #1c2430; --text-2: #5b6675; --grid: #e6e9ee;
+    --s1: #257de0; --s2: #7c4dcc; --s3: #d9730d; --bench: #344054; --bench-2: #98a2b3; --ahead: #c2410c;
+    --pass: #e7f6ec; --pass-b: #1f7a3d; --crisis: rgba(217, 115, 13, .07);
+  }
+  html, body { margin: 0; font-family: system-ui, sans-serif; color: var(--text); background: var(--surface-2); }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 18px 60px; }
+  a { color: #2b6cb0; }
+  nav { font-size: 13px; margin-bottom: 14px; }
+  h1 { font-size: 26px; margin: 0 0 6px; line-height: 1.2; }
+  h2 { font-size: 18px; margin: 34px 0 8px; }
+  h3 { font-size: 14px; margin: 18px 0 6px; }
+  p, li { font-size: 15px; line-height: 1.55; }
+  .lead { font-size: 16px; color: var(--text-2); margin: 0 0 18px; }
+  .stamp { font-size: 12px; color: var(--text-2); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 16px 0 6px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .tile .k { font-size: 12px; color: var(--text-2); }
+  .tile .v { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .tile .s { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+  .fig { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px 8px; margin: 12px 0; position: relative; }
+  .fig .title { font-size: 14px; font-weight: 600; }
+  .fig .cap { font-size: 12px; color: var(--text-2); margin: 2px 0 6px; line-height: 1.4; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--text-2); margin: 4px 0 6px; }
+  .legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-size: 11px; fill: var(--text-2); font-family: system-ui, sans-serif; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+         padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); display: none; white-space: nowrap; z-index: 2; }
+  .tip b { font-variant-numeric: tabular-nums; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); }
+  th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 600; color: var(--text-2); font-size: 12px; }
+  td.pass { background: var(--pass); color: var(--pass-b); font-weight: 600; }
+  tr.ahead td { color: var(--text-2); font-style: italic; }
+  .tbl { border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; margin: 12px 0; }
+  .note { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+  .callout { background: #eef5fe; border: 1px solid #b6d5f8; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; margin: 14px 0; }
+  .callout ul { margin: 4px 0; padding-left: 18px; } .callout li { font-size: 14px; }
+  code, .f { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="./">Home</a> · <a href="map.html">Chokepoint map</a> · <a href="stress.html">Stress index</a> · <a href="analyse.html">Hormuz vs Brent</a> · <a href="research/hormuz-note.html">Research note</a> · <a href="premium.html">Risk premium</a> · <b>Backtest</b> · <a href="dark.html">Dark tankers</a> · <a href="radar.html">Radar view</a> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
+  <h1>Do the stress index and the risk premium anticipate oil prices?</h1>
+  <p class="lead">A deliberately simple, honest backtest. With only the information available at the time, does the Chokepoint Stress Index or the geopolitical risk premium help forecast Brent returns, the Brent-WTI spread or Brent volatility over 1 to 4 weeks, better than naive benchmarks? A null result is a result.</p>
+  <div class="stamp" id="stamp">Loading...</div>
+
+  <div class="tiles" id="tiles"></div>
+  <div class="callout" id="verdict"></div>
+
+  <h2>1. Trading on the signals</h2>
+  <p>Each rule is written before looking at the outcome and never tuned: long Brent or flat, decided at the Friday close, held one week, <span id="cost"></span> of cost per switch. Benchmarks: buy-and-hold and 12-week momentum. The <i>placebo p</i> shifts the timing of the positions at random (2,000 times, same exposure and persistence) and counts how often luck does as well.</p>
+  <div class="fig" id="f-eq">
+    <div class="title">Growth of 100 invested, weekly, after costs</div>
+    <div class="cap" id="eq-cap"></div>
+    <div class="legend" id="eq-legend"></div>
+  </div>
+  <div class="tbl"><table id="t-strat"></table></div>
+  <p class="note">Sharpe ratios with a zero risk-free rate, from weekly log returns on spot Brent. Pre-crisis: decisions before 1 March 2026. Crisis: from 1 March 2026 (Hormuz closure). The look-ahead row applies the same rule to the published premium, fitted on the whole sample: it is shown to measure how much a leak of future information flatters a backtest, not as a strategy.</p>
+
+  <h2>2. Out-of-sample forecasts</h2>
+  <p>For every week, a regression is estimated on the past only (expanding window, at least two years of history, only outcomes already known at the forecast date), then used to forecast the next 1, 2 or 4 weeks. The benchmark is the same model without the signal: the historical mean for returns and spread changes, the volatility of the past 4 weeks for volatility. <b>OOS R2</b> above zero means the signal reduced forecast errors; the <b>Clark-West p</b> says whether the gain could be chance. Green cells pass both (OOS R2 &gt; 0 and p &lt; 5 %).</p>
+  <div class="tbl"><table id="t-oos"></table></div>
+  <p class="note" id="mt-note"></p>
+
+  <h2>3. In-sample predictive regressions</h2>
+  <p>The full-sample view, for reference only: it uses the whole history to fit the coefficient, so it says whether a link exists, not whether it could have been exploited. Newey-West standard errors for overlapping horizons. Volatility regressions include the past 4-week volatility, so the coefficient is the signal's extra contribution and the R2 is mostly persistence.</p>
+  <div class="tbl"><table id="t-reg"></table></div>
+
+  <h2>4. Granger causality</h2>
+  <p>Weekly Brent returns against weekly changes in the stress index, each regressed on its own lags and the other's lags (heteroskedasticity-robust Wald test). The reverse direction checks whether prices lead the index rather than the other way round. This test ignores publication delays: it is a statistical lead-lag check, not a tradable signal.</p>
+  <div class="tbl"><table id="t-granger"></table></div>
+
+  <h2>5. Timing and method</h2>
+  <ul id="timing"></ul>
+  <h3>Why these choices</h3>
+  <ul>
+    <li><b>Daily closes, not weekly EIA prices.</b> EIA weekly spot prices are averages of the week's days. A signal compared with next week's average already overlaps part of the move, which inflates any lead. The backtest uses the daily Brent and WTI closes republished by FRED.</li>
+    <li><b>A real-time premium.</b> The premium on the <a href="premium.html">risk premium page</a> is fitted once on calm weeks chosen with hindsight. Here the fair value regression is re-estimated every week on the past only, without hand-picked windows.</li>
+    <li><b>Fixed rules, few of them.</b> Each extra rule tried is a new chance of a false discovery. The rules follow the economic story (stress up, price up; Brent cheap against fundamentals, long), and they are reported whatever they give.</li>
+    <li><b>Subsamples and delays.</b> A signal that only works during the 2026 Hormuz crisis, or that disappears when used one week later, rests on one episode or on precise timing: not a robust edge.</li>
+  </ul>
+  <h3>Limits</h3>
+  <ul id="caveats"></ul>
+  <p class="note">Sources: daily Brent (DCOILBRENTEU) and WTI (DCOILWTICO) spot prices, U.S. Energy Information Administration via FRED, Federal Reserve Bank of St. Louis. Stress index and premium: this repository (<a href="stress.html">stress index</a>, <a href="premium.html">risk premium</a>). Code and data: <a href="https://github.com/julesvntr/comtrack">github.com/julesvntr/comtrack</a>, file <code>analysis/backtest.py</code>, output <code>docs/data/backtest.json</code>.</p>
+</main>
+<script>
+const fmt = (v, k = 1) => v == null ? 'n.a.' : Number(v).toLocaleString('en-GB', { minimumFractionDigits: k, maximumFractionDigits: k });
+const sgn = (v, k = 1) => { if (v == null) return 'n.a.'; const r = Number(Number(v).toFixed(k)); return (r > 0 ? '+' : '') + fmt(Math.abs(r) === 0 ? 0 : r, k); };
+const pv = v => v == null ? 'n.a.' : v < 0.001 ? '<0.001' : fmt(v, 3);
+const dt = s => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+
+const STYLE = {
+  stress_rising: { color: '--s1' }, stress_high: { color: '--s2' }, premium_cheap: { color: '--s3' },
+  premium_pub: { color: '--ahead', dash: '5 4' }, buy_hold: { color: '--bench' }, momentum: { color: '--bench-2' },
+};
+const SHORT = {
+  stress_rising: 'Stress rising', stress_high: 'Stress high', premium_cheap: 'Premium negative (real time)',
+  premium_pub: 'Premium negative (published, look-ahead)', buy_hold: 'Buy and hold', momentum: '12-week momentum',
+};
+const PRED = { csi: 'Stress index, level', dcsi4: 'Stress index, 4-week change', prem_rt: 'Premium, real time', prem_pub: 'Premium, published (look-ahead)' };
+const TARG = { ret: 'Brent return', spread: 'Brent-WTI spread', vol: 'Brent volatility' };
+const pass = s => s && s.r2_oos > 0 && s.cw_p < 0.05;
+
+function equity(fig, curves, ids, crisis) {
+  const W = 960, ML = 44, MR = 14, MT = 10, H = 300, PB = 24;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Growth of 100 for each strategy' }, fig);
+  const all = ids.flatMap(id => curves[id] || []);
+  if (!all.length) return;
+  const t0 = Date.parse(curves.buy_hold[0][0]), t1 = Date.parse(curves.buy_hold[curves.buy_hold.length - 1][0]);
+  const x = s => ML + (Date.parse(s) - t0) / (t1 - t0) * (W - ML - MR);
+  let lo = Math.min(100, ...all.map(p => p[1])), hi = Math.max(...all.map(p => p[1]));
+  const step = niceStep((hi - lo) / 5); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+  const y = v => H - PB - (v - lo) / (hi - lo) * (H - PB - MT);
+  const cx = x(crisis);
+  if (cx < W - MR) el('rect', { x: cx, y: MT, width: W - MR - cx, height: H - PB - MT, fill: css('--crisis') }, svg);
+  for (let v = lo; v <= hi + 1e-9; v += step) {
+    el('line', { x1: ML, x2: W - MR, y1: y(v), y2: y(v), stroke: v === 100 ? css('--bench-2') : css('--grid'), 'stroke-width': 1 }, svg);
+    const t = el('text', { x: ML - 6, y: y(v) + 4, 'text-anchor': 'end' }, svg); t.textContent = fmt(v, 0);
+  }
+  ids.forEach(id => {
+    const c = curves[id]; if (!c || !c.length) return;
+    const d = c.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('');
+    const a = { d, fill: 'none', stroke: css(STYLE[id].color), 'stroke-width': id === 'buy_hold' ? 2.4 : 1.8, 'stroke-linejoin': 'round' };
+    if (STYLE[id].dash) a['stroke-dasharray'] = STYLE[id].dash;
+    el('path', a, svg);
+  });
+  const y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1).getUTCFullYear();
+  for (let yy = y0 + 1; yy <= y1; yy++) { const t = el('text', { x: x(yy + '-01-01'), y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = yy; }
+  const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
+  const cross = el('line', { y1: MT, y2: H - PB, stroke: css('--text-2'), 'stroke-width': 1, visibility: 'hidden' }, svg);
+  const hit = el('rect', { x: ML, y: 0, width: W - ML - MR, height: H, fill: 'transparent' }, svg);
+  const ref = curves.buy_hold;
+  hit.addEventListener('mousemove', ev => {
+    const b = svg.getBoundingClientRect(), sx = (ev.clientX - b.left) / b.width * W;
+    let bi = 0, bd = 1e9; ref.forEach((p, i) => { const dd = Math.abs(x(p[0]) - sx); if (dd < bd) { bd = dd; bi = i; } });
+    const day = ref[bi][0], xx = x(day);
+    cross.setAttribute('x1', xx); cross.setAttribute('x2', xx); cross.setAttribute('visibility', 'visible');
+    tip.innerHTML = 'Week from ' + dt(day) + ids.map(id => { const p = (curves[id] || []).find(q => q[0] === day); return p ? '<br>' + esc(SHORT[id]) + ' <b>' + fmt(p[1], 0) + '</b>' : ''; }).join('');
+    tip.style.display = 'block';
+    const fb = fig.getBoundingClientRect(), px = ev.clientX - fb.left;
+    tip.style.left = Math.min(px + 12, fb.width - tip.offsetWidth - 6) + 'px'; tip.style.top = (ev.clientY - fb.top + 12) + 'px';
+  });
+  hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); });
+}
+
+fetch('data/backtest.json').then(r => r.json()).then(d => {
+  const T = d.timing, C = d.coverage;
+  document.getElementById('stamp').textContent = 'Updated ' + dt(d.generated_at.slice(0, 10)) + ' · decisions from ' + dt(C.first_decision) + ' to ' + dt(C.last_decision) + ' · prices to ' + dt(C.prices_last);
+  document.getElementById('cost').textContent = T.cost_bp + ' basis points';
+
+  const real = d.oos.filter(o => o.predictor !== 'prem_pub' && o.all);
+  const wins = real.filter(o => pass(o.all));
+  const robust = wins.filter(o => pass(o.pre) && pass(o.one_week_later));
+  const S = Object.fromEntries(d.strategies.map(s => [s.id, s]));
+  const bestSig = d.strategies.filter(s => s.kind === 'signal' && s.all).sort((a, b) => b.all.sharpe - a.all.sharpe)[0];
+  const gAll = d.granger.filter(g => g.direction === 'index_to_brent' && g.test);
+  const tiles = [
+    { k: 'Out-of-sample tests passed', v: wins.length + ' / ' + real.length, s: 'about ' + fmt(d.multiple_testing.expected_false_positives_5pct) + ' expected by chance' },
+    { k: 'Passed before the crisis and one week late', v: robust.length, s: 'the robustness bar' },
+    { k: 'Best signal strategy, Sharpe', v: bestSig ? fmt(bestSig.all.sharpe, 2) : 'n.a.', s: bestSig ? SHORT[bestSig.id] + ' · placebo p ' + pv(bestSig.placebo_p) : '' },
+    { k: 'Buy and hold, Sharpe', v: S.buy_hold && S.buy_hold.all ? fmt(S.buy_hold.all.sharpe, 2) : 'n.a.', s: 'same period, from ' + dt(C.strategy_start) },
+    { k: 'Look-ahead premium, Sharpe', v: S.premium_pub && S.premium_pub.all ? fmt(S.premium_pub.all.sharpe, 2) : 'n.a.', s: 'what a leak of future data adds' },
+  ];
+  document.getElementById('tiles').innerHTML = tiles.map(t => `<div class="tile"><div class="k">${esc(t.k)}</div><div class="v">${esc(t.v)}</div><div class="s">${esc(t.s)}</div></div>`).join('');
+  document.getElementById('verdict').innerHTML = '<b>What the numbers say</b><ul>' + d.verdict.map((l, i) => '<li>' + (i ? esc(l) : '<b>' + esc(l) + '</b>') + '</li>').join('') + '</ul>';
+
+  const ids = ['buy_hold', 'momentum', 'stress_rising', 'stress_high', 'premium_cheap', 'premium_pub'];
+  document.getElementById('eq-cap').textContent = 'From ' + dt(C.strategy_start) + ', when every signal is live. Shaded: Hormuz crisis, from ' + dt(T.crisis_start) + '.';
+  document.getElementById('eq-legend').innerHTML = ids.map(id => `<span><i style="border-top-color:${css(STYLE[id].color)};${STYLE[id].dash ? 'border-top-style:dashed' : ''}"></i>${esc(SHORT[id])}</span>`).join('');
+  equity(document.getElementById('f-eq'), d.curves, ids, T.crisis_start);
+
+  const order = ['stress_rising', 'stress_high', 'premium_cheap', 'buy_hold', 'momentum', 'premium_pub'];
+  document.getElementById('t-strat').innerHTML = '<tr><th>Rule</th><th>Return a year</th><th>Volatility</th><th>Sharpe</th><th>Max drawdown</th><th>Time long</th><th>Switches</th><th>Sharpe, ' + T.cost_bp_high + ' bp cost</th><th>Sharpe pre-crisis</th><th>Sharpe crisis</th><th>Placebo p</th></tr>'
+    + order.map(id => S[id]).filter(Boolean).map(s => { const a = s.all || {};
+      return `<tr class="${s.kind === 'lookahead' ? 'ahead' : ''}"><td>${esc(s.label)}</td><td>${sgn(a.ann_return_pct)} %</td><td>${fmt(a.ann_vol_pct)} %</td><td>${fmt(a.sharpe, 2)}</td><td>${fmt(a.max_drawdown_pct)} %</td><td>${fmt(a.exposure_pct, 0)} %</td><td>${a.trades ?? 'n.a.'}</td><td>${fmt(s.sharpe_high_cost, 2)}</td><td>${fmt(s.pre && s.pre.sharpe, 2)}</td><td>${fmt(s.crisis && s.crisis.sharpe, 2)}</td><td>${s.kind === 'benchmark' ? '' : pv(s.placebo_p)}</td></tr>`; }).join('');
+
+  const cell = s => s ? `<td class="${pass(s) ? 'pass' : ''}">${sgn(s.r2_oos, 2)} %<br><span class="note">p ${pv(s.cw_p)}</span></td>` : '<td>n.a.</td>';
+  document.getElementById('t-oos').innerHTML = '<tr><th>Signal</th><th>Target</th><th>Weeks</th><th>OOS R2, all</th><th>Pre-crisis</th><th>Crisis</th><th>Signal one week later</th><th>First forecast</th></tr>'
+    + d.oos.map(o => `<tr class="${o.predictor === 'prem_pub' ? 'ahead' : ''}"><td>${esc(PRED[o.predictor])}</td><td>${esc(TARG[o.target])}</td><td>${o.h}</td>${cell(o.all)}${cell(o.pre)}${cell(o.crisis)}${o.one_week_later ? cell(o.one_week_later) : '<td></td>'}<td>${o.all ? dt(o.all.first) : ''}</td></tr>`).join('');
+  document.getElementById('mt-note').textContent = d.multiple_testing.oos_tests + ' real-time tests (look-ahead rows excluded): at a 5 % threshold, about ' + fmt(d.multiple_testing.expected_false_positives_5pct) + ' would pass by chance even if no signal had any value. The "one week later" column is filled only for tests that pass.';
+
+  document.getElementById('t-reg').innerHTML = '<tr><th>Signal</th><th>Target</th><th>Weeks</th><th>Coefficient</th><th>t (Newey-West)</th><th>p</th><th>R2</th><th>Obs.</th></tr>'
+    + d.regressions.map(r => `<tr class="${r.predictor === 'prem_pub' ? 'ahead' : ''}"><td>${esc(PRED[r.predictor])}</td><td>${esc(TARG[r.target])}</td><td>${r.h}</td><td>${sgn(r.beta, 4)}</td><td class="${r.p < 0.05 ? 'pass' : ''}">${sgn(r.t, 2)}</td><td>${pv(r.p)}</td><td>${fmt(r.r2, 3)}</td><td>${r.n}</td></tr>`).join('');
+
+  const DIR = { index_to_brent: 'Stress index leads Brent', brent_to_index: 'Brent leads stress index' };
+  const SAMP = { all: 'All weeks', pre: 'Before the 2026 crisis' };
+  document.getElementById('t-granger').innerHTML = '<tr><th>Direction</th><th>Sample</th><th>Lags (weeks)</th><th>Wald</th><th>p</th><th>Obs.</th></tr>'
+    + d.granger.filter(g => g.test).map(g => `<tr><td>${DIR[g.direction]}</td><td>${SAMP[g.sample]}</td><td>${g.test.lags}</td><td>${fmt(g.test.wald, 2)}</td><td class="${g.test.p < 0.05 ? 'pass' : ''}">${pv(g.test.p)}</td><td>${g.test.n}</td></tr>`).join('');
+
+  document.getElementById('timing').innerHTML = [
+    'Decisions: ' + esc(T.decision) + '.',
+    'Stress index of the week Monday to Sunday: used ' + T.stress_index_lag_days + ' days after its Monday, at the following Friday close (PortWatch publishes with a lag of a few days).',
+    'Risk premium of the EIA week ending Friday f: used at the close of Friday f + ' + T.premium_lag_days + ' days (EIA weekly data come out on Wednesday).',
+    'Real-time premium: ' + esc(T.premium_realtime) + '.',
+    'Out-of-sample forecasts start after ' + T.oos_min_train_weeks + ' weeks of usable history.',
+    'Costs: ' + T.cost_bp + ' basis points per switch (sensitivity at ' + T.cost_bp_high + ').',
+  ].map(s => '<li>' + s + '</li>').join('');
+  document.getElementById('caveats').innerHTML = d.caveats.map(c => '<li>' + esc(c) + '</li>').join('');
+}).catch(e => { document.getElementById('stamp').textContent = 'Could not load data/backtest.json: ' + e; });
+</script>
+</body>
+</html>
