@@ -34,6 +34,11 @@
   .map { height: 300px; border-radius: 6px; }
   .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
          padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); display: none; white-space: nowrap; z-index: 500; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 600; color: var(--text-2); font-size: 12px; }
+  .tbl { overflow-x: auto; }
   .callout { background: #fff8e6; border: 1px solid #f4d58d; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; margin: 14px 0; }
 </style>
 </head>
@@ -45,6 +50,12 @@
   <div class="stamp" id="stamp">Loading...</div>
   <div class="tiles" id="tiles"></div>
   <div class="callout" id="takeaway" hidden></div>
+
+  <h2>Before the war and now</h2>
+  <div class="fig">
+    <div class="cap">Average ships per pass on each orbit track, before the closure of Hormuz (1 January to 27 February 2026) and over the last six weeks. Same track, same part of the box: the change is like for like.</div>
+    <div class="tbl" id="baseline"><p class="note">The pre-war backfill has not run yet.</p></div>
+  </div>
 
   <h2>Ships per radar pass against AIS tanker transits</h2>
   <div id="charts"></div>
@@ -81,6 +92,8 @@ function tracks(passes) {
   return Object.values(by).map(ps => ({ passes: ps, time: ps[0].time_utc, sea: Math.round(ps.reduce((a, p) => a + +p.sea_km2, 0) / ps.length) }))
     .sort((a, b) => b.sea - a.sea).map((t, i) => ({ ...t, color: TRACK_COLORS[i % TRACK_COLORS.length] }));
 }
+const WAR = '2026-02-28';  // JMIC advisory 001: start of the Hormuz crisis
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const fmtDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 function chart(el, cp, passes, transits, dark) {
@@ -123,9 +136,22 @@ Promise.all([getJson('data/sar.json'), getCsv('data/sar_history.csv'), getCsv('d
   stamp.textContent = `Updated ${sar.updated.slice(0, 10)} · radar window ${fmtDate(sar.window[0])} to ${fmtDate(sar.window[1])}`;
   if (sar.credit) document.getElementById('credits').textContent = sar.credit + ' Transits: UN Global Platform; IMF PortWatch.';
   const tiles = document.getElementById('tiles'), charts = document.getElementById('charts'), maps = document.getElementById('maps');
-  const take = [];
+  const take = [], baselineRows = [];
+  function baseline(cp, all) {
+    const last = all.length ? all[all.length - 1].date : null;
+    if (!last) return [];
+    const cut = new Date(Date.parse(last) - 42 * 864e5).toISOString().slice(0, 10);
+    return tracks(all).map(t => {
+      const pre = t.passes.filter(p => p.date < WAR), now = t.passes.filter(p => p.date > cut);
+      return { cp, t, pre, now, v0: mean(pre.map(p => +p.vessels)), v1: mean(now.map(p => +p.vessels)),
+               l0: mean(pre.map(p => +p.large_vessels)), l1: mean(now.map(p => +p.large_vessels)) };
+    }).filter(r => r.pre.length && r.now.length);
+  }
   Object.keys(NAMES).forEach(cp => {
-    const passes = hist.filter(r => r.chokepoint === cp);
+    const all = hist.filter(r => r.chokepoint === cp);
+    // the charts show the recent window; older passes feed the before/after table
+    const passes = all.filter(r => r.date >= '2026-09-01');
+    baselineRows.push(...baseline(cp, all));
     const transits = pw.filter(r => r.chokepoint === cp);
     const dark = [];
     const last = passes[passes.length - 1];
@@ -155,6 +181,17 @@ Promise.all([getJson('data/sar.json'), getCsv('data/sar_history.csv'), getCsv('d
       map.attributionControl.addAttribution(NAMES[cp]);
     }
   });
+  if (baselineRows.length) {
+    const pct = (a, b) => { const c = (b / a - 1) * 100; return `${c >= 0 ? '+' : ''}${c.toFixed(0)}%`; };
+    let h = '<table><tr><th>Strait, track</th><th>Sea imaged</th><th>Before the war</th><th>Last six weeks</th><th>Change</th><th>Tanker-sized, before / now</th></tr>';
+    baselineRows.forEach(r => h += `<tr><td>${NAMES[r.cp]}, ${r.t.time} UTC</td><td>${r.t.sea.toLocaleString('en-GB')} km²</td><td>${Math.round(r.v0)} <span class="note">(${r.pre.length} passes)</span></td><td>${Math.round(r.v1)} <span class="note">(${r.now.length})</span></td><td><b>${pct(r.v0, r.v1)}</b></td><td>${Math.round(r.l0)} / ${Math.round(r.l1)}</td></tr>`);
+    document.getElementById('baseline').innerHTML = h + '</table>';
+    const hz = baselineRows.filter(r => r.cp === 'hormuz');
+    if (hz.length) {
+      const w = hz.reduce((a, r) => a + r.pre.length, 0), v0 = hz.reduce((a, r) => a + r.v0 * r.pre.length, 0) / w, v1 = hz.reduce((a, r) => a + r.v1 * r.pre.length, 0) / w;
+      take.unshift(`Strait of Hormuz: ${pct(v0, v1)} ships in the box per radar pass against January-February 2026, same orbit tracks.`);
+    }
+  }
   if (take.length) { const t = document.getElementById('takeaway'); t.hidden = false; t.innerHTML = take.join('<br>') + '<br><span class="note">Different measures: ships present at one instant against ships crossing over a day. A radar count far above the AIS count points to ships the AIS does not see.</span>'; }
 });
 </script>

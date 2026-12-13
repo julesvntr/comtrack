@@ -182,3 +182,27 @@ def test_sas_token_per_container(monkeypatch):
     href = "https://sentinel1euwest.blob.core.windows.net/s1-grd/GRD/2026/12/1/IW/DV/x/measurement/iw-vv.tiff"
     assert s1.sas_token(href) == "st=1" and s1.sas_token(href) == "st=1"
     assert urls == ["https://planetarycomputer.microsoft.com/api/sas/v1/token/sentinel1euwest/s1-grd"]
+
+
+def test_backfill_updates_history_only(monkeypatch, tmp_path):
+    import json, shutil
+    shutil.copy(s1.DATA / "chokepoints.json", tmp_path / "chokepoints.json")
+    monkeypatch.setattr(s1, "DATA", tmp_path)
+    monkeypatch.setenv("SAR_START", "2026-01-01")
+    monkeypatch.setenv("SAR_END", "2026-02-27")
+    monkeypatch.delenv("CDSE_CLIENT_ID", raising=False)
+    img = sea_scene((300, 300))
+    img[100:103, 100:108] = 2e5
+    lats = 26.5 - np.arange(300) * 0.0004
+    lons = 56.5 + np.arange(300) * 0.0004
+
+    def fake(cp_id, bbox, start, end, max_scenes, errors):
+        assert (start.isoformat(), end.isoformat()) == ("2026-01-01", "2026-02-27")
+        yield {"when": "2026-01-10T02:14:00", "scene": "S1A_" + cp_id, "orbit": "descending"}, (img, lats, lons, np.ones_like(img, dtype=bool))
+
+    monkeypatch.setattr(s1, "pc_scenes", fake)
+    monkeypatch.setattr(s1, "land_mask", lambda la, lo: np.zeros((len(la), len(lo)), dtype=bool))
+    assert s1.main() == 0
+    assert not (tmp_path / "sar.json").exists()
+    text = (tmp_path / "sar_history.csv").read_text()
+    assert "2026-01-10" in text and "S1A_hormuz" in text
