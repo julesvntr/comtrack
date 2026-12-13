@@ -20,50 +20,83 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/comtrack.css">
+<script src="assets/site.js"></script>
 <style>
-  html, body { height: 100%; margin: 0; font-family: system-ui, sans-serif; color: #1c2430; }
-  #wrap { display: grid; grid-template-columns: 360px 1fr; height: 100%; }
-  #side { padding: 16px; overflow-y: auto; border-right: 1px solid #d9dee5; background: #f6f8fa; }
-  #map { height: 100%; }
-  h1 { font-size: 18px; margin: 0 0 4px; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #5b6675; margin: 18px 0 8px; }
-  .sub { font-size: 12px; color: #5b6675; margin-bottom: 4px; }
-  .card { background: #fff; border: 1px solid #d9dee5; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  #wrap { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 400px; }
+  #map { height: 100%; background: var(--bg); }
+  #side { overflow-y: auto; border-left: 1px solid var(--border); background: var(--bg); padding: 22px 20px 30px; }
+  #side h1 { font-family: var(--serif); font-size: 26px; font-weight: 620; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 6px; }
+  #side h2 { font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .09em; color: var(--text-3); margin: 26px 0 10px; }
+  .sub { font-size: 12.5px; color: var(--text-3); margin-bottom: 8px; line-height: 1.5; }
+  .intro { font-size: 14px; color: var(--text-2); line-height: 1.55; margin: 6px 0 12px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; transition: border-color .15s, transform .15s; }
   .card.click { cursor: pointer; }
-  .card.click:hover { border-color: #2b6cb0; }
-  .card b { display: block; font-size: 14px; }
-  .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
-  .meta { font-size: 12px; color: #5b6675; }
-  .n { font-size: 20px; font-weight: 600; color: #b7410e; font-variant-numeric: tabular-nums; }
-  .v { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .up { color: #1f7a3e; } .down { color: #b42318; }
-  .err { font-size: 11px; color: #b42318; }
-  svg.spark { display: block; }
-  .pill { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; background: #eef1f5; color: #344054; vertical-align: middle; }
-  .pill.high { background: #fde2e1; color: #b42318; } .pill.rising { background: #fef0c7; color: #93370d; }
-  .inc { font-size: 12px; margin-top: 6px; line-height: 1.35; }
-  .inc a { color: #1c2430; text-decoration: none; } .inc a:hover { text-decoration: underline; }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
-  .legend { font-size: 11px; color: #5b6675; display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 8px; }
-  #note { font-size: 11px; color: #5b6675; margin-top: 14px; line-height: 1.45; }
-  #note a { color: #2b6cb0; }
-  @media (max-width: 700px) { #wrap { grid-template-columns: 1fr; grid-template-rows: 45% 55%; } #side { order: 2; } }
+  .card.click:hover { border-color: var(--border-2); transform: translateY(-1px); }
+  .card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .card b { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 640; }
+  .card .row > div { min-width: 0; }
+  .card .share { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: 4px; }
+  .meta { font-size: 12px; color: var(--text-2); line-height: 1.45; }
+  .n { font-size: 22px; font-weight: 680; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .v { font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .dk { color: var(--c1); font-weight: 600; }
+  .up { color: var(--pos); } .down { color: var(--neg); }
+  .err { font-size: 11px; color: var(--neg); }
+  svg.spark { display: block; flex: none; }
+  .inc { font-size: 12.5px; margin-top: 7px; line-height: 1.4; }
+  .inc a { color: var(--text); text-decoration: none; } .inc a:hover { text-decoration: underline; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; flex: none; }
+  .legend { font-size: 11.5px; }
+  #note { font-size: 11.5px; color: var(--text-3); margin-top: 18px; line-height: 1.55; }
+  #note a { color: var(--text-2); }
+  .csi-card .n { color: var(--accent); }
+  /* Map overlay legend and labels */
+  .flow-legend { position: absolute; left: 14px; bottom: 26px; z-index: 500; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--text-2); line-height: 1.7; box-shadow: var(--shadow); }
+  .flow-legend b { display: block; color: var(--text); font-size: 12px; margin-bottom: 2px; }
+  .flow-legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: 3px; margin-right: 7px; border-radius: 2px; }
+  .flow-legend i.dash { border-top-style: dashed; }
+  .leaflet-container { font-family: var(--font); background: var(--bg); }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--raise); color: var(--text); box-shadow: 0 8px 28px rgba(0,0,0,.2); }
+  .leaflet-popup-content-wrapper { border-radius: 10px; border: 1px solid var(--border); }
+  .leaflet-popup-content { font-size: 13px; line-height: 1.5; margin: 12px 14px; }
+  .leaflet-control-layers, .leaflet-bar a { background: var(--surface); color: var(--text); border-color: var(--border) !important; }
+  .leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent) !important; color: var(--text-3); }
+  .leaflet-control-attribution a { color: var(--text-2); }
+  .cp-label { background: none; border: 0; box-shadow: none; color: var(--text); font-weight: 650; font-size: 12px; text-shadow: 0 0 3px var(--bg), 0 0 6px var(--bg); padding: 0; }
+  .cp-label::before { display: none; }
+  .lane { animation: lane 2.6s linear infinite; }
+  @keyframes lane { to { stroke-dashoffset: -26; } }
+  .pulse { width: 16px; height: 16px; border-radius: 50%; background: var(--neg); opacity: .8; animation: pulse 2s ease-out infinite; }
+  @keyframes pulse { from { transform: scale(.6); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .lane, .pulse { animation: none; } }
+  @media (max-width: 860px) {
+    body { height: auto; overflow: visible; display: block; }
+    #wrap { display: block; }
+    #map { height: 58vh; min-height: 340px; }
+    #side { border-left: 0; padding: 18px 16px 30px; }
+    .flow-legend { bottom: auto; top: 10px; left: 54px; font-size: 10.5px; line-height: 1.5; padding: 6px 9px; max-width: 190px; }
+    .flow-legend b, .flow-legend span:last-child { display: none; }
+  }
 </style>
 </head>
-<body>
+<body data-nofooter="1">
 <div id="wrap">
-  <div id="side">
-    <h1><a href="./" style="color:inherit;text-decoration:none">Comtrack</a></h1>
-    <div class="sub" id="stamp">Loading...</div>
-    <div class="card click" id="csi-card" onclick="location.href='stress.html'"><b>Chokepoint Stress Index</b><div class="row"><div><span class="n" id="csi-v">...</span> <span class="meta" id="csi-m"></span></div><span id="csi-spark"></span></div><span class="meta">Transits against their normal, incidents and oil weight of six chokepoints, weekly since 2019. <a href="stress.html">Index and methodology</a></span></div>
-    <div class="card click" onclick="location.href='analyse.html'"><b>Analysis: Hormuz vs Brent</b><span class="meta">Transits, prices, episodes from 2019 to 2026, limitations. <a href="analyse.html">Read the analysis</a></span></div>
-    <div class="card click" onclick="location.href='premium.html'"><b>Geopolitical risk premium</b><span class="meta">Brent against a fundamentals fair value, residual premium, link with chokepoints. <a href="premium.html">Read</a></span></div>
-    <div class="card click" onclick="location.href='dark.html'"><b>Dark tankers at Hormuz</b><span class="meta">AIS-visible transits against published estimates (Kpler, Vortexa, IEA): how much traffic the count misses. <a href="dark.html">Read the method</a></span></div>
-    <div class="card click" onclick="location.href='radar.html'"><b>Radar view: Hormuz and Bab el-Mandeb</b><span class="meta">Ships detected on Sentinel-1 radar images, AIS or not, against AIS transit counts. <a href="radar.html">Open</a></span></div>
-    <h2>Tankers at strategic chokepoints</h2>
+  <div id="map" style="position:relative">
+    <div class="flow-legend" id="flow-legend"><b>Main tanker lanes</b><span><i style="border-color:var(--c1)"></i>flowing</span><br><span><i class="dash" style="border-color:var(--neg)"></i>through a disrupted chokepoint</span><br><span><i style="border-color:var(--warn)"></i>diversion route</span><br><span style="color:var(--text-3)">Circle size: oil carried in 2023</span></div>
+  </div>
+  <aside id="side">
+    <h1>World oil flow map</h1>
+    <div class="intro">Seven narrow passages carry a large share of the world's seaborne oil. Each one is tracked every week: tankers crossing against their own normal, incidents nearby and the oil market.</div>
+    <div class="stamp" id="stamp">Loading...</div>
+    <h2>Chokepoints</h2>
     <div id="list"></div>
-    <h2>Chokepoint incidents (GDELT, weekly)</h2>
+    <div class="card click csi-card" id="csi-card" onclick="location.href='stress.html'"><b>Chokepoint Stress Index</b><div class="row"><div><span class="n" id="csi-v">...</span> <span class="meta" id="csi-m"></span></div><span id="csi-spark"></span></div><span class="meta">Transits against their normal, incidents and oil weight of six chokepoints, weekly since 2019. <a href="stress.html">Index and methodology</a></span></div>
+    <h2>Incidents near chokepoints (GDELT, weekly)</h2>
     <div class="sub" id="gdelt-stamp"></div>
     <div class="legend" id="gdelt-legend"></div>
     <div id="incidents"></div>
@@ -76,20 +109,21 @@
       Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org). Data: AISHub contributors, via Open Waters (openwaters.io); Fintraffic / digitraffic.fi, CC BY 4.0 licence; Kystverket and BarentsWatch, NLOD 2.0; volunteer receivers, ODbL database. Incidents: GDELT Project (gdeltproject.org). Prices, stocks and flows: U.S. Energy Information Administration.<br>
       Updated once a week by design: static site, zero cost. Code: <a href="https://github.com/julesvntr/comtrack">github.com/julesvntr/comtrack</a>.
     </div>
-  </div>
-  <div id="map"></div>
+  </aside>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="assets/vendor/leaflet/leaflet.js"></script>
+<script src="assets/flows.js"></script>
 <script>
-const map = L.map('map', { worldCopyJump: true }).setView([22, 40], 3);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; OpenStreetMap', maxZoom: 12 }).addTo(map);
+const map = L.map('map', { worldCopyJump: true, zoomSnap: 0.25, minZoom: 2 });
+map.fitBounds([[-38, -95], [50, 135]]);
+CT.basemap(map);
+const ink = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const fmt = (x, d = 0) => x == null ? 'n/a' : Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 // Minimal SVG sparkline: numeric values, last point marked.
-function spark(vals, w = 120, h = 28, color = '#2b6cb0') {
+function spark(vals, w = 120, h = 28, color = 'var(--c1)') {
   const v = vals.filter(x => x != null && !isNaN(x));
   if (v.length < 2) return '<span class="meta">history building up</span>';
   const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
@@ -116,13 +150,28 @@ function weekly(vals) {
   return out;
 }
 
-Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch_recent.csv'), getJson('data/ais_latest.json'), getJson('data/dark_traffic.json')]).then(([cfg, pw, ais, dark]) => {
+Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch_recent.csv'), getJson('data/ais_latest.json'), getJson('data/dark_traffic.json'), getJson('data/stress_index.json')]).then(([cfg, pw, ais, dark, si]) => {
   const darkBy = (dark && dark.chokepoints) || {};
   const aisBy = Object.fromEntries(((ais && ais.chokepoints) || []).map(c => [c.id, c]));
+  const latest = si && si.latest;
   const lastPw = pw.length ? pw[pw.length - 1].date : null;
   document.getElementById('stamp').textContent = 'Transits: IMF PortWatch, latest data ' + (lastPw || 'n/a')
     + (ais ? ' · AIS sample: ' + ais.generated_at.slice(0, 10) : '');
+
+  // Sea lanes, coloured by the state of the chokepoints they cross.
+  const laneColor = st => st === 'disrupted' ? ink('--neg') : st === 'diversion' ? ink('--warn') : ink('--c1');
+  const lanes = FLOWS.routes.map(r => {
+    const st = FLOWS.routeStatus(r, latest);
+    const peak = Math.max(...r.via.map(cp => FLOWS.mbd[cp] || 6));
+    const line = L.polyline(r.pts, { weight: 1.5 + peak / 5, opacity: st === 'disrupted' ? 0.75 : 0.6, dashArray: st === 'disrupted' ? '4 9' : '10 3',
+      lineCap: 'round', className: 'lane', interactive: true }).addTo(map).bindTooltip(r.label + (st === 'normal' ? '' : ' · ' + st), { sticky: true });
+    return { line, st };
+  });
+  const recolor = () => lanes.forEach(o => o.line.setStyle({ color: laneColor(o.st) }));
+  recolor(); document.addEventListener('themechange', () => setTimeout(recolor, 0));
+
   const list = document.getElementById('list');
+  const marks = [];
   cfg.chokepoints.forEach(c => {
     const [[a, b], [e, f]] = c.bbox;
     const rows = pw.filter(r => r.chokepoint === c.id);
@@ -132,29 +181,44 @@ Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch_recent.csv
     const avgY = prev7.length === 7 ? prev7.reduce((x, y) => x + y, 0) / 7 : null;
     const yoy = avg != null && avgY ? 100 * (avg / avgY - 1) : null;
     const s = aisBy[c.id];
+    const st = FLOWS.status(c.id, latest);
+    const mbd = FLOWS.mbd[c.id];
     // Latest published estimate of real traffic, AIS-dark included (see dark.html)
     const dk = darkBy[c.id] && darkBy[c.id].summary;
     const tr = dk && (dk.latest['transit estimate'] || dk.latest['volume estimate']);
     const darkLine = tr ? 'Estimated incl. AIS-dark: ' + fmt(tr.metric === 'tanker_transits_per_day' ? tr.value : tr.implied_per_day, 0) + '/day ('
       + esc(tr.source) + ', ' + new Date(tr.period_end + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) + ')' : '';
-    const rect = L.rectangle([[a, b], [e, f]], { color: '#2b6cb0', weight: 1, fillOpacity: 0.08 }).addTo(map);
-    rect.bindPopup('<b>' + esc(c.name) + '</b><br>' + esc(c.why)
-      + '<br>Tankers per day (7-day average): ' + fmt(avg, 1)
+    const popup = '<b>' + esc(c.name) + '</b><br>' + esc(c.why)
+      + '<br>Tankers per day (7-day average): <b>' + fmt(avg, 1) + '</b>' + (yoy != null ? ' (' + (yoy > 0 ? '+' : '') + fmt(yoy, 0) + '% on a year)' : '')
       + (darkLine ? '<br>' + darkLine + ' · <a href="dark.html">method</a>' : '')
-      + (s ? '<br>Terrestrial AIS sample: ' + s.tanker_count + ' tankers' : ''));
-    L.circleMarker(c.center, { radius: 4 + Math.sqrt(avg || 0) * 2, color: '#b7410e', weight: 1, fillOpacity: 0.5 }).addTo(map)
-      .on('click', () => rect.openPopup());
+      + (s ? '<br>Terrestrial AIS sample: ' + s.tanker_count + ' tankers' : '');
+    if (st === 'disrupted') L.marker(c.center, { icon: L.divIcon({ className: '', html: '<div class="pulse"></div>', iconSize: [16, 16] }), interactive: false }).addTo(map);
+    const mk = L.circleMarker(c.center, { radius: mbd ? 5 + Math.sqrt(mbd) * 2.4 : 7, weight: 2, fillOpacity: 0.85 }).addTo(map)
+      .bindPopup(popup).bindTooltip(c.name.replace(/^(Strait of|Strait|The) /, ''), { permanent: true, direction: c.center[1] < 0 || c.id === 'cape_good_hope' ? 'left' : 'right', offset: [c.center[1] < 0 ? -10 : 10, 0], className: 'cp-label' });
+    marks.push({ mk, st });
     const el = document.createElement('div');
     el.className = 'card click';
-    el.innerHTML = '<b>' + esc(c.name) + '</b><div class="row"><div><span class="n">' + fmt(avg, 1) + '</span> <span class="meta">tankers/day (7 d)'
+    const dot = st === 'disrupted' ? 'var(--neg)' : st === 'diversion' || st === 'strained' ? 'var(--warn)' : 'var(--pos)';
+    el.innerHTML = '<b><span class="dot" style="background:' + dot + '"></span>' + esc(c.name) + (mbd ? '<span class="share">' + fmt(mbd, 1) + ' mb/d</span>' : '<span class="share">bypass</span>') + '</b>'
+      + '<div class="row"><div><span class="n">' + fmt(avg, 1) + '</span> <span class="meta">tankers/day (7 d)'
       + (yoy != null ? ' · 1 yr ' + chg(yoy, '%', 0) + '%' : '') + '</span><br><span class="meta">'
-      + (darkLine ? '<b style="display:inline;font-size:12px;color:#257de0">' + darkLine + '</b><br>' : '')
+      + (darkLine ? '<span class="dk">' + darkLine + '</span><br>' : '')
       + (s ? 'AIS sample: ' + s.tanker_count + ' tankers' : 'No AIS sample') + '</span></div>'
-      + spark(weekly(daily).slice(-52), 90, 26, '#b7410e') + '</div>';
-    el.onclick = () => { map.fitBounds([[a, b], [e, f]]); rect.openPopup(); };
+      + spark(weekly(daily).slice(-52), 90, 26, st === 'disrupted' ? 'var(--neg)' : 'var(--c2)') + '</div>';
+    el.onclick = () => {
+      list.querySelectorAll('.card').forEach(n => n.classList.remove('on')); el.classList.add('on');
+      map.flyToBounds([[a - 2, b - 2], [e + 2, f + 2]], { duration: 0.8 }); setTimeout(() => mk.openPopup(), 850);
+      if (innerWidth < 860) document.getElementById('map').scrollIntoView({ behavior: 'smooth' });
+    };
+    mk.on('click', () => { list.querySelectorAll('.card').forEach(n => n.classList.remove('on')); el.classList.add('on'); });
     list.appendChild(el);
   });
-}).catch(() => { document.getElementById('stamp').textContent = 'Transit data unavailable for now.'; });
+  const paint = () => marks.forEach(o => {
+    const col = o.st === 'disrupted' ? ink('--neg') : o.st === 'diversion' || o.st === 'strained' ? ink('--warn') : ink('--pos');
+    o.mk.setStyle({ color: ink('--bg'), fillColor: col });
+  });
+  paint(); document.addEventListener('themechange', () => setTimeout(paint, 0));
+}).catch(e => { console.error(e); document.getElementById('stamp').textContent = 'Transit data unavailable for now.'; });
 
 function chg(x, unit, d) {
   if (x == null) return '';
@@ -184,20 +248,20 @@ getJson('data/stress_index.json').then(d => {
   const L = d.latest;
   document.getElementById('csi-v').textContent = fmt(L.csi, 1);
   document.getElementById('csi-m').innerHTML = esc(L.regime) + ' · week of ' + esc(L.week) + ' · 4 wk ' + chg(L.chg_4w, '', 1);
-  document.getElementById('csi-spark').innerHTML = spark(d.series.slice(-52).map(r => r.csi), 90, 26, '#257de0');
+  document.getElementById('csi-spark').innerHTML = spark(d.series.slice(-52).map(r => r.csi), 90, 26, 'var(--accent)');
 });
 // GDELT incidents: map points, one card per chokepoint with level, trend and headlines.
 // Category and level values are internal keys from the collector; labels are English.
 const CAT = {
-  'attack': ['Attack', '#b42318'], 'seizure': ['Seizure', '#e04f16'], 'coercion': ['Coercion', '#dc6803'],
-  'disruption': ['Disruption', '#6941c6'], 'military': ['Military', '#475467'],
-  'protest': ['Protest', '#98a2b3'], 'sanctions': ['Sanctions', '#0e7090'], 'news': ['News', '#98a2b3']
+  'attack': ['Attack', '#e5484d'], 'seizure': ['Seizure', '#f76b15'], 'coercion': ['Coercion', '#f5a524'],
+  'disruption': ['Disruption', '#8e4ec6'], 'military': ['Military', '#7b8794'],
+  'protest': ['Protest', '#a0a8b3'], 'sanctions': ['Sanctions', '#12a5b8'], 'news': ['News', '#a0a8b3']
 };
 const PLURAL = { 'military': 'military', 'sanctions': 'sanctions', 'news': 'news' };
 const LEVEL_CLASS = { high: 'high', rising: 'rising' };
 const LEVEL_LABEL = { high: 'high', rising: 'rising', normal: 'normal', 'n/a': 'level n/a' };
 const incidentLayer = L.layerGroup().addTo(map);
-L.control.layers(null, { 'Incidents (GDELT)': incidentLayer }, { collapsed: false, position: 'topright' }).addTo(map);
+L.control.layers(null, { 'Incidents (GDELT)': incidentLayer }, { collapsed: innerWidth < 860, position: 'topright' }).addTo(map);
 
 // Fixed offset per article: many events share the geocoded point of the same city.
 function jitter(url) {
@@ -218,7 +282,7 @@ Promise.all([fetch('data/gdelt.json').then(r => r.json()), gdeltHistory]).then((
     .map(k => '<span><span class="dot" style="background:' + CAT[k][1] + '"></span>' + CAT[k][0] + '</span>').join('');
   const box = document.getElementById('incidents');
   d.chokepoints.forEach(c => {
-    const zone = L.circle(c.center, { radius: c.radius_km * 1000, color: '#b42318', weight: 1, dashArray: '4 4', fill: false }).addTo(incidentLayer);
+    const zone = L.circle(c.center, { radius: c.radius_km * 1000, color: '#e5484d', weight: 1, opacity: 0.6, dashArray: '3 5', fill: false, interactive: false }).addTo(incidentLayer);
     c.items.slice().reverse().forEach(it => {
       const [cat, color] = CAT[it.category] || CAT['news'];
       const [dy, dx] = jitter(it.url);
@@ -237,8 +301,8 @@ Promise.all([fetch('data/gdelt.json').then(r => r.json()), gdeltHistory]).then((
     el.className = 'card click';
     el.innerHTML = '<b>' + esc(c.name) + ' <span class="pill ' + (LEVEL_CLASS[c.level] || '') + '">' + esc(LEVEL_LABEL[c.level] || c.level) + '</span></b>'
       + '<div class="row"><div><span class="n">' + c.incidents + '</span> <span class="meta">' + (c.incidents === 1 ? 'incident' : 'incidents') + ' · ' + c.articles + (c.articles === 1 ? ' article' : ' articles') + '</span><br><span class="meta">' + esc(parts || 'no classified incident') + '</span></div>'
-      + spark(series, 90, 26, '#b42318') + '</div>' + top;
-    el.onclick = e => { if (e.target.tagName !== 'A') map.fitBounds(zone.getBounds()); };
+      + spark(series, 90, 26, 'var(--neg)') + '</div>' + top;
+    el.onclick = e => { if (e.target.tagName !== 'A') map.flyToBounds(zone.getBounds(), { duration: 0.8 }); };
     box.appendChild(el);
   });
 }).catch(() => { document.getElementById('gdelt-stamp').textContent = 'GDELT incidents not collected yet.'; });

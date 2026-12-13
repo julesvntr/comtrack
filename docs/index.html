@@ -21,115 +21,140 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/comtrack.css">
+<script src="assets/site.js"></script>
 <style>
-  :root {
-    --bg: #f6f8fa; --surface: #ffffff; --border: #d9dee5; --grid: #e6e9ee;
-    --text: #1c2430; --text-2: #5b6675; --accent: #257de0; --accent-ink: #1f5fae;
-    --warn: #b42318; --warn-bg: #fde2e1;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-  a { color: var(--accent-ink); }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
-  header.top { border-bottom: 1px solid var(--border); background: var(--surface); }
-  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 52px; }
-  .brand { font-weight: 700; letter-spacing: .02em; color: var(--text); text-decoration: none; }
-  header nav { display: flex; gap: 18px; font-size: 14px; }
-  header nav a { color: var(--text-2); text-decoration: none; }
-  header nav a:hover { color: var(--text); }
+  .hero { background: var(--bg); color: var(--text); position: relative; overflow: hidden; border-bottom: 1px solid var(--border); }
+  .hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(1000px 420px at 62% 62%, rgba(255, 122, 61, .10), transparent 70%), radial-gradient(700px 380px at 12% 0%, rgba(96, 165, 250, .10), transparent 70%); pointer-events: none; }
+  .hero-copy { position: relative; padding-top: 56px; }
+  .hero h1 { font-family: var(--serif); font-weight: 620; font-size: clamp(32px, 5.2vw, 56px); line-height: 1.04; letter-spacing: -.02em; margin: 0 0 18px; max-width: 920px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .lead { max-width: 760px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .hero .btn:not(.primary) { background: transparent; }
+  .asof { margin-top: 18px; }
+  .worldmap { position: relative; max-width: 1240px; margin: 10px auto 0; padding: 0 10px; }
+  .worldmap .frame { position: relative; aspect-ratio: 1200 / 550; }
+  .worldmap .land { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; pointer-events: none; }
+  .worldmap svg.ov { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .worldmap .route { fill: none; stroke-linecap: round; }
+  .worldmap .route.flow { stroke-dasharray: 1.5 7; animation: lane 1.4s linear infinite; }
+  .worldmap .route.base { opacity: .2; }
+  @keyframes lane { to { stroke-dashoffset: -17; } }
+  .worldmap .cp { cursor: pointer; }
+  .worldmap .cp circle.core { stroke: var(--bg); stroke-width: 2.5; }
+  .worldmap .cp:hover circle.core, .worldmap .cp.on circle.core { stroke: var(--text); }
+  .worldmap .cp text { font: 650 14px var(--font); fill: var(--text); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+  .worldmap .cp text.sub { font-weight: 500; font-size: 12px; fill: var(--text-2); }
+  .worldmap .ring { fill: none; stroke: var(--neg); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ring 2.2s ease-out infinite; }
+  @keyframes ring { from { transform: scale(.6); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .worldmap .route.flow, .worldmap .ring { animation: none; } }
+  .worldmap .tip { min-width: 220px; max-width: 280px; white-space: normal; }
+  .maplegend { position: absolute; left: 24px; bottom: 4px; font-size: 12px; color: var(--text-3); display: flex; gap: 16px; flex-wrap: wrap; }
+  .maplegend i { display: inline-block; width: 18px; height: 0; border-top: 3px dotted; vertical-align: 3px; margin-right: 6px; }
+  .board { position: relative; max-width: 1240px; margin: 0 auto; padding: 16px 22px 34px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .chip { background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; color: var(--text); transition: border-color .15s, transform .15s; cursor: pointer; }
+  .chip:hover, .chip.on { border-color: var(--border-2); transform: translateY(-2px); }
+  .chip .nm { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 640; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .chip .vv { font-size: 20px; font-weight: 680; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 4px; line-height: 1.1; }
+  .chip .ss { font-size: 11.5px; color: var(--text-3); margin-top: 3px; line-height: 1.35; }
+  .vv.neg { color: var(--neg); } .vv.pos { color: var(--pos); } .vv.warn { color: var(--warn); }
 
-  .hero { padding: 48px 0 28px; }
-  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); margin: 0 0 12px; }
-  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.08; margin: 0 0 16px; letter-spacing: -.01em; max-width: 820px; }
-  .lead { font-size: clamp(16px, 2vw, 19px); line-height: 1.55; color: var(--text-2); margin: 0 0 24px; max-width: 760px; }
-  .cta { display: flex; flex-wrap: wrap; gap: 10px; }
-  .btn { display: inline-block; padding: 10px 16px; border-radius: 6px; font-size: 15px; font-weight: 600; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
-  .btn.primary { background: var(--text); border-color: var(--text); color: #fff; }
-  .btn:hover { border-color: var(--text-2); }
-  .asof { font-size: 12px; color: var(--text-2); margin-top: 18px; }
-
-  section { padding: 22px 0; }
-  h2 { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); margin: 0 0 14px; }
-
+  .home main { padding-top: 10px; }
+  section.blk { padding: 46px 0 0; }
+  .sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 18px; border-top: 1px solid var(--border); padding-top: 22px; }
+  .sec-h h2 { font-family: var(--serif); font-size: clamp(23px, 2.8vw, 30px); font-weight: 600; letter-spacing: -.01em; margin: 0; padding: 0; border: 0; }
+  .sec-h p { margin: 0; color: var(--text-2); font-size: 14.5px; max-width: 560px; }
   .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 18px 16px; display: flex; flex-direction: column; }
-  .kpi .k { font-size: 13px; font-weight: 600; color: var(--text); }
-  .kpi .v { font-size: clamp(34px, 5vw, 44px); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; margin: 8px 0 6px; line-height: 1; }
-  .kpi .v small { font-size: .45em; font-weight: 600; color: var(--text-2); letter-spacing: 0; }
-  .kpi .s { font-size: 13px; line-height: 1.5; color: var(--text-2); flex: 1; }
-  .kpi .more { font-size: 13px; margin-top: 10px; }
-
-  .csi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; display: grid; grid-template-columns: 260px 1fr; gap: 22px; align-items: center; }
-  .csi .k { font-size: 13px; font-weight: 600; }
-  .csi .v { font-size: 52px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1; margin: 8px 0; }
-  .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 10px; background: #eef1f5; color: #344054; vertical-align: 10px; margin-left: 6px; text-transform: capitalize; }
-  .pill.hot { background: var(--warn-bg); color: var(--warn); }
-  .csi .s { font-size: 13px; line-height: 1.5; color: var(--text-2); }
-  .csi svg { display: block; width: 100%; height: auto; }
-  .csi svg text { font-size: 11px; fill: var(--text-2); font-family: inherit; }
-
-  ol.story { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 10px; }
-  ol.story li { counter-increment: s; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px 14px 58px; position: relative; font-size: 15px; line-height: 1.55; }
-  ol.story li::before { content: counter(s); position: absolute; left: 18px; top: 14px; width: 26px; height: 26px; border-radius: 50%; background: var(--text); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
-  ol.story b { display: block; font-size: 15px; margin-bottom: 2px; }
-  ol.story .go { font-size: 13px; }
-
+  .kpi { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 20px 18px; display: flex; flex-direction: column; box-shadow: var(--shadow); overflow: hidden; }
+  .kpi::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--accent), transparent); }
+  .kpi .k { font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .kpi .v { font-size: clamp(38px, 5vw, 50px); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.03em; margin: 10px 0 8px; line-height: 1; }
+  .kpi .v small { font-size: .42em; font-weight: 600; color: var(--text-3); letter-spacing: 0; }
+  .kpi .s { font-size: 13px; line-height: 1.55; color: var(--text-2); flex: 1; }
+  .kpi .more { margin-top: 14px; font-size: 13.5px; font-weight: 600; }
+  .kpi .more a { text-decoration: none; }
+  .kpi .more a::after, ol.story .go::after { content: " \2192"; }
+  .csi { display: grid; grid-template-columns: 300px 1fr; gap: 26px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; box-shadow: var(--shadow); text-decoration: none; color: inherit; transition: border-color .15s; }
+  .csi:hover { border-color: var(--border-2); }
+  .csi .k { font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .csi .v { font-size: 58px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; margin: 10px 0; display: flex; align-items: center; gap: 12px; }
+  .csi .s { font-size: 13px; line-height: 1.55; color: var(--text-2); }
+  ol.story { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; max-width: none; }
+  ol.story li { counter-increment: s; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; font-size: 14.5px; line-height: 1.6; color: var(--text-2); box-shadow: var(--shadow); }
+  ol.story li::before { content: "0" counter(s); display: block; font-family: var(--serif); font-size: 30px; font-weight: 600; color: var(--accent); line-height: 1; margin-bottom: 10px; }
+  ol.story b { display: block; font-size: 17px; color: var(--text); margin-bottom: 4px; }
+  ol.story .go { font-size: 13.5px; font-weight: 600; text-decoration: none; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; transition: border-color .15s; }
-  .card:hover { border-color: var(--accent); }
-  .card .t { font-size: 15px; font-weight: 650; margin-bottom: 6px; }
-  .card .d { font-size: 13px; line-height: 1.5; color: var(--text-2); flex: 1; }
-  .card .tag { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 8px; }
-  .card.feature { grid-column: span 3; flex-direction: row; gap: 22px; align-items: center; border-color: #b6d5f8; background: #f4f9ff; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; transition: border-color .15s, transform .15s; box-shadow: var(--shadow); }
+  .card:hover { border-color: var(--border-2); transform: translateY(-2px); }
+  .card .t { font-size: 16px; font-weight: 650; margin-bottom: 6px; line-height: 1.3; }
+  .card .d { font-size: 13.5px; line-height: 1.55; color: var(--text-2); flex: 1; }
+  .card .tag { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  .card.feature { grid-column: span 3; flex-direction: row; gap: 28px; align-items: center; padding: 24px 26px; background: linear-gradient(120deg, var(--accent-soft), var(--surface) 60%); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+  .card.feature .t { font-family: var(--serif); font-size: 25px; font-weight: 600; letter-spacing: -.01em; }
   .card.feature .body { flex: 1; }
-  .card.feature .nums { display: flex; gap: 22px; flex-wrap: wrap; }
-  .card.feature .nums div { font-size: 12px; color: var(--text-2); }
-  .card.feature .nums b { display: block; font-size: 22px; color: var(--text); font-variant-numeric: tabular-nums; }
-
-  .stack { font-size: 14px; line-height: 1.6; color: var(--text-2); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
-  .stack b { color: var(--text); }
-
-  footer { border-top: 1px solid var(--border); margin-top: 26px; padding: 20px 0 40px; font-size: 13px; color: var(--text-2); line-height: 1.6; }
-  footer .by { color: var(--text); font-weight: 600; }
-
-  @media (max-width: 820px) {
-    .kpis, .grid { grid-template-columns: 1fr; }
-    .card.feature { grid-column: auto; flex-direction: column; align-items: flex-start; }
-    .csi { grid-template-columns: 1fr; }
-    header nav { gap: 12px; font-size: 13px; }
-    header nav .opt { display: none; }
-    .hero { padding-top: 32px; }
+  .card.feature .nums { display: flex; gap: 28px; flex-wrap: wrap; }
+  .card.feature .nums div { font-size: 12.5px; color: var(--text-2); max-width: 150px; }
+  .card.feature .nums b { display: block; font-size: 34px; font-weight: 700; letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+  .pipe { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
+  .pipe > div { padding: 18px 20px; border-right: 1px solid var(--border); position: relative; }
+  .pipe > div:last-child { border-right: 0; }
+  .pipe > div:not(:last-child)::after { content: ""; position: absolute; right: -7px; top: 50%; width: 12px; height: 12px; background: var(--surface); border-top: 1px solid var(--border); border-right: 1px solid var(--border); transform: translateY(-50%) rotate(45deg); z-index: 1; }
+  .pipe .n { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
+  .pipe b { display: block; font-size: 15px; margin: 6px 0 4px; }
+  .pipe p { font-size: 13px; line-height: 1.55; color: var(--text-2); margin: 0; }
+  @media (max-width: 980px) {
+    .board { grid-template-columns: repeat(4, 1fr); }
+    .kpis, .grid { grid-template-columns: 1fr 1fr; }
+    .card.feature { grid-column: span 2; }
+    .pipe { grid-template-columns: 1fr 1fr; }
+    .pipe > div:nth-child(2) { border-right: 0; }
+    .pipe > div:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+    .pipe > div::after { display: none; }
+  }
+  @media (max-width: 680px) {
+    .hero-copy { padding-top: 30px; }
+    .hero .lead { font-size: 16px; }
+    .hero .eyebrow .opt { display: none; }
+    .worldmap { margin-top: 8px; padding: 0; overflow: hidden; }
+    .worldmap .frame { width: 165%; margin-left: -50%; }
+    .worldmap .cp text.sub, .maplegend { display: none; }
+    .board { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 16px 24px; scrollbar-width: none; }
+    .chip { flex: 0 0 140px; scroll-snap-align: start; }
+    .kpis, .grid, ol.story, .pipe { grid-template-columns: 1fr; }
+    .card.feature { grid-column: auto; flex-direction: column; align-items: flex-start; gap: 16px; }
+    .csi { grid-template-columns: 1fr; padding: 18px; gap: 12px; }
+    .csi .v { font-size: 46px; }
+    .pipe > div { border-right: 0; border-bottom: 1px solid var(--border); }
+    .pipe > div:last-child { border-bottom: 0; }
+    section.blk { padding-top: 34px; }
   }
 </style>
 </head>
-<body>
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="./">Comtrack</a>
-    <nav>
-      <a href="map.html">Map</a>
-      <a href="brief/">Weekly brief</a>
-      <a href="research/hormuz-note.html">Research note</a>
-      <a class="opt" href="#models">Models</a>
-      <a href="https://github.com/julesvntr/comtrack">Code</a>
-    </nav>
+<body class="home">
+<section class="hero theme-dark">
+  <div class="wrap hero-copy">
+    <p class="eyebrow">World oil flow monitor<span class="opt">&nbsp;· free public data · updated weekly</span></p>
+    <h1>Seven straits carry the world's seaborne oil. <em>One of them has gone dark.</em></h1>
+    <p class="lead">Comtrack follows oil tankers through the seven maritime chokepoints, from Malacca to Panama, every week: transits, radar satellites, incidents, prices and stocks. The case in point is Hormuz: since the strikes of 28 February 2026 its visible tanker traffic has all but vanished, radar still sees ships, and Brent trades above what fundamentals justify.</p>
+    <div class="cta">
+      <a class="btn primary" href="map.html">Open the flow map</a>
+      <a class="btn" href="research/hormuz-note.html">Hormuz research note</a>
+    </div>
+    <div class="stamp asof" id="asof">Loading the latest data...</div>
   </div>
-</header>
+  <div class="worldmap" id="worldmap" aria-label="Map of the main tanker lanes and the seven oil chokepoints">
+    <div class="frame"><img class="land" src="assets/world.svg" alt=""><svg class="ov" id="ov" viewBox="0 0 1200 550" role="img" aria-label="Tanker lanes and chokepoints"></svg></div>
+    <div class="maplegend"><span><i style="border-color:var(--c1)"></i>tanker lane</span><span><i style="border-color:var(--neg)"></i>through a disrupted strait</span><span><i style="border-color:var(--warn)"></i>diversion route</span><span>circle size: oil carried, 2023 (EIA)</span></div>
+  </div>
+  <div class="board" id="board"></div>
+</section>
 
 <main class="wrap">
-  <div class="hero">
-    <p class="eyebrow">Oil chokepoint monitor · free public data · updated weekly</p>
-    <h1>Hormuz closed in March 2026. Its tankers went dark, and Brent priced it.</h1>
-    <p class="lead">Since the strikes of 28 February 2026, the tankers that ships' transponders (AIS) report through Hormuz have all but vanished. Radar satellites still see the ships, and Brent still trades well above what fundamentals justify. Comtrack measures that gap every week, from counting ships to a probability-weighted price call.</p>
-    <div class="cta">
-      <a class="btn primary" href="research/hormuz-note.html">Read the research note</a>
-      <a class="btn" href="map.html">Open the live map</a>
-    </div>
-    <div class="asof" id="asof">Loading the latest data...</div>
-  </div>
-
-  <section>
-    <h2>Three numbers</h2>
+  <section class="blk rv">
+    <div class="sec-h"><h2>Focus: the Strait of Hormuz</h2><p>A fifth of world oil consumption, with no sea route around it. Three numbers on what changed in 2026.</p></div>
     <div class="kpis">
       <div class="kpi">
         <div class="k">Visible tanker traffic at Hormuz</div>
@@ -152,20 +177,20 @@
     </div>
   </section>
 
-  <section>
-    <h2>Chokepoint Stress Index, this week</h2>
-    <a class="csi" href="stress.html" style="text-decoration:none;color:inherit">
+  <section class="blk rv">
+    <div class="sec-h"><h2>Chokepoint Stress Index</h2><p>All six oil chokepoints in one weekly number, since 2019.</p></div>
+    <a class="csi" href="stress.html">
       <div>
         <div class="k">Six chokepoints, weighted by the oil they carry</div>
         <div class="v"><span id="csi-v">...</span><span class="pill" id="csi-r"></span></div>
         <div class="s" id="csi-s">Transits against their own normal, plus incident pressure from the world press. Weekly since 2019, no look-ahead.</div>
       </div>
-      <div id="csi-chart"></div>
+      <div class="csi-chart" id="csi-chart"></div>
     </a>
   </section>
 
-  <section>
-    <h2>The argument in four steps</h2>
+  <section class="blk rv">
+    <div class="sec-h"><h2>The argument in four steps</h2><p>From counting ships to a price call.</p></div>
     <ol class="story">
       <li><b>Count the ships.</b><span id="st1">Daily tanker transits through seven chokepoints since 2019, from IMF PortWatch. At Hormuz the count collapsed in March 2026; in the Red Sea in 2024 traffic was rerouted round the Cape instead.</span> <a class="go" href="map.html">Map</a> · <a class="go" href="analyse.html">Hormuz vs Brent</a></li>
       <li><b>Question the count.</b><span id="st2">An AIS count is not a volume. Published estimates (Kpler, Vortexa, IEA) and two independent radar sources show far more traffic than the AIS count: tankers keep crossing with transponders off, though far fewer than before the war.</span> <a class="go" href="dark.html">Dark tankers</a> · <a class="go" href="radar.html">Radar view</a></li>
@@ -174,8 +199,8 @@
     </ol>
   </section>
 
-  <section id="models">
-    <h2>Research and models</h2>
+  <section class="blk rv" id="models">
+    <div class="sec-h"><h2>Research and models</h2><p>Every page recomputes from the latest collected data.</p></div>
     <div class="grid">
       <a class="card feature" href="research/hormuz-note.html">
         <div class="body">
@@ -195,23 +220,22 @@
       <a class="card" href="dark.html"><div class="tag">Model</div><div class="t">Dark tankers</div><div class="d">Every published estimate of real traffic converted to one unit and set against what AIS sees. Cross-checked with Global Fishing Watch radar detections.</div></a>
       <a class="card" href="radar.html"><div class="tag">Satellite</div><div class="t">Radar view of Hormuz and Bab el-Mandeb</div><div class="d">Ships counted on raw Copernicus Sentinel-1 images with an in-house detector, AIS on or off. No key, no account.</div></a>
       <a class="card" href="analyse.html"><div class="tag">Analysis</div><div class="t">Hormuz transits against Brent</div><div class="d">Lagged correlations since 2019, four disruption episodes compared, Brent-WTI spread, redistribution of traffic across routes.</div></a>
-      <a class="card" href="map.html"><div class="tag">Live</div><div class="t">Chokepoint map</div><div class="d">Seven chokepoints with tankers per day, one-year trend, incidents and EIA fundamentals on one screen.</div></a>
+      <a class="card" href="map.html"><div class="tag">Live</div><div class="t">World oil flow map</div><div class="d">Seven chokepoints with tankers per day, one-year trend, incidents and EIA fundamentals on one screen.</div></a>
     </div>
   </section>
 
-  <section>
-    <h2>How it is built</h2>
-    <div class="stack">
-      <b>Python collectors</b> for IMF PortWatch, EIA, FRED, GDELT, Global Fishing Watch and Sentinel-1 radar scenes, each independent so one failing source never stops the rest. <b>GitHub Actions</b> runs them every Monday, recomputes the models and commits the results. <b>A static site</b> on GitHub Pages reads those files: every number on this page is read from the latest data, not typed in. Tested on every push, zero running cost, aggregate counts only (no individual ship position is published).
+  <section class="blk rv">
+    <div class="sec-h"><h2>How it is built</h2><p>Zero running cost, every number read from the latest data.</p></div>
+    <div class="pipe">
+      <div><span class="n">01 · Collect</span><b>Python collectors</b><p>IMF PortWatch, EIA, FRED, GDELT, Global Fishing Watch, Sentinel-1 radar scenes. Each source is independent, so one failure never stops the rest.</p></div>
+      <div><span class="n">02 · Schedule</span><b>GitHub Actions</b><p>Runs every Monday, tests the code, recomputes the models and commits the results to the repository.</p></div>
+      <div><span class="n">03 · Model</span><b>Open methods</b><p>Stress index, Brent fair value, dark-traffic estimates and backtests, each with its code and its limits stated.</p></div>
+      <div><span class="n">04 · Publish</span><b>A static site</b><p>GitHub Pages reads the data files. Aggregate counts only: no individual ship position is published.</p></div>
     </div>
   </section>
-
-  <footer>
-    <span class="by">Built by Jules Ventre.</span> Code and data: <a href="https://github.com/julesvntr/comtrack">github.com/julesvntr/comtrack</a>.<br>
-    Sources: UN Global Platform and IMF PortWatch; U.S. Energy Information Administration; FRED, Federal Reserve Bank of St. Louis; GDELT Project; Global Fishing Watch; contains modified Copernicus Sentinel data, scenes via Microsoft Planetary Computer; traffic estimates from Kpler, Vortexa and IEA as cited on each page. Research project, not investment advice.
-  </footer>
 </main>
 
+<script src="assets/flows.js"></script>
 <script>
 const getJson = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
 const getCsv = url => fetch(url).then(r => r.ok ? r.text() : '').then(t => {
@@ -226,6 +250,76 @@ const day = d => d ? new Date(d.slice(0, 10) + 'T00:00:00Z').toLocaleDateString(
 const pctOf = x => fmt(100 * x, 0) + '%';
 const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const WAR = '2026-02-28';
+
+// Hero map: lanes and chokepoints on an equirectangular frame (lon -100..140, lat 62..-48, 5 px a degree, as assets/world.svg).
+const PX = ([lat, lon]) => [(lon + 100) * 5, (62 - lat) * 5];
+const SHORT = { hormuz: 'Hormuz', bab_el_mandeb: 'Bab el-Mandeb', suez: 'Suez', malacca: 'Malacca', bosporus: 'Bosporus', panama: 'Panama', cape_good_hope: 'Cape of Good Hope' };
+const CENTER = { hormuz: [26.4, 56.3], bab_el_mandeb: [12.7, 43.4], suez: [30.4, 32.5], malacca: [1.3, 103.9], bosporus: [41.1, 29.05], panama: [9.1, -79.7], cape_good_hope: [-34.6, 18.5] };
+const LABEL = { hormuz: [14, -12, 'start'], bab_el_mandeb: [-14, 22, 'end'], suez: [-14, -6, 'end'], malacca: [14, 18, 'start'], bosporus: [-14, -8, 'end'], panama: [-14, 4, 'end'], cape_good_hope: [14, 18, 'start'] };
+const smooth = pts => {
+  const p = pts.map(PX);
+  let d = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+    const c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
+    d += `C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}`;
+  }
+  return d;
+};
+const STC = { disrupted: 'var(--neg)', diversion: 'var(--warn)', strained: 'var(--warn)', normal: 'var(--c1)' };
+
+function heroMap(si) {
+  const L = si && si.latest, ov = $('ov'), box = $('worldmap');
+  const byId = Object.fromEntries(((L && L.chokepoints) || []).map(c => [c.id, c]));
+  let s = '';
+  FLOWS.routes.forEach(r => {
+    const st = FLOWS.routeStatus(r, L), d = smooth(r.pts), w = 1.6 + Math.max(...r.via.map(cp => FLOWS.mbd[cp] || 6)) / 7;
+    s += `<path class="route base" d="${d}" stroke="${STC[st]}" stroke-width="${w + 2}"/><path class="route flow" d="${d}" stroke="${STC[st]}" stroke-width="${w}"${st === 'disrupted' ? ' style="animation-duration:6s"' : ''}/>`;
+  });
+  Object.keys(CENTER).forEach(id => {
+    const [x, y] = PX(CENTER[id]), st = FLOWS.status(id, L), mbd = FLOWS.mbd[id], r = mbd ? 5 + Math.sqrt(mbd) * 2.2 : 7;
+    const c = byId[id], [dx, dy, anchor] = LABEL[id];
+    const sub = id === 'cape_good_hope' ? (L ? signed(L.cape_diversion_pct, 0) + '% transits vs normal' : '') : c ? signed(c.transits_vs_normal_pct, 0) + '% vs normal' : '';
+    s += `<g class="cp" data-id="${id}" tabindex="0">${st === 'disrupted' ? `<circle class="ring" cx="${x}" cy="${y}" r="${r}"/>` : ''}`
+      + `<circle class="core" cx="${x}" cy="${y}" r="${r}" fill="${st === 'normal' ? 'var(--pos)' : STC[st]}"/>`
+      + `<text x="${x + dx}" y="${y + dy}" text-anchor="${anchor}">${SHORT[id]}</text>`
+      + `<text class="sub" x="${x + dx}" y="${y + dy + 15}" text-anchor="${anchor}">${sub}</text></g>`;
+  });
+  ov.innerHTML = s;
+  const tip = document.createElement('div'); tip.className = 'tip'; box.appendChild(tip);
+  const show = (id, ev) => {
+    const c = byId[id], mbd = FLOWS.mbd[id];
+    tip.innerHTML = `<b>${SHORT[id]}</b><br>` + (mbd ? `${fmt(mbd, 1)} million barrels a day in 2023 (EIA)<br>` : 'Bypass route around Africa<br>')
+      + (c ? `Tankers last week: <b>${fmt(c.transits, 0)}</b> against a normal of ${fmt(c.normal, 0)} (${signed(c.transits_vs_normal_pct, 0)}%)<br>Stress score ${fmt(c.S, 1)} of 100` : L ? `Transits ${signed(L.cape_diversion_pct, 0)}% against their normal: ships diverted round Africa` : '');
+    tip.style.display = 'block';
+    const b = box.getBoundingClientRect(), g = ov.querySelector(`[data-id="${id}"] .core`).getBoundingClientRect();
+    let left = g.left - b.left + g.width + 10; if (left > b.width - 290) left = g.left - b.left - 290;
+    tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(0, g.top - b.top - 20) + 'px';
+    ov.querySelectorAll('.cp').forEach(n => n.classList.toggle('on', n.dataset.id === id));
+    document.querySelectorAll('.chip').forEach(n => n.classList.toggle('on', n.dataset.id === id));
+  };
+  const hide = () => { tip.style.display = 'none'; document.querySelectorAll('.cp.on, .chip.on').forEach(n => n.classList.remove('on')); };
+  ov.querySelectorAll('.cp').forEach(g => {
+    g.addEventListener('pointerenter', e => show(g.dataset.id, e));
+    g.addEventListener('pointerdown', e => show(g.dataset.id, e));
+    g.addEventListener('focus', e => show(g.dataset.id, e));
+    g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+  });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.cp, .chip')) hide(); });
+
+  // Live board under the map, one chip per chokepoint, biggest oil flow first.
+  const order = ['malacca', 'hormuz', 'bab_el_mandeb', 'suez', 'bosporus', 'panama', 'cape_good_hope'];
+  $('board').innerHTML = order.map(id => {
+    const c = byId[id], st = FLOWS.status(id, L), mbd = FLOWS.mbd[id];
+    const v = id === 'cape_good_hope' ? (L ? L.cape_diversion_pct : null) : c ? c.transits_vs_normal_pct : null;
+    const cls = st === 'disrupted' ? 'neg' : st === 'diversion' || st === 'strained' ? 'warn' : '';
+    const dot = st === 'disrupted' ? 'var(--neg)' : cls ? 'var(--warn)' : 'var(--pos)';
+    return `<div class="chip" data-id="${id}"><div class="nm"><span class="dot" style="background:${dot}"></span>${SHORT[id]}</div>`
+      + `<div class="vv ${cls}">${v == null ? 'n/a' : signed(v, 0) + '%'}</div><div class="ss">tankers vs normal${mbd ? ' · ' + fmt(mbd, 1) + ' mb/d' : ' · bypass'}</div></div>`;
+  }).join('');
+  document.querySelectorAll('.chip').forEach(n => n.addEventListener('click', e => show(n.dataset.id, e)));
+}
+
 
 // Radar: ships present per pass, last six weeks against before the war, same orbit tracks (as on radar.html).
 function radarChange(hist) {
@@ -257,7 +351,7 @@ function csiChart(series, ref, max) {
   for (let yr = +pts[0].w.slice(0, 4) + 1; yr <= +pts[pts.length - 1].w.slice(0, 4); yr++) {
     const xx = x(yr + '-01-01'); s += `<text x="${xx}" y="${H - 6}" text-anchor="middle">${yr}</text>`;
   }
-  if (ref != null) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(ref)}" y2="${y(ref)}" stroke="#98a2b3" stroke-dasharray="3 3"/><text x="${W - m.r - 4}" y="${y(ref) - 4}" text-anchor="end">typical week before Nov 2023: ${fmt(ref, 1)}</text>`;
+  if (ref != null) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--text-3)" stroke-dasharray="3 3"/><text x="${W - m.r - 4}" y="${y(ref) - 4}" text-anchor="end">typical week before Nov 2023: ${fmt(ref, 1)}</text>`;
   const d = pts.map((p, i) => (i ? 'L' : 'M') + x(p.w).toFixed(1) + ' ' + y(p.csi).toFixed(1)).join(' ');
   s += `<path d="${d} L${x(pts[pts.length - 1].w).toFixed(1)} ${y(0)} L${x(pts[0].w).toFixed(1)} ${y(0)} Z" fill="var(--accent)" opacity=".08"/>`;
   s += `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.6"/>`;
@@ -271,6 +365,7 @@ Promise.all([
   getJson('data/analysis.json'), getJson('data/dark_traffic.json'), getJson('data/risk_premium.json'),
   getJson('data/stress_index.json'), getCsv('data/sar_history.csv')
 ]).then(([an, dk, rp, si, sar]) => {
+  heroMap(si);
   const stamps = [];
 
   // 1. Visible traffic at Hormuz
