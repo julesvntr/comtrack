@@ -39,10 +39,20 @@ jobs:
           OPENWATERS_TOKEN: ${{ secrets.OPENWATERS_TOKEN }}
           LISTEN_SECONDS: "900"
         run: python collectors/ais.py
+      - name: Satellite radar detections (Global Fishing Watch, if token)
+        id: gfw
+        continue-on-error: true
+        env:
+          GFW_API_TOKEN: ${{ secrets.GFW_API_TOKEN }}
+        run: python collectors/gfw_sar.py
       - name: Transits versus prices analysis (Hormuz and Brent)
         id: analysis
         continue-on-error: true
         run: python analysis/hormuz_brent.py
+      - name: Visible versus estimated traffic (dark tankers)
+        id: dark
+        continue-on-error: true
+        run: python analysis/dark_traffic.py
       - name: Commit data (also keeps the repository active)
         run: |
           git config user.name "comtrack-bot"
@@ -53,7 +63,7 @@ jobs:
           git pull --rebase origin main
           git push
       - name: Report a failed collector
-        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure' || steps.analysis.outcome == 'failure'
+        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure' || steps.analysis.outcome == 'failure' || steps.gfw.outcome == 'failure' || steps.dark.outcome == 'failure'
         run: |
-          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }} / Analysis: ${{ steps.analysis.outcome }}"
+          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }} / Analysis: ${{ steps.analysis.outcome }} / GFW: ${{ steps.gfw.outcome }} / Dark: ${{ steps.dark.outcome }}"
           exit 1

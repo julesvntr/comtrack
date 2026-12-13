@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comtrack : dark tankers at Hormuz</title>
+<style>
+  :root {
+    --surface: #ffffff; --surface-2: #f6f8fa; --border: #d9dee5;
+    --text: #1c2430; --text-2: #5b6675; --grid: #e6e9ee;
+    --vol: #257de0; --vis: #f47230; --trn: #00b894; --oth: #8a94a3; --crisis: rgba(236, 70, 71, .08);
+  }
+  html, body { margin: 0; font-family: system-ui, sans-serif; color: var(--text); background: var(--surface-2); }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 18px 60px; }
+  a { color: #2b6cb0; }
+  nav { font-size: 13px; margin-bottom: 14px; }
+  h1 { font-size: 26px; margin: 0 0 6px; line-height: 1.2; }
+  h2 { font-size: 18px; margin: 34px 0 8px; }
+  h3 { font-size: 14px; margin: 18px 0 6px; }
+  p, li { font-size: 15px; line-height: 1.55; }
+  .lead { font-size: 16px; color: var(--text-2); margin: 0 0 18px; }
+  .stamp { font-size: 12px; color: var(--text-2); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 16px 0 6px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .tile .k { font-size: 12px; color: var(--text-2); }
+  .tile .v { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .tile .s { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+  .fig { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px 8px; margin: 12px 0; position: relative; }
+  .fig .title { font-size: 14px; font-weight: 600; }
+  .fig .cap { font-size: 12px; color: var(--text-2); margin: 2px 0 6px; line-height: 1.4; }
+  .legend { font-size: 12px; color: var(--text-2); display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 4px; }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 5px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-size: 11px; fill: var(--text-2); font-family: system-ui, sans-serif; }
+  svg .lbl { fill: var(--text); font-weight: 600; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+         padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); display: none; white-space: nowrap; z-index: 2; }
+  .tip b { font-variant-numeric: tabular-nums; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); }
+  th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child, #t-est td:nth-child(2), #t-est th:nth-child(2), #t-est td:nth-child(3), #t-est th:nth-child(3) { text-align: left; }
+  th { font-weight: 600; color: var(--text-2); font-size: 12px; }
+  .tbl { border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; margin: 12px 0; }
+  .note { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+  .callout { background: #fff8e6; border: 1px solid #f4d58d; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; margin: 14px 0; }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="./">Chokepoint map</a> · <a href="analyse.html">Hormuz and Brent analysis</a> · <a href="research/hormuz-note.html">Research note</a> · <b>Dark tankers</b> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
+  <h1>Dark tankers: how much Hormuz traffic the AIS count misses</h1>
+  <p class="lead">Tankers seen crossing on AIS (IMF PortWatch) set against every published estimate of what actually crosses (Kpler, Vortexa, IEA, EIA, Windward), converted into the same unit. Only aggregates: no vessel position or identity is published.</p>
+  <div class="stamp" id="stamp">Loading...</div>
+  <div class="tiles" id="tiles"></div>
+  <div class="callout" id="takeaway"></div>
+
+  <h2>1. Visible transits against published estimates</h2>
+  <div class="fig" id="f-main">
+    <div class="title">Strait of Hormuz, tanker transits per day</div>
+    <div class="cap">Line: monthly mean of tankers seen on AIS (PortWatch). Markers: each published estimate converted into PortWatch transits per day (share of pre-war traffic x PortWatch pre-war mean), drawn over the period it covers. Dashed line: pre-war mean.</div>
+    <div class="legend">
+      <span><i style="background:var(--vis)"></i>Visible on AIS (PortWatch)</span>
+      <span><i style="background:var(--vol);height:8px;width:8px;border-radius:50%"></i>Volume estimate (mb/d), converted</span>
+      <span><i style="background:var(--trn);height:8px;width:8px;transform:rotate(45deg)"></i>Transit estimate</span>
+      <span><i style="border:2px solid var(--oth);height:5px;width:5px;background:none"></i>Other AIS tracker</span>
+    </div>
+  </div>
+
+  <h2>2. Every estimate, side by side</h2>
+  <div class="tbl"><table id="t-est"></table></div>
+  <p class="note">Implied = published share of pre-war traffic x PortWatch pre-war mean. Visible = PortWatch mean over the same days. Dark share = 1 - visible / implied. A blank visible cell means PortWatch has not yet published those days.</p>
+
+  <h2>3. Why the estimates disagree by a factor of four</h2>
+  <ul>
+    <li><b>Volume and transits are different things.</b> Kpler counted about 9 tanker crossings a day in mid-November (18% of pre-war) but about 8.6 mb/d of oil (50% of pre-war). Fewer, fuller ships, and ship-to-ship transfers in the Gulf of Oman (2.6 mb/d of the 8.3 mb/d in the week to 11 November), move more oil per crossing. Converting volumes into transits therefore overstates the number of ships: read the volume markers as an upper bound on transits, the transit estimate as the best count.</li>
+    <li><b>Scopes differ.</b> Crude only or crude and products, Iran included or not, transfers in the Gulf of Oman counted or not. The table keeps each source's own scope and pre-war level, so each share is internally consistent.</li>
+    <li><b>Not all of the gap is dark ships.</b> Another AIS tracker (hormuz.now) counted 6 tankers a day in early December against PortWatch's 0.4: counting lines and satellite AIS coverage differ. PortWatch is a floor, not a census.</li>
+  </ul>
+
+  <h2>4. Red Sea: diverted, not hidden</h2>
+  <div id="redsea"></div>
+
+  <h2>5. Independent check: satellite radar</h2>
+  <div id="sar"></div>
+
+  <h2>Method and limits</h2>
+  <ul>
+    <li><b>Visible.</b> IMF PortWatch daily tanker transits, computed by the IMF from satellite and terrestrial AIS. A tanker with its transponder off is not counted.</li>
+    <li><b>Estimates.</b> Hand-curated in <a href="https://github.com/julesvntr/comtrack/blob/main/docs/data/dark_estimates.csv">dark_estimates.csv</a>, one row per published figure, with period, scope, the source's own pre-war level and the article that reported it. Commercial trackers combine satellite AIS, radar and optical imagery, port and customs data; their methods are proprietary and preliminary weeks are often revised up.</li>
+    <li><b>Conversion.</b> Share of pre-war traffic (same source, same scope) x PortWatch pre-war mean (12 months before the strikes of 28 February 2026). When a source publishes no pre-war level, the EIA level of 20.9 mb/d (H1 2025) is used and the row is flagged.</li>
+    <li><b>Not a forecast, not real time.</b> Estimates arrive irregularly; the series is as dense as public reporting allows. Recomputed weekly with the rest of the site by <code>analysis/dark_traffic.py</code>.</li>
+  </ul>
+  <p class="note" id="credits">Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org). Estimates as published by Kpler, Vortexa, IEA, U.S. EIA, Windward and S&P Global Commodities at Sea, via the articles linked in the table. Satellite radar: Global Fishing Watch, Copernicus Sentinel-1 (CC BY-NC 4.0).</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const fmt = (x, d = 1) => x == null ? 'n/a' : Number(x).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (x, d = 0) => x == null ? 'n/a' : fmt(100 * x, d) + '%';
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dlabel = s => +s.slice(8, 10) + ' ' + MON[+s.slice(5, 7) - 1];
+const period = e => dlabel(e.period_start) + ' to ' + dlabel(e.period_end) + ' ' + e.period_end.slice(0, 4);
+const COLOR = { 'volume estimate': 'var(--vol)', 'transit estimate': 'var(--trn)', 'other AIS count': 'var(--oth)' };
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function figure(value) {
+  if (value.metric === 'oil_mbd') return fmt(value.value, 1) + ' mb/d';
+  if (value.metric.endsWith('share')) return pct(value.value) + ' of pre-war transits';
+  return fmt(value.value, 1) + ' tankers/day';
+}
+
+function mainChart(fig, h) {
+  const W = 920, H = 340, m = { l: 40, r: 16, t: 12, b: 28 };
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Visible tanker transits and published estimates, Strait of Hormuz' }, fig);
+  const t0 = new Date(h.baseline_period[0] + 'T00:00:00Z').getTime(), t1 = Date.now();
+  const ymax = Math.ceil(Math.max(h.baseline_per_day, ...h.monthly_visible.map(r => r[1]), ...h.estimates.map(e => e.implied_per_day || 0)) / 10) * 10;
+  const x = s => m.l + (new Date(s + (s.length === 7 ? '-15' : '') + 'T00:00:00Z').getTime() - t0) / (t1 - t0) * (W - m.l - m.r);
+  const y = v => H - m.b - v / ymax * (H - m.t - m.b);
+  for (let v = 0; v <= ymax; v += 10) {
+    el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)' }, svg);
+    el('text', { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end' }, svg).textContent = v;
+  }
+  h.monthly_visible.forEach(([mo]) => { if (mo.endsWith('-01') || mo.endsWith('-07')) el('text', { x: x(mo), y: H - 8, 'text-anchor': 'middle' }, svg).textContent = MON[+mo.slice(5) - 1] + ' ' + mo.slice(0, 4); });
+  el('rect', { x: x('2026-03-01'), y: m.t, width: W - m.r - x('2026-03-01'), height: H - m.t - m.b, fill: 'var(--crisis)' }, svg);
+  el('line', { x1: m.l, x2: W - m.r, y1: y(h.baseline_per_day), y2: y(h.baseline_per_day), stroke: 'var(--text-2)', 'stroke-dasharray': '4 4' }, svg);
+  el('text', { x: m.l + 4, y: y(h.baseline_per_day) - 5, class: 'lbl' }, svg).textContent = 'Pre-war mean ' + fmt(h.baseline_per_day, 0) + '/day';
+  const d = h.monthly_visible.map((r, i) => (i ? 'L' : 'M') + x(r[0]).toFixed(1) + ' ' + y(r[1]).toFixed(1)).join(' ');
+  el('path', { d, fill: 'none', stroke: 'var(--vis)', 'stroke-width': 2 }, svg);
+  const last = h.monthly_visible[h.monthly_visible.length - 1];
+  el('text', { x: x(last[0]) - 4, y: y(last[1]) - 8, 'text-anchor': 'end', class: 'lbl' }, svg).textContent = 'Visible, ' + MON[+last[0].slice(5) - 1] + ': ' + fmt(last[1], 1) + '/day';
+  const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
+  h.estimates.filter(e => e.implied_per_day != null).forEach(e => {
+    const cx = (x(e.period_start) + x(e.period_end)) / 2, cy = y(e.implied_per_day), c = COLOR[e.kind];
+    el('line', { x1: x(e.period_start), x2: Math.max(x(e.period_end), x(e.period_start) + 2), y1: cy, y2: cy, stroke: c, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: .6 }, svg);
+    let mk;
+    if (e.kind === 'transit estimate') mk = el('rect', { x: cx - 5, y: cy - 5, width: 10, height: 10, transform: `rotate(45 ${cx} ${cy})`, fill: c, stroke: 'var(--surface)', 'stroke-width': 2 }, svg);
+    else if (e.kind === 'other AIS count') mk = el('rect', { x: cx - 4.5, y: cy - 4.5, width: 9, height: 9, fill: 'var(--surface)', stroke: c, 'stroke-width': 2 }, svg);
+    else mk = el('circle', { cx, cy, r: 5.5, fill: c, stroke: 'var(--surface)', 'stroke-width': 2 }, svg);
+    const hit = el('circle', { cx, cy, r: 14, fill: 'transparent', style: 'cursor:pointer' }, svg);
+    hit.addEventListener('mousemove', ev => {
+      tip.innerHTML = `<b>${esc(e.source)}</b>, ${esc(period(e))}<br>${esc(figure(e))} (${esc(e.scope)})<br>Implied <b>${fmt(e.implied_per_day)}</b>/day · visible <b>${fmt(e.visible_per_day)}</b>/day`
+        + (e.dark_share != null ? `<br>Dark share <b>${pct(e.dark_share)}</b>` : '');
+      const fb = fig.getBoundingClientRect(); tip.style.display = 'block';
+      tip.style.left = Math.min(ev.clientX - fb.left + 12, fb.width - 300) + 'px'; tip.style.top = (ev.clientY - fb.top - 10) + 'px';
+    });
+    hit.addEventListener('mouseleave', () => tip.style.display = 'none');
+  });
+}
+
+function table(t, h) {
+  t.innerHTML = '<tr><th>Period</th><th>Source</th><th>Published figure</th><th>Share of pre-war</th><th>Implied /day</th><th>Visible /day</th><th>Dark share</th></tr>'
+    + h.estimates.map(e => `<tr><td>${esc(period(e))}</td><td><a href="${esc(safeUrl(e.reported_via))}" target="_blank" rel="noopener">${esc(e.source)}</a></td>`
+      + `<td title="${esc(e.scope + (e.note ? '. ' + e.note : ''))}">${esc(figure(e))}<br><span class="note">${esc(e.scope)}</span></td>`
+      + `<td title="${esc(e.prewar_basis)}">${pct(e.estimated_share)}${e.common_reference ? '*' : ''}</td><td>${fmt(e.implied_per_day)}</td>`
+      + `<td>${e.visible_per_day == null ? '' : fmt(e.visible_per_day, 2)}</td><td>${e.dark_share == null ? (e.kind === 'other AIS count' ? 'AIS count' : '') : pct(e.dark_share)}</td></tr>`).join('')
+    + '<tr><td colspan="7" class="note">* no pre-war level published by the source: EIA 20.9 mb/d used as common reference. Hover a cell for scope and pre-war basis.</td></tr>';
+}
+
+fetch('data/dark_traffic.json').then(r => r.json()).then(j => {
+  const h = j.chokepoints.hormuz, s = h.summary, b = j.chokepoints.bab_el_mandeb;
+  $('stamp').textContent = 'Computed ' + j.generated_at.slice(0, 10) + ' · PortWatch data to ' + h.last_date + ' · ' + h.estimates.length + ' published estimates';
+  const tr = s.latest['transit estimate'];
+  $('tiles').innerHTML = [
+    ['Visible on AIS', fmt(h.visible_last7, 1) + '/day', 'PortWatch, 7 days to ' + dlabel(h.last_date) + ', pre-war ' + fmt(h.baseline_per_day, 0)],
+    ['Estimated crossings', fmt(tr.value, 0) + '/day', esc(tr.source) + ', ' + esc(period(tr)) + ', dark ships included'],
+    ['Volume-implied range', fmt(s.implied_min, 0) + ' to ' + fmt(s.implied_max, 0) + '/day', s.n_recent + ' estimates in the 60 days to ' + dlabel(s.window_end)],
+    ['Invisible to AIS', pct(s.dark_share_min) + ' to ' + pct(s.dark_share_max), 'share of estimated traffic PortWatch does not see'],
+  ].map(([k, v, t]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${t}</div></div>`).join('');
+  $('takeaway').innerHTML = `<b>Reading.</b> Since March 2026 PortWatch sees less than one tanker a day at Hormuz, against ${fmt(h.baseline_per_day, 0)} before the war. Every published estimate puts real traffic far higher: around ${fmt(tr.value, 0)} tanker crossings a day and about half of pre-war oil volumes in mid-November. Between ${pct(s.dark_share_min)} and ${pct(s.dark_share_max)} of the traffic is invisible to the AIS count, so the 99% drop measures insured, declared traffic, not barrels.`;
+  mainChart($('f-main'), h);
+  table($('t-est'), h);
+  const rs = b.estimates[0];
+  $('redsea').innerHTML = `<p>PortWatch counts ${fmt(b.visible_last7, 1)} tankers a day at Bab el-Mandeb (7 days to ${dlabel(b.last_date)}) against ${fmt(b.baseline_per_day, 0)} in 2023, before the Houthi attacks. Ships there were mostly <i>rerouted</i> round the Cape of Good Hope, where they stay visible, rather than hidden: no tracker publishes a dark-traffic estimate for the Red Sea.`
+    + (rs ? ` The one comparable figure, ${esc(rs.source)} for ${esc(period(rs))}, put tanker transits ${pct(1 - rs.estimated_share)} below the pre-Houthi level, against ${pct(1 - rs.visible_share)} below on PortWatch: a gap of that size is within the difference between two AIS counting methods. Saudi crude rerouted from Hormuz to Yanbu has since added visible Red Sea traffic.` : '') + '</p>';
+  const sar = j.sar && j.sar.areas && j.sar.areas.hormuz;
+  if (sar && sar.months.length) {
+    const rows = sar.months.slice(-12);
+    $('sar').innerHTML = '<p>Vessel detections on Copernicus Sentinel-1 radar images over the Hormuz box (Global Fishing Watch), split between detections matched to an AIS track and unmatched ones. Radar sees ships whatever their transponder does, so the unmatched share is an independent measure of dark traffic (all vessels of roughly 15 m and more, not only tankers; levels depend on how many images were taken, the share is the robust figure).</p>'
+      + '<div class="tbl"><table><tr><th>Month</th><th>Matched to AIS</th><th>Not matched (dark)</th><th>Dark share</th></tr>'
+      + rows.map(r => `<tr><td>${MON[+r.month.slice(5) - 1]} ${r.month.slice(0, 4)}</td><td>${r.matched}</td><td>${r.unmatched}</td><td>${pct(r.dark_share)}</td></tr>`).join('') + '</table></div>';
+  } else {
+    $('sar').innerHTML = '<p>Commercial estimates are proprietary. To test them without paying, the collector <code>collectors/gfw_sar.py</code> reads Global Fishing Watch\'s free radar vessel detections (Copernicus Sentinel-1) over Hormuz and Bab el-Mandeb and counts, month by month, detections with and without an AIS match. It runs as soon as a free non-commercial API token is configured; until then this section stays empty.</p>';
+  }
+}).catch(() => { $('stamp').textContent = 'Data not available yet.'; });
+</script>
+</body>
+</html>

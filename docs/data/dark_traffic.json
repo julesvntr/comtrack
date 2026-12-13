@@ -1,0 +1,715 @@
+{
+ "generated_at": "2026-12-13T17:29:10+00:00",
+ "common_prewar_mbd": 20.9,
+ "chokepoints": {
+  "hormuz": {
+   "name": "Strait of Hormuz",
+   "baseline_period": [
+    "2025-03-01",
+    "2026-02-27"
+   ],
+   "baseline_label": "12 months before the strikes of 28 February 2026",
+   "baseline_per_day": 47.64,
+   "baseline_days": 364,
+   "last_date": "2026-12-06",
+   "visible_last7": 0.43,
+   "monthly_visible": [
+    [
+     "2025-03",
+     48.13,
+     31
+    ],
+    [
+     "2025-04",
+     57.63,
+     30
+    ],
+    [
+     "2025-05",
+     57.97,
+     31
+    ],
+    [
+     "2025-06",
+     57.5,
+     30
+    ],
+    [
+     "2025-07",
+     54.23,
+     31
+    ],
+    [
+     "2025-08",
+     53.13,
+     31
+    ],
+    [
+     "2025-09",
+     49.83,
+     30
+    ],
+    [
+     "2025-10",
+     49.48,
+     31
+    ],
+    [
+     "2025-11",
+     38.4,
+     30
+    ],
+    [
+     "2025-12",
+     30.42,
+     31
+    ],
+    [
+     "2026-01",
+     31.13,
+     31
+    ],
+    [
+     "2026-02",
+     43.46,
+     28
+    ],
+    [
+     "2026-03",
+     0.94,
+     31
+    ],
+    [
+     "2026-04",
+     3.17,
+     30
+    ],
+    [
+     "2026-05",
+     1.29,
+     31
+    ],
+    [
+     "2026-06",
+     5.4,
+     30
+    ],
+    [
+     "2026-07",
+     4.77,
+     31
+    ],
+    [
+     "2026-08",
+     1.87,
+     31
+    ],
+    [
+     "2026-09",
+     1.13,
+     30
+    ],
+    [
+     "2026-10",
+     0.74,
+     31
+    ],
+    [
+     "2026-11",
+     0.57,
+     30
+    ],
+    [
+     "2026-12",
+     0.33,
+     6
+    ]
+   ],
+   "estimates": [
+    {
+     "period_start": "2026-03-01",
+     "period_end": "2026-03-31",
+     "source": "Kpler",
+     "metric": "oil_mbd",
+     "kind": "volume estimate",
+     "value": 1.8,
+     "prewar_value": 14.6,
+     "prewar_basis": "derived: 83% of Gulf crude crossed Hormuz before the war (Kpler) x February peak of 17.6 mb/d (Kpler via Reuters)",
+     "common_reference": false,
+     "scope": "crude crossing the strait",
+     "reported_via": "https://www.kpler.com/blog/explainer-how-mideast-gulf-crude-exports-returned-to-pre-war-levels",
+     "note": "1.6 mb/d of the 1.8 mb/d was Iranian crude.",
+     "estimated_share": 0.123,
+     "implied_per_day": 5.9,
+     "visible_per_day": 0.94,
+     "visible_days": 31,
+     "visible_share": 0.02,
+     "dark_per_day": 4.9,
+     "dark_share": 0.841
+    },
+    {
+     "period_start": "2026-04-01",
+     "period_end": "2026-06-30",
+     "source": "EIA",
+     "metric": "oil_mbd",
+     "kind": "volume estimate",
+     "value": 4.9,
+     "prewar_value": 20.9,
+     "prewar_basis": "EIA, first half of 2025",
+     "common_reference": false,
+     "scope": "crude and petroleum liquids, Q2 2026 average",
+     "reported_via": "https://discoveryalert.com/analysis/hormuz-oil-flows-data-gap-november-2026/",
+     "note": "",
+     "estimated_share": 0.234,
+     "implied_per_day": 11.2,
+     "visible_per_day": 3.26,
+     "visible_days": 91,
+     "visible_share": 0.069,
+     "dark_per_day": 7.9,
+     "dark_share": 0.708
+    },
+    {
+     "period_start": "2026-08-01",
+     "period_end": "2026-08-31",
+     "source": "IEA",
+     "metric": "oil_mbd",
+     "kind": "volume estimate",
+     "value": 7.6,
+     "prewar_value": 20.0,
+     "prewar_basis": "IEA, about 20 mb/d before the war",
+     "common_reference": false,
+     "scope": "direct Hormuz flows",
+     "reported_via": "https://discoveryalert.com/analysis/hormuz-oil-flows-data-gap-november-2026/",
+     "note": "",
+     "estimated_share": 0.38,
+     "implied_per_day": 18.1,
+     "visible_per_day": 1.87,
+     "visible_days": 31,
+     "visible_share": 0.039,
+     "dark_per_day": 16.2,
+     "dark_share": 0.897
+    },
+    {
+     "period_start": "2026-08-01",
+     "period_end": "2026-08-31",
+     "source": "Windward",
+     "metric": "transit_share",
+     "kind": "transit estimate",
+     "value": 0.16,
+     "prewar_value": 1.0,
+     "prewar_basis": "share of pre-war transits, as published",
+     "common_reference": false,
+     "scope": "all vessel transits, US-facilitated included",
+     "reported_via": "https://hormuz.now/oil",
+     "note": "Counts all ship types, not only tankers.",
+     "estimated_share": 0.16,
+     "implied_per_day": 7.6,
+     "visible_per_day": 1.87,
+     "visible_days": 31,
+     "visible_share": 0.039,
+     "dark_per_day": 5.8,
+     "dark_share": 0.755
+    },
+    {
+     "period_start": "2026-09-22",
+     "period_end": "2026-09-28",
+     "source": "Kpler",
+     "metric": "oil_mbd",
+     "kind": "volume estimate",
+     "value": 13.1,
+     "prewar_value": 17.15,
+     "prewar_basis": "Kpler pre-war level",
+     "common_reference": false,
+     "scope": "crude and products, weekly",
+     "reported_via": "https://hormuz.now/oil",
+     "note": "Reported by CNN on 29 September 2026.",
+     "estimated_share": 0.764,
+     "implied_per_day": 36.4,
+     "visible_per_day": 1.57,
+     "visible_days": 7,
+     "visible_share": 0.033,
+     "dark_per_day": 34.8,
+     "dark_share": 0.957
+    },
+    {
+     "period_start": "2026-09-01",
+     "period_end": "2026-09-30",
+     "source": "IEA",
+     "metric": "oil_mbd",
+     "kind": "volume estimate",
+     "value": 10.9,
+     "prewar_value": 20.0,
+     "prewar_basis": "IEA, about 20 mb/d before the war",
+     "common_reference": false,
+     "scope": "total Hormuz flows after Gulf of Oman transfers",
+     "reported_via": "https://discoveryalert.com/analysis/hormuz-oil-flows-data-gap-november-2026/",
+     "note": "Oil Market Report of 14 October 2026; period assumed to be September.",
+     "estimated_share": 0.545,
+     "implied_per_day": 26.0,
+     "visible_per_day": 1.13,
+     "visible_days": 30,
+     "visible_share": 0.024,
+     "dark_per_day": 24.8,
+     "dark_share": 0.956
+    },
+    {
+     "period_start": "2026-10-12",
+     "period_end": "2026-10-18",
+     "source": "Kpler",
+     "metric": "oil_mbd",
+     "kind": "volume estimate",
+     "value": 14.0,
+     "prewar_value": 17.1,
+     "prewar_basis": "Kpler pre-war level (14 mb/d = 82%)",
+     "common_reference": false,
+     "scope": "Hormuz flows incl. Gulf of Oman transfers, preliminary",
+     "reported_via": "https://en.wikipedia.org/wiki/2026_Strait_of_Hormuz_crisis",
+     "note": "Reported by the Wall Street Journal.",
+     "estimated_share": 0.819,
+     "implied_per_day": 39.0,
+     "visible_per_day": 0.57,
+     "visible_days": 7,
+     "visible_share": 0.012,
+     "dark_per_day": 38.4,
+     "dark_share": 0.985
+    },
+    {
+     "period_start": "2026-10-08",
+     "period_end": "2026-10-21",
+     "source": "Vortexa",
+     "metric": "oil_mbd",
+     "kind": "volume estimate",
+     "value": 12.0,
+     "prewar_value": null,
+     "prewar_basis": "no pre-war level published: EIA 20.9 mb/d used as common reference",
+     "common_reference": true,
+     "scope": "crude and products, mid-October",
+     "reported_via": "https://www.marketcalls.in/commodities/strait-of-hormuz-november-2026.html",
+     "note": "",
+     "estimated_share": 0.574,
+     "implied_per_day": 27.4,
+     "visible_per_day": 0.5,
+     "visible_days": 14,
+     "visible_share": 0.01,
+     "dark_per_day": 26.9,
+     "dark_share": 0.982
+    },
+    {
+     "period_start": "2026-11-09",
+     "period_end": "2026-11-15",
+     "source": "Kpler",
+     "metric": "oil_mbd",
+     "kind": "volume estimate",
+     "value": 8.64,
+     "prewar_value": 17.15,
+     "prewar_basis": "Kpler pre-war level",
+     "common_reference": false,
+     "scope": "oil clearing Hormuz incl. ship-to-ship transfers in the Gulf of Oman",
+     "reported_via": "https://www.marketcalls.in/commodities/strait-of-hormuz-november-2026.html",
+     "note": "Week to 11 Nov: 5.66 mb/d through the strait plus 2.60 mb/d ship-to-ship (Kpler briefing via hormuz.now).",
+     "estimated_share": 0.504,
+     "implied_per_day": 24.0,
+     "visible_per_day": 0.43,
+     "visible_days": 7,
+     "visible_share": 0.009,
+     "dark_per_day": 23.6,
+     "dark_share": 0.982
+    },
+    {
+     "period_start": "2026-11-09",
+     "period_end": "2026-11-15",
+     "source": "Kpler",
+     "metric": "tanker_transits_per_day",
+     "kind": "transit estimate",
+     "value": 9.0,
+     "prewar_value": 50.0,
+     "prewar_basis": "Kpler pre-war tanker crossings",
+     "common_reference": false,
+     "scope": "tanker crossings, AIS-dark included",
+     "reported_via": "https://www.marketcalls.in/commodities/strait-of-hormuz-november-2026.html",
+     "note": "",
+     "estimated_share": 0.18,
+     "implied_per_day": 8.6,
+     "visible_per_day": 0.43,
+     "visible_days": 7,
+     "visible_share": 0.009,
+     "dark_per_day": 8.1,
+     "dark_share": 0.95
+    },
+    {
+     "period_start": "2026-11-10",
+     "period_end": "2026-11-16",
+     "source": "Vortexa",
+     "metric": "oil_mbd",
+     "kind": "volume estimate",
+     "value": 10.2,
+     "prewar_value": null,
+     "prewar_basis": "no pre-war level published: EIA 20.9 mb/d used as common reference",
+     "common_reference": true,
+     "scope": "crude and products, mid-November",
+     "reported_via": "https://www.marketcalls.in/commodities/strait-of-hormuz-november-2026.html",
+     "note": "",
+     "estimated_share": 0.488,
+     "implied_per_day": 23.3,
+     "visible_per_day": 0.29,
+     "visible_days": 7,
+     "visible_share": 0.006,
+     "dark_per_day": 23.0,
+     "dark_share": 0.988
+    },
+    {
+     "period_start": "2026-12-06",
+     "period_end": "2026-12-12",
+     "source": "hormuz.now",
+     "metric": "ais_tanker_transits_per_day",
+     "kind": "other AIS count",
+     "value": 6.0,
+     "prewar_value": 47.6,
+     "prewar_basis": "tracker's own pre-crisis baseline",
+     "common_reference": false,
+     "scope": "AIS-visible tanker crossings of the tracker's counting line",
+     "reported_via": "https://hormuz.now/oil",
+     "note": "Another AIS count, not a dark estimate: it shows how much of the gap comes from the counting method rather than from dark ships.",
+     "estimated_share": 0.126,
+     "implied_per_day": 6.0,
+     "visible_per_day": null,
+     "visible_days": 1,
+     "visible_share": null,
+     "dark_per_day": null,
+     "dark_share": null
+    }
+   ],
+   "summary": {
+    "window_end": "2026-11-16",
+    "n_recent": 7,
+    "implied_min": 8.6,
+    "implied_max": 39.0,
+    "dark_share_min": 0.95,
+    "dark_share_max": 0.988,
+    "latest": {
+     "volume estimate": {
+      "period_start": "2026-11-10",
+      "period_end": "2026-11-16",
+      "source": "Vortexa",
+      "metric": "oil_mbd",
+      "kind": "volume estimate",
+      "value": 10.2,
+      "prewar_value": null,
+      "prewar_basis": "no pre-war level published: EIA 20.9 mb/d used as common reference",
+      "common_reference": true,
+      "scope": "crude and products, mid-November",
+      "reported_via": "https://www.marketcalls.in/commodities/strait-of-hormuz-november-2026.html",
+      "note": "",
+      "estimated_share": 0.488,
+      "implied_per_day": 23.3,
+      "visible_per_day": 0.29,
+      "visible_days": 7,
+      "visible_share": 0.006,
+      "dark_per_day": 23.0,
+      "dark_share": 0.988
+     },
+     "transit estimate": {
+      "period_start": "2026-11-09",
+      "period_end": "2026-11-15",
+      "source": "Kpler",
+      "metric": "tanker_transits_per_day",
+      "kind": "transit estimate",
+      "value": 9.0,
+      "prewar_value": 50.0,
+      "prewar_basis": "Kpler pre-war tanker crossings",
+      "common_reference": false,
+      "scope": "tanker crossings, AIS-dark included",
+      "reported_via": "https://www.marketcalls.in/commodities/strait-of-hormuz-november-2026.html",
+      "note": "",
+      "estimated_share": 0.18,
+      "implied_per_day": 8.6,
+      "visible_per_day": 0.43,
+      "visible_days": 7,
+      "visible_share": 0.009,
+      "dark_per_day": 8.1,
+      "dark_share": 0.95
+     }
+    }
+   }
+  },
+  "bab_el_mandeb": {
+   "name": "Bab el-Mandeb",
+   "baseline_period": [
+    "2023-01-01",
+    "2023-11-30"
+   ],
+   "baseline_label": "January to November 2023, before the Houthi attacks",
+   "baseline_per_day": 26.17,
+   "baseline_days": 334,
+   "last_date": "2026-12-06",
+   "visible_last7": 9.86,
+   "monthly_visible": [
+    [
+     "2023-01",
+     25.23,
+     31
+    ],
+    [
+     "2023-02",
+     25.07,
+     28
+    ],
+    [
+     "2023-03",
+     26.23,
+     31
+    ],
+    [
+     "2023-04",
+     26.63,
+     30
+    ],
+    [
+     "2023-05",
+     26.71,
+     31
+    ],
+    [
+     "2023-06",
+     26.63,
+     30
+    ],
+    [
+     "2023-07",
+     27.1,
+     31
+    ],
+    [
+     "2023-08",
+     24.58,
+     31
+    ],
+    [
+     "2023-09",
+     26.4,
+     30
+    ],
+    [
+     "2023-10",
+     26.9,
+     31
+    ],
+    [
+     "2023-11",
+     26.3,
+     30
+    ],
+    [
+     "2023-12",
+     25.16,
+     31
+    ],
+    [
+     "2024-01",
+     13.65,
+     31
+    ],
+    [
+     "2024-02",
+     12.24,
+     29
+    ],
+    [
+     "2024-03",
+     12.45,
+     31
+    ],
+    [
+     "2024-04",
+     12.0,
+     30
+    ],
+    [
+     "2024-05",
+     11.65,
+     31
+    ],
+    [
+     "2024-06",
+     11.6,
+     30
+    ],
+    [
+     "2024-07",
+     11.26,
+     31
+    ],
+    [
+     "2024-08",
+     10.74,
+     31
+    ],
+    [
+     "2024-09",
+     10.6,
+     30
+    ],
+    [
+     "2024-10",
+     10.39,
+     31
+    ],
+    [
+     "2024-11",
+     11.37,
+     30
+    ],
+    [
+     "2024-12",
+     11.35,
+     31
+    ],
+    [
+     "2025-01",
+     10.58,
+     31
+    ],
+    [
+     "2025-02",
+     10.57,
+     28
+    ],
+    [
+     "2025-03",
+     11.84,
+     31
+    ],
+    [
+     "2025-04",
+     11.73,
+     30
+    ],
+    [
+     "2025-05",
+     11.29,
+     31
+    ],
+    [
+     "2025-06",
+     11.57,
+     30
+    ],
+    [
+     "2025-07",
+     10.77,
+     31
+    ],
+    [
+     "2025-08",
+     11.42,
+     31
+    ],
+    [
+     "2025-09",
+     10.97,
+     30
+    ],
+    [
+     "2025-10",
+     12.42,
+     31
+    ],
+    [
+     "2025-11",
+     12.8,
+     30
+    ],
+    [
+     "2025-12",
+     11.58,
+     31
+    ],
+    [
+     "2026-01",
+     11.45,
+     31
+    ],
+    [
+     "2026-02",
+     13.75,
+     28
+    ],
+    [
+     "2026-03",
+     14.97,
+     31
+    ],
+    [
+     "2026-04",
+     14.63,
+     30
+    ],
+    [
+     "2026-05",
+     13.9,
+     31
+    ],
+    [
+     "2026-06",
+     13.77,
+     30
+    ],
+    [
+     "2026-07",
+     11.65,
+     31
+    ],
+    [
+     "2026-08",
+     8.48,
+     31
+    ],
+    [
+     "2026-09",
+     8.03,
+     30
+    ],
+    [
+     "2026-10",
+     8.97,
+     31
+    ],
+    [
+     "2026-11",
+     8.23,
+     30
+    ],
+    [
+     "2026-12",
+     9.67,
+     6
+    ]
+   ],
+   "estimates": [
+    {
+     "period_start": "2026-05-01",
+     "period_end": "2026-05-22",
+     "source": "S&P Global Commodities at Sea",
+     "metric": "ais_transit_share",
+     "kind": "other AIS count",
+     "value": 0.7,
+     "prewar_value": 1.0,
+     "prewar_basis": "share of pre-Houthi transits (about 30% below), as published",
+     "common_reference": false,
+     "scope": "tanker transits via Suez and Bab el-Mandeb, AIS-based",
+     "reported_via": "https://www.spglobal.com/energy/en/news-research/latest-news/shipping/052226-interactive-tankers-brave-red-sea-for-saudi-crude-traffic-at-25-year-high",
+     "note": "Baseline is before the Houthi attacks (late 2023).",
+     "estimated_share": 0.7,
+     "implied_per_day": 18.3,
+     "visible_per_day": 13.68,
+     "visible_days": 22,
+     "visible_share": 0.523,
+     "dark_per_day": null,
+     "dark_share": null
+    }
+   ],
+   "summary": null
+  }
+ },
+ "sar": null
+}
