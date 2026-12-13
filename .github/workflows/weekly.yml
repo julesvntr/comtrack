@@ -60,6 +60,9 @@ jobs:
         timeout-minutes: 30
         env:
           SAR_START: ${{ github.event.inputs.sar_start }}
+          CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
+          CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
+          PC_SDK_SUBSCRIPTION_KEY: ${{ secrets.PC_SDK_SUBSCRIPTION_KEY }}
         run: python collectors/sentinel1.py
       - name: Satellite radar detections (Global Fishing Watch, if token)
         id: gfw
