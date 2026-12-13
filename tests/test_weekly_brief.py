@@ -76,3 +76,26 @@ def test_rss_is_valid_xml(tmp_path):
              "bullets": [{"kind": "csi", "text": "x < y."}]}
     doc = xml.dom.minidom.parseString(wb.rss([brief]))
     assert doc.getElementsByTagName("guid")[0].firstChild.data.endswith("/brief/2026-11-30.html")
+
+
+def test_pick_halves_an_item_told_last_week_unless_it_moved():
+    cand = [(2.0, "flow:hormuz", "flow", "a.", 0.0), (1.5, "stocks", "stocks", "b.", 0.2),
+            (1.2, "radar", "radar", "c.", 0.1), (0.9, "cape", "cape", "d.", 0.0)]
+    assert [c for c, _, _ in wb.pick(cand)] == ["flow:hormuz", "stocks", "radar"]
+    assert [c for c, _, _ in wb.pick(cand, {"flow:hormuz"})] == ["stocks", "radar", "flow:hormuz"]
+    moved = [(2.0, "flow:hormuz", "flow", "a.", 1.5)] + cand[1:]
+    assert wb.pick(moved, {"flow:hormuz"})[0][0] == "flow:hormuz"
+
+
+def test_tidy_title_restores_names_and_possessives():
+    assert wb.tidy_title("us strikes near strait of hormuz") == "US strikes near Strait of Hormuz"
+    assert wb.tidy_title("airstrikes on irans chabahar port") == "Airstrikes on Iran's Chabahar port"
+    assert wb.tidy_title("tell us about the red sea") == "Tell us about the Red Sea"
+    assert len(wb.tidy_title("word " * 40)) <= 113
+
+
+def test_spark_svg_has_one_path_and_last_value():
+    pts = [{"w": f"2026-11-{d:02d}", "csi": v, "brent": None} for d, v in ((2, 41.0), (9, 40.9), (16, 41.1))]
+    svg = wb.spark_svg(pts, "csi", "Stress index", lambda v: f"{v:.1f}", "red")
+    assert svg.count("<path") == 1 and ">41.1<" in svg
+    assert wb.spark_svg(pts, "brent", "Brent", str, "red") == ""

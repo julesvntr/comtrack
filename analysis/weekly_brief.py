@@ -208,6 +208,33 @@ def week_incidents(rows, w, cfg):
     return sorted(out, key=lambda x: -x["incidents"])
 
 
+PROPER = {w.lower(): w for w in (
+    "Hormuz Iran Iranian Iraq Israel Israeli Saudi Arabia Arabian Oman Omani Gulf Yemen Yemeni Houthi Houthis Red Sea Suez "
+    "Egypt Egyptian Panama Malacca Singapore Bosphorus Bosporus Turkey Turkish Russia Russian Ukraine Ukrainian China Chinese "
+    "India Indian Qatar UAE Emirates Kuwait Bahrain Chabahar Bandar Abbas Fujairah Kharg Aden Djibouti Somalia Eritrea "
+    "Europe European America American Washington Tehran Riyadh Trump Biden Hegseth Pentagon Navy OPEC NATO UN EU US USA UK "
+    "IRGC CENTCOM LNG AIS F-16 Brent WTI Black Mediterranean Atlantic Pacific Africa Cape Good Hope Strait").split()}
+
+
+def tidy_title(t):
+    """GDELT titles come from URLs, all lower case: restore proper nouns and acronyms, cap the length."""
+    words = []
+    for i, w in enumerate(t.split()):
+        core = w.strip(".,:;!?'\"()")
+        fixed = PROPER.get(core.lower())
+        if not fixed and len(core) > 4 and core.lower().endswith("s") and core.lower()[:-1] in PROPER:
+            fixed = PROPER[core.lower()[:-1]] + "'s"          # "irans" in a URL slug is "Iran's"
+        if core.lower() == "us" and i > 0:
+            fixed = None                      # the pronoun, except at the start where it is the country
+        if fixed:
+            w = w.replace(core, fixed)
+        words.append(w)
+    t = " ".join(words)
+    if len(t) > 110:
+        t = t[:110].rsplit(" ", 1)[0] + "..."
+    return t[:1].upper() + t[1:]
+
+
 def week_headlines(gdelt, w):
     """Most-cited incident reports, only when the GDELT snapshot covers this very week."""
     if not gdelt or gdelt.get("period", {}).get("start") != w.isoformat():
@@ -217,9 +244,7 @@ def week_headlines(gdelt, w):
         for it in c.get("items", []):
             if it.get("incident") and it.get("url", "").startswith("http"):
                 t = (it.get("title") or "").strip()
-                if len(t) > 110:
-                    t = t[:110].rsplit(" ", 1)[0] + "..."
-                items.append({"chokepoint": c["id"], "title": t[:1].upper() + t[1:], "url": it["url"],
+                items.append({"chokepoint": c["id"], "title": tidy_title(t), "url": it["url"],
                               "domain": it.get("domain", ""), "articles": it.get("articles", 0)})
     seen, out = set(), []
     for it in sorted(items, key=lambda x: -x["articles"]):
@@ -408,10 +433,9 @@ def title_for(c, px, flows):
     return lead + (f", Brent {signed(px['brent_chg_pct'], 1, '%')} at {money(px['brent'])}" if px else "")
 
 
-def build_brief(inp, w):
+def week_context(inp, w):
+    """Everything the brief says about week w, before any sentence is chosen."""
     csi, scores = inp["csi"], inp["scores"]
-    if w not in csi:
-        return None
     prev = csi.get(w - timedelta(weeks=1))
     wts = inp["cfg"]["weights_mbd"]
     contrib = {cp: scores[cp][w]["S"] * wts[cp] for cp in wts if w in scores.get(cp, {})}
@@ -421,72 +445,114 @@ def build_brief(inp, w):
     c = {"value": rnd(csi[w]), "chg_1w": rnd(csi[w] - prev) if prev is not None else 0.0, "regime": si.regime(csi[w]),
          "percentile": rnd(100 * sum(v <= csi[w] for v in hist) / len(hist), 0),
          "top": top[:3], "top_share": rnd(100 * contrib[top[0]] / total, 0) if top else 0}
-    flows = chokepoint_table(inp, w)
-    px = week_prices(inp["prices"], w)
-    eia = week_eia(inp["eia"], w)
-    prem = week_premium(inp["premium"], w)
-    inc = week_incidents(inp["incidents"], w, inp["cfg"])
-    heads = week_headlines(inp["gdelt"], w)
-    rad = week_radar(inp["radar"], w)
-    dark = week_dark(inp["gfw"], w)
-    cape = inp["cape"].get(w)
-    cape_prev = inp["cape"].get(w - timedelta(weeks=1))
+    cape, cape_prev = inp["cape"].get(w), inp["cape"].get(w - timedelta(weeks=1))
+    return {"csi": c, "flows": chokepoint_table(inp, w), "prices": week_prices(inp["prices"], w),
+            "eia": week_eia(inp["eia"], w), "premium": week_premium(inp["premium"], w),
+            "incidents": week_incidents(inp["incidents"], w, inp["cfg"]), "headlines": week_headlines(inp["gdelt"], w),
+            "radar": week_radar(inp["radar"], w), "dark": week_dark(inp["gfw"], w),
+            "cape": 100 * cape if cape is not None else None,
+            "cape_prev": 100 * cape_prev if cape_prev is not None else None}
 
-    # candidate sentences with a salience score; the index and prices always lead
+
+def candidates(inp, ctx):
+    """Optional sentences as (salience, id, kind, text, change): change says how much the item moved on the week."""
+    wts = inp["cfg"]["weights_mbd"]
     cand = []
-    for r in flows:
+    for r in ctx["flows"]:
         if r["prev_vs_normal_pct"] is None:
             continue
         move = abs(r["vs_normal_pct"] - r["prev_vs_normal_pct"])
         level = min(abs(r["vs_normal_pct"]), 100) / 100
         weight = wts[r["id"]] / max(wts.values())
-        score = weight * (2 * level + move / 10)
         if abs(r["vs_normal_pct"]) >= 25 or move >= 15:
-            cand.append((score, "flow", flow_bullet(r)))
-    if cape is not None and abs(100 * cape) >= 25:
-        cand.append((0.9 + abs(100 * (cape - (cape_prev or cape))) / 20, "cape",
-                     cape_bullet(100 * cape, 100 * cape_prev if cape_prev is not None else None)))
+            cand.append((weight * (2 * level + move / 10), f"flow:{r['id']}", "flow", flow_bullet(r), move / 10))
+    cape, cape_prev = ctx["cape"], ctx["cape_prev"]
+    if cape is not None and abs(cape) >= 25:
+        d = abs(cape - (cape_prev if cape_prev is not None else cape))
+        cand.append((0.9 + d / 40, "cape", "cape", cape_bullet(cape, cape_prev), d / 30))   # weekly counts are noisy
+    inc = ctx["incidents"]
     if inc and inc[0]["ratio"] and inc[0]["ratio"] >= 1.5 and inc[0]["incidents"] >= 10:
-        cand.append((0.8 + min(inc[0]["ratio"], 6) / 3, "incidents", incident_bullet(inc, heads)))
+        cand.append((0.8 + min(inc[0]["ratio"], 6) / 3, f"incidents:{inc[0]['id']}", "incidents",
+                     incident_bullet(inc, ctx["headlines"]), inc[0]["ratio"] - 1))
+    eia = ctx["eia"]
     if eia:
         b = stocks_bullet(eia)
-        big = abs((eia.get("stocks") or {}).get("chg_mb", 0)) + abs((eia.get("spr") or {}).get("chg_mb", 0))
+        com = abs((eia.get("stocks") or {}).get("chg_mb", 0))
+        spr = abs((eia.get("spr") or {}).get("chg_mb", 0))
+        if b:   # a steady SPR release is not news every week: commercial stocks drive the novelty test
+            cand.append((0.4 + (com + spr / 2) / 4, "stocks", "stocks", b, com / 4))
+    if ctx["radar"]:
+        b = radar_bullet(ctx["radar"])
         if b:
-            cand.append((0.4 + big / 4, "stocks", b))
-    if rad:
-        b = radar_bullet(rad)
-        if b:
-            cand.append((1.0, "radar", b))
-    if dark and dark["new"]:
-        cand.append((1.6, "dark", dark_bullet(dark)))
-    cand.sort(key=lambda x: -x[0])
-    picked, kinds = [], set()
-    for _, kind, text in cand:
+            moves = [abs(r["vs_prewar_pct"]) / 25 for r in ctx["radar"].values() if r["vs_prewar_pct"] is not None]
+            cand.append((1.0, "radar", "radar", b, max(moves, default=0)))
+    if ctx["dark"] and ctx["dark"]["new"]:
+        cand.append((1.6, "dark", "dark", dark_bullet(ctx["dark"]), 2.0))
+    return sorted(cand, key=lambda x: -x[0])
+
+
+def pick(cand, last_ids=()):
+    """Three optional sentences. An item already told last week loses half its weight unless it moved a lot,
+    so a closure that does not change gives way to news, and the note does not repeat itself."""
+    scored = sorted(((sal * (0.5 if cid in last_ids and chg < 1 else 1), cid, kind, text) for sal, cid, kind, text, chg in cand),
+                    key=lambda x: -x[0])
+    picked, kinds = [], []
+    for _, cid, kind, text in scored:
         if kind != "flow" and kind in kinds:
             continue
-        if kind == "flow" and sum(k == "flow" for k in kinds_list(picked)) >= 2:
+        if kind == "flow" and kinds.count("flow") >= 2:
             continue
-        picked.append((kind, text))
-        kinds.add(kind)
+        picked.append((cid, kind, text))
+        kinds.append(kind)
         if len(picked) >= 3:
             break
-    bullets = [{"kind": "csi", "text": csi_bullet(c)}]
-    bullets += [{"kind": k, "text": t} for k, t in picked]
-    if px:
-        bullets.insert(1, {"kind": "prices", "text": price_bullet(px, prem)})
-    bullets = bullets[:5]
+    return picked
 
+
+def spark_series(inp, w, n=12):
+    """Last n weeks of the index and of Brent (last daily close of each week), for the small charts."""
+    out = []
+    both = [p for p in inp["prices"] if p[1] is not None]
+    for k in range(n - 1, -1, -1):
+        wk = w - timedelta(weeks=k)
+        if wk not in inp["csi"]:
+            continue
+        closes = [p[1] for p in both if wk <= p[0] <= wk + timedelta(days=6)]
+        out.append({"w": wk.isoformat(), "csi": rnd(inp["csi"][wk]), "brent": closes[-1] if closes else None})
+    return out
+
+
+def published_ids(w):
+    """Ids of the optional sentences in the published brief of week w, or None if there is none."""
+    f = OUT_JSON / f"{w.isoformat()}.json"
+    if not f.exists():
+        return None
+    b = json.loads(f.read_text(encoding="utf-8"))
+    return {x["id"] for x in b["bullets"] if "id" in x}
+
+
+def build_brief(inp, w):
+    if w not in inp["csi"]:
+        return None
+    ctx = week_context(inp, w)
+    last_w = w - timedelta(weeks=1)
+    last_ids = published_ids(last_w)
+    if last_ids is None:     # no brief that week: what it would have said
+        last_ids = {cid for cid, _, _ in pick(candidates(inp, week_context(inp, last_w)))} if last_w in inp["csi"] else set()
+    picked = pick(candidates(inp, ctx), last_ids)
+    c, px = ctx["csi"], ctx["prices"]
+    bullets = [{"kind": "csi", "text": csi_bullet(c)}]
+    bullets += [{"kind": kind, "id": cid, "text": text} for cid, kind, text in picked]
+    if px:
+        bullets.insert(1, {"kind": "prices", "text": price_bullet(px, ctx["premium"])})
+    bullets = bullets[:5]
     end = w + timedelta(days=6)
     return {"week": w.isoformat(), "week_end": end.isoformat(), "published": (end + timedelta(days=1)).isoformat(),
             "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-            "title": title_for(c, px, flows), "bullets": bullets,
-            "csi": c, "chokepoints": flows, "cape_vs_normal_pct": rnd(100 * cape, 0) if cape is not None else None,
-            "prices": px, "eia": eia, "premium": prem, "incidents": inc, "headlines": heads,
-            "radar": rad, "dark": dark}
-
-
-def kinds_list(picked):
-    return [k for k, _ in picked]
+            "title": title_for(c, px, ctx["flows"]), "bullets": bullets,
+            "csi": c, "chokepoints": ctx["flows"], "cape_vs_normal_pct": rnd(ctx["cape"], 0),
+            "prices": px, "eia": ctx["eia"], "premium": ctx["premium"], "incidents": ctx["incidents"],
+            "headlines": ctx["headlines"], "radar": ctx["radar"], "dark": ctx["dark"], "spark": spark_series(inp, w)}
 
 
 # --------------------------------------------------------------------------------------------- rendering
@@ -500,6 +566,13 @@ CSS = """
   .archive { list-style: none; padding: 0; max-width: none; }
   .archive li { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); margin: 0; }
   .archive .d { color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; min-width: 150px; }
+  .sparks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0 0 8px; }
+  .spark { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px 6px; }
+  .spark figcaption { font-size: 12px; color: var(--text-2); }
+  .spark svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .spark text { font-size: 10px; fill: var(--text-3); font-family: var(--font); }
+  .spark text.v { font-size: 12px; font-weight: 650; fill: var(--text); }
+  @media (max-width: 560px) { .brief { padding: 4px 14px; } .brief ul { padding-left: 16px; } }
   .pager { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-top: 28px; }
 """
 
@@ -557,6 +630,31 @@ def fmt(x, k=1, unit="", sign=False):
     return (signed(x, k) if sign else f"{x:,.{k}f}") + unit
 
 
+def spark_svg(points, key, label, unit_fmt, color):
+    """Small line chart of one series over the last weeks, last point labelled; inline SVG, no script."""
+    pts = [(i, p[key]) for i, p in enumerate(points) if p.get(key) is not None]
+    if len(pts) < 2:
+        return ""
+    W, H, pad = 360, 92, 6
+    lo, hi = min(v for _, v in pts), max(v for _, v in pts)
+    span = (hi - lo) or 1
+    n = max(len(points) - 1, 1)
+    xy = [(pad + (W - 2 * pad - 70) * i / n, pad + 14 + (H - 2 * pad - 28) * (1 - (v - lo) / span)) for i, v in pts]
+    path = " ".join(f"{'M' if k == 0 else 'L'}{x:.1f},{y:.1f}" for k, (x, y) in enumerate(xy))
+    x1, y1 = xy[-1]
+    first, last = points[pts[0][0]]["w"], points[pts[-1][0]]["w"]
+    return (f'<figure class="spark"><figcaption>{E(label)}</figcaption>'
+            f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{E(label)}, {len(pts)} weeks to {last}: last {unit_fmt(pts[-1][1])}">'
+            f'<path d="{path}" fill="none" stroke="{color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
+            f'<circle cx="{x1:.1f}" cy="{y1:.1f}" r="3.2" fill="{color}"/>'
+            f'<text x="{x1 + 8:.1f}" y="{y1 + 4:.1f}" class="v">{E(unit_fmt(pts[-1][1]))}</text>'
+            f'<text x="{pad}" y="{H - 2}" class="a">{E(fmt_day(date.fromisoformat(first))[:-5])}</text>'
+            f'<text x="{W - 70 - pad}" y="{H - 2}" class="a" text-anchor="end">{E(fmt_day(date.fromisoformat(last))[:-5])}</text>'
+            f'<text x="{W - 4}" y="{pad + 10}" class="a" text-anchor="end">high {E(unit_fmt(hi))}</text>'
+            f'<text x="{W - 4}" y="{H - 2}" class="a" text-anchor="end">low {E(unit_fmt(lo))}</text>'
+            "</svg></figure>")
+
+
 def brief_body(b):
     w = date.fromisoformat(b["week"])
     out = [f'  <p class="eyebrow">Weekly brief · week of {E(fmt_span(w))}</p>',
@@ -565,6 +663,12 @@ def brief_body(b):
            '  <div class="brief"><ul>']
     out += [f"    <li>{E(x['text'])}</li>" for x in b["bullets"]]
     out.append("  </ul></div>")
+    sp = b.get("spark") or []
+    if sp:
+        out.append('  <div class="sparks">'
+                   + spark_svg(sp, "csi", f"Stress index, last {len(sp)} weeks", lambda v: f"{v:.1f}", "var(--accent)")
+                   + spark_svg(sp, "brent", f"Brent, weekly close, last {len(sp)} weeks", lambda v: f"${v:.0f}", "var(--text)")
+                   + "</div>")
 
     rows = []
     c = b["csi"]
