@@ -116,3 +116,15 @@ def test_build_end_to_end_on_synthetic_data():
 def test_prices_merge_keeps_missing_cells_empty():
     rows = pdl.merge({"brent": [("2020-01-02", 66.25), ("2020-01-03", 68.6)], "wti": [("2020-01-02", 61.17)]})
     assert rows == [["2020-01-02", "66.25", "61.17"], ["2020-01-03", "68.6", ""]]
+
+
+def test_prices_prefer_eia_and_fall_back_to_fred():
+    good = [(f"2020-01-{i:02d}", 60.0) for i in range(1, 32)] * 20
+    pts, src = pdl.get("brent", eia=lambda sid: good, fred=lambda sid: [])
+    assert src == "EIA" and pts == good
+
+    def down(sid):
+        raise OSError("timeout")
+
+    pts, src = pdl.get("wti", eia=down, fred=lambda sid: [("2020-01-02", 61.17)])
+    assert src == "FRED" and pts == [("2020-01-02", 61.17)]

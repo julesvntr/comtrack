@@ -52,7 +52,7 @@ matters only where a model reads another model's output.
 |---|---|---|---|
 | 1 | `collectors/eia.py` | EIA API v2 (if `EIA_API_KEY`) or public history files | `eia.json` |
 | 2 | `collectors/fred.py` | FRED | `fred.json` |
-| 3 | `collectors/prices_daily.py` | FRED daily Brent and WTI | `prices_daily.csv` |
+| 3 | `collectors/prices_daily.py` | EIA daily Brent and WTI spot files (FRED as fallback) | `prices_daily.csv` |
 | 4 | `collectors/portwatch.py` | PortWatch ArcGIS API, full history every run | `portwatch.csv` |
 | 5 | `collectors/lng.py` | PortWatch ports, GIE AGSI+, FRED gas prices | `lng_ports.csv`, `eu_gas_storage.csv`, `gas_prices_monthly.csv`, `henry_hub_daily.csv` |
 | 6 | `collectors/gdelt.py` | GDELT 2.0, 672 files for the last week | `gdelt.json`, `gdelt_history.csv` |

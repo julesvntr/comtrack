@@ -65,14 +65,14 @@
   <ul id="timing"></ul>
   <h3>Why these choices</h3>
   <ul>
-    <li><b>Daily closes, not weekly EIA prices.</b> EIA weekly spot prices are averages of the week's days. A signal compared with next week's average already overlaps part of the move, which inflates any lead. The backtest uses the daily Brent and WTI closes republished by FRED.</li>
+    <li><b>Daily closes, not weekly EIA prices.</b> EIA weekly spot prices are averages of the week's days. A signal compared with next week's average already overlaps part of the move, which inflates any lead. The backtest uses the daily Brent and WTI spot closes published by the EIA.</li>
     <li><b>A real-time premium.</b> The premium on the <a href="premium.html">risk premium page</a> is fitted once on calm weeks chosen with hindsight. Here the fair value regression is re-estimated every week on the past only, without hand-picked windows.</li>
     <li><b>Fixed rules, few of them.</b> Each extra rule tried is a new chance of a false discovery. The rules follow the economic story (stress up, price up; Brent cheap against fundamentals, long), and they are reported whatever they give.</li>
     <li><b>Subsamples and delays.</b> A signal that only works during the 2026 Hormuz crisis, or that disappears when used one week later, rests on one episode or on precise timing: not a robust edge.</li>
   </ul>
   <h3>Limits</h3>
   <ul id="caveats"></ul>
-  <p class="note">Sources: daily Brent (DCOILBRENTEU) and WTI (DCOILWTICO) spot prices, U.S. Energy Information Administration via FRED, Federal Reserve Bank of St. Louis. Stress index and premium: this repository (<a href="stress.html">stress index</a>, <a href="premium.html">risk premium</a>). Code and data: <a href="https://github.com/julesvntr/comtrack">github.com/julesvntr/comtrack</a>, file <code>analysis/backtest.py</code>, output <code>docs/data/backtest.json</code>.</p>
+  <p class="note">Sources: daily Brent (RBRTE) and WTI (RWTC) spot prices, U.S. Energy Information Administration. Stress index and premium: this repository (<a href="stress.html">stress index</a>, <a href="premium.html">risk premium</a>). Code and data: <a href="https://github.com/julesvntr/comtrack">github.com/julesvntr/comtrack</a>, file <code>analysis/backtest.py</code>, output <code>docs/data/backtest.json</code>.</p>
 </main>
 <script>
 const fmt = (v, k = 1) => v == null ? 'n.a.' : Number(v).toLocaleString('en-GB', { minimumFractionDigits: k, maximumFractionDigits: k });

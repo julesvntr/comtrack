@@ -7,7 +7,7 @@ available at the time, either one helped anticipate (a) Brent returns, (b) the B
 (c) Brent realized volatility, over 1 to 4 weeks, better than naive benchmarks.
 
 Timing (the part most backtests get wrong).
-  - Decisions are taken at the Friday close, on daily FRED closes (prices_daily.csv), never on the
+  - Decisions are taken at the Friday close, on daily EIA closes (prices_daily.csv), never on the
     EIA weekly prices, which are weekly averages and would leak part of the next week.
   - Stress index of the week Monday m to Sunday m+6: PortWatch publishes with a lag of a few days, so
     it is used at the close of Friday m+11 (PUB_LAG_DAYS, 5 days after the week ends).
@@ -480,7 +480,7 @@ def build(prices=None, csi=None, prem=None):
         "question": "Do the Chokepoint Stress Index and the geopolitical risk premium anticipate Brent, "
                     "the Brent-WTI spread or Brent volatility, with only the information available at the time?",
         "timing": {
-            "decision": "Friday close, daily FRED closes (DCOILBRENTEU, DCOILWTICO)",
+            "decision": "Friday close, daily EIA spot closes (RBRTE, RWTC)",
             "stress_index_lag_days": 6 + PUB_LAG_DAYS,
             "premium_lag_days": EIA_LAG_DAYS,
             "premium_realtime": f"expanding-window refit every week, first after {MIN_TRAIN} weeks, no hand-picked calm windows",
