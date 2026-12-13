@@ -2,7 +2,7 @@
  "week": "2026-11-16",
  "week_end": "2026-11-22",
  "published": "2026-11-23",
- "generated_at": "2026-12-13T20:26:14+00:00",
+ "generated_at": "2026-12-13T22:36:29+00:00",
  "title": "Hormuz still shut, Brent -2.5% at $92.76",
  "bullets": [
   {
@@ -14,16 +14,19 @@
    "text": "Brent fell $2.41 (-2.5%) to close the week at $92.76; WTI $87.59 (-4.8%), so the Brent-WTI spread is $5.17 (+1.96 on the week). On the weekly average Brent of $93.33, the fundamentals model puts fair value at $81.51: a geopolitical premium of +11.8 USD, which held on the week."
   },
   {
-   "kind": "flow",
-   "text": "Hormuz: 2 tanker transits (0.3 a day) against a normal of 381, -99%: the strait is still shut to visible traffic."
-  },
-  {
-   "kind": "stocks",
-   "text": "US commercial crude stocks built 1.1 mb to 418.9 mb (-8.0 mb on a year); the SPR released 2.9 mb and holds 274 mb (EIA)."
-  },
-  {
    "kind": "incidents",
+   "id": "incidents:hormuz",
    "text": "The press reported 84 incidents near Hormuz (GDELT), 1.8 times its 12-week median of 48, mostly attacks (68), disruptions (8); Bab el-Mandeb follows with 14."
+  },
+  {
+   "kind": "cape",
+   "id": "cape",
+   "text": "Tanker traffic round the Cape of Good Hope runs +97% against normal, up 9 points on the week: cargoes for Europe and Asia still go round Africa."
+  },
+  {
+   "kind": "radar",
+   "id": "radar",
+   "text": "Sentinel-1 radar, which sees ships with transponders off: Hormuz 103 ships per pass, -30% against the same orbit tracks before the war; Bab el-Mandeb 14 ships per pass, +25% against the same orbit tracks before the war."
   }
  ],
  "csi": {
@@ -41,7 +44,7 @@
  "chokepoints": [
   {
    "id": "malacca",
-   "name": "Strait of Malacca",
+   "name": "Strait of Malacca / Singapore",
    "transits": 531,
    "normal": 522.0,
    "vs_normal_pct": 2.0,
@@ -85,7 +88,7 @@
   },
   {
    "id": "bosporus",
-   "name": "Turkish Straits (Bosphorus)",
+   "name": "Bosporus",
    "transits": 106,
    "normal": 156.0,
    "vs_normal_pct": -32.0,
@@ -245,8 +248,8 @@
  "radar": {
   "bab_el_mandeb": {
    "passes": 4,
-   "vessels_mean": 15.0,
-   "vs_prewar_pct": 30.0
+   "vessels_mean": 14.0,
+   "vs_prewar_pct": 25.0
   },
   "hormuz": {
    "passes": 4,
@@ -260,5 +263,67 @@
   "prev_pct": 63.0,
   "unmatched": 1487,
   "new": false
- }
+ },
+ "spark": [
+  {
+   "w": "2026-08-31",
+   "csi": 46.5,
+   "brent": 102.24
+  },
+  {
+   "w": "2026-09-07",
+   "csi": 45.1,
+   "brent": 118.06
+  },
+  {
+   "w": "2026-09-14",
+   "csi": 44.3,
+   "brent": 119.66
+  },
+  {
+   "w": "2026-09-21",
+   "csi": 44.6,
+   "brent": 116.01
+  },
+  {
+   "w": "2026-09-28",
+   "csi": 39.6,
+   "brent": 135.51
+  },
+  {
+   "w": "2026-10-05",
+   "csi": 43.0,
+   "brent": 130.03
+  },
+  {
+   "w": "2026-10-12",
+   "csi": 42.8,
+   "brent": 119.33
+  },
+  {
+   "w": "2026-10-19",
+   "csi": 40.5,
+   "brent": 128.3
+  },
+  {
+   "w": "2026-10-26",
+   "csi": 40.0,
+   "brent": 120.15
+  },
+  {
+   "w": "2026-11-02",
+   "csi": 41.0,
+   "brent": 97.83
+  },
+  {
+   "w": "2026-11-09",
+   "csi": 40.9,
+   "brent": 95.17
+  },
+  {
+   "w": "2026-11-16",
+   "csi": 41.1,
+   "brent": 92.76
+  }
+ ]
 }

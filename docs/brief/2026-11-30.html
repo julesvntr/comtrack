@@ -31,6 +31,13 @@
   .archive { list-style: none; padding: 0; max-width: none; }
   .archive li { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); margin: 0; }
   .archive .d { color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; min-width: 150px; }
+  .sparks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0 0 8px; }
+  .spark { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px 6px; }
+  .spark figcaption { font-size: 12px; color: var(--text-2); }
+  .spark svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .spark text { font-size: 10px; fill: var(--text-3); font-family: var(--font); }
+  .spark text.v { font-size: 12px; font-weight: 650; fill: var(--text); }
+  @media (max-width: 560px) { .brief { padding: 4px 14px; } .brief ul { padding-left: 16px; } }
   .pager { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-top: 28px; }
 </style>
 </head>
@@ -42,10 +49,11 @@
   <div class="brief"><ul>
     <li>The Chokepoint Stress Index fell 4.1 points to 41.0 (severe), higher than 96% of weeks since 2019; Hormuz accounts for 76% of the reading.</li>
     <li>Brent fell $3.02 (-3.0%) to close the week at $96.89; WTI $85.15 (+2.0%), so the Brent-WTI spread is $11.74 (-4.73 on the week). On the weekly average Brent of $99.13, the fundamentals model puts fair value at $81.79: a geopolitical premium of +17.3 USD, which widened on the week (+4.1).</li>
-    <li>US commercial crude stocks built 2.4 mb to 424.6 mb (-1.1 mb on a year); the SPR released 3.4 mb and holds 267 mb (EIA).</li>
-    <li>Tanker traffic round the Cape of Good Hope runs +80% against normal, up 19 points on the week: cargoes for Europe and Asia still go round Africa.</li>
+    <li>Global Fishing Watch radar for November 2026: 73% of vessels detected near Hormuz had no AIS match, against 65% the month before.</li>
+    <li>Sentinel-1 radar, which sees ships with transponders off: Hormuz 112 ships per pass, -30% against the same orbit tracks before the war; Bab el-Mandeb 12 ships per pass, +10% against the same orbit tracks before the war.</li>
     <li>Hormuz: 3 tanker transits (0.4 a day) against a normal of 381, -99%: the strait is still shut to visible traffic.</li>
   </ul></div>
+  <div class="sparks"><figure class="spark"><figcaption>Stress index, last 12 weeks</figcaption><svg viewBox="0 0 360 92" role="img" aria-label="Stress index, last 12 weeks, 12 weeks to 2026-11-30: last 41.0"><path d="M6.0,27.6 L31.3,24.7 L56.5,72.0 L81.8,39.9 L107.1,41.7 L132.4,63.5 L157.6,68.2 L182.9,58.8 L208.2,59.7 L233.5,57.8 L258.7,20.0 L284.0,58.8" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="284.0" cy="58.8" r="3.2" fill="var(--accent)"/><text x="292.0" y="62.8" class="v">41.0</text><text x="6" y="90" class="a">14 September</text><text x="284" y="90" class="a" text-anchor="end">30 November</text><text x="356" y="16" class="a" text-anchor="end">high 45.1</text><text x="356" y="90" class="a" text-anchor="end">low 39.6</text></svg></figure><figure class="spark"><figcaption>Brent, weekly close, last 12 weeks</figcaption><svg viewBox="0 0 360 92" role="img" aria-label="Brent, weekly close, last 12 weeks, 12 weeks to 2026-11-30: last $97"><path d="M6.0,39.3 L31.3,43.7 L56.5,20.0 L81.8,26.7 L107.1,39.7 L132.4,28.8 L157.6,38.7 L182.9,65.8 L208.2,69.1 L233.5,72.0 L258.7,63.3 L284.0,67.0" fill="none" stroke="var(--text)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="284.0" cy="67.0" r="3.2" fill="var(--text)"/><text x="292.0" y="71.0" class="v">$97</text><text x="6" y="90" class="a">14 September</text><text x="284" y="90" class="a" text-anchor="end">30 November</text><text x="356" y="16" class="a" text-anchor="end">high $136</text><text x="356" y="90" class="a" text-anchor="end">low $93</text></svg></figure></div>
   <h2>The numbers</h2>
   <div class="tbl"><table><tr><th>Indicator</th><th>Level</th><th>Week on week</th><th>Context</th></tr>
     <tr><td>Chokepoint Stress Index</td><td>41.0</td><td>-4.1</td><td>severe, percentile 96</td></tr>
@@ -71,10 +79,10 @@
   </table></div>
   <p class="note">Normal: rolling median of calm weeks, frozen during a disruption (see the <a href="../stress.html">stress index</a> method). Stress score from 0 (normal) to 100 (closed and under attack).</p>
   <h2>Most-cited incident reports</h2><ul>
-    <li><a href="https://kcby.com/news/nation-world/us-f-16-fighter-jet-goes-down-near-strait-of-hormuz-pilot-rescued-iran-war-conflict-crude-oil-gas-gasoline-fuel-nuclear-weapon-president-donald-trump-pete-hegseth-department-of-war-politics" rel="nofollow noopener">Us f fighter jet goes down near strait of hormuz pilot rescued iran war conflict crude oil gas gasoline fuel...</a> <span class="note">kcby.com, Hormuz, 30 articles</span></li>
-    <li><a href="https://www.aljazeera.com/news/2026/12/5/red-sea-port-targeted-by-houthis-as-fighting-continues-with-saudi-coalition" rel="nofollow noopener">Red sea port targeted by houthis as fighting continues with saudi coalition</a> <span class="note">aljazeera.com, Bab el-Mandeb, 20 articles</span></li>
-    <li><a href="https://www.bankingnews.gr/diethni/articles/914930/trump-admit-your-defeat-irgc-shock-in-hormuz-hell-for-150-tankers-the-us-split-in-three-over-iran-and-the-100-bomb%20title=" rel="nofollow noopener">Trump admit your defeat irgc shock in hormuz hell for tankers the us split in three over iran and the bomb...</a> <span class="note">bankingnews.gr, Hormuz, 16 articles</span></li>
-    <li><a href="https://en.apa.az/social/airstrikes-carried-out-on-irans-chabahar-port-539407" rel="nofollow noopener">Airstrikes carried out on irans chabahar port</a> <span class="note">en.apa.az, Hormuz, 10 articles</span></li>
+    <li><a href="https://kcby.com/news/nation-world/us-f-16-fighter-jet-goes-down-near-strait-of-hormuz-pilot-rescued-iran-war-conflict-crude-oil-gas-gasoline-fuel-nuclear-weapon-president-donald-trump-pete-hegseth-department-of-war-politics" rel="nofollow noopener">US f fighter jet goes down near Strait of Hormuz pilot rescued Iran war conflict crude oil gas gasoline fuel...</a> <span class="note">kcby.com, Hormuz, 30 articles</span></li>
+    <li><a href="https://www.aljazeera.com/news/2026/12/5/red-sea-port-targeted-by-houthis-as-fighting-continues-with-saudi-coalition" rel="nofollow noopener">Red Sea port targeted by Houthis as fighting continues with Saudi coalition</a> <span class="note">aljazeera.com, Bab el-Mandeb, 20 articles</span></li>
+    <li><a href="https://www.bankingnews.gr/diethni/articles/914930/trump-admit-your-defeat-irgc-shock-in-hormuz-hell-for-150-tankers-the-us-split-in-three-over-iran-and-the-100-bomb%20title=" rel="nofollow noopener">Trump admit your defeat IRGC shock in Hormuz hell for tankers the us split in three over Iran and the bomb...</a> <span class="note">bankingnews.gr, Hormuz, 16 articles</span></li>
+    <li><a href="https://en.apa.az/social/airstrikes-carried-out-on-irans-chabahar-port-539407" rel="nofollow noopener">Airstrikes carried out on Iran&#x27;s Chabahar port</a> <span class="note">en.apa.az, Hormuz, 10 articles</span></li>
   </ul>
   <div class="pager">
     <span><a href="2026-11-23.html">&larr; Week of 23 November 2026</a></span>

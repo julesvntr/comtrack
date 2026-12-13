@@ -2,7 +2,7 @@
  "week": "2026-10-26",
  "week_end": "2026-11-01",
  "published": "2026-11-02",
- "generated_at": "2026-12-13T20:26:14+00:00",
+ "generated_at": "2026-12-13T22:36:29+00:00",
  "title": "Brent slides 6.4% to $120.15 with Hormuz still shut",
  "bullets": [
   {
@@ -15,15 +15,18 @@
   },
   {
    "kind": "cape",
+   "id": "cape",
    "text": "Tanker traffic round the Cape of Good Hope runs +111% against normal, down 26 points on the week: cargoes for Europe and Asia still go round Africa."
   },
   {
    "kind": "flow",
+   "id": "flow:hormuz",
    "text": "Hormuz: 10 tanker transits (1.4 a day) against a normal of 381, -97%: the strait is still shut to visible traffic."
   },
   {
-   "kind": "radar",
-   "text": "Sentinel-1 radar, which sees ships with transponders off: Hormuz 121 ships per pass, -12% against the same orbit tracks before the war; Bab el-Mandeb 10 ships per pass, -10% against the same orbit tracks before the war."
+   "kind": "flow",
+   "id": "flow:bab_el_mandeb",
+   "text": "Bab el-Mandeb: 60 tanker transits (8.6 a day) against a normal of 150, -60% against -55% a week earlier, falling further."
   }
  ],
  "csi": {
@@ -41,7 +44,7 @@
  "chokepoints": [
   {
    "id": "malacca",
-   "name": "Strait of Malacca",
+   "name": "Strait of Malacca / Singapore",
    "transits": 495,
    "normal": 524.0,
    "vs_normal_pct": -6.0,
@@ -85,7 +88,7 @@
   },
   {
    "id": "bosporus",
-   "name": "Turkish Straits (Bosphorus)",
+   "name": "Bosporus",
    "transits": 89,
    "normal": 156.0,
    "vs_normal_pct": -43.0,
@@ -281,5 +284,67 @@
   "prev_pct": 62.0,
   "unmatched": 1231,
   "new": false
- }
+ },
+ "spark": [
+  {
+   "w": "2026-08-10",
+   "csi": 46.2,
+   "brent": 92.02
+  },
+  {
+   "w": "2026-08-17",
+   "csi": 43.7,
+   "brent": 96.92
+  },
+  {
+   "w": "2026-08-24",
+   "csi": 43.6,
+   "brent": 89.75
+  },
+  {
+   "w": "2026-08-31",
+   "csi": 46.5,
+   "brent": 102.24
+  },
+  {
+   "w": "2026-09-07",
+   "csi": 45.1,
+   "brent": 118.06
+  },
+  {
+   "w": "2026-09-14",
+   "csi": 44.3,
+   "brent": 119.66
+  },
+  {
+   "w": "2026-09-21",
+   "csi": 44.6,
+   "brent": 116.01
+  },
+  {
+   "w": "2026-09-28",
+   "csi": 39.6,
+   "brent": 135.51
+  },
+  {
+   "w": "2026-10-05",
+   "csi": 43.0,
+   "brent": 130.03
+  },
+  {
+   "w": "2026-10-12",
+   "csi": 42.8,
+   "brent": 119.33
+  },
+  {
+   "w": "2026-10-19",
+   "csi": 40.5,
+   "brent": 128.3
+  },
+  {
+   "w": "2026-10-26",
+   "csi": 40.0,
+   "brent": 120.15
+  }
+ ]
 }

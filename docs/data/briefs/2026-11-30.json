@@ -2,7 +2,7 @@
  "week": "2026-11-30",
  "week_end": "2026-12-06",
  "published": "2026-12-07",
- "generated_at": "2026-12-13T21:45:41+00:00",
+ "generated_at": "2026-12-13T22:36:29+00:00",
  "title": "Stress index eases to 41.0, Brent -3.0% at $96.89",
  "bullets": [
   {
@@ -14,15 +14,18 @@
    "text": "Brent fell $3.02 (-3.0%) to close the week at $96.89; WTI $85.15 (+2.0%), so the Brent-WTI spread is $11.74 (-4.73 on the week). On the weekly average Brent of $99.13, the fundamentals model puts fair value at $81.79: a geopolitical premium of +17.3 USD, which widened on the week (+4.1)."
   },
   {
-   "kind": "stocks",
-   "text": "US commercial crude stocks built 2.4 mb to 424.6 mb (-1.1 mb on a year); the SPR released 3.4 mb and holds 267 mb (EIA)."
+   "kind": "dark",
+   "id": "dark",
+   "text": "Global Fishing Watch radar for November 2026: 73% of vessels detected near Hormuz had no AIS match, against 65% the month before."
   },
   {
-   "kind": "cape",
-   "text": "Tanker traffic round the Cape of Good Hope runs +80% against normal, up 19 points on the week: cargoes for Europe and Asia still go round Africa."
+   "kind": "radar",
+   "id": "radar",
+   "text": "Sentinel-1 radar, which sees ships with transponders off: Hormuz 112 ships per pass, -30% against the same orbit tracks before the war; Bab el-Mandeb 12 ships per pass, +10% against the same orbit tracks before the war."
   },
   {
    "kind": "flow",
+   "id": "flow:hormuz",
    "text": "Hormuz: 3 tanker transits (0.4 a day) against a normal of 381, -99%: the strait is still shut to visible traffic."
   }
  ],
@@ -239,28 +242,28 @@
  "headlines": [
   {
    "chokepoint": "hormuz",
-   "title": "Us f fighter jet goes down near strait of hormuz pilot rescued iran war conflict crude oil gas gasoline fuel...",
+   "title": "US f fighter jet goes down near Strait of Hormuz pilot rescued Iran war conflict crude oil gas gasoline fuel...",
    "url": "https://kcby.com/news/nation-world/us-f-16-fighter-jet-goes-down-near-strait-of-hormuz-pilot-rescued-iran-war-conflict-crude-oil-gas-gasoline-fuel-nuclear-weapon-president-donald-trump-pete-hegseth-department-of-war-politics",
    "domain": "kcby.com",
    "articles": 30
   },
   {
    "chokepoint": "bab_el_mandeb",
-   "title": "Red sea port targeted by houthis as fighting continues with saudi coalition",
+   "title": "Red Sea port targeted by Houthis as fighting continues with Saudi coalition",
    "url": "https://www.aljazeera.com/news/2026/12/5/red-sea-port-targeted-by-houthis-as-fighting-continues-with-saudi-coalition",
    "domain": "aljazeera.com",
    "articles": 20
   },
   {
    "chokepoint": "hormuz",
-   "title": "Trump admit your defeat irgc shock in hormuz hell for tankers the us split in three over iran and the bomb...",
+   "title": "Trump admit your defeat IRGC shock in Hormuz hell for tankers the us split in three over Iran and the bomb...",
    "url": "https://www.bankingnews.gr/diethni/articles/914930/trump-admit-your-defeat-irgc-shock-in-hormuz-hell-for-150-tankers-the-us-split-in-three-over-iran-and-the-100-bomb%20title=",
    "domain": "bankingnews.gr",
    "articles": 16
   },
   {
    "chokepoint": "hormuz",
-   "title": "Airstrikes carried out on irans chabahar port",
+   "title": "Airstrikes carried out on Iran's Chabahar port",
    "url": "https://en.apa.az/social/airstrikes-carried-out-on-irans-chabahar-port-539407",
    "domain": "en.apa.az",
    "articles": 10
@@ -284,5 +287,67 @@
   "prev_pct": 65.0,
   "unmatched": 1600,
   "new": true
- }
+ },
+ "spark": [
+  {
+   "w": "2026-09-14",
+   "csi": 44.3,
+   "brent": 119.66
+  },
+  {
+   "w": "2026-09-21",
+   "csi": 44.6,
+   "brent": 116.01
+  },
+  {
+   "w": "2026-09-28",
+   "csi": 39.6,
+   "brent": 135.51
+  },
+  {
+   "w": "2026-10-05",
+   "csi": 43.0,
+   "brent": 130.03
+  },
+  {
+   "w": "2026-10-12",
+   "csi": 42.8,
+   "brent": 119.33
+  },
+  {
+   "w": "2026-10-19",
+   "csi": 40.5,
+   "brent": 128.3
+  },
+  {
+   "w": "2026-10-26",
+   "csi": 40.0,
+   "brent": 120.15
+  },
+  {
+   "w": "2026-11-02",
+   "csi": 41.0,
+   "brent": 97.83
+  },
+  {
+   "w": "2026-11-09",
+   "csi": 40.9,
+   "brent": 95.17
+  },
+  {
+   "w": "2026-11-16",
+   "csi": 41.1,
+   "brent": 92.76
+  },
+  {
+   "w": "2026-11-23",
+   "csi": 45.1,
+   "brent": 99.91
+  },
+  {
+   "w": "2026-11-30",
+   "csi": 41.0,
+   "brent": 96.89
+  }
+ ]
 }

@@ -31,6 +31,13 @@
   .archive { list-style: none; padding: 0; max-width: none; }
   .archive li { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); margin: 0; }
   .archive .d { color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; min-width: 150px; }
+  .sparks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0 0 8px; }
+  .spark { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px 6px; }
+  .spark figcaption { font-size: 12px; color: var(--text-2); }
+  .spark svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .spark text { font-size: 10px; fill: var(--text-3); font-family: var(--font); }
+  .spark text.v { font-size: 12px; font-weight: 650; fill: var(--text); }
+  @media (max-width: 560px) { .brief { padding: 4px 14px; } .brief ul { padding-left: 16px; } }
   .pager { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-top: 28px; }
 </style>
 </head>
@@ -42,10 +49,11 @@
   <div class="brief"><ul>
     <li>The Chokepoint Stress Index fell 2.2 points to 40.5 (severe), higher than 96% of weeks since 2019; Hormuz accounts for 76% of the reading.</li>
     <li>Brent rose $8.97 (+7.5%) to close the week at $128.30; WTI $109.72 (+1.4%), so the Brent-WTI spread is $18.58 (+7.46 on the week). On the weekly average Brent of $121.02, the fundamentals model puts fair value at $80.12: a geopolitical premium of +40.9 USD, which widened on the week (+1.2).</li>
-    <li>Tanker traffic round the Cape of Good Hope runs +137% against normal, up 28 points on the week: cargoes for Europe and Asia still go round Africa.</li>
-    <li>Hormuz: 6 tanker transits (0.9 a day) against a normal of 381, -98%: the strait is still shut to visible traffic.</li>
     <li>Sentinel-1 radar, which sees ships with transponders off: Hormuz 110 ships per pass, -38% against the same orbit tracks before the war; Bab el-Mandeb 16 ships per pass, +20% against the same orbit tracks before the war.</li>
+    <li>Hormuz: 6 tanker transits (0.9 a day) against a normal of 381, -98%: the strait is still shut to visible traffic.</li>
+    <li>US commercial crude stocks drew 1.9 mb to 410.6 mb (-5.3 mb on a year); the SPR released 0.1 mb and holds 283 mb (EIA).</li>
   </ul></div>
+  <div class="sparks"><figure class="spark"><figcaption>Stress index, last 12 weeks</figcaption><svg viewBox="0 0 360 92" role="img" aria-label="Stress index, last 12 weeks, 12 weeks to 2026-10-19: last 40.5"><path d="M6.0,34.3 L31.3,22.3 L56.5,41.1 L81.8,41.9 L107.1,20.0 L132.4,30.6 L157.6,36.6 L182.9,34.3 L208.2,72.0 L233.5,46.4 L258.7,47.9 L284.0,65.2" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="284.0" cy="65.2" r="3.2" fill="var(--accent)"/><text x="292.0" y="69.2" class="v">40.5</text><text x="6" y="90" class="a">3 August</text><text x="284" y="90" class="a" text-anchor="end">19 October</text><text x="356" y="16" class="a" text-anchor="end">high 46.5</text><text x="356" y="90" class="a" text-anchor="end">low 39.6</text></svg></figure><figure class="spark"><figcaption>Brent, weekly close, last 12 weeks</figcaption><svg viewBox="0 0 360 92" role="img" aria-label="Brent, weekly close, last 12 weeks, 12 weeks to 2026-10-19: last $128"><path d="M6.0,72.0 L31.3,67.2 L56.5,61.9 L81.8,69.7 L107.1,56.1 L132.4,38.9 L157.6,37.2 L182.9,41.2 L208.2,20.0 L233.5,26.0 L258.7,37.6 L284.0,27.8" fill="none" stroke="var(--text)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="284.0" cy="27.8" r="3.2" fill="var(--text)"/><text x="292.0" y="31.8" class="v">$128</text><text x="6" y="90" class="a">3 August</text><text x="284" y="90" class="a" text-anchor="end">19 October</text><text x="356" y="16" class="a" text-anchor="end">high $136</text><text x="356" y="90" class="a" text-anchor="end">low $88</text></svg></figure></div>
   <h2>The numbers</h2>
   <div class="tbl"><table><tr><th>Indicator</th><th>Level</th><th>Week on week</th><th>Context</th></tr>
     <tr><td>Chokepoint Stress Index</td><td>40.5</td><td>-2.2</td><td>severe, percentile 96</td></tr>
@@ -62,11 +70,11 @@
   </table></div>
   <h2>Chokepoints</h2>
   <div class="tbl"><table><tr><th>Chokepoint</th><th>Tanker transits</th><th>Normal</th><th>vs normal</th><th>Stress score</th><th>Incidents (GDELT)</th></tr>
-    <tr><td>Strait of Malacca</td><td>531</td><td>524</td><td>+1%</td><td>0.0</td><td>3</td></tr>
+    <tr><td>Strait of Malacca / Singapore</td><td>531</td><td>524</td><td>+1%</td><td>0.0</td><td>3</td></tr>
     <tr><td>Strait of Hormuz</td><td>6</td><td>381</td><td>-98%</td><td>99.0</td><td>35</td></tr>
     <tr><td>Bab el-Mandeb</td><td>67</td><td>150</td><td>-55%</td><td>61.9</td><td>15</td></tr>
     <tr><td>Suez Canal</td><td>114</td><td>111</td><td>+3%</td><td>0.0</td><td>3</td></tr>
-    <tr><td>Turkish Straits (Bosphorus)</td><td>111</td><td>156</td><td>-29%</td><td>21.0</td><td>7</td></tr>
+    <tr><td>Bosporus</td><td>111</td><td>156</td><td>-29%</td><td>21.0</td><td>7</td></tr>
     <tr><td>Panama Canal</td><td>86</td><td>95</td><td>-9%</td><td>6.3</td><td>3</td></tr>
   </table></div>
   <p class="note">Normal: rolling median of calm weeks, frozen during a disruption (see the <a href="../stress.html">stress index</a> method). Stress score from 0 (normal) to 100 (closed and under attack).</p>

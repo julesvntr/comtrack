@@ -2,7 +2,7 @@
  "week": "2026-11-23",
  "week_end": "2026-11-29",
  "published": "2026-11-30",
- "generated_at": "2026-12-13T20:26:14+00:00",
+ "generated_at": "2026-12-13T22:36:29+00:00",
  "title": "Brent jumps 7.7% to $99.91 with Hormuz still shut",
  "bullets": [
   {
@@ -14,16 +14,19 @@
    "text": "Brent rose $7.15 (+7.7%) to close the week at $99.91; WTI $83.44 (-4.7%), so the Brent-WTI spread is $16.47 (+11.30 on the week). On the weekly average Brent of $95.43, the fundamentals model puts fair value at $82.20: a geopolitical premium of +13.2 USD, which widened on the week (+1.4)."
   },
   {
+   "kind": "flow",
+   "id": "flow:hormuz",
+   "text": "Hormuz: 3 tanker transits (0.4 a day) against a normal of 381, -99%: the strait is still shut to visible traffic."
+  },
+  {
    "kind": "cape",
+   "id": "cape",
    "text": "Tanker traffic round the Cape of Good Hope runs +61% against normal, down 36 points on the week: cargoes for Europe and Asia still go round Africa."
   },
   {
    "kind": "stocks",
+   "id": "stocks",
    "text": "US commercial crude stocks built 3.3 mb to 422.2 mb (-5.3 mb on a year); the SPR released 3.0 mb and holds 270 mb (EIA)."
-  },
-  {
-   "kind": "flow",
-   "text": "Hormuz: 3 tanker transits (0.4 a day) against a normal of 381, -99%: the strait is still shut to visible traffic."
   }
  ],
  "csi": {
@@ -41,7 +44,7 @@
  "chokepoints": [
   {
    "id": "malacca",
-   "name": "Strait of Malacca",
+   "name": "Strait of Malacca / Singapore",
    "transits": 498,
    "normal": 522.0,
    "vs_normal_pct": -5.0,
@@ -85,7 +88,7 @@
   },
   {
    "id": "bosporus",
-   "name": "Turkish Straits (Bosphorus)",
+   "name": "Bosporus",
    "transits": 94,
    "normal": 156.0,
    "vs_normal_pct": -40.0,
@@ -245,12 +248,12 @@
   "bab_el_mandeb": {
    "passes": 2,
    "vessels_mean": 16.0,
-   "vs_prewar_pct": 31.0
+   "vs_prewar_pct": 28.0
   },
   "hormuz": {
    "passes": 5,
-   "vessels_mean": 108.0,
-   "vs_prewar_pct": -21.0
+   "vessels_mean": 107.0,
+   "vs_prewar_pct": -22.0
   }
  },
  "dark": {
@@ -259,5 +262,67 @@
   "prev_pct": 63.0,
   "unmatched": 1487,
   "new": false
- }
+ },
+ "spark": [
+  {
+   "w": "2026-09-07",
+   "csi": 45.1,
+   "brent": 118.06
+  },
+  {
+   "w": "2026-09-14",
+   "csi": 44.3,
+   "brent": 119.66
+  },
+  {
+   "w": "2026-09-21",
+   "csi": 44.6,
+   "brent": 116.01
+  },
+  {
+   "w": "2026-09-28",
+   "csi": 39.6,
+   "brent": 135.51
+  },
+  {
+   "w": "2026-10-05",
+   "csi": 43.0,
+   "brent": 130.03
+  },
+  {
+   "w": "2026-10-12",
+   "csi": 42.8,
+   "brent": 119.33
+  },
+  {
+   "w": "2026-10-19",
+   "csi": 40.5,
+   "brent": 128.3
+  },
+  {
+   "w": "2026-10-26",
+   "csi": 40.0,
+   "brent": 120.15
+  },
+  {
+   "w": "2026-11-02",
+   "csi": 41.0,
+   "brent": 97.83
+  },
+  {
+   "w": "2026-11-09",
+   "csi": 40.9,
+   "brent": 95.17
+  },
+  {
+   "w": "2026-11-16",
+   "csi": 41.1,
+   "brent": 92.76
+  },
+  {
+   "w": "2026-11-23",
+   "csi": 45.1,
+   "brent": 99.91
+  }
+ ]
 }
