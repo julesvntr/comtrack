@@ -117,6 +117,10 @@ jobs:
         id: dark
         continue-on-error: true
         run: python analysis/dark_traffic.py
+      - name: Chokepoint closure simulator (baselines and historical checks)
+        id: simulator
+        continue-on-error: true
+        run: python analysis/simulator.py
       - name: Weekly brief (rules-based desk note, archive and RSS)
         id: brief
         continue-on-error: true

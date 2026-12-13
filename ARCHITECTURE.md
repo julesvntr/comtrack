@@ -21,7 +21,7 @@ flowchart LR
     portwatch & eia & fred & prices_daily & gdelt & gdelt_daily & ais & sentinel1 & gfw_sar & lng
   end
   subgraph Models["analysis/"]
-    hormuz_brent & stress_index & risk_premium & backtest & dark_traffic & weekly_brief & og_image & site_data & open_data
+    hormuz_brent & stress_index & risk_premium & backtest & dark_traffic & simulator & weekly_brief & og_image & site_data & open_data
   end
   Sources --> Collectors -->|CSV / JSON| D[(docs/data)]
   D --> Models --> D
@@ -67,6 +67,7 @@ matters only where a model reads another model's output.
 | 13 | `analysis/risk_premium.py` | `eia.json`, `fred.json`, `portwatch.csv`, `gdelt_daily_history.csv` | `risk_premium.json` |
 | 14 | `analysis/backtest.py` | `prices_daily.csv`, `stress_index.json`, `eia.json`, `fred.json` | `backtest.json` |
 | 15 | `analysis/dark_traffic.py` | `portwatch.csv`, `dark_estimates.csv`, `gfw_sar.json` | `dark_traffic.json` |
+| 15b | `analysis/simulator.py` | `simulator_config.json`, `portwatch.csv`, `prices_daily.csv`, `risk_premium.json` | `simulator.json` |
 | 16 | `analysis/weekly_brief.py` | the model outputs above | `briefs/`, `docs/brief/` (pages and RSS) |
 | 17 | `analysis/og_image.py` | `portwatch.csv`, `prices_daily.csv`, `risk_premium.json`, `stress_index.json` | `docs/og.png` |
 | 18 | `analysis/site_data.py` | `portwatch.csv` | `portwatch_recent.csv` |
@@ -98,7 +99,9 @@ only `sar_history.csv` is extended and the recent view is left as it is).
   new columns go at the end. A dataset is published only if none of the sources whose values it
   contains is `link_only` in `sources.json`; its terms are those of its strictest source.
 - **Hand-curated inputs:** `chokepoints.json`, `eia_series.json`, `gdelt_config.json`,
-  `stress_config.json`, `dark_estimates.csv` (one row per published estimate, with its source).
+  `stress_config.json`, `dark_estimates.csv` (one row per published estimate, with its source),
+  `simulator_config.json` (chokepoint flows, bypasses, elasticities and shipping inputs, each with its
+  source; its `lanes` block is written by the offline tool `analysis/simulator_routes.py`, which needs `searoute`).
 - **Methodology registers.** `sources.json` lists every source once (licence, credit line,
   redistribution: open, attribution, non_commercial or link_only); the open data catalogue and
   `metrics.json` refer to its ids. `metrics.json` has one entry per figure shown on the site
