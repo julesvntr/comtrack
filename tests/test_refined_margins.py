@@ -75,3 +75,24 @@ def test_build_on_synthetic_history(tmp_path):
     assert d_stocks["latest"]["lo"] <= d_stocks["latest"]["avg"] <= d_stocks["latest"]["hi"]
     assert d_stocks["latest"]["cover_days"] == round(d_stocks["latest"]["v"] * 1000 / 3900, 1)
     assert {e["id"] for e in out["events"]} == {"ukraine", "redsea", "hormuz"}
+
+
+def test_propane_ratio_and_chokepoint_link():
+    c = rm.daily_cracks({"2026-01-02": {"wti": 70.0, "propane_mb": 0.8}})["2026-01-02"]
+    assert math.isclose(c["propane_wti"], 100 * 0.8 * 42 / 70)
+    # Residual rises by 0.5 USD for each point of transit drop at Hormuz, whatever happens at Bab el-Mandeb.
+    start = date(2019, 1, 4)
+    hz, rs, rows = {}, {}, []
+    for i in range(52 * 8):
+        w = start + timedelta(weeks=i)
+        hz[w] = 30.0 if w < date(2026, 3, 6) else 3.0
+        rs[w] = 20.0 + (i % 7)
+        rows.append({"w": w.isoformat()})
+    model = {"rows": rows}
+    for r in rows:
+        w = date.fromisoformat(r["w"])
+        g = rm.yoy_gap(hz, w)
+        r["resid"] = 5 - 0.5 * g if g is not None else 5.0
+    out = rm.chokepoint_link(model, {"hormuz": hz, "bab_el_mandeb": rs})
+    assert math.isclose(out["hormuz"]["coefs"][1]["coef"], -0.5, abs_tol=1e-3)
+    assert out["points"] and all("2020-03-01" > p["w"] or p["w"] > "2020-12-31" for p in out["points"])

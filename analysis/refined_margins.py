@@ -27,8 +27,8 @@ from datetime import UTC, datetime, timedelta
 
 import numpy as np
 
-from risk_premium import EXCLUDED, newey_west_se, ols
-from series import CRISIS_START, DATA, d, rnd, week_end
+from risk_premium import EXCLUDED, newey_west_se, ols, yoy_gap
+from series import CRISIS_START, DATA, d, rnd, week_end, weekly_transits
 
 GAL = 42                     # gallons per barrel
 SHOW_FROM = "2019-01-01"     # the page starts here, like every other chart on the site
@@ -55,7 +55,12 @@ CRACKS = [
      lambda p: p["gasoline_nyh"] * GAL - p["brent"]),
     ("regrade_usgc", "Jet minus diesel, US Gulf Coast", "Jet - diesel",
      lambda p: (p["jet_usgc"] - p["ulsd_usgc"]) * GAL),
+    # Not a crack: propane priced as a share of crude, the usual way to read LPG. The Gulf shipped about
+    # 1.5 mb/d of LPG through Hormuz in 2025, mostly to Asia; the US is the swing exporter.
+    ("propane_wti", "Propane, Mont Belvieu, as % of WTI", "Propane / WTI",
+     lambda p: 100 * p["propane_mb"] * GAL / p["wti"]),
 ]
+UNITS = {"propane_wti": "%"}
 STOCKS = [
     # id, stocks column, demand column, label
     ("distillate", "distillate_stocks", "distillate_demand", "Distillate (diesel and heating oil)"),
@@ -209,6 +214,43 @@ def inventory_model(wk_cracks, gap, crack="diesel_nyh", product="distillate"):
             "rows": [r for r in rows if r["w"] >= SHOW_FROM]}
 
 
+def chokepoint_link(model, transits):
+    """Unexplained diesel crack (USD) on the year-on-year gap of visible tanker transits (%), HAC errors.
+
+    Same design as the crude premium page: 4-week average of PortWatch transits against the same weeks
+    a year earlier, at Hormuz alone, then with Bab el-Mandeb; Covid weeks (March to December 2020) out.
+    """
+    if not model or not transits:
+        return None
+    hz, rs = transits.get("hormuz", {}), transits.get("bab_el_mandeb", {})
+    rows = []
+    for r in model["rows"]:
+        w = d(r["w"])
+        if "2020-03-01" <= r["w"] <= "2020-12-31" or r["resid"] is None:
+            continue
+        g1, g2 = yoy_gap(hz, w), yoy_gap(rs, w)
+        if g1 is not None and g2 is not None:
+            rows.append({"w": r["w"], "resid": r["resid"], "hormuz_gap": g1, "redsea_gap": g2})
+
+    def fit(sample, names):
+        if len(sample) < 30:
+            return None
+        X = np.array([[1.0] + [s[n] for n in names] for s in sample])
+        y = np.array([s["resid"] for s in sample])
+        beta, resid = ols(X, y)
+        se = newey_west_se(X, resid, HAC_LAGS)
+        tss = float(((y - y.mean()) ** 2).sum())
+        return {"n": len(sample), "from": sample[0]["w"], "to": sample[-1]["w"],
+                "r2": rnd(1 - float((resid ** 2).sum()) / tss, 3) if tss else None,
+                "coefs": [{"name": n, "coef": rnd(b, 4), "t": rnd(b / s, 2) if s else None}
+                          for n, b, s in zip(["const", *names], beta, se)]}
+
+    pre = [r for r in rows if r["w"] < CRISIS_START]
+    return {"hormuz": fit(rows, ["hormuz_gap"]), "hormuz_redsea": fit(rows, ["hormuz_gap", "redsea_gap"]),
+            "pre_crisis_redsea": fit(pre, ["redsea_gap"]), "pre_crisis_hormuz_redsea": fit(pre, ["hormuz_gap", "redsea_gap"]),
+            "points": [{k: (rnd(v, 1) if k != "w" else v) for k, v in r.items()} for r in rows]}
+
+
 def event_study(wk_cracks, events=EVENTS):
     out = []
     for ev in events:
@@ -254,7 +296,7 @@ def snapshot(daily_c):
         hist = [v for x, v in pts if x >= SHOW_FROM]
         base = [v for x, v in pts if SHOW_FROM <= x < "2026-01-01"]
         crisis = [(x, v) for x, v in pts if x >= CRISIS_START]
-        out[cid] = {"label": label, "short": short, "date": last_d, "last": rnd(last_v, 2),
+        out[cid] = {"label": label, "short": short, "unit": UNITS.get(cid, "USD/bbl"), "date": last_d, "last": rnd(last_v, 2),
                     "chg_1w": rnd(last_v - w1, 2) if w1 is not None else None,
                     "chg_1y": rnd(last_v - y1, 2) if y1 is not None else None,
                     "pctile": rnd(100 * sum(v <= last_v for v in hist) / len(hist), 0),
@@ -265,7 +307,7 @@ def snapshot(daily_c):
     return out
 
 
-def build(daily_path=None, weekly_path=None):
+def build(daily_path=None, weekly_path=None, transits_path=None):
     prices = read_csv(daily_path or DATA / "refined_daily.csv")
     weekly_raw = read_csv(weekly_path or DATA / "refined_weekly.csv")
     weekly = {d(k): v for k, v in weekly_raw.items()}
@@ -295,13 +337,14 @@ def build(daily_path=None, weekly_path=None):
     return {"generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "source": "U.S. Energy Information Administration (EIA): spot prices and Weekly Petroleum Status Report",
             "latest_day": last_day, "crisis_start": CRISIS_START,
-            "cracks_meta": [{"id": c[0], "label": c[1], "short": c[2]} for c in CRACKS],
+            "cracks_meta": [{"id": c[0], "label": c[1], "short": c[2], "unit": UNITS.get(c[0], "USD/bbl")} for c in CRACKS],
             "latest_prices_usd_bbl": latest_prices,
             "snapshot": snapshot(daily_c),
             "weekly": rows,
             "stocks": stocks,
             "fundamentals": fundamentals(weekly),
             "model": model,
+            "chokepoints": chokepoint_link(model, weekly_transits(transits_path)),
             "events": event_study(wk_cracks),
             "excluded": [{k: e[k] for k in ("id", "label", "from", "to")} for e in EXCLUDED_CALIB]}
 
