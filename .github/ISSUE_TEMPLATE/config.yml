@@ -1,5 +1,0 @@
-blank_issues_enabled: false
-contact_links:
-  - name: Architecture and data conventions
-    url: https://github.com/julesvntr/comtrack/blob/main/ARCHITECTURE.md
-    about: Read this before proposing a collector or a model.

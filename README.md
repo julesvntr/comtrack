@@ -79,9 +79,6 @@ The code is under the [MIT licence](LICENSE). The data files in `docs/data/` are
 - **Aggregate counts only.** Since the site is static, every file it shows can be downloaded, hence redistributed. The terms of AISHub, the main source behind Open Waters, forbid redistributing positions and tracks but allow derived statistics. Collectors keep positions and identifiers in memory and write only aggregates.
 - aisstream.io shuts down on 31 December 2026; Open Waters coverage after that date remains to be measured.
 
-## Contributing
-Proposals are welcome: new free sources, chokepoints, commodities, models or fixes. Read [CONTRIBUTING.md](CONTRIBUTING.md), open an issue with one of the templates, then a pull request; every pull request is reviewed before it is merged. [Code of conduct](CODE_OF_CONDUCT.md).
-
 ## Keeping scheduled jobs alive
 GitHub disables scheduled workflows in a public repository after 60 days without activity. Here every run commits its data, so the repository stays active.
 
