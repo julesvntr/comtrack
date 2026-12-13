@@ -519,7 +519,10 @@ def cdse_scenes(cp_id: str, bbox: list[float], start: dt.date, end: dt.date, max
 def main() -> int:
     cfg = json.loads((DATA / "chokepoints.json").read_text())
     cps = {c["id"]: c for c in cfg["chokepoints"]}
-    end = dt.date.today()
+    # SAR_END set = backfill of a past window: only the pass history is updated,
+    # the recent view (sar.json) is left as it is
+    end_env = os.environ.get("SAR_END", "").strip()
+    end = dt.date.fromisoformat(end_env) if end_env else dt.date.today()
     start_env = os.environ.get("SAR_START")
     start = dt.date.fromisoformat(start_env) if start_env else end - dt.timedelta(days=int(os.environ.get("SAR_LOOKBACK_DAYS", "42")))
     max_scenes = int(os.environ.get("SAR_MAX_SCENES", "40"))
@@ -550,6 +553,9 @@ def main() -> int:
         print("No Sentinel-1 pass processed", errors, file=sys.stderr)
         return 1
     merge_history(DATA / "sar_history.csv", history_rows)
+    if end_env:
+        print(f"Backfill {start}..{end}: {len(history_rows)} passes added to the history", flush=True)
+        return 0
     out = {
         "updated": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
         "window": [start.isoformat(), end.isoformat()],
