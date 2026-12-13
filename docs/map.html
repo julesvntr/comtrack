@@ -120,7 +120,7 @@ Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch.csv'), get
     const dk = darkBy[c.id] && darkBy[c.id].summary;
     const tr = dk && (dk.latest['transit estimate'] || dk.latest['volume estimate']);
     const darkLine = tr ? 'Estimated incl. AIS-dark: ' + fmt(tr.metric === 'tanker_transits_per_day' ? tr.value : tr.implied_per_day, 0) + '/day ('
-      + esc(tr.source) + ', ' + tr.period_end.slice(8, 10) + '/' + tr.period_end.slice(5, 7) + ')' : '';
+      + esc(tr.source) + ', ' + new Date(tr.period_end + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) + ')' : '';
     const rect = L.rectangle([[a, b], [e, f]], { color: '#2b6cb0', weight: 1, fillOpacity: 0.08 }).addTo(map);
     rect.bindPopup('<b>' + esc(c.name) + '</b><br>' + esc(c.why)
       + '<br>Tankers per day (7-day average): ' + fmt(avg, 1)
@@ -220,7 +220,7 @@ Promise.all([fetch('data/gdelt.json').then(r => r.json()), gdeltHistory]).then((
     const el = document.createElement('div');
     el.className = 'card click';
     el.innerHTML = '<b>' + esc(c.name) + ' <span class="pill ' + (LEVEL[c.level] || '') + '">' + esc(LEVEL_LABEL[c.level] || c.level) + '</span></b>'
-      + '<div class="row"><div><span class="n">' + c.incidents + '</span> <span class="meta">incidents · ' + c.articles + ' articles</span><br><span class="meta">' + esc(parts || 'no classified incident') + '</span></div>'
+      + '<div class="row"><div><span class="n">' + c.incidents + '</span> <span class="meta">' + (c.incidents === 1 ? 'incident' : 'incidents') + ' · ' + c.articles + (c.articles === 1 ? ' article' : ' articles') + '</span><br><span class="meta">' + esc(parts || 'no classified incident') + '</span></div>'
       + spark(series, 90, 26, '#b42318') + '</div>' + top;
     el.onclick = e => { if (e.target.tagName !== 'A') map.fitBounds(zone.getBounds()); };
     box.appendChild(el);
