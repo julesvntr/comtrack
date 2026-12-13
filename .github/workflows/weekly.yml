@@ -39,6 +39,10 @@ jobs:
           OPENWATERS_TOKEN: ${{ secrets.OPENWATERS_TOKEN }}
           LISTEN_SECONDS: "900"
         run: python collectors/ais.py
+      - name: Analyse passages contre prix (Ormuz et Brent)
+        id: analysis
+        continue-on-error: true
+        run: python analysis/hormuz_brent.py
       - name: Commit des données (garde aussi le dépôt actif)
         run: |
           git config user.name "comtrack-bot"
@@ -49,7 +53,7 @@ jobs:
           git pull --rebase origin main
           git push
       - name: Signaler un collecteur en échec
-        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure'
+        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure' || steps.analysis.outcome == 'failure'
         run: |
-          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }}"
+          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }} / Analyse: ${{ steps.analysis.outcome }}"
           exit 1
