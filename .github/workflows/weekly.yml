@@ -6,7 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       sar_start:
-        description: "Radar backfill: first date (YYYY-MM-DD), empty = last 6 weeks"
+        description: "Radar: first date (YYYY-MM-DD), empty = last 6 weeks"
+        required: false
+        default: ""
+      sar_end:
+        description: "Radar backfill: last date (YYYY-MM-DD); if set, only the pass history is updated"
         required: false
         default: ""
 
@@ -67,9 +71,11 @@ jobs:
       - name: Ships seen by radar (Copernicus Sentinel-1)
         id: sar
         continue-on-error: true
-        timeout-minutes: 30
+        timeout-minutes: ${{ github.event.inputs.sar_end && 60 || 30 }}
         env:
           SAR_START: ${{ github.event.inputs.sar_start }}
+          SAR_END: ${{ github.event.inputs.sar_end }}
+          SAR_MAX_SCENES: ${{ github.event.inputs.sar_end && '120' || '40' }}
           CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
           CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
           PC_SDK_SUBSCRIPTION_KEY: ${{ secrets.PC_SDK_SUBSCRIPTION_KEY }}
@@ -132,7 +138,10 @@ jobs:
           echo "could not push the data commit after 3 attempts"
           exit 1
       - name: Report a failed collector
-        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure' || steps.analysis.outcome == 'failure' || steps.gfw.outcome == 'failure' || steps.sar.outcome == 'failure' || steps.dark.outcome == 'failure' || steps.fred.outcome == 'failure' || steps.premium.outcome == 'failure' || steps.gdelt_daily.outcome == 'failure' || steps.stress.outcome == 'failure' || steps.prices.outcome == 'failure' || steps.backtest.outcome == 'failure' || steps.lng.outcome == 'failure' || steps.brief.outcome == 'failure' || steps.og.outcome == 'failure' || steps.site_data.outcome == 'failure'
+        if: contains(steps.*.outcome, 'failure')
+        env:
+          STEPS: ${{ toJSON(steps) }}
         run: |
-          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }} / Analysis: ${{ steps.analysis.outcome }} / GFW: ${{ steps.gfw.outcome }} / Radar: ${{ steps.sar.outcome }} / Dark: ${{ steps.dark.outcome }} / FRED: ${{ steps.fred.outcome }} / Premium: ${{ steps.premium.outcome }} / GDELT daily: ${{ steps.gdelt_daily.outcome }} / Stress index: ${{ steps.stress.outcome }} / Daily prices: ${{ steps.prices.outcome }} / Backtest: ${{ steps.backtest.outcome }} / LNG: ${{ steps.lng.outcome }} / Brief: ${{ steps.brief.outcome }} / Preview card: ${{ steps.og.outcome }} / Site data: ${{ steps.site_data.outcome }}"
+          echo "Failed steps:"
+          echo "$STEPS" | jq -r 'to_entries[] | select(.value.outcome == "failure") | "  " + .key'
           exit 1
