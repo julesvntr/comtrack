@@ -2,13 +2,21 @@
  "workflow": "weekly",
  "schedule": "Mondays 06:00 UTC",
  "overdue_days": 8,
- "generated_at": "2026-12-13T22:50:44+00:00",
- "last_run": null,
+ "generated_at": "2026-12-13T23:35:02+00:00",
+ "last_run": {
+  "at": "2026-12-13T23:35:02+00:00",
+  "url": "https://github.com/julesvntr/comtrack/actions/runs/49176904850",
+  "event": "workflow_dispatch",
+  "failed": [
+   "fed_h10"
+  ],
+  "steps": 22
+ },
  "summary": {
-  "ok": 11,
+  "ok": 21,
   "late": 0,
-  "failed": 0,
-  "unknown": 11
+  "failed": 1,
+  "unknown": 0
  },
  "steps": [
   {
@@ -25,31 +33,35 @@
    "observed": "2026-12-04",
    "observed_end": "2026-12-04",
    "age_days": 9,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
    "status": "ok"
   },
   {
-   "id": "fred",
+   "id": "fed_h10",
    "kind": "collector",
    "label": "Broad dollar index",
-   "script": "collectors/fred.py",
+   "script": "collectors/fed_h10.py",
    "sources": [
-    "fred"
+    "fed_h10"
    ],
-   "output": "fred.json",
-   "cadence": "weekly (H.10)",
+   "output": "usd_broad.json",
+   "cadence": "daily, H.10 released weekly (Monday)",
    "max_age_days": 18,
    "observed": "2026-12-04",
    "observed_end": "2026-12-04",
    "age_days": 9,
-   "last_run": null,
-   "last_outcome": null,
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "failure",
    "last_success": null,
-   "history": [],
-   "status": "ok"
+   "history": [
+    "failure"
+   ],
+   "status": "failed"
   },
   {
    "id": "prices",
@@ -65,10 +77,12 @@
    "observed": "2026-12-08",
    "observed_end": "2026-12-08",
    "age_days": 5,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
    "status": "ok"
   },
   {
@@ -85,10 +99,12 @@
    "observed": "2026-12-08",
    "observed_end": "2026-12-08",
    "age_days": 5,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
    "status": "ok"
   },
   {
@@ -105,20 +121,21 @@
    "observed": "2026-12-06",
    "observed_end": "2026-12-06",
    "age_days": 7,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
    "status": "ok"
   },
   {
    "id": "lng",
    "kind": "collector",
-   "label": "LNG export ports and gas prices",
+   "label": "LNG export ports and EU gas storage",
    "script": "collectors/lng.py",
    "sources": [
-    "portwatch",
-    "fred"
+    "portwatch"
    ],
    "output": "lng_ports.csv",
    "cadence": "daily, published weekly",
@@ -126,10 +143,12 @@
    "observed": "2026-12-04",
    "observed_end": "2026-12-04",
    "age_days": 9,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
    "status": "ok"
   },
   {
@@ -146,10 +165,12 @@
    "observed": "2026-12-06",
    "observed_end": "2026-12-06",
    "age_days": 7,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
    "status": "ok"
   },
   {
@@ -166,10 +187,12 @@
    "observed": "2026-12-06",
    "observed_end": "2026-12-06",
    "age_days": 7,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
    "status": "ok"
   },
   {
@@ -186,10 +209,12 @@
    "observed": "2026-12-13",
    "observed_end": "2026-12-13",
    "age_days": 0,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
    "status": "ok"
   },
   {
@@ -206,10 +231,12 @@
    "observed": "2026-12-12",
    "observed_end": "2026-12-12",
    "age_days": 1,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
    "status": "ok"
   },
   {
@@ -226,10 +253,12 @@
    "observed": "2026-12",
    "observed_end": "2026-12-13",
    "age_days": 0,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
    "status": "ok"
   },
   {
@@ -244,11 +273,13 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
-   "status": "unknown"
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
+   "status": "ok"
   },
   {
    "id": "stress",
@@ -262,11 +293,13 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
-   "status": "unknown"
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
+   "status": "ok"
   },
   {
    "id": "premium",
@@ -280,11 +313,13 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
-   "status": "unknown"
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
+   "status": "ok"
   },
   {
    "id": "backtest",
@@ -298,11 +333,13 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
-   "status": "unknown"
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
+   "status": "ok"
   },
   {
    "id": "refined_margins",
@@ -316,11 +353,13 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
-   "status": "unknown"
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
+   "status": "ok"
   },
   {
    "id": "dark",
@@ -334,11 +373,13 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
-   "status": "unknown"
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
+   "status": "ok"
   },
   {
    "id": "simulator",
@@ -352,11 +393,13 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
-   "status": "unknown"
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
+   "status": "ok"
   },
   {
    "id": "brief",
@@ -370,11 +413,13 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
-   "status": "unknown"
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
+   "status": "ok"
   },
   {
    "id": "og",
@@ -388,11 +433,13 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
-   "status": "unknown"
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
+   "status": "ok"
   },
   {
    "id": "site_data",
@@ -406,11 +453,13 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
-   "status": "unknown"
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
+   "status": "ok"
   },
   {
    "id": "open_data",
@@ -424,12 +473,24 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": null,
-   "last_outcome": null,
-   "last_success": null,
-   "history": [],
-   "status": "unknown"
+   "last_run": "2026-12-13T23:35:02+00:00",
+   "last_outcome": "success",
+   "last_success": "2026-12-13T23:35:02+00:00",
+   "history": [
+    "success"
+   ],
+   "status": "ok"
   }
  ],
- "runs": []
+ "runs": [
+  {
+   "at": "2026-12-13T23:35:02+00:00",
+   "url": "https://github.com/julesvntr/comtrack/actions/runs/49176904850",
+   "event": "workflow_dispatch",
+   "failed": [
+    "fed_h10"
+   ],
+   "steps": 22
+  }
+ ]
 }
