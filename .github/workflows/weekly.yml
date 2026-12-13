@@ -56,7 +56,7 @@ jobs:
         id: portwatch
         continue-on-error: true
         run: python collectors/portwatch.py
-      - name: LNG (Gulf export ports, EU gas storage, gas prices)
+      - name: LNG (Gulf export ports, EU gas storage)
         id: lng
         continue-on-error: true
         env:
