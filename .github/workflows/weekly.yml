@@ -18,7 +18,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - name: Fondamentaux EIA (prix, stocks, flux)
+        id: eia
+        continue-on-error: true
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: python collectors/eia.py
       - name: Collecte AIS
+        id: ais
+        continue-on-error: true
         env:
           OPENWATERS_TOKEN: ${{ secrets.OPENWATERS_TOKEN }}
           LISTEN_SECONDS: "900"
@@ -30,3 +38,8 @@ jobs:
           git add docs/data
           git commit -m "data: collecte du $(date -u +%F)" || echo "rien à committer"
           git push
+      - name: Signaler un collecteur en échec
+        if: steps.eia.outcome == 'failure' || steps.ais.outcome == 'failure'
+        run: |
+          echo "EIA: ${{ steps.eia.outcome }} / AIS: ${{ steps.ais.outcome }}"
+          exit 1
