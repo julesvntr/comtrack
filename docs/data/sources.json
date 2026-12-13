@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "note": "Single register of the data sources behind comtrack. Every metric in metrics.json and every dataset of the open data catalogue refers to these ids instead of restating a licence. redistribution: open (any reuse, credit appreciated or required by courtesy), attribution (reuse allowed with the credit line), non_commercial (reuse allowed with credit, no commercial use), link_only (figures may be cited and linked, the data itself is not republished). Checked on 2026-12-13.",
+  "sources": {
+    "portwatch": {
+      "name": "IMF PortWatch, Daily Chokepoints Data",
+      "publisher": "International Monetary Fund and UN Global Platform",
+      "url": "https://portwatch.imf.org/",
+      "data_url": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Chokepoints_Data/FeatureServer",
+      "licence": "IMF copyright and usage terms",
+      "licence_url": "https://www.imf.org/en/About/copyright-and-terms",
+      "attribution": "Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org)",
+      "redistribution": "non_commercial",
+      "terms_note": "Reuse, derivatives and distribution allowed with attribution and a note that the data were transformed; commercial reuse needs written consent from the IMF (copyright@imf.org).",
+      "collectors": [
+        "collectors/portwatch.py"
+      ]
+    },
+    "eia": {
+      "name": "U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints",
+      "publisher": "U.S. Energy Information Administration",
+      "url": "https://www.eia.gov/petroleum/",
+      "data_url": "https://www.eia.gov/opendata/",
+      "licence": "Public domain (U.S. Government work)",
+      "licence_url": "https://www.eia.gov/about/copyrights_reuse.php",
+      "attribution": "Source: U.S. Energy Information Administration",
+      "redistribution": "open",
+      "terms_note": "EIA data are in the public domain and may be reused without permission; EIA asks to be cited as the source.",
+      "collectors": [
+        "collectors/eia.py"
+      ]
+    },
+    "fred": {
+      "name": "FRED, Federal Reserve Economic Data",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "url": "https://fred.stlouisfed.org/",
+      "data_url": "https://fred.stlouisfed.org/series/DTWEXBGS",
+      "licence": "FRED terms of use",
+      "licence_url": "https://fred.stlouisfed.org/legal/",
+      "attribution": "Source: FRED, Federal Reserve Bank of St. Louis",
+      "redistribution": "link_only",
+      "terms_note": "The FRED terms do not allow republishing FRED content in another database without written consent. The daily Brent and WTI closes read from FRED are EIA series (DCOILBRENTEU, DCOILWTICO) and are credited to the EIA; the broad dollar index comes from the Federal Reserve Board H.10 release.",
+      "collectors": [
+        "collectors/fred.py",
+        "collectors/prices_daily.py"
+      ]
+    },
+    "gdelt": {
+      "name": "GDELT Project, Events 1.0 daily files and Events 2.0",
+      "publisher": "The GDELT Project",
+      "url": "https://www.gdeltproject.org/",
+      "data_url": "https://www.gdeltproject.org/data.html",
+      "licence": "GDELT terms of use (unlimited use and redistribution with citation)",
+      "licence_url": "https://www.gdeltproject.org/about.html#termsofuse",
+      "attribution": "Source: The GDELT Project (gdeltproject.org)",
+      "redistribution": "open",
+      "terms_note": "Unlimited and unrestricted use for any purpose, including redistribution, provided the GDELT Project is cited with a link to gdeltproject.org.",
+      "collectors": [
+        "collectors/gdelt.py",
+        "collectors/gdelt_daily.py"
+      ]
+    },
+    "openwaters_ais": {
+      "name": "Open Waters terrestrial AIS stream",
+      "publisher": "Open Waters, aggregating AISHub contributors, Fintraffic (digitraffic.fi), Kystverket and BarentsWatch, and volunteer receivers",
+      "url": "https://openwaters.io/",
+      "licence": "Mixed: AISHub terms, CC BY 4.0 (Fintraffic), NLOD 2.0 (Kystverket, BarentsWatch), ODbL (volunteer database)",
+      "licence_url": "https://www.aishub.net/join-us",
+      "attribution": "Data: AISHub contributors, via Open Waters (openwaters.io); Fintraffic / digitraffic.fi, CC BY 4.0; Kystverket and BarentsWatch, NLOD 2.0",
+      "redistribution": "attribution",
+      "terms_note": "Positions and tracks may not be redistributed (AISHub terms from 1 January 2027); credited aggregate statistics are allowed, so comtrack writes counts per chokepoint only.",
+      "collectors": [
+        "collectors/ais.py"
+      ]
+    },
+    "sentinel1": {
+      "name": "Copernicus Sentinel-1 GRD scenes",
+      "publisher": "European Union Copernicus programme and ESA, scenes served by Microsoft Planetary Computer (backup: Copernicus Data Space Ecosystem)",
+      "url": "https://planetarycomputer.microsoft.com/dataset/sentinel-1-grd",
+      "licence": "Copernicus Sentinel data licence (free, full and open access)",
+      "licence_url": "https://sentinel.esa.int/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "attribution": "Contains modified Copernicus Sentinel data [year], processed by comtrack",
+      "redistribution": "open",
+      "terms_note": "Free use, reproduction, modification and distribution, with the notice \"Contains modified Copernicus Sentinel data [year]\" on derived products.",
+      "collectors": [
+        "collectors/sentinel1.py"
+      ]
+    },
+    "gfw": {
+      "name": "Global Fishing Watch, SAR vessel detections (public-global-sar-presence)",
+      "publisher": "Global Fishing Watch",
+      "url": "https://globalfishingwatch.org/our-apis/",
+      "licence": "CC BY-NC 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "attribution": "Global Fishing Watch (globalfishingwatch.org), Copernicus Sentinel-1",
+      "redistribution": "non_commercial",
+      "terms_note": "Non-commercial reuse with credit. Free API token for non-commercial use. Only monthly totals per area are stored, never a detection position or a vessel identity.",
+      "collectors": [
+        "collectors/gfw_sar.py"
+      ]
+    },
+    "published_estimates": {
+      "name": "Published traffic estimates (Kpler, Vortexa, IEA, U.S. EIA, Windward, S&P Global Commodities at Sea)",
+      "publisher": "Each estimate's own publisher, as reported in the article linked on its row",
+      "url": "https://github.com/julesvntr/comtrack/blob/main/docs/data/dark_estimates.csv",
+      "licence": "Facts cited from public reporting; the underlying commercial datasets are proprietary",
+      "licence_url": "https://github.com/julesvntr/comtrack/blob/main/docs/data/dark_estimates.csv",
+      "attribution": "Estimates as published by Kpler, Vortexa, IEA, U.S. EIA, Windward and S&P Global Commodities at Sea, via the articles linked in dark_estimates.csv",
+      "redistribution": "link_only",
+      "terms_note": "One hand-curated row per published headline figure, with its source and the article that reported it. No commercial dataset is copied.",
+      "collectors": []
+    }
+  }
+}
