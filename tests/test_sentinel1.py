@@ -95,3 +95,20 @@ def test_read_window_uses_ground_control_points(tmp_path):
     i, j = np.unravel_index(np.argmax(arr), arr.shape)
     assert abs(lats[i] - 26.5396) < 0.001 and abs(lons[j] - 56.0815) < 0.002
     assert valid.all()
+
+
+def test_retries_transient_errors(monkeypatch):
+    monkeypatch.setattr(s1.time, "sleep", lambda s: None)
+
+    class R:
+        def __init__(self, code):
+            self.status_code = code
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise s1.requests.HTTPError(str(self.status_code), response=self)
+
+    codes = iter([502, 503, 200])
+    assert s1.with_retries(lambda: R(next(codes))).status_code == 200
+    with pytest.raises(s1.requests.HTTPError):
+        s1.with_retries(lambda: R(502), tries=2)

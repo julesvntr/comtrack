@@ -31,6 +31,7 @@ import json
 import math
 import os
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -182,9 +183,7 @@ def search_scenes(bbox_lonlat: list[float], start: dt.date, end: dt.date) -> lis
     }
     url = f"{STAC}/search"
     while url:
-        r = requests.post(url, json=body, timeout=60)
-        r.raise_for_status()
-        js = r.json()
+        js = with_retries(lambda: requests.post(url, json=body, timeout=60)).json()
         items += js.get("features", [])
         nxt = next((l for l in js.get("links", []) if l.get("rel") == "next"), None)
         if nxt and nxt.get("body"):
@@ -204,10 +203,24 @@ def group_passes(items: list[dict]) -> list[list[dict]]:
     return sorted(groups.values(), key=lambda g: g[0]["properties"]["datetime"])
 
 
+def with_retries(call, tries: int = 6, wait: float = 15.0):
+    """Planetary Computer answers 502/503 now and then: retry with backoff."""
+    for attempt in range(tries):
+        try:
+            r = call()
+            if r.status_code in (429, 500, 502, 503, 504) and attempt < tries - 1:
+                raise requests.HTTPError(f"HTTP {r.status_code}", response=r)
+            r.raise_for_status()
+            return r
+        except (requests.ConnectionError, requests.Timeout, requests.HTTPError) as exc:
+            if attempt == tries - 1:
+                raise
+            print(f"  retry {attempt + 1}/{tries - 1} after: {exc}", flush=True)
+            time.sleep(wait * (attempt + 1))
+
+
 def sas_token() -> str:
-    r = requests.get(TOKEN_URL, timeout=30)
-    r.raise_for_status()
-    return r.json()["token"]
+    return with_retries(lambda: requests.get(TOKEN_URL, timeout=30)).json()["token"]
 
 
 def read_window(href: str, bbox_lonlat: list[float], pixel_deg: float, decimate: int = 4):
