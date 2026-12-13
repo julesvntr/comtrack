@@ -21,6 +21,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
@@ -50,8 +51,22 @@ def fetch_report(token, geom, matched, start, end):
                                  data=json.dumps({"geojson": geom}).encode(),
                                  headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
                                           "User-Agent": "comtrack-collector (github.com/julesvntr/comtrack)"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return json.loads(r.read())
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:  # surface the API's explanation in the Actions log
+        raise RuntimeError(f"GFW API {e.code}: {e.read().decode(errors='replace')[:500]}") from None
+
+
+def year_chunks(start, end):
+    """Split [start, end) into ranges of at most one calendar year: the 4Wings report refuses longer ones."""
+    out, a = [], date.fromisoformat(start)
+    end = date.fromisoformat(end)
+    while a < end:
+        b = min(date(a.year + 1, 1, 1), end)
+        out.append((a.isoformat(), b.isoformat()))
+        a = b
+    return out
 
 
 def monthly_totals(report):
@@ -89,8 +104,11 @@ def main(fetch=fetch_report):
         geom = polygon(cps[cp]["bbox"])
         totals = []
         for matched in (True, False):
-            totals.append(monthly_totals(fetch(token, geom, matched, START, end)))
-            time.sleep(2)  # one report at a time per token
+            months = {}
+            for a, b in year_chunks(START, end):
+                months.update(monthly_totals(fetch(token, geom, matched, a, b)))
+                time.sleep(2)  # one report at a time per token
+            totals.append(months)
         out["areas"][cp] = {"name": cps[cp]["name"], "bbox": cps[cp]["bbox"], "months": combine(*totals)}
         print(f"[gfw_sar] {cp}: {len(out['areas'][cp]['months'])} months")
     if not any(a["months"] for a in out["areas"].values()):

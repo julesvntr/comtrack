@@ -139,13 +139,47 @@ def summarize(items):
     }
 
 
+def sar_summary(sar, today):
+    """Radar check: share of unmatched detections before the shock against the last three complete months."""
+    if not sar:
+        return None
+    out = {}
+    current = today.strftime("%Y-%m")
+    for cp, area in (sar.get("areas") or {}).items():
+        b0, b1, label = BASELINES.get(cp, BASELINES["hormuz"])
+        rows = [r for r in area.get("months", []) if r["month"] < current and r["matched"] + r["unmatched"] > 0]
+        base = [r for r in rows if b0[:7] <= r["month"] <= b1[:7]]
+        if cp == "bab_el_mandeb":   # no pre-Houthi radar data in the window: compare with the year before the Hormuz war
+            base, label = [r for r in rows if "2025-03" <= r["month"] <= "2026-02"], "12 months before 28 February 2026"
+        recent = rows[-3:]
+
+        def share(rs):
+            m, u = sum(r["matched"] for r in rs), sum(r["unmatched"] for r in rs)
+            return rnd(u / (m + u), 3) if m + u else None
+
+        def per_month(rs, key):
+            return rnd(sum(r[key] for r in rs) / len(rs), 0) if rs else None
+
+        out[cp] = {
+            "baseline_label": label, "baseline_months": len(base),
+            "baseline_dark_share": share(base), "recent_dark_share": share(recent),
+            "recent_months": [r["month"] for r in recent],
+            "baseline_unmatched_per_month": per_month(base, "unmatched"),
+            "recent_unmatched_per_month": per_month(recent, "unmatched"),
+            "baseline_matched_per_month": per_month(base, "matched"),
+            "recent_matched_per_month": per_month(recent, "matched"),
+        }
+    return out
+
+
 def rnd(x, k):
     return None if x is None else round(x, k)
 
 
 def build(pw, estimates, sar=None, today=None):
-    out = {"generated_at": (today or datetime.now(timezone.utc)).isoformat(timespec="seconds"),
-           "common_prewar_mbd": COMMON_PREWAR_MBD, "chokepoints": {}, "sar": sar}
+    now = today or datetime.now(timezone.utc)
+    out = {"generated_at": now.isoformat(timespec="seconds"),
+           "common_prewar_mbd": COMMON_PREWAR_MBD, "chokepoints": {}, "sar": sar, "sar_summary": sar_summary(sar, now)}
     for cp, (b0, b1, label) in BASELINES.items():
         series = pw.get(cp, {})
         baseline, nb = mean_between(series, d(b0), d(b1))

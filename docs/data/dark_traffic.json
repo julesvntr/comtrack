@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-13T17:49:16+00:00",
+ "generated_at": "2026-12-13T18:10:03+00:00",
  "common_prewar_mbd": 20.9,
  "chokepoints": {
   "hormuz": {
@@ -711,5 +711,361 @@
    "summary": null
   }
  },
- "sar": null
+ "sar": {
+  "generated_at": "2026-12-13T18:12:00+00:00",
+  "dataset": "public-global-sar-presence:latest",
+  "source": "Global Fishing Watch (globalfishingwatch.org), Copernicus Sentinel-1, CC BY-NC 4.0",
+  "areas": {
+   "hormuz": {
+    "name": "Strait of Hormuz",
+    "bbox": [
+     [
+      25.6,
+      55.6
+     ],
+     [
+      27.0,
+      57.2
+     ]
+    ],
+    "months": [
+     {
+      "month": "2025-01",
+      "matched": 758,
+      "unmatched": 607,
+      "dark_share": 0.445
+     },
+     {
+      "month": "2025-02",
+      "matched": 819,
+      "unmatched": 715,
+      "dark_share": 0.466
+     },
+     {
+      "month": "2025-03",
+      "matched": 739,
+      "unmatched": 605,
+      "dark_share": 0.45
+     },
+     {
+      "month": "2025-04",
+      "matched": 892,
+      "unmatched": 673,
+      "dark_share": 0.43
+     },
+     {
+      "month": "2025-05",
+      "matched": 806,
+      "unmatched": 569,
+      "dark_share": 0.414
+     },
+     {
+      "month": "2025-06",
+      "matched": 748,
+      "unmatched": 675,
+      "dark_share": 0.474
+     },
+     {
+      "month": "2025-07",
+      "matched": 864,
+      "unmatched": 754,
+      "dark_share": 0.466
+     },
+     {
+      "month": "2025-08",
+      "matched": 793,
+      "unmatched": 644,
+      "dark_share": 0.448
+     },
+     {
+      "month": "2025-09",
+      "matched": 922,
+      "unmatched": 648,
+      "dark_share": 0.413
+     },
+     {
+      "month": "2025-10",
+      "matched": 742,
+      "unmatched": 870,
+      "dark_share": 0.54
+     },
+     {
+      "month": "2025-11",
+      "matched": 671,
+      "unmatched": 793,
+      "dark_share": 0.542
+     },
+     {
+      "month": "2025-12",
+      "matched": 692,
+      "unmatched": 833,
+      "dark_share": 0.546
+     },
+     {
+      "month": "2026-01",
+      "matched": 722,
+      "unmatched": 989,
+      "dark_share": 0.578
+     },
+     {
+      "month": "2026-02",
+      "matched": 691,
+      "unmatched": 790,
+      "dark_share": 0.533
+     },
+     {
+      "month": "2026-03",
+      "matched": 309,
+      "unmatched": 711,
+      "dark_share": 0.697
+     },
+     {
+      "month": "2026-04",
+      "matched": 574,
+      "unmatched": 560,
+      "dark_share": 0.494
+     },
+     {
+      "month": "2026-05",
+      "matched": 233,
+      "unmatched": 575,
+      "dark_share": 0.712
+     },
+     {
+      "month": "2026-06",
+      "matched": 283,
+      "unmatched": 743,
+      "dark_share": 0.724
+     },
+     {
+      "month": "2026-07",
+      "matched": 714,
+      "unmatched": 1169,
+      "dark_share": 0.621
+     },
+     {
+      "month": "2026-08",
+      "matched": 799,
+      "unmatched": 1300,
+      "dark_share": 0.619
+     },
+     {
+      "month": "2026-09",
+      "matched": 734,
+      "unmatched": 1231,
+      "dark_share": 0.626
+     },
+     {
+      "month": "2026-10",
+      "matched": 811,
+      "unmatched": 1487,
+      "dark_share": 0.647
+     },
+     {
+      "month": "2026-11",
+      "matched": 597,
+      "unmatched": 1600,
+      "dark_share": 0.728
+     },
+     {
+      "month": "2026-12",
+      "matched": 139,
+      "unmatched": 455,
+      "dark_share": 0.766
+     }
+    ]
+   },
+   "bab_el_mandeb": {
+    "name": "Bab el-Mandeb",
+    "bbox": [
+     [
+      12.2,
+      42.9
+     ],
+     [
+      13.3,
+      43.9
+     ]
+    ],
+    "months": [
+     {
+      "month": "2025-01",
+      "matched": 54,
+      "unmatched": 5,
+      "dark_share": 0.085
+     },
+     {
+      "month": "2025-02",
+      "matched": 53,
+      "unmatched": 5,
+      "dark_share": 0.086
+     },
+     {
+      "month": "2025-03",
+      "matched": 59,
+      "unmatched": 14,
+      "dark_share": 0.192
+     },
+     {
+      "month": "2025-04",
+      "matched": 54,
+      "unmatched": 8,
+      "dark_share": 0.129
+     },
+     {
+      "month": "2025-05",
+      "matched": 67,
+      "unmatched": 16,
+      "dark_share": 0.193
+     },
+     {
+      "month": "2025-06",
+      "matched": 61,
+      "unmatched": 14,
+      "dark_share": 0.187
+     },
+     {
+      "month": "2025-07",
+      "matched": 40,
+      "unmatched": 15,
+      "dark_share": 0.273
+     },
+     {
+      "month": "2025-08",
+      "matched": 52,
+      "unmatched": 12,
+      "dark_share": 0.188
+     },
+     {
+      "month": "2025-09",
+      "matched": 53,
+      "unmatched": 10,
+      "dark_share": 0.159
+     },
+     {
+      "month": "2025-10",
+      "matched": 63,
+      "unmatched": 13,
+      "dark_share": 0.171
+     },
+     {
+      "month": "2025-11",
+      "matched": 57,
+      "unmatched": 19,
+      "dark_share": 0.25
+     },
+     {
+      "month": "2025-12",
+      "matched": 65,
+      "unmatched": 19,
+      "dark_share": 0.226
+     },
+     {
+      "month": "2026-01",
+      "matched": 54,
+      "unmatched": 10,
+      "dark_share": 0.156
+     },
+     {
+      "month": "2026-02",
+      "matched": 71,
+      "unmatched": 8,
+      "dark_share": 0.101
+     },
+     {
+      "month": "2026-03",
+      "matched": 59,
+      "unmatched": 11,
+      "dark_share": 0.157
+     },
+     {
+      "month": "2026-04",
+      "matched": 93,
+      "unmatched": 27,
+      "dark_share": 0.225
+     },
+     {
+      "month": "2026-05",
+      "matched": 76,
+      "unmatched": 26,
+      "dark_share": 0.255
+     },
+     {
+      "month": "2026-06",
+      "matched": 91,
+      "unmatched": 23,
+      "dark_share": 0.202
+     },
+     {
+      "month": "2026-07",
+      "matched": 133,
+      "unmatched": 55,
+      "dark_share": 0.293
+     },
+     {
+      "month": "2026-08",
+      "matched": 104,
+      "unmatched": 50,
+      "dark_share": 0.325
+     },
+     {
+      "month": "2026-09",
+      "matched": 120,
+      "unmatched": 37,
+      "dark_share": 0.236
+     },
+     {
+      "month": "2026-10",
+      "matched": 116,
+      "unmatched": 44,
+      "dark_share": 0.275
+     },
+     {
+      "month": "2026-11",
+      "matched": 117,
+      "unmatched": 43,
+      "dark_share": 0.269
+     },
+     {
+      "month": "2026-12",
+      "matched": 36,
+      "unmatched": 30,
+      "dark_share": 0.455
+     }
+    ]
+   }
+  }
+ },
+ "sar_summary": {
+  "hormuz": {
+   "baseline_label": "12 months before the strikes of 28 February 2026",
+   "baseline_months": 12,
+   "baseline_dark_share": 0.488,
+   "recent_dark_share": 0.668,
+   "recent_months": [
+    "2026-09",
+    "2026-10",
+    "2026-11"
+   ],
+   "baseline_unmatched_per_month": 737.0,
+   "recent_unmatched_per_month": 1439.0,
+   "baseline_matched_per_month": 774.0,
+   "recent_matched_per_month": 714.0
+  },
+  "bab_el_mandeb": {
+   "baseline_label": "12 months before 28 February 2026",
+   "baseline_months": 12,
+   "baseline_dark_share": 0.185,
+   "recent_dark_share": 0.26,
+   "recent_months": [
+    "2026-09",
+    "2026-10",
+    "2026-11"
+   ],
+   "baseline_unmatched_per_month": 13.0,
+   "recent_unmatched_per_month": 41.0,
+   "baseline_matched_per_month": 58.0,
+   "recent_matched_per_month": 118.0
+  }
+ }
 }

@@ -78,3 +78,20 @@ def test_gfw_skips_without_token(monkeypatch):
     called = []
     gfw_sar.main(fetch=lambda *a: called.append(a))
     assert not called
+
+
+def test_gfw_year_chunks():
+    assert gfw_sar.year_chunks("2025-01-01", "2026-12-13") == [("2025-01-01", "2026-01-01"), ("2026-01-01", "2026-12-13")]
+    assert gfw_sar.year_chunks("2026-03-01", "2026-03-01") == []
+
+
+def test_sar_summary():
+    from datetime import datetime, timezone
+    months = [{"month": f"2025-{m:02d}", "matched": 50, "unmatched": 50} for m in range(3, 13)]
+    months += [{"month": "2026-01", "matched": 50, "unmatched": 50}, {"month": "2026-02", "matched": 50, "unmatched": 50}]
+    months += [{"month": f"2026-{m:02d}", "matched": 25, "unmatched": 75} for m in range(9, 13)]
+    sar = {"areas": {"hormuz": {"months": months}}}
+    s = dt.sar_summary(sar, datetime(2026, 12, 13, tzinfo=timezone.utc))["hormuz"]
+    assert s["baseline_dark_share"] == 0.5 and s["baseline_months"] == 12
+    assert s["recent_months"] == ["2026-09", "2026-10", "2026-11"]   # December is incomplete
+    assert s["recent_dark_share"] == 0.75 and s["recent_unmatched_per_month"] == 75
