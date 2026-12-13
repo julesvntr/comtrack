@@ -32,6 +32,6 @@ def test_collect_keeps_previous_column_on_failure():
 def test_table_round_trip(tmp_path):
     p = tmp_path / "t.csv"
     cols = {"a": {"2018-12-31": 5.0, "2019-01-02": 1.5}, "b": {"2019-01-03": 2.0}}
-    assert refined.write_table(p, ["a", "b"], cols) == 2  # 2018 dropped
+    assert refined.write_table(p, ["a", "b"], cols, "2019-01-01") == 2  # 2018 dropped
     assert p.read_text().splitlines() == ["date,a,b", "2019-01-02,1.5,", "2019-01-03,,2"]
     assert refined.read_table(p) == {"a": {"2019-01-02": 1.5}, "b": {"2019-01-03": 2.0}}

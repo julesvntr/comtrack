@@ -23,7 +23,9 @@ from eia import parse_api, parse_xls
 
 API_URL = "https://api.eia.gov/v2/seriesid/PET.{sid}.{freq}?api_key={key}"
 XLS_URL = "https://www.eia.gov/dnav/pet/hist_xls/{sid}{freq_lower}.xls"
-KEEP_FROM = "2019-01-01"
+# Prices from 2015 give the margin models calm years before 2019; weekly stocks from 2010 give the
+# 2015 weeks a full five-year seasonal range. The pages show 2019 onwards.
+KEEP_FROM = {"daily": "2015-01-01", "weekly": "2010-01-01"}
 FILES = {"daily": "refined_daily.csv", "weekly": "refined_weekly.csv"}
 FREQ = {"daily": "D", "weekly": "W"}
 
@@ -51,8 +53,8 @@ def read_table(path):
     return out
 
 
-def write_table(path, ids, cols):
-    days = sorted({d for c in cols.values() for d in c if d >= KEEP_FROM})
+def write_table(path, ids, cols, keep_from="2015-01-01"):
+    days = sorted({d for c in cols.values() for d in c if d >= keep_from})
     with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["date", *ids])
@@ -90,7 +92,7 @@ def main():
         if len(failed) == len(series):
             print(f"[refined] every {kind} series failed, {fname} kept")
             continue
-        n = write_table(path, [s["id"] for s in series], cols)
+        n = write_table(path, [s["id"] for s in series], cols, KEEP_FROM[kind])
         print(f"[refined] {fname}: {n} rows, {len(series) - len(failed)}/{len(series)} series up to date")
     if bad == total:
         sys.exit(1)
