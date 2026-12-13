@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comtrack: what if a chokepoint closes? Oil flow simulator</title>
+<meta name="description" content="Close one of the seven oil chokepoints, or cut its traffic, and see the barrels affected, pipeline and sea detours, extra tankers and freight, emergency stock cover and a Brent range calibrated on the literature and on 2024 and 2026.">
+<link rel="canonical" href="https://julesvntr.github.io/comtrack/simulator.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Comtrack">
+<meta property="og:title" content="Comtrack: what if a chokepoint closes? Oil flow simulator">
+<meta property="og:description" content="Close one of the seven oil chokepoints, or cut its traffic, and see the barrels affected, pipeline and sea detours, extra tankers and freight, emergency stock cover and a Brent range calibrated on the literature and on 2024 and 2026.">
+<meta property="og:url" content="https://julesvntr.github.io/comtrack/simulator.html">
+<meta property="og:image" content="https://julesvntr.github.io/comtrack/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hormuz tanker transits against Brent since 2025, with the latest chokepoint figures">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Jules Ventre">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/comtrack.css">
+<script src="assets/site.js"></script>
+<script src="assets/simulator-model.js"></script>
+<style>
+  @media (min-width: 900px) { #tiles { grid-template-columns: repeat(3, 1fr); } }
+  :root { --piped: var(--c3); --rerouted: var(--c1); --offset: var(--c4); --lost: var(--neg); }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin: 22px 0 8px; box-shadow: var(--shadow); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 16px; }
+  .seg button { font: inherit; font-size: 13.5px; font-weight: 560; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); cursor: pointer; }
+  .seg button:hover { border-color: var(--text-3); }
+  .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  :root[data-theme="dark"] .seg button[aria-pressed="true"] { color: #1a0b03; }
+  .ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 26px; }
+  .ctl label, .adv label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+  .ctl output { float: right; font-variant-numeric: tabular-nums; color: var(--text); font-weight: 650; }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin: 8px 0 0; }
+  .radio { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 13.5px; }
+  .radio label { font-weight: 500; color: var(--text); font-size: 13.5px; }
+  details.adv { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+  details.adv summary { cursor: pointer; font-size: 13.5px; font-weight: 620; }
+  .adv .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 20px; margin-top: 12px; }
+  .adv input, .adv select { width: 100%; font: inherit; font-size: 14px; padding: 7px 9px; margin-top: 5px; border-radius: 8px; border: 1px solid var(--border-2); background: var(--surface-2); color: var(--text); font-variant-numeric: tabular-nums; }
+  .adv .hint { font-size: 11.5px; color: var(--text-3); font-weight: 400; line-height: 1.4; margin-top: 3px; }
+  .adv input.changed { border-color: var(--accent); }
+  .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .acts .btn { padding: 7px 13px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .warn { color: var(--warn); }
+  #t-all tbody tr { cursor: pointer; }
+  #t-all tr.sel td { background: var(--accent-soft); }
+  td.l, th.l { text-align: left; }
+  #f-brent:has(.empty) { min-height: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>What if a chokepoint closes? An order-of-magnitude simulator</h1>
+  <p class="lead">Pick one of the seven maritime chokepoints, close it or cut its traffic for a number of weeks, and follow the barrels: how many are affected, how many can take a pipeline or a longer sea route, how many tankers the detour ties up, what it costs per barrel, and how far Brent could move. Every input comes from a free public source and can be changed. It is a model for orders of magnitude, not a forecast.</p>
+  <div class="stamp" id="stamp">Loading...</div>
+
+  <div class="panel no-print" id="panel">
+    <label class="lbl-cp" style="font-size:12.5px;font-weight:600;color:var(--text-2)">Chokepoint</label>
+    <div class="seg" id="cps" role="group" aria-label="Chokepoint"></div>
+    <div class="ctl">
+      <div><label for="cut">Traffic cut <output id="o-cut"></output></label><input type="range" id="cut" min="0" max="100" step="5"></div>
+      <div><label for="weeks">Duration <output id="o-weeks"></output></label><input type="range" id="weeks" min="1" max="52" step="1"></div>
+      <div><label>Flows before the shock</label>
+        <div class="radio" id="bases"></div></div>
+    </div>
+    <details class="adv" id="adv">
+      <summary>Assumptions (sourced defaults, change any of them)</summary>
+      <div class="grid" id="adv-grid"></div>
+    </details>
+    <div class="acts">
+      <button class="btn" type="button" id="reset">Reset to sourced defaults</button>
+      <button class="btn" type="button" id="share">Copy a link to this scenario</button>
+    </div>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+  <div class="callout" id="takeaway"></div>
+
+  <h2>1. Where the affected barrels go</h2>
+  <div class="fig" id="f-flow">
+    <div class="title" id="f-flow-title">Affected oil flow, million barrels per day</div>
+    <div class="cap">Green: spare pipeline capacity around the chokepoint. Blue: rerouted by sea, delivered late. Grey: offset by emergency stocks or spare capacity outside the area (set in the assumptions). Red: net loss to the market, the part that moves the price.</div>
+  </div>
+  <p id="txt-flow"></p>
+
+  <h2>2. How far Brent could move</h2>
+  <div class="fig" id="f-brent">
+    <div class="title">Brent during the disruption, USD per barrel, under three sets of elasticities</div>
+    <div class="cap">The net loss as a share of world supply, divided by the sum of the short-run supply and demand elasticities, gives the percentage move. The marks are the price before the shock and the three estimates; the band is the range.</div>
+  </div>
+  <p id="txt-brent"></p>
+
+  <h2>3. The seven chokepoints side by side</h2>
+  <p>The same cut and duration applied to each chokepoint with its own sourced defaults. Click a row to load it above.</p>
+  <div class="tbl"><table id="t-all"></table></div>
+  <p class="note">Brent: central estimate, with the elastic and inelastic cases in brackets. Extra days: one-way detour of a laden tanker at the assumed speed. Changes made in the assumptions panel apply to the selected chokepoint only.</p>
+
+  <h2>4. Does the model match what happened?</h2>
+  <p>Two episodes, run with the defaults above and the observed fall in flows. Prices are monthly averages of daily Brent closes (FRED) over the windows shown.</p>
+  <div class="tbl"><table id="t-ep"></table></div>
+  <p id="txt-ep"></p>
+
+  <h2>5. Assumptions and sources</h2>
+  <div class="tbl"><table id="t-src"></table></div>
+
+  <h2>6. Limits, to state before they are asked</h2>
+  <ul>
+    <li><b>Static, first-order.</b> The model takes one average cut over the whole period. It ignores the ramp-up of pipelines and detours, the backlog of ships already at sea, and the way traders anticipate a reopening.</li>
+    <li><b>Linear price response.</b> Elasticities are local measures: a loss of 10 % of world supply is far outside the range they were estimated on. Real markets ration through price spikes and demand destruction that a constant elasticity misses. The Hormuz check in section 4 shows the central case undershooting May 2026.</li>
+    <li><b>Duration and inventories.</b> Short-run elasticities describe roughly a month to a year. For closures of a few weeks commercial inventories absorb much of the shock and the price move should be smaller; the simulator flags durations under four weeks.</li>
+    <li><b>Freight is a floor.</b> The cost per barrel uses a fixed daily tanker cost. When a detour absorbs several percent of the fleet, spot rates jump (VLCC earnings passed 100,000 USD a day in the 2025-26 crises), so the true cost is higher. The fleet share is shown so the reader can judge how tight the market gets.</li>
+    <li><b>Representative lanes.</b> Detours come from a few typical voyages routed on the open MARNET network, not from the full matrix of trades. A Suez closure costs Gulf-to-Europe cargoes about 4,800 nautical miles but costs Mediterranean-to-Atlantic cargoes nothing.</li>
+    <li><b>Price, not spread.</b> The output is the Brent flat price. Regional spreads (Dubai against Brent, freight-driven arbitrage), product cracks and the time spreads (backwardation) react differently and often more.</li>
+    <li><b>EIA flows are annual averages</b> of crude and products; a closure in a given month hits that month's flows, which can differ. Bab el-Mandeb and Suez flows in 2025 are already halved by the Red Sea attacks: use the 2023 baseline to simulate a closure from normal conditions.</li>
+  </ul>
+
+  <h2>Method</h2>
+  <p class="note" id="method">affected = flow &times; cut; piped = min(affected, spare pipeline capacity); rerouted = (affected &minus; piped) &times; share with a sea alternative; stranded = the rest; net loss = stranded &minus; offsets, where offsets cannot exceed the IEA public stocks spread over the period. Extra round-trip days = 2 &times; extra distance / (speed &times; 24); barrels on water = rerouted flow &times; extra round-trip days; tanker share = barrels on water / 7.33 barrels per tonne / world oil tanker deadweight; freight = extra round-trip days &times; daily cost / cargo. &Delta;Brent = Brent &times; (net loss / world supply) / (supply elasticity + |demand elasticity|). The page runs <a href="https://github.com/julesvntr/comtrack/blob/main/docs/assets/simulator-model.js">simulator-model.js</a>; <a href="https://github.com/julesvntr/comtrack/blob/main/analysis/simulator.py">analysis/simulator.py</a> holds the same formulas, runs the historical checks every week, and a test makes sure both give identical numbers. Detour distances: <a href="https://github.com/julesvntr/comtrack/blob/main/analysis/simulator_routes.py">analysis/simulator_routes.py</a>. Inputs: <a href="data/simulator_config.json">simulator_config.json</a>.</p>
+</main>
+
+<script>
+const fmt = (v, k = 1) => v == null || !isFinite(v) ? 'n/a' : v.toLocaleString('en-US', { minimumFractionDigits: k, maximumFractionDigits: k });
+const sgn = (v, k = 1) => v == null ? 'n/a' : (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + fmt(Math.abs(v), k);
+const enDate = s => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const $ = id => document.getElementById(id);
+const bn = v => v >= 1e9 ? fmt(v / 1e9, 1) + ' bn' : fmt(v / 1e6, 0) + ' m';
+
+// Assumptions the reader can change: key, label, unit, step, hint.
+const ADV = [
+  ['flow_mbd', 'Flow through the chokepoint', 'mb/d', 0.1],
+  ['bypass_mbd', 'Spare pipeline capacity', 'mb/d', 0.1],
+  ['reroute_share', 'Share with a sea alternative', '%', 5],
+  ['extra_nm', 'Extra distance, one way', 'nautical miles', 50],
+  ['speed_kn', 'Tanker speed', 'knots', 0.5],
+  ['day_cost_usd', 'Daily tanker cost, hire and fuel', 'USD/day', 5000],
+  ['cargo_bbl', 'Cargo per tanker', 'barrels', 100000],
+  ['offsets_mbd', 'Offsets: stock draws, spare capacity outside the area', 'mb/d', 0.1],
+  ['brent0', 'Brent before the shock', 'USD/bbl', 1],
+];
+
+let D, CFG, state = {};
+
+function defaults(cp, base) {
+  const c = CFG.chokepoints[cp], s = CFG.shipping;
+  const eps = {};
+  CFG.elasticities.presets.forEach(p => { eps[p.id] = +(p.supply - p.demand).toFixed(4); });
+  return {
+    chokepoint: cp, flow_mbd: c.flow_mbd[base], world_mbd: CFG.world.supply_mbd[base], cut: 1, weeks: 8,
+    bypass_mbd: c.bypass_mbd, reroute_share: c.reroute_share, extra_nm: D.extra_nm[cp],
+    speed_kn: s.speed_kn.value, day_cost_usd: s.day_cost_usd.value, cargo_bbl: s.cargo_bbl.value,
+    bbl_per_tonne: s.bbl_per_tonne.value, fleet_dwt: s.tanker_fleet_dwt.value,
+    stocks_bbl: CFG.stocks.iea_public_bbl.value, offsets_mbd: 0, brent0: Math.round(D.brent_fair ? D.brent_fair.usd : D.brent_latest.usd), eps,
+  };
+}
+
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const cp = CFG.chokepoints[h.get('cp')] ? h.get('cp') : 'hormuz';
+  const base = CFG.baselines[h.get('base')] ? h.get('base') : '1H25';
+  state = { base, sc: defaults(cp, base) };
+  if (h.has('cut')) state.sc.cut = Math.min(Math.max(+h.get('cut') / 100, 0), 1);
+  if (h.has('weeks')) state.sc.weeks = Math.min(Math.max(Math.round(+h.get('weeks')), 1), 52);
+  ADV.forEach(([k, , u]) => { if (h.has(k) && isFinite(+h.get(k))) state.sc[k] = u === '%' ? +h.get(k) / 100 : +h.get(k); });
+}
+
+function writeHash() {
+  const d = defaults(state.sc.chokepoint, state.base), h = new URLSearchParams();
+  h.set('cp', state.sc.chokepoint); h.set('base', state.base);
+  h.set('cut', Math.round(state.sc.cut * 100)); h.set('weeks', state.sc.weeks);
+  ADV.forEach(([k, , u]) => { if (Math.abs(state.sc[k] - d[k]) > 1e-9) h.set(k, u === '%' ? Math.round(state.sc[k] * 100) : state.sc[k]); });
+  history.replaceState(null, '', '#' + h.toString());
+}
+
+function buildControls() {
+  $('cps').innerHTML = Object.keys(CFG.chokepoints).map(cp => `<button type="button" data-cp="${cp}">${D.names[cp].replace('Strait of ', '').replace(' / Singapore', '')}</button>`).join('');
+  $('cps').onclick = e => { const b = e.target.closest('button'); if (!b) return; select(b.dataset.cp); };
+  $('bases').innerHTML = Object.entries(CFG.baselines).map(([k, b]) => `<label title="${b.label}"><input type="radio" name="base" value="${k}"> ${k === '1H25' ? 'First half 2025' : '2023, before the Red Sea attacks'}</label>`).join('');
+  $('bases').onchange = e => { state.base = e.target.value; const keep = { cut: state.sc.cut, weeks: state.sc.weeks }; state.sc = Object.assign(defaults(state.sc.chokepoint, state.base), keep); render(); };
+  $('cut').oninput = e => { state.sc.cut = +e.target.value / 100; render(); };
+  $('weeks').oninput = e => { state.sc.weeks = +e.target.value; render(); };
+  $('adv-grid').innerHTML = ADV.map(([k, label, u, step]) => `<div><label for="a-${k}">${label} (${u})</label><input type="number" id="a-${k}" data-k="${k}" step="${step}" min="0"><div class="hint" id="h-${k}"></div></div>`).join('');
+  $('adv-grid').oninput = e => {
+    const k = e.target.dataset.k, u = ADV.find(a => a[0] === k)[2], v = parseFloat(e.target.value);
+    if (!isFinite(v)) return;
+    state.sc[k] = u === '%' ? Math.min(v, 100) / 100 : v; render(false);
+  };
+  $('reset').onclick = () => { state.sc = defaults(state.sc.chokepoint, state.base); render(); };
+  $('share').onclick = () => {
+    writeHash();
+    const done = () => { $('share').textContent = 'Link copied'; setTimeout(() => { $('share').textContent = 'Copy a link to this scenario'; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, done); else done();
+  };
+}
+
+function select(cp) {
+  const keep = { cut: state.sc.cut, weeks: state.sc.weeks };
+  state.sc = Object.assign(defaults(cp, state.base), keep);
+  render();
+}
+
+function hints(cp) {
+  const c = CFG.chokepoints[cp], s = CFG.shipping, lanes = CFG.lanes[cp] || [];
+  return {
+    flow_mbd: `EIA, ${state.base === '1H25' ? 'first half of 2025' : '2023'}. ${c.flow_note || ''}`,
+    bypass_mbd: c.bypass_note,
+    reroute_share: c.reroute_note,
+    extra_nm: lanes.length ? 'Mean of ' + lanes.map(l => `${l.from}-${l.to} +${fmt(l.extra_nm, 0)}`).join(', ') + ' (MARNET network).' : 'No sea alternative.',
+    speed_kn: s.speed_kn.source, day_cost_usd: 'Baltic VLCC TCE of about 39,400 USD/day plus fuel; spot rates have been far higher in 2026.',
+    cargo_bbl: s.cargo_bbl.source, offsets_mbd: (c.spare_note ? c.spare_note + ' ' : '') + 'The IEA released 400 m barrels in March 2026.',
+    brent0: (D.brent_fair ? `Default: fundamentals fair value, ${fmt(D.brent_fair.usd, 1)} in the week to ${enDate(D.brent_fair.week)} (risk premium model), so the current crisis premium is not counted twice. ` : '') + `Market close: ${fmt(D.brent_latest.usd, 2)} on ${enDate(D.brent_latest.date)}.`,
+  };
+}
+
+function render(syncInputs = true) {
+  const sc = state.sc, cp = sc.chokepoint, r = SIM.simulate(sc), name = D.names[cp];
+  const d = defaults(cp, state.base), H = hints(cp);
+  document.querySelectorAll('#cps button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cp === cp));
+  document.querySelectorAll('#bases input').forEach(i => { i.checked = i.value === state.base; });
+  $('cut').value = Math.round(sc.cut * 100); $('weeks').value = sc.weeks;
+  $('o-cut').textContent = sc.cut >= 1 ? 'full closure' : fmt(sc.cut * 100, 0) + ' %';
+  $('o-weeks').textContent = sc.weeks + (sc.weeks === 1 ? ' week' : ' weeks');
+  ADV.forEach(([k, , u]) => {
+    const inp = $('a-' + k), v = u === '%' ? sc[k] * 100 : sc[k];
+    if (syncInputs || document.activeElement !== inp) inp.value = +v.toFixed(u === 'mb/d' ? 2 : 0);
+    inp.classList.toggle('changed', Math.abs(sc[k] - d[k]) > 1e-9);
+    $('h-' + k).textContent = H[k] || '';
+  });
+  writeHash();
+
+  const B = r.brent_delta, pw = D.portwatch_tankers_per_day[cp] || {};
+  const tankers = pw[state.base] != null ? pw[state.base] * sc.cut : null;
+  $('tiles').innerHTML = [
+    ['Oil affected', fmt(r.affected_mbd) + ' mb/d', `${fmt(100 * r.affected_mbd / sc.world_mbd, 1)} % of world supply` + (tankers != null ? `; about ${fmt(tankers, 0)} visible tankers a day (PortWatch)` : '')],
+    ['Net loss to the market', fmt(r.net_loss_mbd) + ' mb/d', `${fmt(100 * r.net_loss_share, 1)} % of world supply; ${bn(r.lost_bbl)} barrels over ${sc.weeks} wk`],
+    ['Brent, central case', sgn(B.central, 0) + ' USD', `range ${sgn(B.elastic, 0)} to ${sgn(B.inelastic, 0)} USD from ${fmt(sc.brent0, 0)}`],
+    ['Extra tankers needed', fmt(r.vlcc_equivalent, 0) + ' VLCC', `${fmt(100 * r.fleet_share, 1)} % of the world oil tanker fleet; +${fmt(r.extra_days_one_way, 1)} days each way`],
+    ['Detour cost', r.rerouted_mbd > 0 ? '+' + fmt(r.freight_usd_bbl, 2) + ' USD/bbl' : 'none', r.rerouted_mbd > 0 ? `on rerouted barrels; about ${fmt(r.freight_cost_usd / 1e9, 2)} bn USD in total` : 'no sea alternative used'],
+    ['Emergency stock cover', r.stock_cover_days == null ? 'not needed' : fmt(r.stock_cover_days, 0) + ' days', r.stock_cover_days == null ? 'nothing stranded' : 'IEA public stocks (1.2 bn bbl) against the stranded flow'],
+  ].map(t => `<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('');
+
+  const shortNote = sc.weeks < 4 && r.net_loss_mbd >= 0.05 ? ` <span class="warn">Under four weeks, inventories absorb much of the shock: read the price range as an upper bound.</span>` : '';
+  const the = name.startsWith('Bab') ? name : 'the ' + name;
+  const what = sc.cut >= 1 ? `A full closure of ${the}` : `A ${fmt(sc.cut * 100, 0)} % cut in traffic through ${the}`;
+  let story;
+  if (r.affected_mbd === 0) story = 'No traffic is cut: nothing happens.';
+  else if (r.net_loss_mbd < 0.05) story = `${what} for ${sc.weeks} weeks affects ${fmt(r.affected_mbd)} mb/d, but every barrel still reaches the market: ${r.piped_mbd > 0 ? fmt(r.piped_mbd) + ' mb/d by pipeline, ' : ''}${r.rerouted_mbd > 0 ? fmt(r.rerouted_mbd) + ' mb/d by a longer sea route' : ''}${r.offset_mbd > 0 ? ', the rest from stocks' : ''}. The shock is a freight and timing shock, not a supply shock: about ${fmt(r.vlcc_equivalent, 0)} extra VLCCs at sea and ${fmt(r.freight_usd_bbl, 2)} USD a barrel more on the rerouted cargoes. That is what the Red Sea crisis looked like.`;
+  else story = `${what} for ${sc.weeks} weeks takes ${fmt(r.affected_mbd)} mb/d off the usual route. ${r.piped_mbd > 0 ? fmt(r.piped_mbd) + ' mb/d can be piped around it' : 'No pipeline can take the oil around it'}${r.rerouted_mbd > 0 ? ' and ' + fmt(r.rerouted_mbd) + ' mb/d can sail a longer way' : ''}, leaving <b>${fmt(r.net_loss_mbd)} mb/d</b> (${fmt(100 * r.net_loss_share, 1)} % of world supply) missing. With short-run elasticities from the literature, Brent rises by ${sgn(B.elastic, 0)} to ${sgn(B.inelastic, 0)} USD, central ${sgn(B.central, 0)} USD.`;
+  $('takeaway').innerHTML = `<b>In one paragraph.</b> ${story}${shortNote}`;
+
+  drawFlow(r, sc);
+  drawBrent(r, sc);
+  $('txt-flow').innerHTML = flowText(r, sc, cp);
+  $('txt-brent').innerHTML = `A net loss of ${fmt(100 * r.net_loss_share, 1)} % of world supply moves Brent by ` + CFG.elasticities.presets.map(p => `${sgn(100 * r.net_loss_share / (p.supply - p.demand), 0)} % in the ${p.label.toLowerCase()} case (elasticity sum ${fmt(p.supply - p.demand, 2)})`).join(', ') + `. These short-run elasticities are estimated on monthly data over several decades; they already fold in the usual stock draws and demand response, which is why the offsets field starts at zero.`;
+  tableAll();
+  tableSources(cp);
+}
+
+function flowText(r, sc, cp) {
+  const c = CFG.chokepoints[cp];
+  return `${c.bypass_note} ${c.reroute_note}` + (r.rerouted_mbd > 0 ? ` At ${fmt(sc.speed_kn, 1)} knots the detour adds ${fmt(r.extra_days_one_way, 1)} days each way, ${fmt(r.extra_days_round_trip, 1)} per round trip: keeping ${fmt(r.rerouted_mbd)} mb/d flowing ties up ${bn(r.on_water_bbl)} more barrels at sea, about ${fmt(r.vlcc_equivalent, 0)} VLCCs or ${fmt(100 * r.fleet_share, 1)} % of the world oil tanker fleet.` : '');
+}
+
+function drawFlow(r, sc) {
+  const fig = $('f-flow');
+  fig.querySelectorAll('svg, .legend').forEach(n => n.remove());
+  const leg = document.createElement('div'); leg.className = 'legend';
+  const parts = [['Piped around', r.piped_mbd, 'var(--piped)'], ['Rerouted by sea', r.rerouted_mbd, 'var(--rerouted)'], ['Offset', r.offset_mbd, 'var(--offset)'], ['Net loss', r.net_loss_mbd, 'var(--lost)']];
+  leg.innerHTML = parts.map(p => `<span><i class="sq" style="background:${p[2]}"></i>${p[0]} ${fmt(p[1])}</span>`).join('');
+  fig.appendChild(leg);
+  const W = CT.width(fig, 940), ML = 8, MR = 8, H = 104, bar = 34, top = 30;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Split of the affected oil flow' }, fig);
+  const full = Math.max(sc.flow_mbd, 0.01), x = v => ML + v / full * (W - ML - MR);
+  el('rect', { x: ML, y: top, width: W - ML - MR, height: bar, fill: 'var(--surface-2)', rx: 6 }, svg);
+  let acc = 0;
+  parts.forEach(([n, v, c]) => {
+    if (v <= 0) return;
+    el('rect', { x: x(acc), y: top, width: Math.max(x(acc + v) - x(acc), 1), height: bar, fill: c }, svg);
+    if (x(acc + v) - x(acc) > 46) { const t = el('text', { x: (x(acc) + x(acc + v)) / 2, y: top + bar / 2 + 4, 'text-anchor': 'middle', style: 'fill:#fff;font-weight:650' }, svg); t.textContent = fmt(v); }
+    acc += v;
+  });
+  const t1 = el('text', { x: ML, y: top - 9, class: 'lbl' }, svg); t1.textContent = `Affected ${fmt(r.affected_mbd)} of ${fmt(sc.flow_mbd)} mb/d through the chokepoint`;
+  const t2 = el('text', { x: W - MR, y: top + bar + 20, 'text-anchor': 'end' }, svg); t2.textContent = sc.cut < 1 ? `unaffected ${fmt(sc.flow_mbd - r.affected_mbd)} mb/d` : 'full width = normal flow';
+  const t0 = el('text', { x: ML, y: top + bar + 20 }, svg); t0.textContent = '0';
+}
+
+function drawBrent(r, sc) {
+  const fig = $('f-brent');
+  fig.querySelectorAll('svg, .empty').forEach(n => n.remove());
+  const B = r.brent_delta, p0 = sc.brent0;
+  if (B.inelastic < 0.5) {
+    const e = document.createElement('p'); e.className = 'note empty';
+    e.textContent = `No barrels are lost, so the supply model leaves Brent at ${fmt(p0, 0)} USD. The cost of the shock is in freight and delivery times (section 1), and in regional spreads that this flat-price model does not cover.`;
+    fig.appendChild(e); return;
+  }
+  const pts = [['before', p0], ['elastic', p0 + B.elastic], ['central', p0 + B.central], ['inelastic', p0 + B.inelastic]];
+  const W = CT.width(fig, 940), ML = 16, MR = 16, H = 120, y0 = 58;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Brent range' }, fig);
+  const hi = Math.max(...pts.map(p => p[1])), lo = Math.min(...pts.map(p => p[1]));
+  const span = Math.max(hi - lo, 10), a = Math.floor((lo - span * 0.12) / 5) * 5, b = Math.ceil((hi + span * 0.12) / 5) * 5;
+  const x = v => ML + (v - a) / (b - a) * (W - ML - MR);
+  const step = (b - a) > 120 ? 20 : (b - a) > 50 ? 10 : 5;
+  for (let v = Math.ceil(a / step) * step; v <= b; v += step) {
+    el('line', { x1: x(v), x2: x(v), y1: 20, y2: H - 22, stroke: 'var(--grid)' }, svg);
+    const t = el('text', { x: x(v), y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = v;
+  }
+  el('rect', { x: x(p0 + B.elastic), y: y0 - 9, width: Math.max(x(p0 + B.inelastic) - x(p0 + B.elastic), 2), height: 18, rx: 9, fill: 'color-mix(in srgb, var(--lost) 22%, transparent)' }, svg);
+  const labels = { before: 'before ' + fmt(p0, 0), elastic: 'elastic ' + fmt(p0 + B.elastic, 0), central: 'central ' + fmt(p0 + B.central, 0), inelastic: 'inelastic ' + fmt(p0 + B.inelastic, 0) };
+  pts.forEach(([k, v], i) => {
+    el('circle', { cx: x(v), cy: y0, r: k === 'central' ? 7 : 5, fill: k === 'before' ? 'var(--text-2)' : 'var(--lost)', stroke: 'var(--surface)', 'stroke-width': 2 }, svg);
+    const up = i % 2 === 0;
+    const t = el('text', { x: x(v), y: up ? y0 - 16 : y0 + 26, 'text-anchor': 'middle', class: k === 'central' ? 'lbl' : '' }, svg);
+    t.textContent = labels[k];
+  });
+}
+
+function tableAll() {
+  const sc = state.sc, rows = Object.keys(CFG.chokepoints).map(cp => {
+    const s = cp === sc.chokepoint ? sc : Object.assign(defaults(cp, state.base), { cut: sc.cut, weeks: sc.weeks });
+    return [cp, s, SIM.simulate(s)];
+  });
+  $('t-all').innerHTML = `<thead><tr><th>Chokepoint</th><th>Flow, mb/d</th><th>Piped</th><th>Rerouted</th><th>Net loss</th><th>Extra days</th><th>Extra VLCCs</th><th>Brent, USD</th></tr></thead><tbody>` +
+    rows.map(([cp, s, r]) => `<tr data-cp="${cp}" class="${cp === sc.chokepoint ? 'sel' : ''}"><td>${D.names[cp]}</td><td>${fmt(s.flow_mbd)}</td><td>${fmt(r.piped_mbd)}</td><td>${fmt(r.rerouted_mbd)}</td><td><b>${fmt(r.net_loss_mbd)}</b></td><td>${r.rerouted_mbd > 0 ? '+' + fmt(r.extra_days_one_way, 1) : 'n/a'}</td><td>${fmt(r.vlcc_equivalent, 0)}</td><td>${sgn(r.brent_delta.central, 0)} <span class="note">(${sgn(r.brent_delta.elastic, 0)} to ${sgn(r.brent_delta.inelastic, 0)})</span></td></tr>`).join('') + '</tbody>';
+  $('t-all').onclick = e => { const tr = e.target.closest('tr[data-cp]'); if (tr) { select(tr.dataset.cp); $('panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+}
+
+function tableEpisodes() {
+  const E = D.episodes;
+  $('t-ep').innerHTML = `<thead><tr><th>Episode</th><th>Flow before, after</th><th>Model: net loss</th><th>Observed</th><th>Model: Brent</th><th>Observed Brent</th></tr></thead><tbody>` +
+    E.map(e => {
+      const m = e.model, o = e.observed, b = m.brent_delta;
+      return `<tr><td>${e.label}<div class="note">${D.names[e.chokepoint]}</div></td><td>${fmt(e.flow_before_mbd)} &rarr; ${fmt(e.flow_after_mbd)} mb/d</td><td>${fmt(m.net_loss_mbd)} mb/d<div class="note">${m.rerouted_mbd > 0 ? fmt(m.rerouted_mbd) + ' rerouted, +' + fmt(m.freight_usd_bbl, 2) + ' USD/bbl freight' : fmt(m.piped_mbd) + ' piped'}</div></td>` +
+        `<td>${o.shut_in_mbd != null ? fmt(o.shut_in_mbd) + ' mb/d shut in' : 'rerouted'}<div class="note">${o.shut_in_source || o.note || ''}</div></td>` +
+        `<td>${sgn(b.central, 0)} <span class="note">(${sgn(b.elastic, 0)} to ${sgn(b.inelastic, 0)})</span></td><td><b>${sgn(o.brent_change, 0)}</b><div class="note">${fmt(o.brent_before, 1)} &rarr; ${fmt(o.brent_after, 1)}</div></td></tr>`;
+    }).join('') + '</tbody>';
+  const H = E.find(e => e.id === 'hormuz'), R = E.find(e => e.id === 'redsea');
+  if (!H || !R) return;
+  const hb = H.model.brent_delta, inRange = H.observed.brent_change >= hb.elastic && H.observed.brent_change <= hb.inelastic;
+  $('txt-ep').innerHTML = `<b>Red Sea.</b> The model says a ${fmt(R.cut * 100, 0)} % cut in Bab el-Mandeb flows costs no barrels, only time: ${fmt(R.model.vlcc_equivalent, 0)} extra VLCCs and ${fmt(R.model.freight_usd_bbl, 2)} USD a barrel. Brent indeed fell between late 2023 and the first half of 2024 (${sgn(R.observed.brent_change, 0)} USD), and the <a href="premium.html">risk premium model</a> peaked at only ${fmt(R.observed.premium_peak_usd, 1)} USD. ` +
+    `<b>Hormuz.</b> With EIA's 4.7 mb/d of bypass capacity, the model strands ${fmt(H.model.net_loss_mbd)} mb/d, close to the ${fmt(H.observed.shut_in_mbd)} mb/d of Middle East shut-ins the EIA measured in May 2026. Its Brent range, ${sgn(hb.elastic, 0)} to ${sgn(hb.inelastic, 0)} USD, ${inRange ? 'contains' : 'misses'} the observed ${sgn(H.observed.brent_change, 0)} USD, which sits near the inelastic end: in a shock this large the market behaves like the low-elasticity estimates, and the central case undershoots. The 400 million barrel IEA release and Gulf flows by dark tankers are inside the observed number, not in the model.`;
+}
+
+function tableSources(cp) {
+  const c = CFG.chokepoints[cp], s = CFG.shipping, link = (t, u) => u ? `<a href="${u}">${t}</a>` : t;
+  const rows = [
+    ['Flow through ' + D.names[cp], fmt(c.flow_mbd['1H25']) + ' mb/d (1H25), ' + fmt(c.flow_mbd['2023']) + ' (2023)', link(CFG.flow_source.name, CFG.flow_source.url)],
+    ['Spare pipeline capacity', fmt(c.bypass_mbd, 2) + ' mb/d', link(c.bypass_note, c.bypass_source)],
+    ['Sea alternative', fmt(c.reroute_share * 100, 0) + ' %', c.reroute_note],
+    ['Extra distance', fmt(D.extra_nm[cp], 0) + ' nm', (CFG.lanes[cp] || []).map(l => `${l.from} to ${l.to}: ${fmt(l.usual_nm, 0)} nm usual, ${fmt(l.detour_nm, 0)} nm without the chokepoint`).join('; ') || 'none', ],
+    ['World oil supply', fmt(CFG.world.supply_mbd['1H25']) + ' mb/d (1H25)', CFG.world.supply_mbd.source],
+    ...CFG.elasticities.presets.map(p => [`Elasticities, ${p.label.toLowerCase()}`, `supply ${fmt(p.supply, 2)}, demand ${fmt(p.demand, 2)}`, link(p.source, p.url)]),
+    ['Tanker speed', fmt(s.speed_kn.value, 0) + ' knots', s.speed_kn.source],
+    ['Daily tanker cost', fmt(s.day_cost_usd.value, 0) + ' USD/day', link(s.day_cost_usd.source, s.day_cost_usd.url)],
+    ['Cargo per tanker', fmt(s.cargo_bbl.value / 1e6, 1) + ' m bbl', s.cargo_bbl.source],
+    ['World oil tanker fleet', fmt(s.tanker_fleet_dwt.value / 1e6, 0) + ' m dwt', link(s.tanker_fleet_dwt.source, s.tanker_fleet_dwt.url)],
+    ['IEA public emergency stocks', fmt(CFG.stocks.iea_public_bbl.value / 1e9, 1) + ' bn bbl', link(CFG.stocks.iea_public_bbl.source, CFG.stocks.iea_public_bbl.url)],
+    ['Brent before the shock', D.brent_fair ? fmt(D.brent_fair.usd, 1) + ' USD' : 'n/a', D.brent_fair ? `<a href="premium.html">Fundamentals fair value</a> in the week to ${enDate(D.brent_fair.week)}: Brent without the geopolitical premium. The market closed at ${fmt(D.brent_latest.usd, 2)} on ${enDate(D.brent_latest.date)} (${D.brent_latest.source}); starting there would count the Hormuz closure twice.` : D.brent_latest.source],
+    ['Visible tankers a day', ['1H25', '2023', 'recent'].map(k => `${k === 'recent' ? 'last 28 days' : k}: ${fmt((D.portwatch_tankers_per_day[cp] || {})[k], 1)}`).join(', '), 'IMF PortWatch, daily tanker transits (AIS, visible ships only)'],
+  ];
+  $('t-src').innerHTML = `<thead><tr><th>Input</th><th>Value</th><th class="l">Source or reasoning</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="l note">${r[2]}</td></tr>`).join('') + '</tbody>';
+}
+
+fetch('data/simulator.json').then(r => r.json()).then(d => {
+  D = d; CFG = d.config;
+  $('stamp').textContent = `Inputs updated on ${enDate(d.generated_at.slice(0, 10))}; EIA flows to the first half of 2025; Brent to ${enDate(d.brent_latest.date)}.`;
+  buildControls();
+  readHash();
+  tableEpisodes();
+  render();
+  addEventListener('hashchange', () => { readHash(); render(); });
+  document.addEventListener('themechange', () => render());
+});
+</script>
+</body>
+</html>
