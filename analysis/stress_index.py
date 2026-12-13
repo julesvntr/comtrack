@@ -15,7 +15,7 @@ For each chokepoint and week (Monday to Sunday):
 Global index = average of S weighted by the oil that crosses each chokepoint (EIA, 2023).
 
 Every value uses only data available at that week (expanding windows, no look-ahead), so the history
-is what the index would have shown live. Standard library only, to run as is in GitHub Actions.
+is what the index would have shown live. Standard library only.
 """
 import csv
 import json
@@ -25,15 +25,12 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "docs" / "data"
-NAMES = {"hormuz": "Strait of Hormuz", "bab_el_mandeb": "Bab el-Mandeb", "suez": "Suez Canal",
-         "malacca": "Strait of Malacca", "bosporus": "Turkish Straits (Bosphorus)", "panama": "Panama Canal",
-         "cape_good_hope": "Cape of Good Hope"}
+import series
+from series import DATA, chokepoint_names, monday, pearson
 
 
-def monday(d):
-    return d - timedelta(days=d.weekday())
+def rnd(x, k=1):
+    return series.rnd(x, k)
 
 
 def load_config():
@@ -41,13 +38,8 @@ def load_config():
 
 
 def load_transits(path=None):
-    """Weekly tanker transits per chokepoint; only complete weeks (7 days)."""
-    days = defaultdict(lambda: defaultdict(list))
-    with open(path or DATA / "portwatch.csv", newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            d = date.fromisoformat(r["date"])
-            days[r["chokepoint"]][monday(d)].append(float(r["n_tanker"]))
-    return {cp: {w: sum(v) for w, v in weeks.items() if len(v) == 7} for cp, weeks in days.items()}
+    """Weekly tanker transits per chokepoint (Monday to Sunday sums); only complete weeks."""
+    return series.weekly_transits(path, week=monday, how="sum")
 
 
 def load_incidents(cfg, path=None):
@@ -149,21 +141,6 @@ def diversion(transits, cfg):
 
 # --- validation ------------------------------------------------------------------------------
 
-def pearson(x, y):
-    n = len(x)
-    if n < 3:
-        return None
-    mx, my = sum(x) / n, sum(y) / n
-    sxx = sum((a - mx) ** 2 for a in x)
-    syy = sum((b - my) ** 2 for b in y)
-    if sxx == 0 or syy == 0:
-        return None
-    return sum((a - mx) * (b - my) for a, b in zip(x, y)) / math.sqrt(sxx * syy)
-
-
-def rnd(x, k=1):
-    return None if x is None else round(x, k)
-
 
 def episodes(scores, csi, brent, cfg):
     out = []
@@ -264,13 +241,14 @@ def build(transits, incidents, brent, cfg):
         return csi[ws[-1]] if ws else None
 
     total_w = sum(cfg["weights_mbd"].values())
+    names = chokepoint_names()
     latest_cp = []
     for cp, wt in sorted(cfg["weights_mbd"].items(), key=lambda kv: -kv[1]):
         r = scores[cp].get(last)
         if r is None:
             continue
         prev = scores[cp].get(last - timedelta(weeks=4))
-        latest_cp.append({"id": cp, "name": NAMES.get(cp, cp), "weight_pct": rnd(100 * wt / total_w),
+        latest_cp.append({"id": cp, "name": names.get(cp, cp), "weight_pct": rnd(100 * wt / total_w),
                           "oil_mbd_2023": wt, "S": rnd(r["S"]), "S_4w_ago": rnd(prev["S"]) if prev else None,
                           "F": rnd(r["F"], 3), "I": rnd(r["I"], 3), "transits": r["x"], "normal": rnd(r["b"]),
                           "transits_vs_normal_pct": rnd(-100 * r["gap"]), "incident_points": r["pts"],

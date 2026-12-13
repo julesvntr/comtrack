@@ -28,18 +28,15 @@ Only aggregates are written; no vessel position or identity.
 import csv
 import json
 from collections import defaultdict
-from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
+from datetime import datetime, timedelta, timezone
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "docs" / "data"
+from series import DATA, chokepoint_names, d, rnd
 COMMON_PREWAR_MBD = 20.9   # EIA, crude and products through Hormuz, H1 2025
 MIN_DAYS = 3               # minimum PortWatch days inside a period to compute the visible count
 BASELINES = {              # 12 months before the shock that the estimates are measured against
     "hormuz": ("2025-03-01", "2026-02-27", "12 months before the strikes of 28 February 2026"),
     "bab_el_mandeb": ("2023-01-01", "2023-11-30", "January to November 2023, before the Houthi attacks"),
 }
-NAMES = {"hormuz": "Strait of Hormuz", "bab_el_mandeb": "Bab el-Mandeb"}
 KIND = {  # metric -> how the figure is read
     "oil_mbd": "volume estimate",
     "tanker_transits_per_day": "transit estimate",
@@ -47,10 +44,6 @@ KIND = {  # metric -> how the figure is read
     "ais_tanker_transits_per_day": "other AIS count",
     "ais_transit_share": "other AIS count",
 }
-
-
-def d(s):
-    return date.fromisoformat(s)
 
 
 def load_portwatch(path=DATA / "portwatch.csv"):
@@ -172,14 +165,11 @@ def sar_summary(sar, today):
     return out
 
 
-def rnd(x, k):
-    return None if x is None else round(x, k)
-
-
 def build(pw, estimates, sar=None, today=None):
     now = today or datetime.now(timezone.utc)
     out = {"generated_at": now.isoformat(timespec="seconds"),
            "common_prewar_mbd": COMMON_PREWAR_MBD, "chokepoints": {}, "sar": sar, "sar_summary": sar_summary(sar, now)}
+    names = chokepoint_names()
     for cp, (b0, b1, label) in BASELINES.items():
         series = pw.get(cp, {})
         baseline, nb = mean_between(series, d(b0), d(b1))
@@ -188,7 +178,7 @@ def build(pw, estimates, sar=None, today=None):
         days = sorted(series)
         last7 = mean_between(series, days[-1] - timedelta(days=6), days[-1])[0] if days else None
         out["chokepoints"][cp] = {
-            "name": NAMES[cp], "baseline_period": [b0, b1], "baseline_label": label,
+            "name": names[cp], "baseline_period": [b0, b1], "baseline_label": label,
             "baseline_per_day": rnd(baseline, 2), "baseline_days": nb,
             "last_date": days[-1].isoformat() if days else None, "visible_last7": rnd(last7, 2),
             "monthly_visible": monthly(series, d(b0)), "estimates": items, "summary": summarize(items),

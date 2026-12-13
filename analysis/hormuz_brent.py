@@ -5,19 +5,14 @@ prices). Output: docs/data/analysis.json, read by docs/analyse.html.
 
 Everything is computed at weekly frequency, weeks ending on Friday like EIA prices (average of the
 week's daily prices). Transits are the daily average over the week.
-Standard library only, so it runs as is in GitHub Actions.
+Standard library only.
 """
-import csv
 import json
 import math
-from collections import defaultdict
-from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
+from datetime import datetime, timedelta, timezone
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "docs" / "data"
-CHOKEPOINTS = ["hormuz", "bab_el_mandeb", "suez", "cape_good_hope", "malacca", "bosporus", "panama"]
-CRISIS_START = "2026-03-01"   # first day visible transits collapse (strikes of 28 Feb)
+from series import CRISIS_START, DATA, chokepoint_names, d, mean, pearson, rnd, week_end, weekly_transits
+
 MAX_LAG = 8                   # weeks
 
 # Episodes compared: disruption date, chokepoint hit, window (weeks) before and after.
@@ -34,25 +29,10 @@ EVENTS = [
 WINDOW = 6
 
 
-def d(s):
-    return date.fromisoformat(s)
 
 
-def week_end(day):
-    """Friday that closes the week of the given day (EIA convention)."""
-    return day + timedelta(days=(4 - day.weekday()) % 7)
 
 
-def load_portwatch():
-    weekly = defaultdict(lambda: defaultdict(list))
-    with open(DATA / "portwatch.csv", newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            weekly[r["chokepoint"]][week_end(d(r["date"]))].append(float(r["n_tanker"]))
-    out = {}
-    for cp, weeks in weekly.items():
-        # incomplete weeks (fewer than 7 days) are dropped
-        out[cp] = {w: sum(v) / len(v) for w, v in weeks.items() if len(v) == 7}
-    return out
 
 
 def load_eia():
@@ -60,25 +40,10 @@ def load_eia():
     return {s["id"]: {d(p[0]): p[1] for p in s.get("points", [])} for s in js["series"]}
 
 
-def pearson(x, y):
-    n = len(x)
-    if n < 3:
-        return None
-    mx, my = sum(x) / n, sum(y) / n
-    sxy = sum((a - mx) * (b - my) for a, b in zip(x, y))
-    sxx = sum((a - mx) ** 2 for a in x)
-    syy = sum((b - my) ** 2 for b in y)
-    if sxx == 0 or syy == 0:
-        return None
-    return sxy / math.sqrt(sxx * syy)
 
 
-def mean(v):
-    return sum(v) / len(v) if v else None
 
 
-def rnd(x, k=3):
-    return None if x is None else round(x, k)
 
 
 def cross_corr(weeks, flows, price, max_lag):
@@ -174,8 +139,9 @@ def yoy(series, w):
 
 
 def build():
-    pw = load_portwatch()
+    pw = weekly_transits()
     eia = load_eia()
+    chokepoints = list(chokepoint_names())
     brent, wti = eia.get("brent", {}), eia.get("wti", {})
     weeks = sorted(set(pw.get("hormuz", {})) | set(brent))
     cs = d(CRISIS_START)
@@ -184,7 +150,7 @@ def build():
     lags, band = cross_corr(pre_weeks, pw["hormuz"], brent, MAX_LAG)
     # same computation for the other chokepoints, at lag 0 and at the best lag
     others = {}
-    for cp in CHOKEPOINTS:
+    for cp in chokepoints:
         res, b = cross_corr(pre_weeks, pw.get(cp, {}), brent, MAX_LAG)
         valid = [r for r in res if r["r"] is not None]
         best = max(valid, key=lambda r: abs(r["r"])) if valid else None
@@ -193,7 +159,7 @@ def build():
 
     # average gap of crisis transits versus the same weeks one year earlier
     crisis_yoy = {}
-    for cp in CHOKEPOINTS:
+    for cp in chokepoints:
         s = pw.get(cp, {})
         vals = [yoy(s, w) for w in weeks if w >= week_end(cs) + timedelta(weeks=1)]
         vals = [v for v in vals if v is not None]
@@ -202,7 +168,7 @@ def build():
     series = []
     for w in weeks:
         row = {"w": w.isoformat()}
-        for cp in CHOKEPOINTS:
+        for cp in chokepoints:
             v = pw.get(cp, {}).get(w)
             row[cp] = rnd(v, 2)
         row["brent"] = brent.get(w)

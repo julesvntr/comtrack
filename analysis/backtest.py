@@ -35,19 +35,15 @@ Output: docs/data/backtest.json, read by docs/backtest.html.
 import csv
 import json
 import math
-import sys
 from bisect import bisect_right
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
+import risk_premium as rp
 from scipy import stats
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import risk_premium as rp  # noqa: E402
-
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "docs" / "data"
+from series import CRISIS_START as _CRISIS
+from series import DATA, rnd, week_end
 
 PUB_LAG_DAYS = 5          # PortWatch / GDELT: index of a week usable 5 days after the week ends
 EIA_LAG_DAYS = 7          # EIA week ending Friday f: usable at the close of Friday f+7
@@ -55,7 +51,7 @@ MIN_TRAIN = 104           # weeks before the first real-time premium and the fir
 HORIZONS = (1, 2, 4)
 COST_BP = 10              # per unit of position change (one way), in basis points
 COST_BP_HIGH = 25
-CRISIS_START = date(2026, 3, 1)
+CRISIS_START = date.fromisoformat(_CRISIS)
 N_PLACEBO = 2000
 SEED = 7
 
@@ -70,17 +66,6 @@ TARGETS = [
     ("spread", "Brent-WTI spread change (USD)"),
     ("vol", "Brent realized volatility (% a year)"),
 ]
-
-
-def rnd(x, k=3):
-    if x is None:
-        return None
-    x = float(x)
-    return round(x, k) if math.isfinite(x) else None
-
-
-def friday_on_or_after(d):
-    return d + timedelta(days=(4 - d.weekday()) % 7)
 
 
 # ---------------------------------------------------------------- data
@@ -156,15 +141,15 @@ def build_panel(prices, csi, prem_rt, prem_pub, extra_lag_days=0):
     extra_lag_days delays every signal further (timing robustness check)."""
     signals = {}
     for m, v in csi.items():  # week Monday m .. Sunday m+6, usable PUB_LAG_DAYS after
-        d = friday_on_or_after(m + timedelta(days=6 + PUB_LAG_DAYS + extra_lag_days))
+        d = week_end(m + timedelta(days=6 + PUB_LAG_DAYS + extra_lag_days))
         signals.setdefault(d, {})["csi"] = v
         prev = csi.get(m - timedelta(weeks=4))
         if prev is not None:
             signals[d]["dcsi4"] = v - prev
     for f, v in prem_rt.items():
-        signals.setdefault(friday_on_or_after(f + timedelta(days=EIA_LAG_DAYS + extra_lag_days)), {})["prem_rt"] = v
+        signals.setdefault(week_end(f + timedelta(days=EIA_LAG_DAYS + extra_lag_days)), {})["prem_rt"] = v
     for f, v in prem_pub.items():
-        signals.setdefault(friday_on_or_after(f + timedelta(days=EIA_LAG_DAYS + extra_lag_days)), {})["prem_pub"] = v
+        signals.setdefault(week_end(f + timedelta(days=EIA_LAG_DAYS + extra_lag_days)), {})["prem_pub"] = v
 
     b, w = prices["brent"], prices["wti"]
     last_day = b[0][-1]

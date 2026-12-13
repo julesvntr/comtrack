@@ -15,22 +15,18 @@ weeks left out. This is an
 association, not a causal estimate: the same war drives both transits and prices.
 
 Inputs: docs/data/eia.json, docs/data/fred.json (optional, the model runs without the dollar),
-docs/data/portwatch.csv, docs/data/gdelt_history.csv (optional, short history).
+docs/data/portwatch.csv, docs/data/gdelt_daily_history.csv (optional).
 Output: docs/data/risk_premium.json, read by docs/premium.html.
 """
 import csv
 import json
 import math
 from collections import defaultdict
-from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
+from series import CRISIS_START, DATA, d, rnd, week_end, weekly_transits
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "docs" / "data"
-
-CRISIS_START = "2026-03-01"  # Hormuz closure: first day visible transits collapse
 HAC_LAGS = 8                 # Newey-West lags (weeks); residuals are very persistent
 ADF_LAGS = 4
 OOS_SPLIT = "2024-01-01"     # out-of-sample check: calibrate before, test after
@@ -61,21 +57,6 @@ EG_CRIT_5 = {2: -3.34, 3: -3.74, 4: -4.10, 5: -4.42, 6: -4.71}
 EG_CRIT_10 = {2: -3.04, 3: -3.45, 4: -3.81, 5: -4.13, 6: -4.43}
 
 
-def d(s):
-    return date.fromisoformat(s)
-
-
-def week_end(day):
-    """Friday closing the week of the given day (EIA convention)."""
-    return day + timedelta(days=(4 - day.weekday()) % 7)
-
-
-def rnd(x, k=3):
-    if x is None or (isinstance(x, float) and not math.isfinite(x)):
-        return None
-    return round(float(x), k)
-
-
 # ---------------------------------------------------------------- data
 
 def load_series(name):
@@ -86,31 +67,15 @@ def load_series(name):
     return {s["id"]: {d(pt[0]): pt[1] for pt in s.get("points", [])} for s in js.get("series", [])}
 
 
-def load_portwatch():
-    """Weekly mean of daily tanker transits per chokepoint (complete weeks only)."""
-    acc = defaultdict(lambda: defaultdict(list))
-    p = DATA / "portwatch.csv"
-    if not p.exists():
-        return {}
-    with open(p, newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            acc[r["chokepoint"]][week_end(d(r["date"]))].append(float(r["n_tanker"]))
-    return {cp: {w: sum(v) / len(v) for w, v in ws.items() if len(v) == 7} for cp, ws in acc.items()}
-
-
 def load_gdelt():
-    """Weekly incidents per chokepoint; GDELT weeks are labelled by their Monday."""
-    p = DATA / "gdelt_history.csv"
+    """Weekly incidents per chokepoint since 2019 (GDELT daily files), keyed by the week's Friday."""
+    p = DATA / "gdelt_daily_history.csv"
     out = defaultdict(dict)
     if not p.exists():
         return out
     with open(p, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            try:
-                wk = r["week"]
-                out[r["chokepoint"]][week_end(d(wk))] = int(r["incidents"])
-            except (KeyError, ValueError, TypeError):
-                continue
+            out[r["chokepoint"]][week_end(d(r["week"]))] = int(r["incidents"])
     return out
 
 
@@ -305,7 +270,7 @@ def build():
                    "premium_peak_pct": rnd(max(premium_at(m, w) or -1e9 for w in m["weeks"] if w >= cs), 1)}
                   for name, m in specs]
 
-    pw = load_portwatch()
+    pw = weekly_transits()
     hz, bm = pw.get("hormuz", {}), pw.get("bab_el_mandeb", {})
     rows = []
     for i, w in enumerate(base["weeks"]):
