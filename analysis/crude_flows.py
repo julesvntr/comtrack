@@ -26,7 +26,7 @@ import csv
 import json
 import statistics
 from collections import defaultdict
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from series import DATA
@@ -39,6 +39,7 @@ PASSAGES = {"ormuz": "hormuz", "babalmandab": "bab_el_mandeb", "suez": "suez", "
             "bosporus": "bosporus", "panama": "panama"}
 DEFAULT_RESTRICTIONS = ("northwest",)
 OUT = DATA / "crude_flows.json"
+OUT_MONTHLY = DATA / "crude_flows_monthly.json"
 
 
 # ---------------------------------------------------------------- inputs
@@ -81,7 +82,82 @@ def load_trade(path=None):
     return dict(out), dict(imputed)
 
 
-def red_sea_share(path=None):
+def load_monthly(path=None):
+    """crude_trade_monthly.csv (importer-reported) -> {YYYY-MM: [(exporter, importer, kb/d, value musd)]}.
+
+    Same unit-value rule as the annual data, with the median USD per tonne of the month."""
+    path = Path(path or DATA / "crude_trade_monthly.csv")
+    if not path.exists():
+        return {}
+    rows = list(csv.DictReader(path.open(encoding="utf-8")))
+    usd_t = defaultdict(list)
+    for r in rows:
+        if r["kg"] and float(r["kg"]) > 0 and float(r["value_usd"]) > 0:
+            usd_t[r["period"]].append(float(r["value_usd"]) / (float(r["kg"]) / 1000))
+    med = {p: statistics.median(v) for p, v in usd_t.items() if len(v) >= 20}
+    lo, hi = UNIT_VALUE_BAND
+    out = defaultdict(list)
+    for r in rows:
+        p, v = r["period"], float(r["value_usd"] or 0)
+        t = float(r["kg"]) / 1000 if r["kg"] else None
+        if p not in med:
+            continue
+        if v and (not t or not lo <= v / t / med[p] <= hi):
+            t = v / med[p]
+        if not t:
+            continue
+        y, m = int(p[:4]), int(p[5:7])
+        ndays = (date(y + (m == 12), m % 12 + 1, 1) - date(y, m, 1)).days
+        out[p].append((r["exporter"], r["importer"], t * BBL_PER_TONNE / ndays / 1000, v / 1e6))
+    return dict(out)
+
+
+MIN_COVERAGE = 0.5  # months whose reporters hold less of the reference year's imports are kept in the file but not shown
+
+
+def panel(mon, route_info, trade, ref_year):
+    """Like-for-like view: the importers that reported every month up to the last well-covered one.
+
+    Coverage changes from month to month (China stops reporting monthly in 2025, Korea in 2026), so raw
+    monthly totals mix real moves with missing reporters; the panel keeps one set of countries."""
+    imp = defaultdict(float)
+    for _e, i, kbd, _ in trade.get(ref_year, []):
+        imp[i] += kbd
+    world = sum(imp.values()) or 1
+    reps = {p: {f[1] for f in fl} for p, fl in mon["flows"].items()}
+    shown = [p for p in mon["periods"] if sum(imp[c] for c in reps[p]) / world >= MIN_COVERAGE]
+    members = set.intersection(*(reps[p] for p in shown)) if shown else set()
+    cps, traded = {}, {}
+    for p in mon["periods"]:
+        cp, tot = defaultdict(float), 0.0
+        for _e, i, kbd, _m, refs in mon["flows"][p]:
+            if i not in members:
+                continue
+            tot += kbd
+            for rid, v in refs:
+                for c in route_info[rid]["via"]:
+                    cp[c] += v
+        cps[p], traded[p] = {k: round(v) for k, v in cp.items()}, round(tot)
+    return {"reporters": sorted(members), "share": round(sum(imp[c] for c in members) / world, 3),
+            "shown_periods": shown, "chokepoints": cps, "traded_kbd": traded}
+
+
+def coverage(monthly, trade, ref_year):
+    """Share of the reference year's world imports (BACI) held by the countries that reported each month."""
+    imp = defaultdict(float)
+    for _e, i, kbd, _ in trade.get(ref_year, []):
+        imp[i] += kbd
+    world = sum(imp.values()) or 1
+    out = {}
+    for per, rows in sorted(monthly.items()):
+        rep = {i for _, i, _, _ in rows}
+        missing = sorted((c for c in imp if c not in rep), key=lambda c: -imp[c])[:6]
+        out[per] = {"reporters": len(rep), "share": round(sum(imp[c] for c in rep) / world, 3),
+                    "missing": [[c, round(imp[c])] for c in missing if imp[c] >= 100]}
+    return out
+
+
+def red_sea_share(path=None, monthly=False):
     """{year: share of the 2019-2022 Bab el-Mandeb tanker transits}, capped at 1."""
     path = Path(path or DATA / "portwatch.csv")
     acc = defaultdict(list)
@@ -89,12 +165,12 @@ def red_sea_share(path=None):
         with path.open(encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 if r["chokepoint"] == "bab_el_mandeb" and r["n_tanker"]:
-                    acc[int(r["date"][:4])].append(float(r["n_tanker"]))
-    base = [x for y in range(RED_SEA_BASE[0], RED_SEA_BASE[1] + 1) for x in acc.get(y, [])]
+                    acc[r["date"][:7] if monthly else int(r["date"][:4])].append(float(r["n_tanker"]))
+    base = [x for k, v in acc.items() if RED_SEA_BASE[0] <= int(str(k)[:4]) <= RED_SEA_BASE[1] for x in v]
     if not base:
         return {}
     b = sum(base) / len(base)
-    return {y: 1.0 if y <= RED_SEA_BASE[1] else round(min(1.0, sum(v) / len(v) / b), 3) for y, v in sorted(acc.items())}
+    return {k: 1.0 if int(str(k)[:4]) <= RED_SEA_BASE[1] else round(min(1.0, sum(v) / len(v) / b), 3) for k, v in sorted(acc.items())}
 
 
 def active(term, year, role):
@@ -260,21 +336,22 @@ def build_chains(routes_coords):
 
 # ---------------------------------------------------------------- model
 
-def build(trade, geo, router, red_sea, meta=None):
+def build(trade, geo, router, red_sea, meta=None, monthly=None, red_sea_m=None):
+    """Annual flows (and optional monthly ones) -> the map file; monthly results go under "monthly"."""
     years = sorted(trade)
     base_shares = {k: v for k, v in geo.get("passage_shares", {}).items() if isinstance(v, (int, float))}
-    route_ids, route_info, through = {}, [], 1.0
-    flows, cps, totals, unmapped = {}, {}, {}, {}
-    for y in years:
-        through = base_shares.pop("suez_through", 1.0) if "suez_through" in base_shares else through
-        shares = dict(base_shares, babalmandab=through * red_sea.get(y, 1.0))
+    through = base_shares.pop("suez_through", 1.0)
+    route_ids, route_info = {}, []
+
+    def run(year, rows, rs):
+        shares = dict(base_shares, babalmandab=through * rs)
         out, cp, miss = [], defaultdict(float), defaultdict(float)
         t = {"traded_kbd": 0.0, "drawn_kbd": 0.0, "seaborne_kbd": 0.0, "pipeline_kbd": 0.0}  # pipeline = pipelines and overland links
-        for e, i, kbd, musd in sorted(trade[y], key=lambda r: -r[2]):
+        for e, i, kbd, musd in sorted(rows, key=lambda r: -r[2]):
             t["traded_kbd"] += kbd
             if kbd < MIN_KBD:
                 continue
-            legs = legs_for(e, i, kbd, y, geo, router, shares)
+            legs = legs_for(e, i, kbd, year, geo, router, shares)
             if not legs:
                 miss[e if e not in geo["countries"] else i] += kbd
                 continue
@@ -298,10 +375,21 @@ def build(trade, geo, router, red_sea, meta=None):
                 for c in route_info[rid]["via"]:
                     cp[c] += v
             out.append([e, i, round(kbd, 2), round(musd, 1), refs])
-        flows[y] = out
-        cps[y] = {k: round(v) for k, v in sorted(cp.items(), key=lambda x: -x[1])}
-        totals[y] = {k: round(v) for k, v in t.items()}
-        unmapped[y] = [[k, round(v, 1)] for k, v in sorted(miss.items(), key=lambda x: -x[1]) if v >= 1]
+        return (out, {k: round(v) for k, v in sorted(cp.items(), key=lambda x: -x[1])}, {k: round(v) for k, v in t.items()},
+                [[k, round(v, 1)] for k, v in sorted(miss.items(), key=lambda x: -x[1]) if v >= 1])
+
+    flows, cps, totals, unmapped = {}, {}, {}, {}
+    for y in years:
+        flows[y], cps[y], totals[y], unmapped[y] = run(y, trade[y], red_sea.get(y, 1.0))
+    mon = None
+    if monthly:
+        mon = {"flows": {}, "chokepoints": {}, "totals": {}, "red_sea_share": {}}
+        for per in sorted(monthly):
+            rs = (red_sea_m or {}).get(per, 1.0)
+            f, c, t, _ = run(int(per[:4]), monthly[per], rs)
+            mon["flows"][per], mon["chokepoints"][per], mon["totals"][per], mon["red_sea_share"][per] = f, c, t, rs
+        mon["periods"] = sorted(monthly)
+        mon["panel"] = panel(mon, route_info, trade, years[-1])
 
     sea_coords = {rid: r["coords"] for rid, r in enumerate(route_info) if r["kind"] == "sea"}
     chains, members = build_chains(sea_coords)
@@ -313,7 +401,7 @@ def build(trade, geo, router, red_sea, meta=None):
             routes.append({"kind": r["kind"], "name": r["name"], "chains": members[rid], "via": []})
         else:
             routes.append({"kind": "sea", "nm": r["nm"], "via": r["via"], "chains": sorted(members.get(rid, []))})
-    used = sorted({c for fl in flows.values() for f in fl for c in f[:2]})
+    used = sorted({c for fl in [*flows.values(), *(mon["flows"].values() if mon else [])] for f in fl for c in f[:2]})
     names = (meta or {}).get("countries", {})
     return {
         "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -334,6 +422,7 @@ def build(trade, geo, router, red_sea, meta=None):
         "totals": totals,
         "unmapped": unmapped,
         "check": check(cps, geo.get("benchmark")),
+        "monthly": mon,
     }
 
 
@@ -351,8 +440,17 @@ def main():
     geo = json.loads((DATA / "crude_terminals.json").read_text(encoding="utf-8"))
     meta_path = DATA / "crude_trade_meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
-    out = build(trade, geo, Router(), red_sea_share(), meta)
+    monthly = load_monthly()
+    out = build(trade, geo, Router(), red_sea_share(), meta, monthly, red_sea_share(monthly=True))
     out["quantity_imputed"] = {y: imputed.get(y, 0) for y in out["years"]}
+    mon = out.pop("monthly")
+    if mon:
+        mon["coverage"] = coverage(monthly, trade, max(trade))
+        mon["coverage_ref_year"] = max(trade)
+        mon["source"] = "UN Comtrade, monthly imports reported by the importing countries (Source: UN Comtrade)"
+        OUT_MONTHLY.write_text(json.dumps(mon, separators=(",", ":")) + "\n", encoding="utf-8")
+        out["monthly_periods"] = mon["periods"]
+        print(f"[flows] monthly: {mon['periods'][0]} to {mon['periods'][-1]}, {OUT_MONTHLY.stat().st_size // 1024} KB")
     OUT.write_text(json.dumps(out, separators=(",", ":")) + "\n", encoding="utf-8")
     for y in out["years"]:
         t = out["totals"][y]

@@ -97,3 +97,21 @@ def test_committed_output_is_consistent():
     for r in out["check"]["rows"]:   # calibration year stays within 25 percent of EIA, Panama excepted (tiny)
         if r["eia_kbd"] >= 1000:
             assert abs(r["model_kbd"] / r["eia_kbd"] - 1) < 0.25, r
+
+
+def test_monthly_layer_and_panel(tmp_path):
+    p = tmp_path / "m.csv"
+    p.write_text("period,importer,exporter,kg,value_usd\n"
+                 + "".join(f"2025-0{m},B,A,{31_000_000_000},{18_600_000_000}\n" for m in (1, 2))
+                 + "2025-01,C,A,1000000000,600000000\n"
+                 + "".join(f"2025-0{m},X{k},A,1000,600\n" for m in (1, 2) for k in range(20)))
+    monthly = cf.load_monthly(p)
+    kbd = {(e, i): k for e, i, k, _ in monthly["2025-01"]}
+    assert abs(kbd[("A", "B")] - 31_000_000 * 7.33 / 31 / 1000) < 1e-6
+    trade = {2024: [("A", "B", 300.0, 0), ("A", "C", 200.0, 0)]}
+    cov = cf.coverage(monthly, trade, 2024)
+    assert cov["2025-01"]["share"] == 1.0 and cov["2025-02"]["share"] == 0.6 and cov["2025-02"]["missing"] == [["C", 200]]
+    out = cf.build(trade, GEO, cf.Router(sea=fake_sea), {}, None, monthly, {"2025-01": 1.0, "2025-02": 1.0})
+    panel = out["monthly"]["panel"]
+    assert panel["reporters"][:1] == ["B"] and "C" not in panel["reporters"]   # C misses February
+    assert panel["chokepoints"]["2025-01"]["hormuz"] == round(kbd[("A", "B")])
