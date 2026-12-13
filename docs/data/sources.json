@@ -176,9 +176,25 @@
       "licence_url": "https://github.com/eurostat/searoute",
       "attribution": "Sea distances: MARNET network, Eurostat",
       "redistribution": "attribution",
-      "terms_note": "Only the resulting lane distances are stored in simulator_config.json; the network is not redistributed.",
+      "terms_note": "The simulator stores only lane distances (simulator_config.json). The crude flow map stores route lines snapped to the network (crude_flows.json), rounded to 0.01 degree; Eurostat allows reuse of its data with acknowledgement. The network itself is not redistributed.",
       "collectors": [
-        "analysis/simulator_routes.py"
+        "analysis/simulator_routes.py",
+        "analysis/crude_flows.py"
+      ]
+    },
+    "cepii_baci": {
+      "short": "CEPII BACI",
+      "name": "CEPII BACI, International Trade Database at the Product-Level (HS17 revision)",
+      "publisher": "CEPII (Centre d'etudes prospectives et d'informations internationales)",
+      "url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+      "data_url": "https://www.cepii.fr/DATA_DOWNLOAD/baci/data/",
+      "licence": "Etalab Open Licence 2.0",
+      "licence_url": "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf",
+      "attribution": "Source: CEPII BACI (Gaulier and Zignago, 2010), built from UN Comtrade declarations",
+      "redistribution": "attribution",
+      "terms_note": "Any reuse, commercial included, is allowed provided the source is cited (CEPII asks for BACI, CEPII and a link to its page). Comtrack republishes the HS 2709 rows from 2019, unchanged, in crude_trade.csv.",
+      "collectors": [
+        "collectors/baci.py"
       ]
     }
   }

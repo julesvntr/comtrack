@@ -1266,6 +1266,77 @@
       "data": [
         "docs/data/refined.json"
       ]
+    },
+    {
+      "id": "crude_trade_volume",
+      "group": "Flows",
+      "name": "Cross-border crude oil trade",
+      "unit": "million barrels per day (mb/d), shown also in kb/d per flow",
+      "pages": [
+        "flows.html"
+      ],
+      "definition": "Crude oil (HS 2709, condensate included) shipped from one country to another during a calendar year, in barrels per day: the world total, each country's exports and imports, and each bilateral flow on the flow map.",
+      "sources": [
+        "cepii_baci"
+      ],
+      "source_detail": "CEPII BACI, HS17 revision, product 270900, years 2019 onwards: one value (thousand USD) and one quantity (tonnes) per exporter, importer and year, reconciled from the declarations of both sides of the trade in UN Comtrade.",
+      "frequency": "Annual. BACI is released each January with data up to two years earlier (the January 2026 release ends in 2024). The Trade flows workflow checks the CEPII page on the 3rd of each month and downloads a new release only.",
+      "as_of": {
+        "file": "crude_trade_meta.json",
+        "path": "version"
+      },
+      "method": "Tonnes times 7.33 barrels per tonne (Energy Institute average for crude), divided by the days of the year. A missing quantity, or one whose unit value is below half or above twice the median USD per tonne of the year, is replaced by the value divided by that median. Self-trade is dropped; Taiwan appears in BACI as Other Asia, nes.",
+      "uncertainty": "The barrels per tonne factor varies with crude density, from about 6.9 for heavy Canadian or Venezuelan grades to 7.6 for light condensate, so a single flow can be off by 5 to 8 percent. Declared quantities carry errors of their own: Canada to the United States reads 2.8 mb/d in 2019 against about 3.8 mb/d in U.S. import statistics (EIA), and the 2023 UAE to Thailand flow is declared at 64 USD a tonne (rebuilt from its value).",
+      "limitations": [
+        "Customs data follow the declared origin: Iranian crude sold to China as Malaysian or Omani shows as Malaysian or Omani.",
+        "Ship-to-ship transfers, re-exports from storage hubs (Netherlands, Singapore) and undeclared trade blur the bilateral picture.",
+        "Annual only, and two years behind: the 2026 Hormuz closure will appear with the January 2028 release."
+      ],
+      "code": [
+        "collectors/baci.py",
+        "analysis/crude_flows.py"
+      ],
+      "data": [
+        "docs/data/crude_trade.csv",
+        "docs/data/crude_trade_meta.json",
+        "docs/data/crude_flows.json"
+      ]
+    },
+    {
+      "id": "chokepoint_crude_volume",
+      "group": "Flows",
+      "name": "Crude routed through each chokepoint (model)",
+      "unit": "thousand barrels per day (kb/d)",
+      "pages": [
+        "flows.html"
+      ],
+      "definition": "Sum of the bilateral crude flows whose modelled sea route crosses the chokepoint, per year. The Cape of Good Hope counts routes that pass south of it.",
+      "sources": [
+        "cepii_baci",
+        "marnet",
+        "portwatch",
+        "eia"
+      ],
+      "source_detail": "Flows from CEPII BACI; routes on the Eurostat MARNET network (searoute package), which names the passages crossed; Red Sea share from IMF PortWatch tanker transits at Bab el-Mandeb; calibration on U.S. EIA World Oil Transit Chokepoints (crude and condensate, 2023).",
+      "frequency": "Annual, rebuilt with each BACI release.",
+      "as_of": {
+        "file": "crude_flows.json",
+        "path": "generated_at"
+      },
+      "method": "Each flow leaves from a terminal of the exporter and arrives at one of the importer (hand-made list in crude_terminals.json): exporters with known terminal shares split their flows, otherwise the shortest pair is used. Listed pipelines carry their share first. Of the through-transits by Suez and Bab el-Mandeb, a fixed share keeps the Red Sea in a normal year (laden VLCCs cannot cross Suez), set once on the EIA 2023 volumes, then scaled each year from 2023 by PortWatch tanker transits at Bab el-Mandeb over their 2019-2022 mean; the rest sails around the Cape. Panama takes a fixed share of the routes that would use it.",
+      "uncertainty": "Against the EIA 2023 crude estimates: Hormuz {{crude_flows.json:check.rows.0.model_kbd}} kb/d modelled against {{crude_flows.json:check.rows.0.eia_kbd}}, Malacca {{crude_flows.json:check.rows.1.model_kbd}} against {{crude_flows.json:check.rows.1.eia_kbd}}; Suez, Bab el-Mandeb and Panama are close by construction (calibrated), the Bosporus and the Cape within a few percent.",
+      "limitations": [
+        "A model of where declared trade has to sail, not tracked cargoes: actual voyages, lightering and ship-to-ship transfers are not observed.",
+        "One list of terminals per country: Russian or Saudi flows are split by rule, not by observed loadings.",
+        "Relabelled Iranian barrels start from Malaysia in the data, which understates Hormuz and Malacca."
+      ],
+      "code": [
+        "analysis/crude_flows.py"
+      ],
+      "data": [
+        "docs/data/crude_flows.json",
+        "docs/data/crude_terminals.json"
+      ]
     }
   ]
 }

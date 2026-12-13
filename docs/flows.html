@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comtrack: world crude oil trade flows since 2019</title>
+<meta name="description" content="Animated map of country-to-country crude oil trade since 2019 (CEPII BACI), routed over the sea lanes: how Russian crude turned to Asia and how the Red Sea crisis pushed tankers around the Cape.">
+<link rel="canonical" href="https://julesvntr.github.io/comtrack/flows.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Comtrack">
+<meta property="og:title" content="Comtrack: world crude oil trade flows since 2019">
+<meta property="og:description" content="Animated map of country-to-country crude oil trade since 2019 (CEPII BACI), routed over the sea lanes: how Russian crude turned to Asia and how the Red Sea crisis pushed tankers around the Cape.">
+<meta property="og:url" content="https://julesvntr.github.io/comtrack/flows.html">
+<meta property="og:image" content="https://julesvntr.github.io/comtrack/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hormuz tanker transits against Brent since 2025, with the latest chokepoint figures">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Jules Ventre">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/comtrack.css">
+<script src="assets/site.js"></script>
+<style>
+  body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  #wrap { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 410px; }
+  #mapwrap { position: relative; min-height: 0; }
+  #map { height: 100%; background: var(--bg); }
+  #side { overflow-y: auto; border-left: 1px solid var(--border); background: var(--bg); padding: 22px 20px 30px; }
+  #side h1 { font-family: var(--serif); font-size: 26px; font-weight: 620; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 6px; }
+  #side h2 { font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .09em; color: var(--text-3); margin: 26px 0 10px; }
+  .intro { font-size: 14px; color: var(--text-2); line-height: 1.55; margin: 6px 0 12px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+  .meta { font-size: 12px; color: var(--text-2); line-height: 1.45; }
+  .n { font-size: 24px; font-weight: 680; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpis .card { margin: 0; }
+  .up { color: var(--pos); } .down { color: var(--neg); }
+  table.t { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  table.t th { text-align: left; font-weight: 600; color: var(--text-3); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 0 4px 6px; }
+  table.t td { padding: 5px 4px; border-top: 1px solid var(--border); vertical-align: middle; }
+  table.t td.r, table.t th.r { text-align: right; }
+  table.t tr.click { cursor: pointer; } table.t tr.click:hover td { background: var(--surface-2); }
+  table.t tr.on td { background: var(--accent-soft); }
+  .hbar { display: block; height: 5px; border-radius: 3px; background: var(--c1); opacity: .75; }
+  .event { font-size: 13.5px; line-height: 1.5; color: var(--text-2); min-height: 60px; }
+  .event b { color: var(--text); }
+  .sel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .sel-head button { font: inherit; font-size: 12px; color: var(--text-2); background: none; border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
+  .via { font-size: 11px; color: var(--text-3); }
+  svg.mini { display: block; width: 100%; height: auto; overflow: visible; }
+  svg.mini text { font-size: 10px; fill: var(--text-3); font-family: var(--font); }
+  #note { font-size: 11.5px; color: var(--text-3); margin-top: 18px; line-height: 1.55; }
+  #note a, .meta a { color: var(--text-2); }
+  .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+  /* Timeline on the map */
+  .timeline { position: absolute; left: 50%; transform: translateX(-50%); bottom: 22px; z-index: 600; display: flex; align-items: center; gap: 12px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 12px;
+    padding: 9px 14px; box-shadow: var(--shadow); width: min(560px, calc(100% - 28px)); }
+  .timeline button { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; cursor: pointer; display: grid; place-items: center; }
+  :root[data-theme="dark"] .timeline button { color: #1a0b03; }
+  .timeline .yr { font-family: var(--serif); font-size: 26px; font-weight: 640; font-variant-numeric: tabular-nums; min-width: 62px; }
+  .timeline .track { flex: 1; min-width: 0; }
+  .timeline input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+  .timeline .ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-3); font-variant-numeric: tabular-nums; padding: 0 2px; }
+  .map-legend { position: absolute; left: 14px; bottom: 26px; z-index: 500; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 11.5px; color: var(--text-2); line-height: 1.7; box-shadow: var(--shadow); max-width: 230px; }
+  .map-legend b { display: block; color: var(--text); font-size: 12px; margin-bottom: 2px; }
+  .map-legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: 3px; margin-right: 7px; border-radius: 2px; }
+  .map-legend i.dash { border-top-style: dashed; }
+  .leaflet-container { font-family: var(--font); background: var(--bg); }
+  .leaflet-tooltip { background: var(--raise); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 12.5px; line-height: 1.45; }
+  .leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent) !important; color: var(--text-3); }
+  .leaflet-control-attribution a { color: var(--text-2); }
+  .leaflet-bar a { background: var(--surface); color: var(--text); border-color: var(--border) !important; }
+  .cp-label { background: none; border: 0; box-shadow: none; color: var(--text); font-weight: 650; font-size: 11.5px; text-shadow: 0 0 3px var(--bg), 0 0 6px var(--bg); padding: 0; }
+  .cp-label::before { display: none; }
+  @media (max-width: 860px) {
+    body { height: auto; overflow: visible; display: block; }
+    #wrap { display: block; }
+    #map { height: 62vh; min-height: 380px; }
+    #side { border-left: 0; padding: 18px 16px 30px; }
+    .map-legend { display: none; }
+    .timeline { position: static; transform: none; width: auto; margin: 10px 12px 0; gap: 8px; padding: 7px 10px; box-shadow: none; }
+    .timeline .yr { font-size: 21px; min-width: 50px; }
+  }
+</style>
+</head>
+<body data-nofooter="1">
+<div id="wrap">
+  <div id="mapwrap">
+  <div id="map">
+    <div class="map-legend"><b>Crude oil trade, kb/d</b><span><i style="border-color:var(--c1)"></i>sea lane (width: volume)</span><br><span><i class="dash" style="border-color:var(--c3)"></i>pipeline or overland</span><br>
+      <span><span class="legend-dot" style="background:var(--c2)"></span>net exporter</span> <span><span class="legend-dot" style="background:var(--c1)"></span>net importer</span><br><span style="color:var(--text-3)">Click a country to see its partners.</span></div>
+  </div>
+    <div class="timeline" id="timeline">
+      <button type="button" id="play" aria-label="Play the years"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path id="play-icon" d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg></button>
+      <span class="yr" id="yr">2024</span>
+      <div class="track"><input type="range" id="slider" min="2019" max="2024" step="1" value="2024" aria-label="Year"><div class="ticks" id="ticks"></div></div>
+    </div>
+  </div>
+  <aside id="side">
+    <h1>World crude oil trade</h1>
+    <div class="intro">Every country-to-country crude oil flow since 2019, as declared in customs data, routed over the sea lanes and pipelines it has to use. Press play to watch the trade reorganise: Russian barrels turning from Europe to Asia after 2022, tankers leaving the Red Sea for the Cape in 2024.</div>
+    <div class="stamp" id="stamp">Loading...</div>
+    <h2 id="year-h">The year</h2>
+    <div class="event card" id="event"></div>
+    <div class="kpis">
+      <div class="card"><span class="meta">Crude traded across borders</span><br><span class="n" id="k-trade" data-metric="crude_trade_volume">...</span> <span class="meta">mb/d</span><br><span class="meta" id="k-trade-c"></span></div>
+      <div class="card"><span class="meta">Of which by sea</span><br><span class="n" id="k-sea">...</span> <span class="meta">mb/d</span><br><span class="meta" id="k-sea-c"></span></div>
+    </div>
+    <div id="selected"></div>
+    <h2>Through the chokepoints (model)</h2>
+    <div class="card"><table class="t" id="cp-table" data-metric="chokepoint_crude_volume"></table>
+      <div class="meta" style="margin-top:8px">Crude routed through each passage, thousand barrels a day. The line shows 2019 to 2024.</div></div>
+    <h2>What moved</h2>
+    <div class="card"><b style="font-size:14px">Russia turned east</b><div class="meta">Russian crude exports by destination, mb/d</div><div id="ch-russia"></div></div>
+    <div class="card"><b style="font-size:14px">The Red Sea emptied</b><div class="meta">Crude through Bab el-Mandeb against the Cape route, mb/d (model)</div><div id="ch-redsea"></div></div>
+    <h2>Largest exporters and importers</h2>
+    <div class="card"><table class="t" id="top-exp"></table></div>
+    <div class="card"><table class="t" id="top-imp"></table></div>
+    <h2>Model check</h2>
+    <div class="card"><div class="meta" id="check-intro"></div><table class="t" id="check" style="margin-top:6px"></table></div>
+    <div id="note">
+      <b>Method.</b> Trade: CEPII BACI, product HS 2709 (crude petroleum oils, condensate included), which reconciles the declarations of exporters and importers into one value and one quantity per pair, so it also covers countries that do not report, such as Iran or Venezuela, through their partners. Tonnes are converted at 7.33 barrels per tonne. A quantity that is missing, or whose unit value is less than half or more than twice the year median, is rebuilt from the value (customs unit errors: the UAE to Thailand flow of 2023 is declared at 64 USD a tonne).<br>
+      Routes: each flow leaves from a main terminal of the exporter and arrives at one of the importer, chosen in a hand-made list (<a href="data/crude_terminals.json">crude_terminals.json</a>); the sea path is the shortest one on the Eurostat MARNET network (searoute library). Listed pipelines (Druzhba, ESPO, Kazakhstan-China, Canada-US) carry their share first. Laden supertankers cannot cross Suez or Panama: a fixed share of the through-transits uses each canal, calibrated once on the EIA 2023 volumes. From 2023 the Red Sea share is scaled each year by PortWatch tanker transits at Bab el-Mandeb against 2019-2022.<br>
+      <b>Limits.</b> A model of where declared trade has to sail, not tracked cargoes. Annual data only: BACI is released each January with data up to two years earlier, so 2025 arrives in January 2027 and the 2026 Hormuz closure in January 2028; the weekly picture is on the <a href="map.html">flow map</a>. Relabelled barrels follow their declared origin: Iranian crude shipped to China as Malaysian is drawn from Malaysia, which is a large part of the gap with the EIA at Hormuz and Malacca. One terminal list per country simplifies multi-coast exporters (Russia, Saudi Arabia). Flows under 1 kb/d are counted but not drawn.<br>
+      Sources: CEPII BACI (Gaulier and Zignago, 2010), Etalab Open Licence 2.0; searoute (Apache-2.0) on the Eurostat MARNET network; IMF PortWatch; U.S. EIA, World Oil Transit Chokepoints. Data: <a href="data/crude_flows.json">crude_flows.json</a>, <a href="data/crude_trade.csv">crude_trade.csv</a>. <a href="methodology.html">Methodology of every figure</a>.
+    </div>
+  </aside>
+</div>
+<script src="assets/vendor/leaflet/leaflet.js"></script>
+<script>
+const map = L.map('map', { worldCopyJump: true, zoomSnap: 0.25, minZoom: 1.5, preferCanvas: true, zoomControl: false });
+L.control.zoom({ position: 'topright' }).addTo(map);
+map.fitBounds([[-42, -125], [62, 148]]);
+CT.basemap(map);
+const ink = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (x, d = 0) => x == null || isNaN(x) ? 'n/a' : Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (a, b) => b ? 100 * (a / b - 1) : null;
+const chg = x => x == null ? '' : '<span class="' + (x > 0 ? 'up' : x < 0 ? 'down' : '') + '">' + (x > 0 ? '+' : '') + fmt(x, 0) + '%</span>';
+const CP_NAMES = { hormuz: 'Strait of Hormuz', malacca: 'Strait of Malacca', bab_el_mandeb: 'Bab el-Mandeb', suez: 'Suez Canal', bosporus: 'Bosporus', panama: 'Panama Canal', cape_good_hope: 'Cape of Good Hope' };
+const EU27 = new Set(['AUT', 'BEL', 'BGR', 'HRV', 'CYP', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'DEU', 'GRC', 'HUN', 'IRL', 'ITA', 'LVA', 'LTU', 'LUX', 'MLT', 'NLD', 'POL', 'PRT', 'ROU', 'SVK', 'SVN', 'ESP', 'SWE']);
+// What happened each year: dated facts, kept short.
+const EVENTS = {
+  2019: '<b>Before the pandemic.</b> The Gulf ships to Asia through Hormuz and Malacca, Russia sells mostly to Europe and China, Canada pipes almost all its crude to the United States.',
+  2020: '<b>COVID-19.</b> Demand collapses in the spring; OPEC+ agrees a record cut of 9.7 mb/d from May 2020. Cross-border crude trade falls by about 1.4 mb/d over the year.',
+  2021: '<b>Recovery.</b> OPEC+ unwinds its cuts month by month; trade stays below 2019 and China\'s crude imports fall for the first time in two decades.',
+  2022: '<b>Russia invades Ukraine</b> (24 February). Western buyers turn away from Russian crude; the EU bans seaborne imports of it from 5 December 2022, with a G7 price cap.',
+  2023: '<b>Russian crude goes to Asia.</b> India, which bought little before 2022, becomes its largest buyer by sea. Houthi attacks on merchant ships in the Red Sea begin in November.',
+  2024: '<b>Red Sea crisis.</b> Tankers avoid Bab el-Mandeb and sail around the Cape of Good Hope, adding about two weeks to a Gulf to Europe voyage. 2025 data arrive with the January 2027 BACI release.',
+};
+
+let D, year, chainLines = [], selLayer = L.layerGroup().addTo(map), countryMarks = {}, selected = null, loads = {}, shown = null;
+const lanes = L.layerGroup().addTo(map);
+
+// Unwrap longitudes so a lane across the Pacific stays continuous; also return a copy shifted by 360 degrees when it leaves [-180, 180].
+function unwrap(pts) {
+  const out = [pts[0].slice()];
+  for (let k = 1; k < pts.length; k++) {
+    let lon = pts[k][1];
+    const prev = out[k - 1][1];
+    lon += 360 * Math.round((prev - lon) / 360);
+    out.push([pts[k][0], lon]);
+  }
+  const lons = out.map(p => p[1]);
+  const shift = Math.max(...lons) > 180 ? -360 : Math.min(...lons) < -180 ? 360 : 0;
+  return shift ? [out, out.map(p => [p[0], p[1] + shift])] : [out];
+}
+
+// Load of each chain (kb/d) for one year, optionally for the flows of one country only.
+function chainLoads(y, iso) {
+  const arr = new Float64Array(D.chains.length);
+  for (const [e, i, kbd, musd, refs] of D.flows[y]) {
+    if (iso && e !== iso && i !== iso) continue;
+    for (const [rid, v] of refs) for (const c of D.routes[rid].chains) arr[c] += v;
+  }
+  return arr;
+}
+let maxLoad = 1;
+const width = v => v < 0.5 ? 0 : 0.6 + 15 * Math.sqrt(v / maxLoad);
+
+function countryTotals(y) {
+  const t = {};
+  for (const [e, i, kbd] of D.flows[y]) {
+    (t[e] ||= { exp: 0, imp: 0 }).exp += kbd;
+    (t[i] ||= { exp: 0, imp: 0 }).imp += kbd;
+  }
+  return t;
+}
+
+function drawLanes() {
+  lanes.clearLayers(); chainLines = [];
+  const c1 = ink('--c1'), c3 = ink('--c3');
+  D.chains.forEach((pts, c) => {
+    const kind = D.chainKind[c];
+    const lines = unwrap(pts).map(p => L.polyline(p, { color: kind === 'sea' ? c1 : c3, weight: 0, opacity: kind === 'sea' ? 0.55 : 0.7,
+      dashArray: kind === 'sea' ? null : '5 6', lineCap: 'round', lineJoin: 'round', interactive: true }).addTo(lanes));
+    lines.forEach(l => l.on('mouseover', e => l.bindTooltip(laneTip(c), { sticky: true }).openTooltip(e.latlng)));
+    chainLines.push(lines);
+  });
+}
+function laneTip(c) {
+  const v = (shown || loads[year])[c];
+  const names = D.chainNames[c];
+  return '<b>' + fmt(v, 0) + ' kb/d</b> in ' + year + (names ? '<br>' + esc(names) : '') + (selected ? '<br><span class="via">flows of ' + esc(D.countries[selected].name) + '</span>' : '');
+}
+function paintLanes(arr) {
+  shown = arr;
+  chainLines.forEach((lines, c) => { const w = width(arr[c]); lines.forEach(l => l.setStyle({ weight: w, opacity: w ? (D.chainKind[c] === 'sea' ? 0.55 : 0.7) : 0 })); });
+}
+
+function drawCountries(y) {
+  const t = countryTotals(y), c1 = ink('--c1'), c2 = ink('--c2'), bg = ink('--bg');
+  Object.entries(D.countries).forEach(([iso, c]) => {
+    const v = t[iso] || { exp: 0, imp: 0 };
+    const big = Math.max(v.exp, v.imp);
+    const r = big < 20 ? 0 : 2.5 + Math.sqrt(big) / 6;
+    let m = countryMarks[iso];
+    if (!m) {
+      m = countryMarks[iso] = L.circleMarker(c.pt, { radius: r, weight: 1.2, fillOpacity: 0.85, interactive: true }).addTo(map);
+      m.on('click', () => select(iso === selected ? null : iso));
+    }
+    m.setRadius(r);
+    m.setStyle({ color: iso === selected ? ink('--text') : bg, weight: iso === selected ? 2.5 : 1.2, fillColor: v.exp >= v.imp ? c2 : c1, opacity: r ? 1 : 0, fillOpacity: r ? 0.85 : 0 });
+    m.unbindTooltip().bindTooltip('<b>' + esc(c.name) + '</b> in ' + y + '<br>Exports ' + fmt(v.exp, 0) + ' kb/d<br>Imports ' + fmt(v.imp, 0) + ' kb/d', { direction: 'top' });
+  });
+}
+
+function drawChokepoints(cfg) {
+  cfg.chokepoints.forEach(c => {
+    const m = L.circleMarker(c.center, { radius: 5, weight: 2, color: ink('--text'), fillColor: ink('--bg'), fillOpacity: 1 }).addTo(map)
+      .bindTooltip(c.name.replace(/^(Strait of|Strait|The) /, ''), { permanent: true, direction: c.center[1] < 0 || c.id === 'cape_good_hope' ? 'left' : 'right', offset: [c.center[1] < 0 ? -8 : 8, 0], className: 'cp-label' });
+    m.on('click', () => {
+      const s = D.years.map(y => fmt(D.chokepoints[y][c.id] || 0, 0)).join(', ');
+      m.bindPopup('<b>' + esc(c.name) + '</b><br>Crude routed through it, kb/d (model)<br>' + D.years.join(', ') + ':<br>' + s).openPopup();
+    });
+  });
+}
+
+// Small line chart over the years (one or two series), current year marked.
+function lineChart(series, opts = {}) {
+  const W = 360, H = opts.h || 120, pl = 30, pr = 12, pt = 10, pb = 20;
+  const all = series.flatMap(s => s.values);
+  const hi = Math.max(...all) * 1.1 || 1;
+  const x = k => pl + k * (W - pl - pr) / (D.years.length - 1), yv = v => pt + (1 - v / hi) * (H - pt - pb);
+  const ky = D.years.indexOf(year);
+  let g = `<svg class="mini" viewBox="0 0 ${W} ${H}" role="img">`;
+  [0, 0.5, 1].forEach(f => { const v = hi / 1.1 * f; g += `<line x1="${pl}" x2="${W - pr}" y1="${yv(v)}" y2="${yv(v)}" stroke="var(--grid)"/><text x="${pl - 5}" y="${yv(v) + 3}" text-anchor="end">${fmt(v / 1000, 1)}</text>`; });
+  D.years.forEach((y, k) => { g += `<text x="${x(k)}" y="${H - 5}" text-anchor="middle" style="${k === ky ? 'fill:var(--text);font-weight:650' : ''}">${y}</text>`; });
+  g += `<line x1="${x(ky)}" x2="${x(ky)}" y1="${pt}" y2="${H - pb}" stroke="var(--border-2)" stroke-dasharray="3 3"/>`;
+  series.forEach(s => {
+    g += `<path d="${s.values.map((v, k) => (k ? 'L' : 'M') + x(k).toFixed(1) + ' ' + yv(v).toFixed(1)).join(' ')}" fill="none" stroke="${s.color}" stroke-width="2"/>`;
+    g += `<circle cx="${x(ky)}" cy="${yv(s.values[ky])}" r="3.5" fill="${s.color}"/>`;
+    const last = s.values.length - 1;
+    g += `<text x="${x(last) - 2}" y="${yv(s.values[last]) - 7}" text-anchor="end" style="fill:${s.color};font-weight:600">${esc(s.label)}</text>`;
+  });
+  return g + '</svg>';
+}
+function spark(values, k) {
+  const W = 70, H = 20, hi = Math.max(...values) || 1;
+  const x = i => 2 + i * (W - 4) / (values.length - 1), y = v => H - 2 - v / hi * (H - 4);
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--c1)" stroke-width="1.5"/><circle cx="${x(k)}" cy="${y(values[k])}" r="2.5" fill="var(--accent)"/></svg>`;
+}
+
+function panel() {
+  const y = year, k = D.years.indexOf(y), t = D.totals[y], t0 = D.totals[D.years[0]];
+  document.getElementById('year-h').textContent = 'The year ' + y;
+  document.getElementById('event').innerHTML = EVENTS[y] || '';
+  document.getElementById('k-trade').textContent = fmt(t.traded_kbd / 1000, 1);
+  document.getElementById('k-trade-c').innerHTML = k ? chg(pct(t.traded_kbd, t0.traded_kbd)) + ' since ' + D.years[0] : 'baseline year';
+  document.getElementById('k-sea').textContent = fmt(t.seaborne_kbd / 1000, 1);
+  document.getElementById('k-sea-c').textContent = fmt(100 * t.seaborne_kbd / t.drawn_kbd, 0) + '% of the drawn flows';
+  // Chokepoints
+  const ids = Object.keys(CP_NAMES);
+  document.getElementById('cp-table').innerHTML = '<tr><th>Passage</th><th class="r">kb/d</th><th class="r">vs ' + D.years[0] + '</th><th></th></tr>' + ids.map(id => {
+    const vals = D.years.map(yy => D.chokepoints[yy][id] || 0);
+    return `<tr><td>${CP_NAMES[id]}</td><td class="r">${fmt(vals[k])}</td><td class="r">${k ? chg(pct(vals[k], vals[0])) : ''}</td><td class="r">${spark(vals, k)}</td></tr>`;
+  }).join('');
+  // Russia and the Red Sea
+  const ru = D.years.map(yy => { const o = { eu: 0, asia: 0, other: 0 }; for (const [e, i, kbd] of D.flows[yy]) if (e === 'RUS') { if (EU27.has(i)) o.eu += kbd; else if (['IND', 'CHN', 'TUR'].includes(i)) o.asia += kbd; else o.other += kbd; } return o; });
+  document.getElementById('ch-russia').innerHTML = lineChart([
+    { label: 'India, China, Turkey', values: ru.map(o => o.asia), color: 'var(--c2)' },
+    { label: 'European Union', values: ru.map(o => o.eu), color: 'var(--c1)' }]);
+  document.getElementById('ch-redsea').innerHTML = lineChart([
+    { label: 'Cape of Good Hope', values: D.years.map(yy => D.chokepoints[yy].cape_good_hope || 0), color: 'var(--c2)' },
+    { label: 'Bab el-Mandeb', values: D.years.map(yy => D.chokepoints[yy].bab_el_mandeb || 0), color: 'var(--c1)' }]);
+  // Top lists
+  const tot = countryTotals(y), tot0 = countryTotals(D.years[0]);
+  const top = (key, label) => {
+    const rows = Object.entries(tot).sort((a, b) => b[1][key] - a[1][key]).slice(0, 10);
+    const hi = rows[0][1][key];
+    return `<tr><th>${label}</th><th class="r">kb/d</th><th class="r">vs ${D.years[0]}</th><th style="width:70px"></th></tr>` + rows.map(([iso, v]) =>
+      `<tr class="click${iso === selected ? ' on' : ''}" data-iso="${iso}"><td>${esc(D.countries[iso].name)}</td><td class="r">${fmt(v[key])}</td><td class="r">${k ? chg(pct(v[key], (tot0[iso] || {})[key])) : ''}</td><td><span class="hbar" style="width:${(100 * v[key] / hi).toFixed(0)}%;background:${key === 'exp' ? 'var(--c2)' : 'var(--c1)'}"></span></td></tr>`).join('');
+  };
+  document.getElementById('top-exp').innerHTML = top('exp', 'Exporters');
+  document.getElementById('top-imp').innerHTML = top('imp', 'Importers');
+  document.querySelectorAll('tr[data-iso]').forEach(tr => tr.onclick = () => select(tr.dataset.iso, true));
+  selectedCard();
+}
+
+function selectedCard() {
+  const box = document.getElementById('selected');
+  if (!selected) { box.innerHTML = ''; return; }
+  const c = D.countries[selected], y = year;
+  const rows = D.flows[y].filter(f => f[0] === selected || f[1] === selected);
+  const exp = rows.filter(f => f[0] === selected), imp = rows.filter(f => f[1] === selected);
+  const sum = a => a.reduce((s, f) => s + f[2], 0);
+  const list = (arr, other) => arr.slice(0, 8).map(f => {
+    const via = {};
+    f[4].forEach(([rid, v]) => D.routes[rid].via.forEach(cp => via[cp] = (via[cp] || 0) + v));
+    const vtxt = Object.entries(via).filter(([, v]) => v >= 0.1 * f[2]).map(([cp]) => CP_NAMES[cp].replace(/^(Strait of|The) /, '')).join(', ');
+    return `<tr><td>${esc(D.countries[f[other]].name)}${vtxt ? '<br><span class="via">via ' + esc(vtxt) + '</span>' : ''}</td><td class="r">${fmt(f[2])}</td><td class="r">${fmt(100 * f[2] / sum(arr), 0)}%</td></tr>`;
+  }).join('');
+  const big = sum(exp) >= sum(imp);
+  box.innerHTML = `<h2>Selected</h2><div class="card"><div class="sel-head"><b style="font-size:15px">${esc(c.name)}, ${y}</b><button type="button" id="unsel">Show all</button></div>
+    <div class="meta">Exports ${fmt(sum(exp))} kb/d · imports ${fmt(sum(imp))} kb/d</div>
+    <table class="t" style="margin-top:8px"><tr><th>${big ? 'Buyers' : 'Suppliers'}</th><th class="r">kb/d</th><th class="r">share</th></tr>${big ? list(exp, 1) : list(imp, 0)}</table></div>`;
+  document.getElementById('unsel').onclick = () => select(null);
+}
+
+function select(iso, fly) {
+  selected = iso;
+  render(false);
+  if (iso && fly) map.flyTo(D.countries[iso].pt, Math.max(map.getZoom(), 2.5), { duration: 0.8 });
+  if (iso && innerWidth < 860 && fly) document.getElementById('map').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Animate the line widths from the shown state to the year's loads.
+let anim = null;
+function render(tween = true) {
+  const target = selected ? chainLoads(year, selected) : loads[year];
+  document.getElementById('yr').textContent = year;
+  document.getElementById('slider').value = year;
+  drawCountries(year);
+  panel();
+  if (anim) cancelAnimationFrame(anim);
+  const from = shown || target;
+  if (!tween || matchMedia('(prefers-reduced-motion: reduce)').matches) { paintLanes(target); return; }
+  const t0 = performance.now(), dur = 900;
+  const step = now => {
+    const f = Math.min(1, (now - t0) / dur), e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+    const cur = new Float64Array(target.length);
+    for (let c = 0; c < target.length; c++) cur[c] = from[c] + (target[c] - from[c]) * e;
+    paintLanes(cur);
+    if (f < 1) anim = requestAnimationFrame(step); else shown = target;
+  };
+  anim = requestAnimationFrame(step);
+}
+
+let timer = null;
+function play() {
+  const icon = document.getElementById('play-icon');
+  if (timer) { clearInterval(timer); timer = null; icon.setAttribute('d', 'M3 1.5v11l9-5.5z'); return; }
+  icon.setAttribute('d', 'M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z');
+  if (year === D.years[D.years.length - 1]) { year = D.years[0]; render(); }
+  timer = setInterval(() => {
+    const k = D.years.indexOf(year);
+    if (k >= D.years.length - 1) { play(); return; }
+    year = D.years[k + 1]; render();
+  }, 1700);
+}
+
+Promise.all([fetch('data/crude_flows.json').then(r => r.json()), fetch('data/chokepoints.json').then(r => r.json())]).then(([d, cfg]) => {
+  D = d;
+  D.years = D.years.map(Number);
+  // Kind and label of each chain, from the routes that use it.
+  D.chainKind = D.chains.map(() => 'sea'); D.chainNames = D.chains.map(() => '');
+  D.routes.forEach(r => { if (r.kind !== 'sea') r.chains.forEach(c => { D.chainKind[c] = r.kind; D.chainNames[c] = r.name === 'overland' ? 'Overland link' : r.name; }); });
+  D.years.forEach(y => { loads[y] = chainLoads(y); });
+  maxLoad = Math.max(...D.years.map(y => Math.max(...loads[y])));
+  year = D.years[D.years.length - 1];
+  const s = document.getElementById('slider');
+  s.min = D.years[0]; s.max = year; s.value = year;
+  s.oninput = () => { if (timer) play(); year = Number(s.value); render(); };
+  document.getElementById('ticks').innerHTML = D.years.map(y => '<span>' + y + '</span>').join('');
+  document.getElementById('play').onclick = play;
+  document.getElementById('stamp').textContent = 'CEPII BACI ' + (D.source.version || '') + ' · ' + D.years[0] + ' to ' + year + ' · ' + fmt(D.totals[year].drawn_kbd / D.totals[year].traded_kbd * 100, 1) + '% of the volume drawn';
+  drawLanes();
+  drawChokepoints(cfg);
+  // Model check against the EIA
+  if (D.check) {
+    document.getElementById('check-intro').innerHTML = 'Crude through each passage in ' + D.check.year + ', model against the EIA estimate (crude and condensate). The canal shares and the split of UAE exports between its two terminals were set on this year, so Suez, Bab el-Mandeb and Panama match by construction; the gaps at Hormuz and Malacca are discussed in the limits below.';
+    document.getElementById('check').innerHTML = '<tr><th>Passage</th><th class="r">EIA</th><th class="r">model</th><th class="r">gap</th></tr>' + D.check.rows.map(r =>
+      `<tr><td>${CP_NAMES[r.id]}</td><td class="r">${fmt(r.eia_kbd)}</td><td class="r">${fmt(r.model_kbd)}</td><td class="r">${fmt(pct(r.model_kbd, r.eia_kbd), 0)}%</td></tr>`).join('');
+  }
+  render(false);
+  document.addEventListener('themechange', () => setTimeout(() => {
+    const c1 = ink('--c1'), c3 = ink('--c3');
+    chainLines.forEach((lines, c) => lines.forEach(l => l.setStyle({ color: D.chainKind[c] === 'sea' ? c1 : c3 })));
+    drawCountries(year);
+  }, 0));
+}).catch(e => { console.error(e); document.getElementById('stamp').textContent = 'Trade flow data unavailable for now.'; });
+</script>
+</body>
+</html>
