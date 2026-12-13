@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comtrack: data status</title>
+<meta name="description" content="Is every source of comtrack up to date? Outcome of the last run, date of the latest observation and last successful update for each collector and model, recorded by the weekly GitHub Actions job.">
+<link rel="canonical" href="https://julesvntr.github.io/comtrack/status.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Comtrack">
+<meta property="og:title" content="Comtrack: data status">
+<meta property="og:description" content="Is every source of comtrack up to date? Outcome of the last run, date of the latest observation and last successful update for each collector and model, recorded by the weekly GitHub Actions job.">
+<meta property="og:url" content="https://julesvntr.github.io/comtrack/status.html">
+<meta property="og:image" content="https://julesvntr.github.io/comtrack/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hormuz tanker transits against Brent since 2025, with the latest chokepoint figures">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Jules Ventre">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/comtrack.css">
+<script src="assets/site.js"></script>
+<style>
+  .st { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  .st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .st.ok { color: var(--pos); background: color-mix(in srgb, var(--pos) 12%, transparent); }
+  .st.late { color: var(--warn); background: var(--warn-soft); }
+  .st.failed { color: var(--neg); background: var(--neg-soft); }
+  .st.unknown { color: var(--text-3); background: var(--surface-2); }
+  .runs { display: inline-flex; gap: 3px; vertical-align: middle; }
+  .runs i { width: 9px; height: 15px; border-radius: 2px; background: var(--surface-2); border: 1px solid var(--border); }
+  .runs i.success { background: var(--pos); border-color: transparent; opacity: .8; }
+  .runs i.failure { background: var(--neg); border-color: transparent; }
+  .runs i.skipped, .runs i.cancelled { background: var(--text-3); border-color: transparent; opacity: .45; }
+  #t-src td, #t-src th, #t-mod td, #t-mod th, #t-runs td, #t-runs th { text-align: left; vertical-align: top; }
+  #t-src td:nth-child(4), #t-src td:nth-child(5), #t-src td:nth-child(6), #t-mod td:nth-child(4), #t-runs td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td .sub { display: block; font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  td code { font-size: 12px; }
+  .warnbox { border-left-color: var(--neg); }
+  .warnbox b:first-child { color: var(--neg); }
+  .tile.bad::before { background: var(--neg); } .tile.late::before { background: var(--warn); } .tile.good::before { background: var(--pos); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Data status</h1>
+  <p class="lead">Comtrack rebuilds itself every Monday from free public sources. This page shows, for each source and each model, whether the last run worked, how recent the data is and when it last updated. Nothing here is edited by hand: the weekly job writes it.</p>
+  <div class="stamp" id="stamp">Loading...</div>
+  <div id="overdue"></div>
+  <div class="tiles" id="tiles"></div>
+
+  <h2>Sources</h2>
+  <p>One line per collector. <b>Latest observation</b> is read from the data file itself, not from the date of the run, so a source that answers but stops publishing new values shows up as late.</p>
+  <div class="tbl"><table id="t-src"></table></div>
+
+  <h2>Models and derived files</h2>
+  <p>They read the committed data only. A model that fails keeps last week's output, so its page still shows the previous values.</p>
+  <div class="tbl"><table id="t-mod"></table></div>
+
+  <h2>Recent runs</h2>
+  <div class="tbl"><table id="t-runs"></table></div>
+
+  <h2>How the status is set</h2>
+  <ul>
+    <li><span class="st failed">failed</span> the step failed in its latest run. Every step is isolated: the run goes on, the previous file is kept and the pages show the last good values with their own date.</li>
+    <li><span class="st late">late</span> the step ran, but its latest observation is older than the source's normal publication lag plus one weekly cycle (column <b>Lag allowed</b>). Typical causes: a source pausing its updates, an optional key missing, a revision of the source's format.</li>
+    <li><span class="st ok">ok</span> the latest run worked and the data is as recent as the source allows. Sources publish with a lag: the EIA weekly report covers the week to the previous Friday, PortWatch updates on Tuesdays, BACI releases each January with a two-year lag.</li>
+  </ul>
+  <p>Ages are recomputed in your browser against today's date, so the page also turns late if the weekly job itself stops running. Built by <a href="https://github.com/julesvntr/comtrack/blob/main/analysis/data_status.py">analysis/data_status.py</a> from the outcome of each step of <a href="https://github.com/julesvntr/comtrack/blob/main/.github/workflows/weekly.yml">weekly.yml</a> and <a href="https://github.com/julesvntr/comtrack/blob/main/.github/workflows/trade.yml">trade.yml</a>; full logs are on <a href="https://github.com/julesvntr/comtrack/actions">GitHub Actions</a>. What changed in the code and the methods: <a href="changelog.html">changelog</a>.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const day = s => !s ? 'n/a' : s.length === 4 ? s : s.length === 7 ? `${MON[+s.slice(5) - 1]} ${s.slice(0, 4)}` : `${+s.slice(8, 10)} ${MON[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}`;
+const when = s => !s ? 'never recorded' : `${day(s.slice(0, 10))}, ${s.slice(11, 16)} UTC`;
+const today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z');
+const ageOf = s => s ? Math.round((today - new Date(s + 'T00:00:00Z')) / 864e5) : null;
+const daysSince = s => s ? (Date.now() - new Date(s)) / 864e5 : Infinity;
+const LABEL = { ok: 'ok', late: 'late', failed: 'failed', unknown: 'not yet run' };
+const WF = { weekly: 'Weekly collection', trade: 'Trade flows (monthly)' };
+
+// Same rule as analysis/data_status.py, with today's date instead of the run's.
+function status(s) {
+  if (s.last_outcome === 'failure') return 'failed';
+  const age = ageOf(s.observed_end);
+  if (age != null && s.max_age_days != null && age > s.max_age_days) return 'late';
+  if (!s.last_outcome && age == null) return 'unknown';
+  return 'ok';
+}
+const pill = st => `<span class="st ${st}">${LABEL[st]}</span>`;
+const dots = h => `<span class="runs" title="Last runs, oldest to newest">${(h || []).map(o => `<i class="${esc(o)}" title="${esc(o)}"></i>`).join('') || '<span class="note">none yet</span>'}</span>`;
+
+Promise.all([
+  ...['weekly', 'trade'].map(w => fetch(`data/status/${w}.json`).then(r => r.ok ? r.json() : null).catch(() => null)),
+  fetch('data/sources.json').then(r => r.json()).catch(() => ({ sources: {} })),
+]).then(([weekly, trade, src]) => {
+  const docs = [weekly, trade].filter(Boolean);
+  if (!docs.length) { $('stamp').textContent = 'No status recorded yet.'; return; }
+  const steps = docs.flatMap(d => d.steps.map(s => ({ ...s, wf: d.workflow, st: status(s) })));
+  const cols = steps.filter(s => s.kind === 'collector'), mods = steps.filter(s => s.kind === 'model');
+  const S = src.sources || {};
+  const srcLink = id => S[id] ? `<a href="${esc(S[id].url)}">${esc(S[id].short || S[id].name)}</a>` : esc(id);
+
+  $('stamp').textContent = docs.map(d => d.last_run ? `${WF[d.workflow]}: last run ${when(d.last_run.at)}` : `${WF[d.workflow]}: no run recorded yet`).join(' · ');
+  const late = docs.filter(d => daysSince(d.last_run?.at) > d.overdue_days && d.last_run);
+  $('overdue').innerHTML = late.length ? `<div class="callout warnbox"><b>Collection overdue.</b> ${late.map(d => `${WF[d.workflow]} last ran ${when(d.last_run.at)} (scheduled ${esc(d.schedule)})`).join('; ')}. The figures on the site are those of that run.</div>` : '';
+
+  const n = k => cols.filter(s => s.st === k).length;
+  const lastWeekly = weekly?.last_run;
+  $('tiles').innerHTML = [
+    ['Sources up to date', `${n('ok')} / ${cols.length}`, 'collectors with fresh data and a working last run', n('ok') === cols.length ? 'good' : ''],
+    ['Late', n('late'), 'data older than the usual publication lag', n('late') ? 'late' : 'good'],
+    ['Failed in the last run', n('failed') + mods.filter(s => s.st === 'failed').length, 'collectors and models, previous file kept', (n('failed') + mods.filter(s => s.st === 'failed').length) ? 'bad' : 'good'],
+    ['Last weekly run', lastWeekly ? day(lastWeekly.at.slice(0, 10)) : 'n/a', weekly ? `next: ${esc(weekly.schedule)}` : '', ''],
+  ].map(([k, v, s, c]) => `<div class="tile ${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+
+  const order = { failed: 0, late: 1, unknown: 2, ok: 3 };
+  const sort = a => a.slice().sort((x, y) => order[x.st] - order[y.st]);
+  $('t-src').innerHTML = '<tr><th>Status</th><th>Data</th><th>Source</th><th>Latest observation</th><th>Lag allowed</th><th>Last worked</th><th>Last runs</th></tr>' +
+    sort(cols).map(s => {
+      const age = ageOf(s.observed_end);
+      return `<tr><td>${pill(s.st)}</td><td>${esc(s.label)}<span class="sub"><a href="https://github.com/julesvntr/comtrack/blob/main/${esc(s.script)}"><code>${esc(s.script)}</code></a> · ${esc(s.cadence)}</span></td>`
+        + `<td>${s.sources.map(srcLink).join(', ')}</td>`
+        + `<td>${day(s.observed)}<span class="sub">${age == null ? '' : age === 0 ? 'today' : `${age} day${age === 1 ? '' : 's'} ago`}</span></td>`
+        + `<td>${s.max_age_days} days</td><td>${when(s.last_success)}</td><td>${dots(s.history)}</td></tr>`;
+    }).join('');
+  $('t-mod').innerHTML = '<tr><th>Status</th><th>Model</th><th>Output</th><th>Last worked</th><th>Last runs</th></tr>' +
+    sort(mods).map(s => `<tr><td>${pill(s.st)}</td><td>${esc(s.label)}<span class="sub"><a href="https://github.com/julesvntr/comtrack/blob/main/${esc(s.script)}"><code>${esc(s.script)}</code></a></span></td>`
+      + `<td><code>${esc(s.output.replace('../', 'docs/').replace(/^(?!docs\/)/, 'docs/data/'))}</code></td><td>${when(s.last_success)}</td><td>${dots(s.history)}</td></tr>`).join('');
+
+  const label = Object.fromEntries(steps.map(s => [s.id, s.label]));
+  const runs = docs.flatMap(d => d.runs.map(r => ({ ...r, wf: d.workflow }))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 12);
+  $('t-runs').innerHTML = '<tr><th>Run</th><th>Workflow</th><th>Steps</th><th>Failed</th></tr>' + (runs.length ? runs.map(r =>
+    `<tr><td>${r.url ? `<a href="${esc(r.url)}">${when(r.at)}</a>` : when(r.at)}</td><td>${WF[r.wf]}${r.event === 'schedule' ? '' : ` <span class="note">(${esc(r.event || 'manual')})</span>`}</td>`
+    + `<td>${r.steps}</td><td>${r.failed.length ? r.failed.map(id => esc(label[id] || id)).join(', ') : 'none'}</td></tr>`).join('')
+    : '<tr><td colspan="4" class="note">No run recorded yet: the first weekly run after this page was added fills this table.</td></tr>');
+});
+</script>
+</body>
+</html>

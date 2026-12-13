@@ -60,6 +60,16 @@ jobs:
         id: open_data
         continue-on-error: true
         run: python analysis/open_data.py
+      - name: Data status (outcome and freshness of every step, docs/status.html)
+        id: status
+        if: always()
+        continue-on-error: true
+        env:
+          STEPS: ${{ toJSON(steps) }}
+          STATUS_WORKFLOW: trade
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_EVENT: ${{ github.event_name }}
+        run: python analysis/data_status.py
       - name: Commit data
         env:
           BRANCH: ${{ github.ref_name }}
