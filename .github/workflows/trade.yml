@@ -37,6 +37,12 @@ jobs:
         env:
           BACI_FORCE: ${{ github.event.inputs.force }}
         run: python collectors/baci.py
+      - name: Monthly crude imports by origin (UN Comtrade, if key)
+        id: comtrade
+        continue-on-error: true
+        env:
+          COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
+        run: python collectors/comtrade.py
       - name: Crude flow map (routes, chokepoint volumes)
         id: flows
         continue-on-error: true
@@ -60,5 +66,5 @@ jobs:
       - name: Report a failed collector
         if: contains(steps.*.outcome, 'failure')
         run: |
-          echo "A step failed: BACI collection or the flow model"
+          echo "A step failed: BACI, Comtrade or the flow model"
           exit 1
