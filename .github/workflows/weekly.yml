@@ -41,6 +41,8 @@ jobs:
           git config user.email "comtrack-bot@users.noreply.github.com"
           git add docs/data
           git commit -m "data: collecte du $(date -u +%F)" || echo "rien à committer"
+          # d'autres commits peuvent arriver pendant les 15 min d'écoute : on se remet à jour avant de pousser
+          git pull --rebase origin main
           git push
       - name: Signaler un collecteur en échec
         if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.ais.outcome == 'failure'
