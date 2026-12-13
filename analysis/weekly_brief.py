@@ -491,39 +491,23 @@ def kinds_list(picked):
 
 # --------------------------------------------------------------------------------------------- rendering
 
+# Brief-specific rules; the shared look comes from docs/assets/comtrack.css and the header from docs/assets/site.js.
 CSS = """
-  :root { --surface:#fff; --surface-2:#f6f8fa; --border:#d9dee5; --text:#1c2430; --text-2:#5b6675; --accent:#257de0; }
-  html, body { margin:0; font-family:system-ui, sans-serif; color:var(--text); background:var(--surface-2); }
-  main { max-width:820px; margin:0 auto; padding:24px 18px 60px; }
-  a { color:#2b6cb0; }
-  nav { font-size:13px; margin-bottom:14px; }
-  h1 { font-size:26px; margin:0 0 6px; line-height:1.25; }
-  h2 { font-size:17px; margin:30px 0 8px; }
-  p, li { font-size:15px; line-height:1.55; }
-  .kicker { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); font-weight:650; }
-  .stamp { font-size:12px; color:var(--text-2); margin-bottom:14px; }
-  .brief { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:6px 20px; }
-  .brief li { margin:10px 0; }
-  table { border-collapse:collapse; width:100%; font-size:13px; background:var(--surface); }
-  th, td { border-bottom:1px solid var(--border); padding:6px 8px; text-align:right; font-variant-numeric:tabular-nums; }
-  th:first-child, td:first-child { text-align:left; }
-  th { font-weight:600; color:var(--text-2); font-size:12px; }
-  .tbl { border:1px solid var(--border); border-radius:8px; overflow-x:auto; margin:10px 0; }
-  .note { font-size:12px; color:var(--text-2); line-height:1.5; }
-  .archive li { margin:6px 0; }
-  .archive .d { color:var(--text-2); font-size:13px; font-variant-numeric:tabular-nums; margin-right:8px; }
-  .pager { display:flex; justify-content:space-between; font-size:14px; margin-top:26px; }
+  main { max-width: 860px; }
+  .brief { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 4px 12px 12px 4px;
+           padding: 8px 24px; box-shadow: var(--shadow); margin: 20px 0; }
+  .brief li { margin: 12px 0; }
+  .archive { list-style: none; padding: 0; max-width: none; }
+  .archive li { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); margin: 0; }
+  .archive .d { color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; min-width: 150px; }
+  .pager { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-top: 28px; }
 """
 
-NAV = ('<nav><a href="../">Home</a> · <a href="../map.html">Chokepoint map</a> · <a href="../stress.html">Stress index</a> · '
-       '<a href="../premium.html">Risk premium</a> · <a href="../dark.html">Dark tankers</a> · <a href="../radar.html">Radar view</a> · '
-       '{brief} · <a href="feed.xml">RSS</a> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>')
 E = html.escape
 
 
 def page(title, desc, body, canonical, brief_link=True):
     """Full HTML page; the head carries the same sharing tags and icons as the rest of the site."""
-    nav = NAV.format(brief='<a href="./">Weekly brief</a>' if brief_link else "<b>Weekly brief</b>")
     og_type = "article" if brief_link else "website"
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -548,11 +532,12 @@ def page(title, desc, body, canonical, brief_link=True):
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Comtrack weekly brief" href="{SITE}/brief/feed.xml">
+<link rel="stylesheet" href="../assets/comtrack.css">
+<script src="../assets/site.js"></script>
 <style>{CSS}</style>
 </head>
 <body>
 <main>
-  {nav}
 {body}
   <p class="note">Written automatically from the data every Monday after the weekly collection: each sentence is a fixed
   template filled with that week's numbers, and the rules that choose the sentences are in
@@ -574,7 +559,7 @@ def fmt(x, k=1, unit="", sign=False):
 
 def brief_body(b):
     w = date.fromisoformat(b["week"])
-    out = [f'  <div class="kicker">Weekly brief · week of {E(fmt_span(w))}</div>',
+    out = [f'  <p class="eyebrow">Weekly brief · week of {E(fmt_span(w))}</p>',
            f"  <h1>{E(b['title'])}</h1>",
            f'  <div class="stamp">Published {E(fmt_day(date.fromisoformat(b["published"])))}. Data to {E(fmt_day(date.fromisoformat(b["week_end"])))}.</div>',
            '  <div class="brief"><ul>']
