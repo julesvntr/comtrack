@@ -10,7 +10,6 @@
     {"id": "heating_oil_nyh", "sid": "EER_EPD2F_PF4_Y35NY_DPG", "label": "No. 2 heating oil, New York Harbor", "unit": "USD/gallon"},
     {"id": "ulsd_nyh", "sid": "EER_EPD2DXL0_PF4_Y35NY_DPG", "label": "Ultra-low-sulfur diesel, New York Harbor", "unit": "USD/gallon"},
     {"id": "ulsd_usgc", "sid": "EER_EPD2DXL0_PF4_RGC_DPG", "label": "Ultra-low-sulfur diesel, US Gulf Coast", "unit": "USD/gallon"},
-    {"id": "ulsd_la", "sid": "EER_EPD2DC_PF4_Y05LA_DPG", "label": "Ultra-low-sulfur CARB diesel, Los Angeles", "unit": "USD/gallon"},
     {"id": "jet_usgc", "sid": "EER_EPJK_PF4_RGC_DPG", "label": "Kerosene-type jet fuel, US Gulf Coast", "unit": "USD/gallon"},
     {"id": "propane_mb", "sid": "EER_EPLLPA_PF4_Y44MB_DPG", "label": "Propane, Mont Belvieu", "unit": "USD/gallon"}
   ],

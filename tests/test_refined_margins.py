@@ -59,10 +59,10 @@ def test_build_on_synthetic_history(tmp_path):
             for k in range(5):
                 day = w - timedelta(days=4 - k)
                 brent = 70.0
-                daily.append([day.isoformat(), brent, 66, 2.1, 2.0, 2.4, 2.3, (brent + crack) / 42, 2.4, 2.45, 2.5, 0.8])
+                daily.append([day.isoformat(), brent, 66, 2.1, 2.0, 2.4, 2.3, (brent + crack) / 42, 2.4, 2.5, 0.8])
     dp, wp = tmp_path / "d.csv", tmp_path / "w.csv"
     write(dp, ["date", "brent", "wti", "gasoline_nyh", "gasoline_usgc", "rbob_la", "heating_oil_nyh", "ulsd_nyh",
-               "ulsd_usgc", "ulsd_la", "jet_usgc", "propane_mb"], daily)
+               "ulsd_usgc", "jet_usgc", "propane_mb"], daily)
     write(wp, ["date", "gasoline_stocks", "distillate_stocks", "jet_stocks", "gasoline_demand", "distillate_demand",
                "jet_demand", "distillate_exports", "refinery_utilization", "crude_runs"], weekly)
     out = rm.build(dp, wp)
