@@ -440,7 +440,7 @@ Promise.all([fetch('data/crude_flows.json').then(r => r.json()), fetch('data/cho
   drawChokepoints(cfg);
   // Model check against the EIA
   if (D.check) {
-    document.getElementById('check-intro').innerHTML = 'Crude through each passage in ' + D.check.year + ', model against the EIA estimate (crude and condensate). The canal shares and the split of UAE exports between its two terminals were set on this year, so Suez, Bab el-Mandeb and Panama match by construction; the gaps at Hormuz and Malacca are discussed in the limits below.';
+    document.getElementById('check-intro').innerHTML = 'Crude through each passage in ' + D.check.year + ', model against the EIA estimate (crude and condensate). The canal shares and the split of UAE exports between its two terminals were set on this year; Panama matches by construction, while Suez and Bab el-Mandeb have drifted above the EIA figure since U.S. imports were replaced by EIA data, and the gaps at Hormuz and Malacca are discussed in the limits below.';
     document.getElementById('check').innerHTML = '<tr><th>Passage</th><th class="r">EIA</th><th class="r">model</th><th class="r">gap</th></tr>' + D.check.rows.map(r =>
       `<tr><td>${CP_NAMES[r.id]}</td><td class="r">${fmt(r.eia_kbd)}</td><td class="r">${fmt(r.model_kbd)}</td><td class="r">${fmt(pct(r.model_kbd, r.eia_kbd), 0)}%</td></tr>`).join('');
   }

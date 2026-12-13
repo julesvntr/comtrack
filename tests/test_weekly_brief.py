@@ -90,6 +90,7 @@ def test_pick_halves_an_item_told_last_week_unless_it_moved():
 def test_tidy_title_restores_names_and_possessives():
     assert wb.tidy_title("us strikes near strait of hormuz") == "US strikes near Strait of Hormuz"
     assert wb.tidy_title("airstrikes on irans chabahar port") == "Airstrikes on Iran's Chabahar port"
+    assert wb.tidy_title("us f fighter jet goes down") == "US F fighter jet goes down"
     assert wb.tidy_title("tell us about the red sea") == "Tell us about the Red Sea"
     assert len(wb.tidy_title("word " * 40)) <= 113
 

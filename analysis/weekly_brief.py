@@ -269,6 +269,8 @@ def tidy_title(t):
             fixed = PROPER[core.lower()[:-1]] + "'s"          # "irans" in a URL slug is "Iran's"
         if core.lower() == "us" and i > 0:
             fixed = None                      # the pronoun, except at the start where it is the country
+        if len(core) == 1 and core.isalpha() and core.lower() not in ("a", "i"):
+            fixed = core.upper()              # "f fighter": the slug dropped the digits of "F-35"
         if fixed:
             w = w.replace(core, fixed)
         words.append(w)
