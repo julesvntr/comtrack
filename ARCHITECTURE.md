@@ -42,7 +42,7 @@ flowchart LR
 | `docs/data/` | Every input and output, committed: the history is the git log. |
 | `docs/data/v1/` | Open data catalogue: stable CSV and JSON per dataset and `datapackage.json`, rebuilt by `analysis/open_data.py`; never edit by hand. Shown on `docs/data.html`. |
 | `docs/data/sources.json` | Single register of sources: licence, credit line, redistribution level (open, attribution, non_commercial, link_only). |
-| `tests/` | Unit tests per script, plus `test_pipeline.py`, which rebuilds every model from the committed data. |
+| `tests/` | Unit tests per script, plus `test_pipeline.py`, which rebuilds every model from the committed data, and `test_consistency.py`, which fails when an output is older than its inputs. |
 | `.github/workflows/` | `weekly.yml` (collection), `tests.yml` (lint and tests on every push). |
 
 ## Weekly run (`weekly.yml`)
@@ -95,6 +95,7 @@ trade comes from yearly releases, so it has its own workflow and its own concurr
 | 1 | `collectors/baci.py` | CEPII page (version check), then the BACI HS17 archive (about 1 GB) only for a new release | `crude_trade.csv`, `crude_trade_meta.json` |
 | 2 | `collectors/comtrade.py` | UN Comtrade API, monthly imports by origin since 2023 (if `COMTRADE_API_KEY`) | `crude_trade_monthly.csv`, `crude_trade_monthly_meta.json` |
 | 3 | `analysis/crude_flows.py` | `crude_trade.csv`, `crude_trade_monthly.csv`, `crude_terminals.json`, `portwatch.csv` | `crude_flows.json`, `crude_flows_monthly.json` (about 30 s with `searoute`) |
+| 4 | `analysis/simulator.py`, `analysis/open_data.py` | `crude_flows.json` and the files above | `simulator.json` (crude exposure per chokepoint), `v1/` |
 
 `crude_flows.json` keeps each route's geometry once: segments shared by the same set of routes are
 merged into chains, routes list their chains, flows list their routes with the volume on each, and
