@@ -48,7 +48,7 @@
 </head>
 <body>
 <main>
-  <nav><a href="./">Home</a> · <a href="map.html">Chokepoint map</a> · <b>Chokepoint Stress Index</b> · <a href="analyse.html">Hormuz and Brent</a> · <a href="premium.html">Risk premium</a> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
+  <nav><a href="./">Home</a> · <a href="map.html">Chokepoint map</a> · <b>Stress index</b> · <a href="analyse.html">Hormuz vs Brent</a> · <a href="research/hormuz-note.html">Research note</a> · <a href="premium.html">Risk premium</a> · <a href="dark.html">Dark tankers</a> · <a href="radar.html">Radar view</a> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
   <h1>Chokepoint Stress Index</h1>
   <p class="lead">One weekly number for how strained seaborne oil supply is. It combines tanker transits against their own normal, incident pressure from the world press, and the share of world oil that crosses each chokepoint. Computed every week since 2019, with no look-ahead.</p>
   <div class="stamp" id="stamp">Loading...</div>
@@ -84,7 +84,7 @@
 
   <h2>6. Methodology</h2>
   <h3>Flow shortfall F</h3>
-  <p>For each chokepoint and week (Monday to Sunday), <span class="f">F = max(0, 1 - X / B)</span>, where X is the number of tankers that crossed (IMF PortWatch, AIS-based) and B the median of the last 52 <i>calm</i> weeks, a week being calm when transits are within 25 % of the normal of the time. The normal is not updated during a disruption: a closed strait stays stressed until traffic comes back, instead of becoming the new normal. Ship counts are used rather than deadweight tonnage because they are about twice less noisy week to week.</p>
+  <p>For each chokepoint and week (Monday to Sunday), <span class="f">F = max(0, 1 - X / B)</span>, where X is the number of tankers that crossed (IMF PortWatch, AIS-based) and B the median of the last 52 <i>calm</i> weeks, a week being calm when transits are within 25 % of the normal of the time. The normal is not updated during a disruption: a closed strait stays stressed until traffic comes back, instead of becoming the new normal. Ship counts are used rather than deadweight tonnage because they are about half as noisy week to week.</p>
   <h3>Incident pressure I</h3>
   <p>Incidents come from the GDELT Project daily event files, with the same filters as the map: events geolocated precisely within a set radius of the chokepoint and reported in an article about shipping or oil, classified by CAMEO code and article keywords. Weekly points: attack and seizure 3, coercion 2, disruption 1.5, military 1. <span class="f">I = clip((ln((s + 1) / (m + 1)) - ln 2) / (ln 10 - ln 2), 0, 1)</span>, with s the points of the week and m the median of the last 52 calm weeks (floor 5 points). Below twice the normal nothing counts, which filters out the background noise of the press; ten times the normal gives the full score. A week is calm for this baseline when it stays below twice the normal. The history runs from 2019 on the GDELT daily files; two weeks of June 2025 are missing in GDELT and count as no incident data.</p>
   <h3>Aggregation</h3>
@@ -231,11 +231,11 @@ fetch('data/stress_index.json').then(r => r.json()).then(d => {
   const B = d.brent_link, l0 = B.weekly_change_lags;
   const best = l0.reduce((a, b) => Math.abs(b.r ?? 0) > Math.abs(a.r ?? 0) ? b : a);
   document.getElementById('brent-text').innerHTML = '<p>Over ' + B.weeks + ' weeks, the level of the index and the Brent price correlate at ' + fmt(B.level_r, 2)
-    + ', a figure inflated by two trending series and not evidence of a link. In weekly changes, the strongest correlation is ' + fmt(best.r, 2) + ' with Brent ' + best.lag_weeks + ' week(s) later (significance threshold about ' + fmt(B.sig_threshold, 2) + '). '
+    + ', a figure inflated by two trending series and not evidence of a link. In weekly changes, the strongest correlation is ' + fmt(best.r, 2) + ' with Brent ' + best.lag_weeks + (best.lag_weeks === 1 ? ' week' : ' weeks') + ' later (significance threshold about ' + fmt(B.sig_threshold, 2) + '). '
     + 'Over 4 weeks, one more point of index comes with ' + sgn(B.chg4w_beta_pct_per_point, 2) + ' % on Brent on average (correlation ' + fmt(B.chg4w_r, 2) + ').</p>'
     + '<p>The link is weak on average and strong in a few weeks, which is the expected shape: most stress is absorbed by rerouting (Red Sea, Panama) and only a disruption without a substitute route moves the price (Hormuz 2026). The index measures physical stress on the routes; the price also carries expectations, inventories and OPEC+ policy. Turning the index into a risk premium is a separate model.</p>';
   document.getElementById('t-brent').innerHTML = '<tr><th>Brent change measured</th><th>Correlation with weekly index change</th><th>Weeks</th></tr>'
-    + l0.map(r => '<tr><td>' + (r.lag_weeks === 0 ? 'Same week' : r.lag_weeks + ' week(s) later') + '</td><td>' + fmt(r.r, 3) + '</td><td>' + r.n + '</td></tr>').join('');
+    + l0.map(r => '<tr><td>' + (r.lag_weeks === 0 ? 'Same week' : r.lag_weeks + (r.lag_weeks === 1 ? ' week' : ' weeks') + ' later') + '</td><td>' + fmt(r.r, 3) + '</td><td>' + r.n + '</td></tr>').join('');
 
   document.getElementById('t-episodes').innerHTML = '<tr><th>Episode</th><th>Type</th><th>Index before</th><th>Index peak</th><th>Chokepoint peak score</th><th>Transits at peak vs normal</th><th>Brent peak vs month before</th></tr>'
     + d.episodes.map(e => {

@@ -47,7 +47,7 @@
 </head>
 <body>
 <main>
-  <nav><a href="./">Home</a> · <a href="map.html">Chokepoint map</a> · <a href="analyse.html">Hormuz and Brent analysis</a> · <a href="research/hormuz-note.html">Research note</a> · <b>Dark tankers</b> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
+  <nav><a href="./">Home</a> · <a href="map.html">Chokepoint map</a> · <a href="stress.html">Stress index</a> · <a href="analyse.html">Hormuz vs Brent</a> · <a href="research/hormuz-note.html">Research note</a> · <a href="premium.html">Risk premium</a> · <b>Dark tankers</b> · <a href="radar.html">Radar view</a> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
   <h1>Dark tankers: how much Hormuz traffic the AIS count misses</h1>
   <p class="lead">Tankers seen crossing on AIS (IMF PortWatch) set against every published estimate of what actually crosses (Kpler, Vortexa, IEA, EIA, Windward), converted into the same unit. Only aggregates: no vessel position or identity is published.</p>
   <div class="stamp" id="stamp">Loading...</div>
@@ -201,7 +201,7 @@ fetch('data/dark_traffic.json').then(r => r.json()).then(j => {
   $('tiles').innerHTML = [
     ['Visible on AIS', fmt(h.visible_last7, 1) + '/day', 'PortWatch, 7 days to ' + dlabel(h.last_date) + ', pre-war ' + fmt(h.baseline_per_day, 0)],
     ['Estimated crossings', fmt(tr.value, 0) + '/day', esc(tr.source) + ', ' + esc(period(tr)) + ', dark ships included'],
-    ['Volume-implied range', fmt(s.implied_min, 0) + ' to ' + fmt(s.implied_max, 0) + '/day', s.n_recent + ' estimates in the 60 days to ' + dlabel(s.window_end)],
+    ['Implied crossings, range', fmt(s.implied_min, 0) + ' to ' + fmt(s.implied_max, 0) + '/day', s.n_recent + ' estimates in the 60 days to ' + dlabel(s.window_end)],
     ['Invisible to AIS', pct(s.dark_share_min) + ' to ' + pct(s.dark_share_max), 'share of estimated traffic PortWatch does not see'],
   ].map(([k, v, t]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${t}</div></div>`).join('');
   $('takeaway').innerHTML = `<b>Reading.</b> Since March 2026 PortWatch sees less than one tanker a day at Hormuz, against ${fmt(h.baseline_per_day, 0)} before the war. Every published estimate puts real traffic far higher: around ${fmt(tr.value, 0)} tanker crossings a day and about half of pre-war oil volumes in mid-November. Between ${pct(s.dark_share_min)} and ${pct(s.dark_share_max)} of the traffic is invisible to the AIS count, so the 99% drop measures insured, declared traffic, not barrels.`;
