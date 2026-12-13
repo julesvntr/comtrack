@@ -12,25 +12,19 @@ Usage:
   GDELT_DAILY_FROM=2019-01-07 python collectors/gdelt_daily.py   # full rebuild from that Monday
 """
 import csv
-import io
 import os
 import sys
 import urllib.error
-import urllib.request
-import zipfile
 from concurrent.futures import ProcessPoolExecutor
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import gdelt  # noqa: E402  (same filters, categories and dedup as the map)
+import gdelt  # same filters, categories and dedup as the map
+from common import DATA, http_get
 
-DATA = gdelt.DATA
 OUT = DATA / "gdelt_daily_history.csv"
 DAY_URL = "http://data.gdeltproject.org/events/{d}.export.CSV.zip"
-COLS = ["week", "chokepoint", "days", "articles", "incidents", "attack", "seizure", "coercion",
-        "disruption", "military", "protest", "sanctions"]
-CATS = COLS[5:]
+CATS = gdelt.HISTORY_COLS[4:]
+COLS = ["week", "chokepoint", "days", "articles", "incidents", *CATS]
 WORKERS = int(os.environ.get("GDELT_DAILY_WORKERS", "4"))
 
 _PREP = None
@@ -67,12 +61,7 @@ def fetch_day(day, retries=3):
     err = None
     for _ in range(retries):
         try:
-            req = urllib.request.Request(url, headers=gdelt.UA)
-            with urllib.request.urlopen(req, timeout=120) as r:
-                payload = r.read()
-            with zipfile.ZipFile(io.BytesIO(payload)) as z, z.open(z.namelist()[0]) as fh:
-                lines = io.TextIOWrapper(fh, encoding="utf-8", errors="replace")
-                return day.isoformat(), match_v1(lines, _PREP)
+            return day.isoformat(), match_v1(gdelt.parse_zip(http_get(url, timeout=120)), _PREP)
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return day.isoformat(), None

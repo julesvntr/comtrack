@@ -5,8 +5,8 @@ boxes, keeps tankers (AIS types 80 to 89) and writes:
   - docs/data/ais_latest.json  : counts from the latest snapshot, read by the map
   - docs/data/history.csv      : one row per chokepoint and per run
 
-Licence: only aggregate counts are written. Positions and identifiers (MMSI, name, IMO) stay in
-memory during the computation; the terms of AISHub, the main source behind Open Waters, forbid
+Licence: only aggregate counts are written. Positions and MMSI stay in memory
+during the computation; the terms of AISHub, the main source behind Open Waters, forbid
 redistributing raw positions but allow derived statistics.
 
 Environment variables:
@@ -18,15 +18,10 @@ import csv
 import json
 import os
 from datetime import datetime, timezone
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "docs" / "data"
+from common import DATA, load_chokepoints
+
 URL = "wss://ais.openwaters.io/v1/stream"
-
-
-def load_chokepoints():
-    return json.loads((DATA / "chokepoints.json").read_text(encoding="utf-8"))["chokepoints"]
 
 
 def is_tanker(ship_type):
@@ -43,7 +38,8 @@ def locate(lat, lon, chokepoints):
 
 
 class Tracker:
-    """Aggregates AIS messages in memory, writing nothing."""
+    """Aggregates AIS messages in memory, writing nothing. Only the ship type and the latest position
+    are kept: names, IMO numbers and destinations are never stored."""
 
     def __init__(self, chokepoints):
         self.chokepoints = chokepoints
@@ -61,25 +57,14 @@ class Tracker:
         body = msg.get("message", {})
         if kind == "ShipStaticData":
             ship["type"] = body.get("Type", ship["type"])
-            ship["name"] = (body.get("Name") or "").strip()
-            ship["imo"] = body.get("ImoNumber") or None
-            ship["destination"] = (body.get("Destination") or "").strip()
         elif kind == "StaticDataReport":
             rb = body.get("ReportB") or {}
             if rb.get("Valid") and rb.get("ShipType") is not None:
                 ship["type"] = rb["ShipType"]
-            ra = body.get("ReportA") or {}
-            if ra.get("Valid") and ra.get("Name"):
-                ship["name"] = ra["Name"].strip()
         elif kind in ("PositionReport", "StandardClassBPositionReport"):
             lat, lon = msg.get("lat"), msg.get("lon")
-            if lat is None or lon is None:
-                return
-            ship["lat"], ship["lon"] = lat, lon
-            ship["sog"] = body.get("Sog")
-            ship["cog"] = body.get("Cog")
-            ship["seen"] = msg.get("time")
-            ship.setdefault("name", "")
+            if lat is not None and lon is not None:
+                ship["lat"], ship["lon"] = lat, lon
 
     def snapshot(self):
         """Counts per chokepoint. No individual data leaves this method."""
@@ -121,13 +106,13 @@ async def listen(token, seconds, tracker):
                 while loop.time() < end:
                     try:
                         raw = await asyncio.wait_for(ws.recv(), timeout=max(1, end - loop.time()))
-                    except asyncio.TimeoutError:
+                    except TimeoutError:
                         return drops
                     try:
                         tracker.handle(json.loads(raw))
                     except (ValueError, TypeError):
                         continue
-        except (OSError, asyncio.TimeoutError, websockets.exceptions.WebSocketException) as e:
+        except (OSError, TimeoutError, websockets.exceptions.WebSocketException) as e:
             drops += 1
             print(f"[ais] connection lost ({type(e).__name__}), reconnecting ({drops})", flush=True)
             if drops > 30:

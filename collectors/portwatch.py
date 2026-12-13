@@ -16,28 +16,18 @@ import csv
 import json
 import sys
 import urllib.parse
-import urllib.request
 from datetime import datetime, timezone
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "docs" / "data"
+from common import DATA, http_get, load_chokepoints
+
 URL = ("https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/"
        "Daily_Chokepoints_Data/FeatureServer/0/query")
 FIELDS = ["date", "portid", "n_tanker", "capacity_tanker", "n_total"]
 PAGE = 2000
-UA = {"User-Agent": "comtrack-collector (github.com/julesvntr/comtrack)"}
-
-
-def load_chokepoints():
-    return json.loads((DATA / "chokepoints.json").read_text(encoding="utf-8"))["chokepoints"]
 
 
 def fetch_json(params):
-    url = URL + "?" + urllib.parse.urlencode(params)
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=60) as r:
-        data = json.loads(r.read())
+    data = json.loads(http_get(URL + "?" + urllib.parse.urlencode(params)))
     if "error" in data:
         raise RuntimeError(f"ArcGIS: {data['error']}")
     return data
@@ -80,7 +70,7 @@ def main():
         sys.exit(1)
     with (DATA / "portwatch.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["date", "chokepoint", "n_tanker", "capacity_tanker", "n_total"])
+        w.writerow(["date", "chokepoint", *FIELDS[2:]])
         w.writerows(records)
     print(f"[portwatch] {len(records)} rows, latest date {records[-1][0]}")
 

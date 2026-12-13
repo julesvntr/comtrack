@@ -9,13 +9,11 @@ Writes docs/data/prices_daily.csv (date,brent,wti). If FRED fails, the previous 
 """
 import csv
 import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fred import KEEP_FROM, URL, fetch, parse_csv  # noqa: E402
+from common import DATA
+from fred import KEEP_FROM, URL, fetch, parse_csv
 
-ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "docs" / "data" / "prices_daily.csv"
+OUT = DATA / "prices_daily.csv"
 SERIES = {"brent": "DCOILBRENTEU", "wti": "DCOILWTICO"}
 
 
@@ -27,7 +25,7 @@ def merge(series):
             by_day.setdefault(d, {})[name] = v
     rows = []
     for d in sorted(by_day):
-        rows.append([d] + [("%g" % by_day[d][n]) if n in by_day[d] else "" for n in SERIES])
+        rows.append([d] + [f"{by_day[d][n]:g}" if n in by_day[d] else "" for n in SERIES])
     return rows
 
 

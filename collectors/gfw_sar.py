@@ -26,10 +26,9 @@ import urllib.parse
 import urllib.request
 from collections import defaultdict
 from datetime import date, datetime, timezone
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "docs" / "data"
+from common import DATA, UA, load_chokepoints
+
 URL = "https://gateway.api.globalfishingwatch.org/v3/4wings/report"
 DATASET = "public-global-sar-presence:latest"
 START = "2025-01-01"
@@ -49,8 +48,7 @@ def fetch_report(token, geom, matched, start, end):
     }
     req = urllib.request.Request(URL + "?" + urllib.parse.urlencode(params), method="POST",
                                  data=json.dumps({"geojson": geom}).encode(),
-                                 headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
-                                          "User-Agent": "comtrack-collector (github.com/julesvntr/comtrack)"})
+                                 headers={**UA, "Authorization": f"Bearer {token}", "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
             return json.loads(r.read())
@@ -95,7 +93,7 @@ def main(fetch=fetch_report):
     if not token:
         print("[gfw_sar] no GFW_API_TOKEN: skipped, previous file kept")
         return
-    cps = {c["id"]: c for c in json.loads((DATA / "chokepoints.json").read_text(encoding="utf-8"))["chokepoints"]}
+    cps = {c["id"]: c for c in load_chokepoints()}
     end = date.today().isoformat()
     out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "dataset": DATASET,
            "source": "Global Fishing Watch (globalfishingwatch.org), Copernicus Sentinel-1, CC BY-NC 4.0",

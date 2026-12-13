@@ -29,17 +29,14 @@ import re
 import statistics
 import sys
 import urllib.error
-import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "docs" / "data"
+from common import DATA, http_get, load_chokepoints
+
 FILE_URL = "http://data.gdeltproject.org/gdeltv2/{ts}.export.CSV.zip"
-UA = {"User-Agent": "comtrack-collector (github.com/julesvntr/comtrack)"}
 WORKERS = 8
 KEEP_ITEMS = 40  # articles published per chokepoint in gdelt.json
 
@@ -56,8 +53,7 @@ HISTORY_COLS = ["week", "chokepoint", "articles", "incidents", "attack", "seizur
 
 def load_config():
     cfg = json.loads((DATA / "gdelt_config.json").read_text(encoding="utf-8"))
-    chokes = json.loads((DATA / "chokepoints.json").read_text(encoding="utf-8"))["chokepoints"]
-    return cfg, chokes
+    return cfg, load_chokepoints()
 
 
 def word_regex(words):
@@ -179,9 +175,8 @@ def match_rows(lines, prep):
 
 
 def parse_zip(payload):
-    with zipfile.ZipFile(io.BytesIO(payload)) as z:
-        with z.open(z.namelist()[0]) as fh:
-            return list(io.TextIOWrapper(fh, encoding="utf-8", errors="replace"))
+    with zipfile.ZipFile(io.BytesIO(payload)) as z, z.open(z.namelist()[0]) as fh:
+        return list(io.TextIOWrapper(fh, encoding="utf-8", errors="replace"))
 
 
 def fetch_slot(ts, prep, retries=3):
@@ -190,9 +185,7 @@ def fetch_slot(ts, prep, retries=3):
     err = None
     for _ in range(retries):
         try:
-            req = urllib.request.Request(url, headers=UA)
-            with urllib.request.urlopen(req, timeout=60) as r:
-                return match_rows(parse_zip(r.read()), prep)
+            return match_rows(parse_zip(http_get(url)), prep)
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None

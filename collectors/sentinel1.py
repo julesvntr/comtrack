@@ -37,18 +37,17 @@ from pathlib import Path
 
 import numpy as np
 import requests
+from common import DATA
 from scipy import ndimage
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "docs" / "data"
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1"
 TOKEN_URL = "https://planetarycomputer.microsoft.com/api/sas/v1/token/sentinel-1-grd"
 COLLECTION = "sentinel-1-grd"
 
 # Copernicus Data Space Ecosystem (free account, OAuth client in the secrets
 # CDSE_CLIENT_ID / CDSE_CLIENT_SECRET). Its Sentinel Hub API returns the box
-# already calibrated and orthorectified on a lat/lon grid. Preferred when set:
-# Planetary Computer's anonymous token is often refused from GitHub runners.
+# already calibrated and orthorectified on a lat/lon grid. Backup source, used
+# instead of Planetary Computer when both secrets are set.
 CDSE_TOKEN_URL = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token"
 CDSE_CATALOG = "https://sh.dataspace.copernicus.eu/api/v1/catalog/1.0.0/search"
 CDSE_PROCESS = "https://sh.dataspace.copernicus.eu/api/v1/process"
@@ -324,7 +323,6 @@ def tiles(width: int, height: int, max_px: int = CDSE_MAX_PX):
 
 def cdse_read(sess: requests.Session, pas: dict, bbox_lonlat: list[float], pixel_deg: float):
     """Calibrated (sigma0), orthorectified VV over the box for one pass."""
-    import rasterio
     from rasterio.io import MemoryFile
 
     w_, s_, e_, n_ = bbox_lonlat
@@ -557,9 +555,9 @@ def main() -> int:
         print(f"Backfill {start}..{end}: {len(history_rows)} passes added to the history", flush=True)
         return 0
     out = {
-        "updated": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "window": [start.isoformat(), end.isoformat()],
-        "method": {k: PARAMS[k] for k in PARAMS},
+        "method": dict(PARAMS),
         "credit": f"Contains modified Copernicus Sentinel data {end.year}, processed by comtrack. Scenes via {via}.",
         "chokepoints": result,
         "errors": errors[:20],

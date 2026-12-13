@@ -13,26 +13,17 @@ flagged as an error in the file and the previous values are kept if they exist.
 import json
 import os
 import sys
-import urllib.request
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "docs" / "data"
+from common import DATA, http_get
+
 API_URL = "https://api.eia.gov/v2/seriesid/PET.{sid}.W?api_key={key}"
 XLS_URL = "https://www.eia.gov/dnav/pet/hist_xls/{sid}w.xls"
 KEEP_FROM = "2019-01-01"  # same depth as PortWatch, for the transits versus price analysis
-UA = {"User-Agent": "comtrack-collector (github.com/julesvntr/comtrack)"}
 
 
 def load_series():
     return json.loads((DATA / "eia_series.json").read_text(encoding="utf-8"))["series"]
-
-
-def fetch(url, timeout=60):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
 
 
 def parse_api(payload):
@@ -77,8 +68,8 @@ def parse_xls(payload):
 
 def get_series(sid, key):
     if key:
-        return parse_api(fetch(API_URL.format(sid=sid, key=key))), "api"
-    return parse_xls(fetch(XLS_URL.format(sid=sid))), "xls"
+        return parse_api(http_get(API_URL.format(sid=sid, key=key))), "api"
+    return parse_xls(http_get(XLS_URL.format(sid=sid))), "xls"
 
 
 def summarize(points):
