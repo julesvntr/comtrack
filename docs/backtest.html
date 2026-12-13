@@ -151,13 +151,13 @@ fetch('data/backtest.json').then(r => r.json()).then(d => {
   const bestSig = d.strategies.filter(s => s.kind === 'signal' && s.all).sort((a, b) => b.all.sharpe - a.all.sharpe)[0];
   const gAll = d.granger.filter(g => g.direction === 'index_to_brent' && g.test);
   const tiles = [
-    { k: 'Out-of-sample tests passed', v: wins.length + ' / ' + real.length, s: 'about ' + fmt(d.multiple_testing.expected_false_positives_5pct) + ' expected by chance' },
+    { m: 'backtest_oos', k: 'Out-of-sample tests passed', v: wins.length + ' / ' + real.length, s: 'about ' + fmt(d.multiple_testing.expected_false_positives_5pct) + ' expected by chance' },
     { k: 'Passed before the crisis and one week late', v: robust.length, s: 'the robustness bar' },
-    { k: 'Best signal strategy, Sharpe', v: bestSig ? fmt(bestSig.all.sharpe, 2) : 'n.a.', s: bestSig ? SHORT[bestSig.id] + ' · placebo p ' + pv(bestSig.placebo_p) : '' },
+    { m: 'backtest_sharpe', k: 'Best signal strategy, Sharpe', v: bestSig ? fmt(bestSig.all.sharpe, 2) : 'n.a.', s: bestSig ? SHORT[bestSig.id] + ' · placebo p ' + pv(bestSig.placebo_p) : '' },
     { k: 'Buy and hold, Sharpe', v: S.buy_hold && S.buy_hold.all ? fmt(S.buy_hold.all.sharpe, 2) : 'n.a.', s: 'same period, from ' + dt(C.strategy_start) },
     { k: 'Look-ahead premium, Sharpe', v: S.premium_pub && S.premium_pub.all ? fmt(S.premium_pub.all.sharpe, 2) : 'n.a.', s: 'what a leak of future data adds' },
   ];
-  document.getElementById('tiles').innerHTML = tiles.map(t => `<div class="tile"><div class="k">${esc(t.k)}</div><div class="v">${esc(t.v)}</div><div class="s">${esc(t.s)}</div></div>`).join('');
+  document.getElementById('tiles').innerHTML = tiles.map(t => `<div class="tile"${t.m ? ` data-metric="${t.m}"` : ''}><div class="k">${esc(t.k)}</div><div class="v">${esc(t.v)}</div><div class="s">${esc(t.s)}</div></div>`).join('');
   document.getElementById('verdict').innerHTML = '<b>What the numbers say</b><ul>' + d.verdict.map((l, i) => '<li>' + (i ? esc(l) : '<b>' + esc(l) + '</b>') + '</li>').join('') + '</ul>';
 
   const ids = ['buy_hold', 'momentum', 'stress_rising', 'stress_high', 'premium_cheap', 'premium_pub'];

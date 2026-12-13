@@ -38,7 +38,7 @@
 
   <h2>1. Market price against fundamentals fair value</h2>
   <div class="fig" id="f-fair">
-    <div class="title">Brent spot and fundamentals fair value, USD per barrel, weekly</div>
+    <div class="title" data-metric="brent_spot">Brent spot and fundamentals fair value, USD per barrel, weekly</div>
     <div class="cap">Grey band: fair value ±1.96 standard deviations of the calibration residual, the range of normal noise. Grey shading: weeks left out of the calibration (Covid, known geopolitical shocks). Red shading: Hormuz closure since 1 March 2026.</div>
   </div>
   <p id="txt-fair"></p>
@@ -61,7 +61,7 @@
   <p class="note">OLS of the premium (percent) on transit gaps (percent), Newey-West standard errors with 8 lags. A coefficient of -0.3 means a 10 % drop in visible transits goes with 3 more points of premium.</p>
   <p id="txt-link"></p>
 
-  <h2>4. The fair value model</h2>
+  <h2 data-metric="eia_fundamentals">4. The fair value model</h2>
   <div class="tbl"><table id="t-coefs"></table></div>
   <p id="txt-coefs"></p>
   <div class="tbl"><table id="t-robust"></table></div>
@@ -219,11 +219,11 @@ fetch('data/risk_premium.json').then(r => r.json()).then(a => {
   document.getElementById('stamp').textContent = 'Computed on ' + enDate(a.generated_at.slice(0, 10)) + '; data to the week ending ' + enDate(S.latest_week) + '.';
   const above = S.brent > S.band_usd[1];
   document.getElementById('tiles').innerHTML = [
-    ['Estimated premium, latest week', sgnUsd(S.premium_usd) + ' USD', sgnUsd(S.premium_pct) + ' % of fair value; Brent ' + fmt(S.brent, 2) + ' vs ' + fmt(S.fair, 2)],
+    ['Estimated premium, latest week', sgnUsd(S.premium_usd) + ' USD', sgnUsd(S.premium_pct) + ' % of fair value; Brent ' + fmt(S.brent, 2) + ' vs ' + fmt(S.fair, 2), 'risk_premium'],
     ['Peak since the closure', sgnUsd(S.crisis_peak_usd) + ' USD', 'week to ' + enDate(S.crisis_peak_week) + '; crisis average ' + sgnUsd(S.crisis_mean_usd) + ' USD'],
     ['Weeks above the noise band', fmt(100 * S.share_outside_band_crisis, 0) + ' %', 'of crisis weeks; normal noise ±' + fmt(1.96 * M.resid_sd_pct, 0) + ' %'],
-    ['Fit on calm weeks', 'R² ' + fmt(M.r2_calib, 2), M.n_calib + ' weeks, ' + M.regressors.length + ' fundamentals'],
-  ].map(t => `<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('');
+    ['Fit on calm weeks', 'R² ' + fmt(M.r2_calib, 2), M.n_calib + ' weeks, ' + M.regressors.length + ' fundamentals', 'fair_value_fit'],
+  ].map(t => `<div class="tile"${t[3] ? ` data-metric="${t[3]}"` : ''}><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('');
 
   const H = ev.hormuz, U = ev.ukraine, RS = ev.redsea, W12 = ev.war12, AB = ev.abqaiq;
   document.getElementById('takeaway').innerHTML = `<b>In one sentence.</b> Fundamentals explain Brent within about ±${fmt(1.96 * M.resid_sd_pct, 0)} % in calm times; the Hormuz closure opened a gap of up to ${fmt(S.crisis_peak_usd, 0)} USD a barrel, larger than the 2022 invasion of Ukraine (${fmt(U.peak_usd, 0)} USD), and the premium is now ${fmt(S.premium_usd, 0)} USD, ${above ? 'just above' : 'back inside'} the noise band. Shocks that left an alternative route or no lasting supply loss (Red Sea 2023, the 12-day war of 2025, Abqaiq 2019) barely registered.`;

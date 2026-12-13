@@ -38,14 +38,14 @@
 
   <h2>1. Seven years of transits and prices</h2>
   <div class="fig" id="f-long">
-    <div class="title">Tankers per day through Hormuz and Brent, weekly averages</div>
+    <div class="title" data-metric="brent_spot">Tankers per day through Hormuz and Brent, weekly averages</div>
     <div class="cap">Two panels, one axis each, same time scale. Shaded area: strait closed since 1 March 2026.</div>
   </div>
   <p id="txt-long"></p>
 
   <h2>2. No link in normal times</h2>
   <div class="fig" id="f-xcorr">
-    <div class="title">Correlation between weekly changes in Hormuz transits and changes in Brent, by lag</div>
+    <div class="title" data-metric="transit_brent_xcorr">Correlation between weekly changes in Hormuz transits and changes in Brent, by lag</div>
     <div class="cap">Pre-crisis only. Positive lag: transits lead price. Dashed lines: 95% significance threshold (±1.96/√n).</div>
   </div>
   <p id="txt-xcorr"></p>
@@ -68,7 +68,7 @@
   </div>
   <p id="txt-spread"></p>
 
-  <h2>5. Where did the tankers go</h2>
+  <h2 data-metric="crisis_transits_yoy">5. Where did the tankers go</h2>
   <div class="tbl"><table id="t-yoy"></table></div>
   <p id="txt-yoy"></p>
 
@@ -230,11 +230,11 @@ fetch('data/analysis.json').then(r => r.json()).then(a => {
 
   const H = ev.hormuz;
   document.getElementById('tiles').innerHTML = [
-    ['Visible tankers through Hormuz', fmt(av.hormuz_mean) + ' → ' + fmt(cr.hormuz_mean), 'per day, pre-crisis average then since March 2026'],
-    ['Brent, 6 weeks after', sgn(H.brent_chg_pct), 'peak at ' + sgn(H.brent_peak_pct) + '; from ' + fmt(H.brent_before, 0) + ' to ' + fmt(H.brent_after, 0) + ' USD on average'],
-    ['Brent volatility', fmt(av.brent_vol_52w_pct, 0) + '% → ' + fmt(cr.brent_vol_ann_pct, 0) + '%', 'annualised: 52 weeks before the crisis, then since'],
-    ['Brent minus WTI spread', fmt(av.spread_mean, 1) + ' → ' + fmt(cr.spread_mean, 1) + ' USD', 'average; peak at ' + fmt(cr.spread_max, 1) + ' USD in the crisis'],
-  ].map(t => `<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('');
+    ['Visible tankers through Hormuz', fmt(av.hormuz_mean) + ' → ' + fmt(cr.hormuz_mean), 'per day, pre-crisis average then since March 2026', 'hormuz_regimes'],
+    ['Brent, 6 weeks after', sgn(H.brent_chg_pct), 'peak at ' + sgn(H.brent_peak_pct) + '; from ' + fmt(H.brent_before, 0) + ' to ' + fmt(H.brent_after, 0) + ' USD on average', 'event_study'],
+    ['Brent volatility', fmt(av.brent_vol_52w_pct, 0) + '% → ' + fmt(cr.brent_vol_ann_pct, 0) + '%', 'annualised: 52 weeks before the crisis, then since', 'brent_volatility'],
+    ['Brent minus WTI spread', fmt(av.spread_mean, 1) + ' → ' + fmt(cr.spread_mean, 1) + ' USD', 'average; peak at ' + fmt(cr.spread_max, 1) + ' USD in the crisis', 'brent_wti_spread'],
+  ].map(t => `<div class="tile" data-metric="${t[3]}"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('');
 
   document.getElementById('takeaway').innerHTML = `<b>In one sentence.</b> In normal times, Hormuz transits do not explain Brent; they become decisive the day the strait closes, because no sea route replaces it: visible transits ${sgn(H.flows_chg_pct)}, Brent ${sgn(H.brent_chg_pct)} in six weeks. After that the counter stays stuck near zero and the price is driven by expectations of reopening, by inventories and by barrels moving off the AIS radar.`;
 

@@ -99,6 +99,16 @@ only `sar_history.csv` is extended and the recent view is left as it is).
   contains is `link_only` in `sources.json`; its terms are those of its strictest source.
 - **Hand-curated inputs:** `chokepoints.json`, `eia_series.json`, `gdelt_config.json`,
   `stress_config.json`, `dark_estimates.csv` (one row per published estimate, with its source).
+- **Methodology registers.** `sources.json` lists every source once (licence, credit line,
+  redistribution: open, attribution, non_commercial or link_only); the open data catalogue and
+  `metrics.json` refer to its ids. `metrics.json` has one entry per figure shown on the site
+  (definition, sources, method, uncertainty, limits, code), read by `docs/methodology.html` and by
+  the info buttons that `site.js` adds next to any element with `data-metric="<id>"`. The latest
+  data date of each entry is read from the data files in the browser, and `{{file:path|format}}`
+  templates in the text are filled from the current data. `tests/test_metrics.py` fails when a
+  page shows an id with no entry, when an entry's page list does not match the pages, or when a
+  file, source, date path or template does not resolve. A new figure needs an entry and a
+  `data-metric` attribute.
 
 ## Secrets
 

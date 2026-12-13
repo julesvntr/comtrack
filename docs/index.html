@@ -147,7 +147,7 @@
   </div>
   <div class="worldmap" id="worldmap" aria-label="Map of the main tanker lanes and the seven oil chokepoints">
     <div class="frame"><img class="land" src="assets/world.svg" alt=""><svg class="ov" id="ov" viewBox="0 0 1200 550" role="img" aria-label="Tanker lanes and chokepoints"></svg></div>
-    <div class="maplegend"><span><i style="border-color:var(--c1)"></i>tanker lane</span><span><i style="border-color:var(--neg)"></i>through a disrupted strait</span><span><i style="border-color:var(--warn)"></i>diversion route</span><span>circle size: oil carried, 2023 (EIA)</span></div>
+    <div class="maplegend"><span><i style="border-color:var(--c1)"></i>tanker lane</span><span><i style="border-color:var(--neg)"></i>through a disrupted strait</span><span><i style="border-color:var(--warn)"></i>diversion route</span><span data-metric="oil_flow_2023">circle size: oil carried, 2023 (EIA)</span><span data-metric="transits_vs_normal">figures: tankers last week vs normal</span></div>
   </div>
   <div class="board" id="board"></div>
 </section>
@@ -156,19 +156,19 @@
   <section class="blk rv">
     <div class="sec-h"><h2>Focus: the Strait of Hormuz</h2><p>A fifth of world oil consumption, with no sea route around it. Three numbers on what changed in 2026.</p></div>
     <div class="kpis">
-      <div class="kpi">
+      <div class="kpi" data-metric="crisis_transits_yoy">
         <div class="k">Visible tanker traffic at Hormuz</div>
         <div class="v" id="k1">...</div>
         <div class="s" id="k1s">AIS-visible tanker transits since March 2026 against the year before (IMF PortWatch).</div>
         <div class="more"><a href="analyse.html">Transits against Brent</a></div>
       </div>
-      <div class="kpi">
+      <div class="kpi" data-metric="sar_dark_share">
         <div class="k">Radar ships with no AIS signal</div>
         <div class="v" id="k2">...</div>
         <div class="s" id="k2s">Share of Sentinel-1 vessel detections around Hormuz matched to no AIS signal (Global Fishing Watch).</div>
         <div class="more"><a href="dark.html">Dark tankers method</a></div>
       </div>
-      <div class="kpi">
+      <div class="kpi" data-metric="risk_premium">
         <div class="k">Geopolitical premium in Brent</div>
         <div class="v" id="k3">...</div>
         <div class="s" id="k3s">Brent against a fair value built from inventories, SPR, US output and the dollar, calibrated on calm weeks.</div>
@@ -181,7 +181,7 @@
     <div class="sec-h"><h2>Chokepoint Stress Index</h2><p>All six oil chokepoints in one weekly number, since 2019.</p></div>
     <a class="csi" href="stress.html">
       <div>
-        <div class="k">Six chokepoints, weighted by the oil they carry</div>
+        <div class="k" data-metric="csi">Six chokepoints, weighted by the oil they carry</div>
         <div class="v"><span id="csi-v">...</span><span class="pill" id="csi-r"></span></div>
         <div class="s" id="csi-s">Transits against their own normal, plus incident pressure from the world press. Weekly since 2019, no look-ahead.</div>
       </div>
@@ -193,7 +193,7 @@
     <div class="sec-h"><h2>The argument in four steps</h2><p>From counting ships to a price call.</p></div>
     <ol class="story">
       <li><b>Count the ships.</b><span id="st1">Daily tanker transits through seven chokepoints since 2019, from IMF PortWatch. At Hormuz the count collapsed in March 2026; in the Red Sea in 2024 traffic was rerouted round the Cape instead.</span> <a class="go" href="map.html">Map</a> · <a class="go" href="analyse.html">Hormuz vs Brent</a></li>
-      <li><b>Question the count.</b><span id="st2">An AIS count is not a volume. Published estimates (Kpler, Vortexa, IEA) and two independent radar sources show far more traffic than the AIS count: tankers keep crossing with transponders off, though far fewer than before the war.</span> <a class="go" href="dark.html">Dark tankers</a> · <a class="go" href="radar.html">Radar view</a></li>
+      <li><b data-metric="radar_ships">Question the count.</b><span id="st2">An AIS count is not a volume. Published estimates (Kpler, Vortexa, IEA) and two independent radar sources show far more traffic than the AIS count: tankers keep crossing with transponders off, though far fewer than before the war.</span> <a class="go" href="dark.html">Dark tankers</a> · <a class="go" href="radar.html">Radar view</a></li>
       <li><b>Price the risk.</b><span id="st3">A fundamentals fair value for Brent isolates the geopolitical premium: what the market pays above inventories, supply and the dollar.</span> <a class="go" href="premium.html">Risk premium</a></li>
       <li><b>Monitor and make a call.</b><span id="st4">A weekly stress index tracks the six oil chokepoints at once; the research note turns it into reopening scenarios to end Q1 2027 with a probability-weighted Brent against the futures.</span> <a class="go" href="stress.html">Stress index</a> · <a class="go" href="research/hormuz-note.html">Research note</a></li>
     </ol>
@@ -209,7 +209,7 @@
           <div class="d">Commodities-desk style note: residual premium in Brent, reopening, status quo and escalation with probabilities and price ranges, impact on the Brent-WTI spread, indicators to watch. HTML and PDF.</div>
         </div>
         <div class="nums">
-          <div><b>88.4</b>Probability-weighted Brent, USD</div>
+          <div data-metric="scenario_brent"><b>88.4</b>Probability-weighted Brent, USD</div>
           <div><b>84.8</b>Brent February futures, 11 Dec</div>
         </div>
       </a>
@@ -314,7 +314,7 @@ function heroMap(si) {
     const v = id === 'cape_good_hope' ? (L ? L.cape_diversion_pct : null) : c ? c.transits_vs_normal_pct : null;
     const cls = st === 'disrupted' ? 'neg' : st === 'diversion' || st === 'strained' ? 'warn' : '';
     const dot = st === 'disrupted' ? 'var(--neg)' : cls ? 'var(--warn)' : 'var(--pos)';
-    return `<div class="chip" data-id="${id}"><div class="nm"><span class="dot" style="background:${dot}"></span>${SHORT[id]}</div>`
+    return `<div class="chip" data-id="${id}"${id === 'cape_good_hope' ? ' data-metric="cape_diversion"' : ''}><div class="nm"><span class="dot" style="background:${dot}"></span>${SHORT[id]}</div>`
       + `<div class="vv ${cls}">${v == null ? 'n/a' : signed(v, 0) + '%'}</div><div class="ss">tankers vs normal${mbd ? ' · ' + fmt(mbd, 1) + ' mb/d' : ' · bypass'}</div></div>`;
   }).join('');
   document.querySelectorAll('.chip').forEach(n => n.addEventListener('click', e => show(n.dataset.id, e)));

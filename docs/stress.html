@@ -39,11 +39,11 @@
 
   <h2>1. The index since 2019</h2>
   <div class="fig" id="f-csi">
-    <div class="title">Chokepoint Stress Index (0 to 100) and Brent spot price</div>
+    <div class="title" data-metric="brent_spot">Chokepoint Stress Index (0 to 100) and Brent spot price</div>
     <div class="cap">Weekly. Shaded bands are the reference episodes of section 4. Two panels, two scales: the index is not plotted against the price on a shared axis.</div>
   </div>
 
-  <h2>2. Where the stress comes from</h2>
+  <h2 data-metric="transits_vs_normal">2. Where the stress comes from</h2>
   <div class="tbl"><table id="t-latest"></table></div>
   <p class="note">Score <span class="f">S = 100 x (2/3 F + 1/3 I)</span>. F: shortfall of tanker transits against the chokepoint's calm-weeks normal. I: incident pressure (0 to 1). Contribution: S times the chokepoint's weight, so contributions add up to the index.</p>
   <div class="fig" id="f-heat">
@@ -51,7 +51,7 @@
     <div class="cap">Darker means more stress. The Cape of Good Hope row is the diversion gauge: extra transits on the bypass route, not stress.</div>
   </div>
 
-  <h2>3. Link with Brent</h2>
+  <h2 data-metric="csi_brent_link">3. Link with Brent</h2>
   <p class="note">Does the index anticipate prices? See the out-of-sample <a href="backtest.html">backtest</a>.</p>
   <div id="brent-text"></div>
   <div class="tbl"><table id="t-brent"></table></div>
@@ -69,7 +69,7 @@
   <p>For each chokepoint and week (Monday to Sunday), <span class="f">F = max(0, 1 - X / B)</span>, where X is the number of tankers that crossed (IMF PortWatch, AIS-based) and B the median of the last 52 <i>calm</i> weeks, a week being calm when transits are within 25 % of the normal of the time. The normal is not updated during a disruption: a closed strait stays stressed until traffic comes back, instead of becoming the new normal. Ship counts are used rather than deadweight tonnage because they are about half as noisy week to week.</p>
   <h3>Incident pressure I</h3>
   <p>Incidents come from the GDELT Project daily event files, with the same filters as the map: events geolocated precisely within a set radius of the chokepoint and reported in an article about shipping or oil, classified by CAMEO code and article keywords. Weekly points: attack and seizure 3, coercion 2, disruption 1.5, military 1. <span class="f">I = clip((ln((s + 1) / (m + 1)) - ln 2) / (ln 10 - ln 2), 0, 1)</span>, with s the points of the week and m the median of the last 52 calm weeks (floor 5 points). Below twice the normal nothing counts, which filters out the background noise of the press; ten times the normal gives the full score. A week is calm for this baseline when it stays below twice the normal. The history runs from 2019 on the GDELT daily files; two weeks of June 2025 are missing in GDELT and count as no incident data.</p>
-  <h3>Aggregation</h3>
+  <h3 data-metric="oil_flow_2023">Aggregation</h3>
   <p>The global index is the average of chokepoint scores weighted by the oil that crosses each of them in 2023, the last year before the Red Sea diversions (EIA): <span id="weights"></span>. Bab el-Mandeb and Suez carry largely the same Red Sea flow; both are kept as EIA reports them, which gives the Red Sea route a combined weight close to Hormuz. The Cape of Good Hope is a bypass, tracked separately as the share of transits above its normal.</p>
   <h3>No look-ahead</h3>
   <p>Every weekly value uses only data available that week: rolling medians, no full-sample normalisation, fixed weights. The history is what the index would have printed live, which is what makes the episode table meaningful.</p>
@@ -186,12 +186,12 @@ fetch('data/stress_index.json').then(r => r.json()).then(d => {
     + ' · incidents ' + (d.coverage.incidents_first_week ? 'from ' + dt(d.coverage.incidents_first_week) : 'not available yet (flows only)');
   const top = cps.slice().sort((a, b) => b.contribution - a.contribution)[0];
   document.getElementById('tiles').innerHTML = [
-    ['Index, week of ' + dt(L.week), fmt(L.csi), REGIME[L.regime] + ' · higher than ' + fmt(L.percentile_since_start, 0) + ' % of weeks since ' + d.coverage.first_week.slice(0, 4)],
+    ['Index, week of ' + dt(L.week), fmt(L.csi), REGIME[L.regime] + ' · higher than ' + fmt(L.percentile_since_start, 0) + ' % of weeks since ' + d.coverage.first_week.slice(0, 4), 'csi'],
     ['Change over 4 weeks', sgn(L.chg_4w), '1 week ' + sgn(L.chg_1w) + ' · 52 weeks ' + sgn(L.chg_52w)],
-    ['Largest contributor', NAME[top.id], fmt(top.contribution) + ' points of ' + fmt(L.csi) + ' · transits ' + sgn(top.transits_vs_normal_pct, 0) + ' % vs normal'],
-    ['Cape of Good Hope diversion', sgn(L.cape_diversion_pct, 0) + ' %', 'transits on the bypass route vs normal'],
+    ['Largest contributor', NAME[top.id], fmt(top.contribution) + ' points of ' + fmt(L.csi) + ' · transits ' + sgn(top.transits_vs_normal_pct, 0) + ' % vs normal', 'csi_components'],
+    ['Cape of Good Hope diversion', sgn(L.cape_diversion_pct, 0) + ' %', 'transits on the bypass route vs normal', 'cape_diversion'],
     ['Record', fmt(d.max.csi), 'week of ' + dt(d.max.week)],
-  ].map(([k, v, s]) => '<div class="tile"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div><div class="s">' + esc(s) + '</div></div>').join('');
+  ].map(([k, v, s, m]) => '<div class="tile"' + (m ? ' data-metric="' + m + '"' : '') + '><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div><div class="s">' + esc(s) + '</div></div>').join('');
 
   const stressed = cps.filter(c => c.S >= 15).sort((a, b) => b.S - a.S);
   document.getElementById('takeaway').innerHTML = '<b>Reading.</b> The index stands at ' + fmt(L.csi) + ' (' + REGIME[L.regime] + (d.pre_2024_reference ? '; before November 2023 the median week was ' + fmt(d.pre_2024_reference.median) + ' and nine weeks in ten stayed below ' + fmt(d.pre_2024_reference.p90, 0) : '') + '). '

@@ -87,20 +87,20 @@
 <body data-nofooter="1">
 <div id="wrap">
   <div id="map" style="position:relative">
-    <div class="flow-legend" id="flow-legend"><b>Main tanker lanes</b><span><i style="border-color:var(--c1)"></i>flowing</span><br><span><i class="dash" style="border-color:var(--neg)"></i>through a disrupted chokepoint</span><br><span><i style="border-color:var(--warn)"></i>diversion route</span><br><span style="color:var(--text-3)">Circle size: oil carried in 2023</span></div>
+    <div class="flow-legend" id="flow-legend"><b>Main tanker lanes</b><span><i style="border-color:var(--c1)"></i>flowing</span><br><span><i class="dash" style="border-color:var(--neg)"></i>through a disrupted chokepoint</span><br><span><i style="border-color:var(--warn)"></i>diversion route</span><br><span style="color:var(--text-3)" data-metric="oil_flow_2023">Circle size: oil carried in 2023</span></div>
   </div>
   <aside id="side">
     <h1>World oil flow map</h1>
     <div class="intro">Seven narrow passages carry a large share of the world's seaborne oil. Each one is tracked every week: tankers crossing against their own normal, incidents nearby and the oil market.</div>
     <div class="stamp" id="stamp">Loading...</div>
-    <h2>Chokepoints</h2>
+    <h2 data-metric="transits_per_day">Chokepoints</h2>
     <div id="list"></div>
-    <div class="card click csi-card" id="csi-card" onclick="location.href='stress.html'"><b>Chokepoint Stress Index</b><div class="row"><div><span class="n" id="csi-v">...</span> <span class="meta" id="csi-m"></span></div><span id="csi-spark"></span></div><span class="meta">Transits against their normal, incidents and oil weight of six chokepoints, weekly since 2019. <a href="stress.html">Index and methodology</a></span></div>
-    <h2>Incidents near chokepoints (GDELT, weekly)</h2>
+    <div class="card click csi-card" id="csi-card" onclick="location.href='stress.html'"><b data-metric="csi">Chokepoint Stress Index</b><div class="row"><div><span class="n" id="csi-v">...</span> <span class="meta" id="csi-m"></span></div><span id="csi-spark"></span></div><span class="meta">Transits against their normal, incidents and oil weight of six chokepoints, weekly since 2019. <a href="stress.html">Index and methodology</a></span></div>
+    <h2 data-metric="gdelt_incidents">Incidents near chokepoints (GDELT, weekly)</h2>
     <div class="sub" id="gdelt-stamp"></div>
     <div class="legend" id="gdelt-legend"></div>
     <div id="incidents"></div>
-    <h2>Oil market (EIA, weekly)</h2>
+    <h2 data-metric="eia_fundamentals">Oil market (EIA, weekly)</h2>
     <div class="sub" id="eia-stamp"></div>
     <div id="market"></div>
     <div id="note">
@@ -155,8 +155,8 @@ Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch_recent.csv
   const aisBy = Object.fromEntries(((ais && ais.chokepoints) || []).map(c => [c.id, c]));
   const latest = si && si.latest;
   const lastPw = pw.length ? pw[pw.length - 1].date : null;
-  document.getElementById('stamp').textContent = 'Transits: IMF PortWatch, latest data ' + (lastPw || 'n/a')
-    + (ais ? ' · AIS sample: ' + ais.generated_at.slice(0, 10) : '');
+  document.getElementById('stamp').innerHTML = 'Transits: IMF PortWatch, latest data ' + esc(lastPw || 'n/a')
+    + (ais ? ' · <span data-metric="ais_sample">AIS sample: ' + esc(ais.generated_at.slice(0, 10)) + '</span>' : '');
 
   // Sea lanes, coloured by the state of the chokepoints they cross.
   const laneColor = st => st === 'disrupted' ? ink('--neg') : st === 'diversion' ? ink('--warn') : ink('--c1');
@@ -202,7 +202,7 @@ Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch_recent.csv
     el.innerHTML = '<b><span class="dot" style="background:' + dot + '"></span>' + esc(c.name) + (mbd ? '<span class="share">' + fmt(mbd, 1) + ' mb/d</span>' : '<span class="share">bypass</span>') + '</b>'
       + '<div class="row"><div><span class="n">' + fmt(avg, 1) + '</span> <span class="meta">tankers/day (7 d)'
       + (yoy != null ? ' · 1 yr ' + chg(yoy, '%', 0) + '%' : '') + '</span><br><span class="meta">'
-      + (darkLine ? '<span class="dk">' + darkLine + '</span><br>' : '')
+      + (darkLine ? '<span class="dk" data-metric="dark_estimates">' + darkLine + '</span><br>' : '')
       + (s ? 'AIS sample: ' + s.tanker_count + ' tankers' : 'No AIS sample') + '</span></div>'
       + spark(weekly(daily).slice(-52), 90, 26, st === 'disrupted' ? 'var(--neg)' : 'var(--c2)') + '</div>';
     el.onclick = () => {
@@ -234,7 +234,7 @@ fetch('data/eia.json').then(r => r.json()).then(d => {
     const dec = s.group === 'prix' ? 2 : 0;
     const el = document.createElement('div');
     el.className = 'card';
-    el.innerHTML = '<b>' + esc(s.label) + '</b><div class="row"><div><span class="v">' + fmt(sm.last, dec) + '</span> <span class="meta">' + esc(s.unit) + '</span><br>'
+    el.innerHTML = '<b' + (s.id === 'brent' ? ' data-metric="brent_spot"' : '') + '>' + esc(s.label) + '</b><div class="row"><div><span class="v">' + fmt(sm.last, dec) + '</span> <span class="meta">' + esc(s.unit) + '</span><br>'
       + '<span class="meta">week of ' + esc(sm.last_date || 'n/a') + ' · 1 wk ' + chg(sm.chg_1w, s.unit, dec)
       + (sm.chg_52w_pct != null ? ' · 1 yr ' + chg(sm.chg_52w_pct, '%', 1) + '%' : '') + '</span></div>'
       + spark((s.points || []).slice(-52).map(p => p[1])) + '</div>'

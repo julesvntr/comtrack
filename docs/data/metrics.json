@@ -1,0 +1,858 @@
+{
+  "version": 1,
+  "note": "One entry per figure shown on the site: definition, sources (ids in sources.json), update date read from the data, method, uncertainty and limits. Read by docs/methodology.html and by the info buttons on every page (docs/assets/site.js). Templates {{file:path|format}} are filled in the browser from the current data; format is a number of decimals or pct.",
+  "groups": [
+    "Flows",
+    "Stress",
+    "Prices",
+    "Analysis",
+    "Dark traffic",
+    "Backtest",
+    "Research note"
+  ],
+  "metrics": [
+    {
+      "id": "transits_per_day",
+      "group": "Flows",
+      "name": "Tanker transits per day",
+      "unit": "tankers per day",
+      "pages": [
+        "map.html",
+        "dark.html"
+      ],
+      "definition": "Number of tankers crossing a chokepoint per day, averaged over the last 7 days of data, and its change against the same 7 days one year earlier.",
+      "sources": [
+        "portwatch"
+      ],
+      "source_detail": "IMF PortWatch Daily Chokepoints Data, field n_tanker, one row per chokepoint and day since 1 January 2019. The seven chokepoints are mapped to PortWatch ids in chokepoints.json.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Daily data, published by PortWatch with a lag of a few days; the full history is re-read every run, so revisions are picked up.",
+      "as_of": {
+        "file": "portwatch_recent.csv",
+        "column": "date"
+      },
+      "method": "Mean of n_tanker over the last 7 days available. One-year change: that mean against the mean of the 7 days 364 days earlier (same weekdays). The sparkline on the map shows weekly means (7-day blocks counted back from the latest day) over 52 weeks.",
+      "uncertainty": "Counting noise only: PortWatch derives each transit from AIS tracks crossing a fixed line. A 7-day mean of a few dozen ships moves by a few units week to week in normal times; at Hormuz since March 2026 the daily count is below one, so relative changes are dominated by single ships.",
+      "limitations": [
+        "PortWatch counts ships whose AIS transponder is seen crossing: a tanker with AIS off is not counted, so the figure measures visible traffic, not barrels.",
+        "Ships, not barrels: a VLCC carries about 2 million barrels, a small product tanker 300,000; direction and ballast legs are not distinguished.",
+        "Revisions: PortWatch can revise recent days."
+      ],
+      "code": [
+        "collectors/portwatch.py",
+        "analysis/site_data.py"
+      ],
+      "data": [
+        "docs/data/portwatch.csv",
+        "docs/data/portwatch_recent.csv"
+      ]
+    },
+    {
+      "id": "transits_vs_normal",
+      "group": "Flows",
+      "name": "Tankers last week against their normal",
+      "unit": "% vs normal",
+      "pages": [
+        "index.html",
+        "stress.html"
+      ],
+      "definition": "Tankers that crossed a chokepoint in the last complete week (Monday to Sunday) against the median of its last 52 calm weeks.",
+      "sources": [
+        "portwatch"
+      ],
+      "source_detail": "IMF PortWatch daily tanker transits, summed by week.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Weekly value, latest complete week of PortWatch data.",
+      "as_of": {
+        "file": "stress_index.json",
+        "path": "latest.week"
+      },
+      "method": "Normal B = median of the last 52 calm weeks, a week being calm when its transits are within {{stress_index.json:params.flow_calm_band|pct}} of the normal of the time. The normal is not updated during a disruption, so a closed strait stays far below normal instead of becoming the new normal. Change = 100 x (X / B - 1). A week counts only if all seven days are present.",
+      "uncertainty": "The calm band is a judgement call: with a 15 % band instead of 25 % the whole stress index correlates at {{stress_index.json:sensitivity.3.corr_with_csi|3}} with the published one (robustness table on the stress index page).",
+      "limitations": [
+        "PortWatch counts ships whose AIS transponder is seen crossing: a tanker with AIS off is not counted, so the figure measures visible traffic, not barrels.",
+        "Seasonality is not removed: Hormuz visible transits dip every winter."
+      ],
+      "code": [
+        "analysis/stress_index.py"
+      ],
+      "data": [
+        "docs/data/stress_index.json"
+      ]
+    },
+    {
+      "id": "crisis_transits_yoy",
+      "group": "Flows",
+      "name": "Visible transits since March 2026, year on year",
+      "unit": "% vs one year earlier",
+      "pages": [
+        "index.html",
+        "analyse.html"
+      ],
+      "definition": "Average gap between each chokepoint's weekly tanker transits since the closure of Hormuz (weeks from mid-March 2026) and the same weeks one year earlier.",
+      "sources": [
+        "portwatch"
+      ],
+      "source_detail": "IMF PortWatch daily tanker transits, averaged over weeks ending on Friday.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run.",
+      "as_of": {
+        "file": "analysis.json",
+        "path": "regimes.crisis.to"
+      },
+      "method": "For every complete week w from the second week after 1 March 2026: 100 x (transits(w) / transits(w - 52 weeks) - 1). The figure is the mean of these weekly gaps. Weeks end on Friday, like EIA prices.",
+      "uncertainty": "At Hormuz the weekly count is near zero, so the gap sits between -90 % and -100 % whatever the exact count; one more ship a day moves it by about two points.",
+      "limitations": [
+        "PortWatch counts ships whose AIS transponder is seen crossing: a tanker with AIS off is not counted, so the figure measures visible traffic, not barrels.",
+        "A fall in visible transits is not a fall in barrels: in mid-November 2026 Kpler still estimated about 9 tanker crossings a day at Hormuz and 8.6 million barrels a day (see the dark tankers page)."
+      ],
+      "code": [
+        "analysis/hormuz_brent.py"
+      ],
+      "data": [
+        "docs/data/analysis.json"
+      ]
+    },
+    {
+      "id": "oil_flow_2023",
+      "group": "Flows",
+      "name": "Oil carried through each chokepoint, 2023",
+      "unit": "million barrels a day",
+      "pages": [
+        "index.html",
+        "map.html",
+        "stress.html"
+      ],
+      "definition": "Crude oil and petroleum products moving through each chokepoint in 2023, the last full year before the Red Sea diversions. Sets the circle sizes on the maps and the weights of the stress index.",
+      "sources": [
+        "eia"
+      ],
+      "source_detail": "EIA, World Oil Transit Chokepoints (updated March 2026), table of flows by chokepoint for 2023.",
+      "frequency": "Fixed reference, entered by hand in stress_config.json; updated when the EIA revises its chokepoint table.",
+      "as_of": {
+        "value": "2023"
+      },
+      "method": "Copied as published. Bab el-Mandeb and Suez largely carry the same Red Sea flow; both are kept as the EIA reports them.",
+      "uncertainty": "The EIA rounds to 0.1 million barrels a day and builds the table from tanker tracking and trade data; differences of a few percent with other trackers (Kpler, Vortexa) are common.",
+      "limitations": [
+        "A 2023 snapshot: it does not follow the 2024 Red Sea diversions or the 2026 Hormuz closure, on purpose, so that weights do not move with the crisis they measure.",
+        "The Cape of Good Hope has no EIA figure: it is a bypass route."
+      ],
+      "code": [
+        "docs/data/stress_config.json",
+        "docs/assets/flows.js"
+      ],
+      "data": [
+        "docs/data/stress_config.json"
+      ]
+    },
+    {
+      "id": "cape_diversion",
+      "group": "Flows",
+      "name": "Cape of Good Hope diversion gauge",
+      "unit": "% vs normal",
+      "pages": [
+        "index.html",
+        "stress.html"
+      ],
+      "definition": "Tanker transits round the Cape of Good Hope in the last complete week against their normal: the share of traffic rerouted round Africa.",
+      "sources": [
+        "portwatch"
+      ],
+      "source_detail": "IMF PortWatch daily tanker transits at the Cape of Good Hope.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run.",
+      "as_of": {
+        "file": "stress_index.json",
+        "path": "latest.week"
+      },
+      "method": "Same normal as the other chokepoints (median of the last 52 calm weeks), but read upwards: 100 x (X / B - 1). Tracked as a diversion gauge, not as stress, and kept out of the index.",
+      "uncertainty": "The normal itself drifts once a diversion lasts: after a year of rerouting, part of the extra traffic has entered the calm-week median.",
+      "limitations": [
+        "PortWatch counts ships whose AIS transponder is seen crossing: a tanker with AIS off is not counted, so the figure measures visible traffic, not barrels.",
+        "Not every extra ship at the Cape comes from the Red Sea: Atlantic-to-Asia trade also passes there."
+      ],
+      "code": [
+        "analysis/stress_index.py"
+      ],
+      "data": [
+        "docs/data/stress_index.json"
+      ]
+    },
+    {
+      "id": "ais_sample",
+      "group": "Flows",
+      "name": "Terrestrial AIS sample",
+      "unit": "tankers seen in 15 minutes",
+      "pages": [
+        "map.html"
+      ],
+      "definition": "Tankers (AIS ship types 80 to 89) seen in each chokepoint box during a 15-minute capture of a free terrestrial AIS stream.",
+      "sources": [
+        "openwaters_ais"
+      ],
+      "source_detail": "Open Waters websocket stream (AISHub contributors, Fintraffic, Kystverket and BarentsWatch, volunteer receivers).",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. One 15-minute capture per run.",
+      "as_of": {
+        "file": "ais_latest.json",
+        "path": "generated_at"
+      },
+      "method": "Messages are filtered by box (chokepoints.json), deduplicated by ship, then counted by type. Positions and identities stay in memory; only counts are written.",
+      "uncertainty": "A snapshot, not a census: the count depends on which ships happened to transmit within reach of a receiver during those 15 minutes.",
+      "limitations": [
+        "Terrestrial receivers are nearly absent in the Gulf, the Red Sea and Suez: the sample is blind exactly where the 2026 crisis is. IMF PortWatch (satellite AIS) is the reference count."
+      ],
+      "code": [
+        "collectors/ais.py"
+      ],
+      "data": [
+        "docs/data/ais_latest.json",
+        "docs/data/history.csv"
+      ]
+    },
+    {
+      "id": "csi",
+      "group": "Stress",
+      "name": "Chokepoint Stress Index",
+      "unit": "0 to 100",
+      "pages": [
+        "index.html",
+        "map.html",
+        "stress.html"
+      ],
+      "definition": "One weekly number for the strain on seaborne oil supply: transit shortfalls and incident pressure at six oil chokepoints, weighted by the oil each one carries.",
+      "sources": [
+        "portwatch",
+        "gdelt",
+        "eia"
+      ],
+      "source_detail": "Transits: IMF PortWatch. Incidents: GDELT Events 1.0 daily files. Weights: EIA World Oil Transit Chokepoints, 2023 flows.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Weekly since 2019, latest complete PortWatch week.",
+      "as_of": {
+        "file": "stress_index.json",
+        "path": "latest.week"
+      },
+      "method": "Per chokepoint, score S = 100 x (2/3 F + 1/3 I), with F = max(0, 1 - X / B) the transit shortfall against the calm-week normal and I the incident pressure (0 to 1). The index is the average of S weighted by 2023 oil flows. Rolling windows only: every weekly value uses data available that week. Regimes: below 10 calm, 10 to 20 elevated, 20 to 35 high, above 35 severe.",
+      "uncertainty": "No statistical error band: the index is a deterministic function of its inputs. The judgement calls are tested instead. Flows only: correlation {{stress_index.json:sensitivity.0.corr_with_csi|3}} with the published index; 50/50 weights: {{stress_index.json:sensitivity.1.corr_with_csi|3}}; equal chokepoint weights: {{stress_index.json:sensitivity.2.corr_with_csi|3}}, latest value {{stress_index.json:sensitivity.2.latest|1}} against {{stress_index.json:latest.csi|1}}.",
+      "limitations": [
+        "Built on AIS-visible transits: a strait crossed by dark tankers looks emptier than it is.",
+        "Weights, the 2/3 to 1/3 split and the thresholds are set by judgement and were chosen in 2026 with the history in view.",
+        "A monitoring indicator, not a forecast: the out-of-sample backtest finds no robust predictive power for Brent."
+      ],
+      "code": [
+        "analysis/stress_index.py"
+      ],
+      "data": [
+        "docs/data/stress_index.json",
+        "docs/data/stress_config.json"
+      ]
+    },
+    {
+      "id": "csi_components",
+      "group": "Stress",
+      "name": "Score and incident pressure by chokepoint",
+      "unit": "0 to 100; I from 0 to 1",
+      "pages": [
+        "stress.html"
+      ],
+      "definition": "Each chokepoint's stress score S, its incident pressure I and its contribution to the index (S times its weight).",
+      "sources": [
+        "portwatch",
+        "gdelt",
+        "eia"
+      ],
+      "source_detail": "As the index.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run.",
+      "as_of": {
+        "file": "stress_index.json",
+        "path": "latest.week"
+      },
+      "method": "Incident points per week: attack and seizure 3, coercion 2, disruption 1.5, military 1. I = clip((ln((s + 1) / (m + 1)) - ln 2) / (ln 10 - ln 2), 0, 1), with s the week's points and m the median of the last 52 calm weeks (floor {{stress_index.json:params.incident_floor|0}} points). Below twice the normal nothing counts; ten times the normal gives the full score.",
+      "uncertainty": "Incident classification is automatic (CAMEO codes and article keywords), so false positives remain; the log ratio against each chokepoint's own normal limits their weight.",
+      "limitations": [
+        "Two weeks of June 2025 are missing in GDELT and count as no incident data.",
+        "Press coverage is uneven across regions and languages."
+      ],
+      "code": [
+        "analysis/stress_index.py",
+        "collectors/gdelt_daily.py"
+      ],
+      "data": [
+        "docs/data/stress_index.json",
+        "docs/data/gdelt_daily_history.csv"
+      ]
+    },
+    {
+      "id": "csi_brent_link",
+      "group": "Stress",
+      "name": "Stress index against Brent",
+      "unit": "correlation",
+      "pages": [
+        "stress.html"
+      ],
+      "definition": "Correlation between the weekly index and the Brent price, in levels and in weekly changes at lags of 0 to several weeks.",
+      "sources": [
+        "portwatch",
+        "gdelt",
+        "eia"
+      ],
+      "source_detail": "Index as above; Brent spot, EIA weekly average.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run.",
+      "as_of": {
+        "file": "stress_index.json",
+        "path": "coverage.last_week"
+      },
+      "method": "Pearson correlations over {{stress_index.json:brent_link.weeks|0}} weeks: levels, then weekly index changes against Brent log changes the same week and in following weeks; 4-week changes regressed on each other for the slope.",
+      "uncertainty": "Significance threshold about ±{{stress_index.json:brent_link.sig_threshold|2}} (1.96 / sqrt(n)). Several lags are tested, so one crossing the threshold by chance is expected.",
+      "limitations": [
+        "The level correlation is inflated by two trending series and is not evidence of a link.",
+        "See the backtest for the out-of-sample test."
+      ],
+      "code": [
+        "analysis/stress_index.py"
+      ],
+      "data": [
+        "docs/data/stress_index.json"
+      ]
+    },
+    {
+      "id": "gdelt_incidents",
+      "group": "Stress",
+      "name": "Incidents near chokepoints",
+      "unit": "events per week",
+      "pages": [
+        "map.html"
+      ],
+      "definition": "News events geolocated near a chokepoint, reported in an article about shipping or oil, classified as attack, seizure, coercion, disruption, military, protest, sanctions or news.",
+      "sources": [
+        "gdelt"
+      ],
+      "source_detail": "GDELT Events 2.0, the 672 fifteen-minute files of the last week.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Last complete week.",
+      "as_of": {
+        "file": "gdelt.json",
+        "path": "period.end"
+      },
+      "method": "An event is kept if it is geolocated precisely (city or landmark, not a country centroid) within the chokepoint radius set in gdelt_config.json, and if the article URL contains a maritime word and no excluded word. Category from the CAMEO code and URL keywords. Level: the week against the previous 12 (high, rising, normal). Titles are rebuilt from article URLs.",
+      "uncertainty": "Automatic extraction and classification: false positives and duplicates remain; counts are an indicator of press attention, not a verified incident log.",
+      "limitations": [
+        "Radii were tuned by hand on 8 weeks of data (for example Suez at 100 km to exclude Cairo).",
+        "An event is counted once per article cluster; heavy coverage of one incident can still inflate a week."
+      ],
+      "code": [
+        "collectors/gdelt.py"
+      ],
+      "data": [
+        "docs/data/gdelt.json",
+        "docs/data/gdelt_history.csv",
+        "docs/data/gdelt_config.json"
+      ]
+    },
+    {
+      "id": "brent_spot",
+      "group": "Prices",
+      "name": "Brent spot price",
+      "unit": "USD per barrel",
+      "pages": [
+        "map.html",
+        "analyse.html",
+        "premium.html",
+        "stress.html"
+      ],
+      "definition": "Europe Brent spot price FOB (Dated Brent as reported by the EIA), weekly average of daily prices.",
+      "sources": [
+        "eia"
+      ],
+      "source_detail": "EIA spot prices, series PET.RBRTE.W (weekly) and RBRTE (daily, for the backtest).",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. The EIA publishes weekly prices on Wednesdays for the week to the previous Friday.",
+      "as_of": {
+        "file": "eia.json",
+        "path": "series.0.summary.last_date"
+      },
+      "method": "Taken as published. Weekly values are averages of the week's daily prices, weeks ending on Friday. Changes on the map: last week against the week before, and against 52 weeks earlier.",
+      "uncertainty": "An assessed price, not a traded one: the EIA republishes a price assessment of physical cargoes. Weekly averaging smooths returns and creates autocorrelation, which is why the backtest uses daily closes.",
+      "limitations": [
+        "Spot only: no futures curve. Spot and front-month futures can differ by several dollars in a tight market (5 USD on 4 December 2026)."
+      ],
+      "code": [
+        "collectors/eia.py",
+        "collectors/prices_daily.py"
+      ],
+      "data": [
+        "docs/data/eia.json",
+        "docs/data/prices_daily.csv"
+      ]
+    },
+    {
+      "id": "eia_fundamentals",
+      "group": "Prices",
+      "name": "US oil fundamentals",
+      "unit": "as labelled",
+      "pages": [
+        "map.html",
+        "premium.html"
+      ],
+      "definition": "WTI spot price, US commercial crude stocks excluding the SPR, the Strategic Petroleum Reserve, US crude production, imports and exports.",
+      "sources": [
+        "eia"
+      ],
+      "source_detail": "EIA Weekly Petroleum Status Report series listed in eia_series.json (API v2 when a key is set, public history files otherwise).",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Weekly, weeks ending on Friday.",
+      "as_of": {
+        "file": "eia.json",
+        "path": "series.2.summary.last_date"
+      },
+      "method": "Taken as published. A series that fails to update keeps its previous values and is flagged on the map.",
+      "uncertainty": "Weekly production is an EIA estimate, revised later with the monthly survey; stocks are survey-based and revised in the following weeks.",
+      "limitations": [
+        "US data only: a proxy for global balances."
+      ],
+      "code": [
+        "collectors/eia.py"
+      ],
+      "data": [
+        "docs/data/eia.json",
+        "docs/data/eia_series.json"
+      ]
+    },
+    {
+      "id": "brent_wti_spread",
+      "group": "Prices",
+      "name": "Brent minus WTI spread",
+      "unit": "USD per barrel",
+      "pages": [
+        "analyse.html"
+      ],
+      "definition": "Brent spot minus WTI Cushing spot, weekly averages: the price of seaborne crude against landlocked US crude.",
+      "sources": [
+        "eia"
+      ],
+      "source_detail": "EIA weekly spot prices RBRTE and RWTC.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run.",
+      "as_of": {
+        "file": "analysis.json",
+        "path": "regimes.crisis.to"
+      },
+      "method": "Difference of the two weekly averages. Before / since: average over the pre-crisis weeks (from 2019) and over the weeks since March 2026, with the crisis maximum.",
+      "uncertainty": "Exact arithmetic on published prices; the spot assessments themselves carry the usual assessment noise.",
+      "limitations": [
+        "Spot spreads and futures spreads can diverge in a squeeze."
+      ],
+      "code": [
+        "analysis/hormuz_brent.py"
+      ],
+      "data": [
+        "docs/data/analysis.json"
+      ]
+    },
+    {
+      "id": "brent_volatility",
+      "group": "Prices",
+      "name": "Brent volatility",
+      "unit": "% annualised",
+      "pages": [
+        "analyse.html"
+      ],
+      "definition": "Annualised standard deviation of weekly Brent log returns, over the 52 weeks before the closure and since the closure.",
+      "sources": [
+        "eia"
+      ],
+      "source_detail": "EIA weekly Brent spot.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run.",
+      "as_of": {
+        "file": "analysis.json",
+        "path": "regimes.crisis.to"
+      },
+      "method": "100 x sample standard deviation of weekly log changes x sqrt(52).",
+      "uncertainty": "Based on {{analysis.json:regimes.crisis.weeks|0}} crisis weeks: the sampling error of a volatility estimate is roughly vol / sqrt(2n), so about a tenth of the estimate itself.",
+      "limitations": [
+        "Weekly averages understate daily volatility."
+      ],
+      "code": [
+        "analysis/hormuz_brent.py"
+      ],
+      "data": [
+        "docs/data/analysis.json"
+      ]
+    },
+    {
+      "id": "hormuz_regimes",
+      "group": "Analysis",
+      "name": "Visible Hormuz tankers before and since the closure",
+      "unit": "tankers per day",
+      "pages": [
+        "analyse.html"
+      ],
+      "definition": "Average daily tanker transits through Hormuz over the pre-crisis weeks (from January 2019) and over the weeks since March 2026.",
+      "sources": [
+        "portwatch"
+      ],
+      "source_detail": "IMF PortWatch daily tanker transits, weekly means, weeks ending on Friday.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run.",
+      "as_of": {
+        "file": "analysis.json",
+        "path": "regimes.crisis.to"
+      },
+      "method": "Mean of the weekly means over {{analysis.json:regimes.before.weeks|0}} weeks before and {{analysis.json:regimes.crisis.weeks|0}} weeks since the closure; complete weeks only.",
+      "uncertainty": "Long averages: sampling error well under one tanker a day.",
+      "limitations": [
+        "PortWatch counts ships whose AIS transponder is seen crossing: a tanker with AIS off is not counted, so the figure measures visible traffic, not barrels."
+      ],
+      "code": [
+        "analysis/hormuz_brent.py"
+      ],
+      "data": [
+        "docs/data/analysis.json"
+      ]
+    },
+    {
+      "id": "event_study",
+      "group": "Analysis",
+      "name": "Disruption episodes: transits and Brent",
+      "unit": "% change",
+      "pages": [
+        "analyse.html"
+      ],
+      "definition": "Change in transits and in Brent over the 6 weeks after four disruption dates since 2019, against the 6 weeks before; peak is the highest weekly Brent in the following 6 weeks.",
+      "sources": [
+        "portwatch",
+        "eia"
+      ],
+      "source_detail": "PortWatch transits at the chokepoint concerned; EIA weekly Brent.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run.",
+      "as_of": {
+        "file": "analysis.json",
+        "path": "generated_at"
+      },
+      "method": "Window means, 6 weeks either side of a date fixed from the press (attack on Abqaiq, Red Sea attacks, the 2025 war, the strikes of 28 February 2026).",
+      "uncertainty": "Four episodes in seven years: the comparison illustrates a mechanism (whether a fallback route exists), it does not estimate an elasticity. Brent moves of a few percent over six weeks are within normal noise.",
+      "limitations": [
+        "Transits and prices react to the same news, so the table shows co-movement, not causation."
+      ],
+      "code": [
+        "analysis/hormuz_brent.py"
+      ],
+      "data": [
+        "docs/data/analysis.json"
+      ]
+    },
+    {
+      "id": "transit_brent_xcorr",
+      "group": "Analysis",
+      "name": "Lagged correlation, transits and Brent",
+      "unit": "correlation",
+      "pages": [
+        "analyse.html"
+      ],
+      "definition": "Correlation between weekly changes in Hormuz transits and weekly log changes in Brent, at lags of -8 to +8 weeks, pre-crisis weeks only.",
+      "sources": [
+        "portwatch",
+        "eia"
+      ],
+      "source_detail": "PortWatch transits, EIA weekly Brent.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run.",
+      "as_of": {
+        "file": "analysis.json",
+        "path": "regimes.before.to"
+      },
+      "method": "Pearson correlations of differenced transits against Brent log differences, shifted by each lag. Positive lag: transits lead the price.",
+      "uncertainty": "95 % band ±{{analysis.json:cross_corr_hormuz.band95|3}} (1.96 / sqrt(n)). With 17 lags tested, one or two crossings are expected by chance.",
+      "limitations": [
+        "Pre-crisis only, by design: the question is whether transits carry information in normal times."
+      ],
+      "code": [
+        "analysis/hormuz_brent.py"
+      ],
+      "data": [
+        "docs/data/analysis.json"
+      ]
+    },
+    {
+      "id": "risk_premium",
+      "group": "Analysis",
+      "name": "Geopolitical risk premium in Brent",
+      "unit": "USD per barrel",
+      "pages": [
+        "index.html",
+        "premium.html"
+      ],
+      "definition": "Brent spot minus a fundamentals fair value: what the market pays above US inventories, the SPR, US output and the dollar.",
+      "sources": [
+        "eia",
+        "fred"
+      ],
+      "source_detail": "EIA weekly Brent, commercial stocks, SPR and production; broad US dollar index (Federal Reserve Board H.10) read from FRED.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Weekly, latest EIA week.",
+      "as_of": {
+        "file": "risk_premium.json",
+        "path": "summary.latest_week"
+      },
+      "method": "Log Brent regressed on the logs of the four fundamentals over calm weeks only (before the closure, without the 2020 demand collapse and without windows around known shocks). Premium = Brent minus fitted value, in USD and in log points.",
+      "uncertainty": "Normal noise band: fair value ±1.96 calibration residual standard deviations (one deviation is {{risk_premium.json:model.resid_sd_pct|1}} %), that is {{risk_premium.json:summary.band_usd.0|1}} to {{risk_premium.json:summary.band_usd.1|1}} USD this week. A premium inside that band is not distinguishable from zero. Out of sample (fit to 2023, test on 2024 onwards) the error was {{risk_premium.json:model.oos.rmse_test_pct|1}} % RMSE with a {{risk_premium.json:model.oos.bias_test_pct|1}} % bias.",
+      "limitations": [
+        "US-only fundamentals for a global price.",
+        "The fit is not cointegrated at 5 % (ADF t {{risk_premium.json:model.adf_t|2}} against {{risk_premium.json:model.adf_crit5|2}}): the premium is a residual, not a structural estimate.",
+        "Fitted on the whole sample: the backtest rebuilds a real-time version without look-ahead."
+      ],
+      "code": [
+        "analysis/risk_premium.py"
+      ],
+      "data": [
+        "docs/data/risk_premium.json"
+      ]
+    },
+    {
+      "id": "fair_value_fit",
+      "group": "Analysis",
+      "name": "Fair value model fit",
+      "unit": "R², weeks",
+      "pages": [
+        "premium.html"
+      ],
+      "definition": "Goodness of fit of the fundamentals regression on its calibration weeks, and the share of crisis weeks outside the noise band.",
+      "sources": [
+        "eia",
+        "fred"
+      ],
+      "source_detail": "As the risk premium.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run.",
+      "as_of": {
+        "file": "risk_premium.json",
+        "path": "summary.latest_week"
+      },
+      "method": "OLS in logs on {{risk_premium.json:model.n_calib|0}} calm weeks, Newey-West standard errors ({{risk_premium.json:model.hac_lags|0}} lags). Six alternative specifications are reported for robustness.",
+      "uncertainty": "R² {{risk_premium.json:model.r2_calib|2}}: fundamentals explain about half of the variation of log Brent in calm weeks. Residual half-life {{risk_premium.json:model.half_life_weeks|1}} weeks.",
+      "limitations": [
+        "Calm weeks are chosen by hand; the robustness table shows how the latest premium moves when they change."
+      ],
+      "code": [
+        "analysis/risk_premium.py"
+      ],
+      "data": [
+        "docs/data/risk_premium.json"
+      ]
+    },
+    {
+      "id": "dark_estimates",
+      "group": "Dark traffic",
+      "name": "Estimated crossings including AIS-dark tankers",
+      "unit": "tanker crossings per day",
+      "pages": [
+        "map.html",
+        "dark.html"
+      ],
+      "definition": "Published estimates of real traffic through Hormuz and Bab el-Mandeb (dark ships included), converted into PortWatch's unit: tanker crossings per day.",
+      "sources": [
+        "published_estimates",
+        "portwatch",
+        "eia"
+      ],
+      "source_detail": "Kpler, Vortexa, IEA, U.S. EIA, Windward and S&P Global Commodities at Sea, one hand-curated row per published figure in dark_estimates.csv, with the article that reported it.",
+      "frequency": "Irregular: a row is added by hand whenever a new estimate is published. Recomputed every Monday.",
+      "as_of": {
+        "file": "dark_traffic.json",
+        "path": "chokepoints.hormuz.summary.window_end"
+      },
+      "method": "Share of pre-war traffic = value / the same source's pre-war level (or the EIA 20.9 mb/d of H1 2025 when the source gives none, flagged). Implied crossings = share x PortWatch pre-war mean (12 months before 28 February 2026). Range: all estimates of the last 60 days.",
+      "uncertainty": "The estimates disagree by a factor of about four: {{dark_traffic.json:chokepoints.hormuz.summary.implied_min|1}} to {{dark_traffic.json:chokepoints.hormuz.summary.implied_max|1}} crossings a day over the last {{dark_traffic.json:chokepoints.hormuz.summary.n_recent|0}} estimates. Volume shares converted into crossings assume an unchanged cargo per crossing, which ship-to-ship shuttles and full VLCCs break.",
+      "limitations": [
+        "Commercial methods are proprietary and preliminary weeks are often revised up.",
+        "As dense as public reporting allows: not a continuous series."
+      ],
+      "code": [
+        "analysis/dark_traffic.py"
+      ],
+      "data": [
+        "docs/data/dark_estimates.csv",
+        "docs/data/dark_traffic.json"
+      ]
+    },
+    {
+      "id": "dark_share",
+      "group": "Dark traffic",
+      "name": "Share of traffic invisible to AIS",
+      "unit": "% of estimated traffic",
+      "pages": [
+        "dark.html"
+      ],
+      "definition": "Part of the estimated real traffic that PortWatch does not see: 1 minus visible crossings over implied crossings.",
+      "sources": [
+        "published_estimates",
+        "portwatch"
+      ],
+      "source_detail": "As the estimates, against PortWatch visible transits over each estimate's own period.",
+      "frequency": "Recomputed every Monday; moves when a new estimate is added.",
+      "as_of": {
+        "file": "dark_traffic.json",
+        "path": "chokepoints.hormuz.summary.window_end"
+      },
+      "method": "For each estimate: dark share = 1 - visible / implied, floored at 0. The range covers the estimates of the last 60 days.",
+      "uncertainty": "With visible traffic near zero the share stays between {{dark_traffic.json:chokepoints.hormuz.summary.dark_share_min|pct}} and {{dark_traffic.json:chokepoints.hormuz.summary.dark_share_max|pct}} whichever estimate is used: the conclusion is robust, the level of real traffic is not.",
+      "limitations": [
+        "Inherits every limit of the estimates it divides by."
+      ],
+      "code": [
+        "analysis/dark_traffic.py"
+      ],
+      "data": [
+        "docs/data/dark_traffic.json"
+      ]
+    },
+    {
+      "id": "sar_dark_share",
+      "group": "Dark traffic",
+      "name": "Radar detections with no AIS match",
+      "unit": "% of detections",
+      "pages": [
+        "index.html",
+        "dark.html"
+      ],
+      "definition": "Share of Sentinel-1 radar vessel detections in the Hormuz box that Global Fishing Watch could not match to any AIS track, 12 months before the war against the last three months.",
+      "sources": [
+        "gfw",
+        "sentinel1"
+      ],
+      "source_detail": "Global Fishing Watch 4Wings API, dataset public-global-sar-presence, monthly detections with and without AIS match.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Monthly data, published by GFW with a delay of a few days.",
+      "as_of": {
+        "file": "gfw_sar.json",
+        "path": "generated_at"
+      },
+      "method": "Unmatched / (matched + unmatched), summed over the months of each window. Same box as the map.",
+      "uncertainty": "The share is the robust figure; monthly levels depend on how many images were taken. Detections cover every vessel above roughly 15 m, not only tankers.",
+      "limitations": [
+        "Matching is GFW's own and can fail near busy anchorages.",
+        "CC BY-NC 4.0: non-commercial reuse only."
+      ],
+      "code": [
+        "collectors/gfw_sar.py",
+        "analysis/dark_traffic.py"
+      ],
+      "data": [
+        "docs/data/gfw_sar.json",
+        "docs/data/dark_traffic.json"
+      ]
+    },
+    {
+      "id": "radar_ships",
+      "group": "Dark traffic",
+      "name": "Ships per radar pass (own detector)",
+      "unit": "ships present",
+      "pages": [
+        "index.html",
+        "radar.html"
+      ],
+      "definition": "Ships present in the Hormuz and Bab el-Mandeb boxes at the moment of a Sentinel-1 pass, counted by comtrack's own detector, AIS on or off; change against January and February 2026 on the same orbit tracks.",
+      "sources": [
+        "sentinel1",
+        "portwatch"
+      ],
+      "source_detail": "Copernicus Sentinel-1 GRD scenes (IW, VV) from Microsoft Planetary Computer; PortWatch transits for comparison.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Each strait is imaged every few days; the latest six weeks are reprocessed each run.",
+      "as_of": {
+        "file": "sar_history.csv",
+        "column": "date"
+      },
+      "method": "Land and a {{sar.json:method.coast_buffer_km|1}} km coastal strip masked; a pixel is kept when {{sar.json:method.ratio_db|0}} dB brighter than the surrounding sea; objects of at least {{sar.json:method.min_pixels|0}} pixels; objects at the same place on {{sar.json:method.fixed_min_dates|0}} dates or more dropped as fixed structures. Tanker-sized: {{sar.json:method.large_m|0}} m and above. Change: mean ships per pass on each orbit track over the last six weeks against 1 January to 27 February 2026, weighted by the number of pre-war passes.",
+      "uncertainty": "Passes on different tracks see different parts of the box, so only same-track comparisons are meaningful. Rain cells and rough sea add false detections; small boats are missed. Counts per pass vary by tens of ships from one pass to the next.",
+      "limitations": [
+        "Ships present, not transits per day: not comparable in level with PortWatch.",
+        "Length estimates are rough (40 m pixels)."
+      ],
+      "code": [
+        "collectors/sentinel1.py"
+      ],
+      "data": [
+        "docs/data/sar.json",
+        "docs/data/sar_history.csv"
+      ]
+    },
+    {
+      "id": "backtest_oos",
+      "group": "Backtest",
+      "name": "Out-of-sample forecast tests",
+      "unit": "tests passed",
+      "pages": [
+        "backtest.html"
+      ],
+      "definition": "How many out-of-sample forecasts of Brent returns, the Brent-WTI spread and Brent volatility, over 1 to 4 weeks, beat a naive benchmark at 5 %.",
+      "sources": [
+        "eia",
+        "portwatch",
+        "gdelt",
+        "fred"
+      ],
+      "source_detail": "Daily Brent and WTI closes (EIA), stress index, real-time risk premium.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run.",
+      "as_of": {
+        "file": "backtest.json",
+        "path": "coverage.last_decision"
+      },
+      "method": "Expanding window, first forecast after {{backtest.json:timing.oos_min_train_weeks|0}} weeks; only pairs whose outcome is known at the forecast date. Benchmarks: historical mean, or past 4-week volatility. Clark-West test. Publication lags respected: stress index used {{backtest.json:timing.stress_index_lag_days|0}} days after the week starts, premium {{backtest.json:timing.premium_lag_days|0}} days after its EIA week.",
+      "uncertainty": "{{backtest.json:multiple_testing.oos_tests|0}} tests: about {{backtest.json:multiple_testing.expected_false_positives_5pct|1}} should pass at 5 % by chance alone. A result counts only if it also holds before the crisis and with one more week of delay.",
+      "limitations": [
+        "The stress index uses today's vintage of PortWatch and GDELT data and parameters chosen in 2026."
+      ],
+      "code": [
+        "analysis/backtest.py"
+      ],
+      "data": [
+        "docs/data/backtest.json"
+      ]
+    },
+    {
+      "id": "backtest_sharpe",
+      "group": "Backtest",
+      "name": "Strategy Sharpe ratios",
+      "unit": "annualised Sharpe",
+      "pages": [
+        "backtest.html"
+      ],
+      "definition": "Annualised Sharpe ratio of long/flat Brent strategies driven by the signals, after costs, against buy-and-hold and 12-week momentum.",
+      "sources": [
+        "eia"
+      ],
+      "source_detail": "Daily Brent closes, decisions at the Friday close.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run.",
+      "as_of": {
+        "file": "backtest.json",
+        "path": "coverage.last_decision"
+      },
+      "method": "Fixed rules, no parameter search; {{backtest.json:timing.cost_bp|0}} basis points per change of position ({{backtest.json:timing.cost_bp_high|0}} in the stress test). Placebo p-value: share of shuffled-timing strategies with a higher Sharpe.",
+      "uncertainty": "Over about six years a Sharpe ratio has a standard error near 0.4: differences of a few tenths between strategies are noise, which the placebo p-values confirm.",
+      "limitations": [
+        "The look-ahead premium is shown only to measure what a data leak adds."
+      ],
+      "code": [
+        "analysis/backtest.py"
+      ],
+      "data": [
+        "docs/data/backtest.json"
+      ]
+    },
+    {
+      "id": "scenario_brent",
+      "group": "Research note",
+      "name": "Probability-weighted Brent, end-1Q27",
+      "unit": "USD per barrel",
+      "pages": [
+        "index.html",
+        "research/hormuz-note.html"
+      ],
+      "definition": "Expected average Brent in the first quarter of 2027 across three scenarios: negotiated reopening 35 % (68 to 75), managed closure 45 % (82 to 95), escalation 20 % (105 to 130).",
+      "sources": [
+        "eia"
+      ],
+      "source_detail": "Author's scenarios and probabilities, anchored on EIA spot prices, the EIA Short-Term Energy Outlook of 8 December 2026 and press reporting cited in the note.",
+      "frequency": "Fixed at publication of the research note (13 December 2026); revised by hand.",
+      "as_of": {
+        "value": "2026-12-13"
+      },
+      "method": "Sum of probability times the midpoint of each price range: 0.35 x 71.5 + 0.45 x 88.5 + 0.20 x 117.5 = 88.4.",
+      "uncertainty": "A judgement, not a model output: probabilities are subjective and the ranges are wide. Using range ends instead of midpoints gives 81.7 to 95.0.",
+      "limitations": [
+        "Compared with the ICE Brent February 2027 futures settlement of 11 December 2026 (84.77 USD, as reported in the press); comtrack does not collect futures data."
+      ],
+      "code": [
+        "docs/research/hormuz-note.html"
+      ],
+      "data": []
+    }
+  ]
+}

@@ -180,11 +180,11 @@ fetch('data/dark_traffic.json').then(r => r.json()).then(j => {
   $('stamp').textContent = 'Computed ' + j.generated_at.slice(0, 10) + ' · PortWatch data to ' + h.last_date + ' · ' + h.estimates.length + ' published estimates';
   const tr = s.latest['transit estimate'];
   $('tiles').innerHTML = [
-    ['Visible on AIS', fmt(h.visible_last7, 1) + '/day', 'PortWatch, 7 days to ' + dlabel(h.last_date) + ', pre-war ' + fmt(h.baseline_per_day, 0)],
-    ['Estimated crossings', fmt(tr.value, 0) + '/day', esc(tr.source) + ', ' + esc(period(tr)) + ', dark ships included'],
+    ['Visible on AIS', fmt(h.visible_last7, 1) + '/day', 'PortWatch, 7 days to ' + dlabel(h.last_date) + ', pre-war ' + fmt(h.baseline_per_day, 0), 'transits_per_day'],
+    ['Estimated crossings', fmt(tr.value, 0) + '/day', esc(tr.source) + ', ' + esc(period(tr)) + ', dark ships included', 'dark_estimates'],
     ['Implied crossings, range', fmt(s.implied_min, 0) + ' to ' + fmt(s.implied_max, 0) + '/day', s.n_recent + ' estimates in the 60 days to ' + dlabel(s.window_end)],
-    ['Invisible to AIS', pct(s.dark_share_min) + ' to ' + pct(s.dark_share_max), 'share of estimated traffic PortWatch does not see'],
-  ].map(([k, v, t]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${t}</div></div>`).join('');
+    ['Invisible to AIS', pct(s.dark_share_min) + ' to ' + pct(s.dark_share_max), 'share of estimated traffic PortWatch does not see', 'dark_share'],
+  ].map(([k, v, t, m]) => `<div class="tile"${m ? ` data-metric="${m}"` : ''}><div class="k">${k}</div><div class="v">${v}</div><div class="s">${t}</div></div>`).join('');
   $('takeaway').innerHTML = `<b>Reading.</b> Since March 2026 PortWatch sees less than one tanker a day at Hormuz, against ${fmt(h.baseline_per_day, 0)} before the war. Every published estimate puts real traffic far higher: around ${fmt(tr.value, 0)} tanker crossings a day and about half of pre-war oil volumes in mid-November. Between ${pct(s.dark_share_min)} and ${pct(s.dark_share_max)} of the traffic is invisible to the AIS count, so the 99% drop measures insured, declared traffic, not barrels.`;
   mainChart($('f-main'), h);
   table($('t-est'), h);
@@ -196,7 +196,7 @@ fetch('data/dark_traffic.json').then(r => r.json()).then(j => {
   if (sar && sar.months.length && ss) {
     const rm = ss.recent_months, span = MON[+rm[0].slice(5) - 1] + ' to ' + MON[+rm[rm.length - 1].slice(5) - 1] + ' ' + rm[rm.length - 1].slice(0, 4);
     $('sar').innerHTML = `<p>Global Fishing Watch detects vessels on Copernicus Sentinel-1 radar images, which see a ship whatever its transponder does, and matches each detection to AIS tracks. Over the Hormuz box, detections <b>not matched to any AIS track</b> went from ${fmt(ss.baseline_unmatched_per_month, 0)} a month before the war to ${fmt(ss.recent_unmatched_per_month, 0)} a month (${esc(span)}), while matched detections stayed level (${fmt(ss.baseline_matched_per_month, 0)} to ${fmt(ss.recent_matched_per_month, 0)}). The unmatched share rose from ${pct(ss.baseline_dark_share)} to ${pct(ss.recent_dark_share)}.</p>`
-      + `<div class="fig" id="f-sar"><div class="title">Strait of Hormuz, radar vessel detections per month</div><div class="cap">Sentinel-1 detections inside the Hormuz box (Global Fishing Watch), split by whether an AIS track matches. Complete months only.</div>`
+      + `<div class="fig" id="f-sar"><div class="title" data-metric="sar_dark_share">Strait of Hormuz, radar vessel detections per month</div><div class="cap">Sentinel-1 detections inside the Hormuz box (Global Fishing Watch), split by whether an AIS track matches. Complete months only.</div>`
       + `<div class="legend"><span><i style="background:var(--neg)"></i>Not matched to AIS (dark)</span><span><i style="background:var(--oth)"></i>Matched to AIS</span></div></div>`
       + `<p><b>How to read it.</b> The radar independently confirms a doubling of non-broadcasting vessels around the strait, at the same time as PortWatch's count fell to almost nothing. It does not reproduce the 95-99% figure, and should not: detections cover every vessel of roughly 15 m and more, moving or at anchor, tankers or not, and many small craft never carried AIS (hence about half unmatched even before the war). A detection is not a transit, and levels depend on how many images were taken each month; the change in the unmatched count is the robust signal.</p>`
       + (sb ? `<p>Bab el-Mandeb, for comparison: matched detections went from ${fmt(sb.baseline_matched_per_month, 0)} to ${fmt(sb.recent_matched_per_month, 0)} a month (Saudi crude rerouted to Yanbu, visible on AIS) and unmatched ones from ${fmt(sb.baseline_unmatched_per_month, 0)} to ${fmt(sb.recent_unmatched_per_month, 0)}: the unmatched share stays around ${pct(sb.recent_dark_share)}, against ${pct(ss.recent_dark_share)} at Hormuz.</p>` : '')
