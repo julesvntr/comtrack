@@ -40,6 +40,7 @@
   <div id="side">
     <h1>Comtrack</h1>
     <div class="sub" id="stamp">Loading...</div>
+    <div class="card click" id="csi-card" onclick="location.href='stress.html'"><b>Chokepoint Stress Index</b><div class="row"><div><span class="n" id="csi-v">...</span> <span class="meta" id="csi-m"></span></div><span id="csi-spark"></span></div><span class="meta">Transits against their normal, incidents and oil weight of six chokepoints, weekly since 2019. <a href="stress.html">Index and methodology</a></span></div>
     <div class="card click" onclick="location.href='analyse.html'"><b>Analysis: Hormuz vs Brent</b><span class="meta">Transits, prices, episodes from 2019 to 2026, limitations. <a href="analyse.html">Read the analysis</a></span></div>
     <div class="card click" onclick="location.href='premium.html'"><b>Geopolitical risk premium</b><span class="meta">Brent against a fundamentals fair value, residual premium, link with chokepoints. <a href="premium.html">Read</a></span></div>
     <div class="card click" onclick="location.href='dark.html'"><b>Dark tankers at Hormuz</b><span class="meta">AIS-visible transits against published estimates (Kpler, Vortexa, IEA): how much traffic the count misses. <a href="dark.html">Read the method</a></span></div>
@@ -161,6 +162,14 @@ fetch('data/eia.json').then(r => r.json()).then(d => {
     box.appendChild(el);
   });
 }).catch(() => { document.getElementById('eia-stamp').textContent = 'EIA data not collected yet.'; });
+// Chokepoint Stress Index: latest value and one-year trend at the top of the panel.
+getJson('data/stress_index.json').then(d => {
+  if (!d) { document.getElementById('csi-v').textContent = 'n/a'; return; }
+  const L = d.latest;
+  document.getElementById('csi-v').textContent = fmt(L.csi, 1);
+  document.getElementById('csi-m').innerHTML = esc(L.regime) + ' · week of ' + esc(L.week) + ' · 4 wk ' + chg(L.chg_4w, '', 1);
+  document.getElementById('csi-spark').innerHTML = spark(d.series.slice(-52).map(r => r.csi), 90, 26, '#257de0');
+});
 // GDELT incidents: map points, one card per chokepoint with level, trend and headlines.
 // Category and level values are internal keys from the collector; labels are English.
 const CAT = {

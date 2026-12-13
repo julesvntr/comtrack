@@ -41,6 +41,12 @@ jobs:
         id: gdelt
         continue-on-error: true
         run: python collectors/gdelt.py
+      - name: Incident history for the stress index (GDELT daily files)
+        id: gdelt_daily
+        continue-on-error: true
+        env:
+          GDELT_DAILY_WEEKS: "3"
+        run: python collectors/gdelt_daily.py
       - name: AIS sample
         id: ais
         continue-on-error: true
@@ -65,6 +71,10 @@ jobs:
         id: analysis
         continue-on-error: true
         run: python analysis/hormuz_brent.py
+      - name: Chokepoint Stress Index
+        id: stress
+        continue-on-error: true
+        run: python analysis/stress_index.py
       - name: Geopolitical risk premium (fundamentals fair value)
         id: premium
         continue-on-error: true
@@ -93,7 +103,7 @@ jobs:
           echo "could not push the data commit after 3 attempts"
           exit 1
       - name: Report a failed collector
-        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure' || steps.analysis.outcome == 'failure' || steps.gfw.outcome == 'failure' || steps.sar.outcome == 'failure' || steps.dark.outcome == 'failure' || steps.fred.outcome == 'failure' || steps.premium.outcome == 'failure'
+        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure' || steps.analysis.outcome == 'failure' || steps.gfw.outcome == 'failure' || steps.sar.outcome == 'failure' || steps.dark.outcome == 'failure' || steps.fred.outcome == 'failure' || steps.premium.outcome == 'failure' || steps.gdelt_daily.outcome == 'failure' || steps.stress.outcome == 'failure'
         run: |
-          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }} / Analysis: ${{ steps.analysis.outcome }} / GFW: ${{ steps.gfw.outcome }} / Radar: ${{ steps.sar.outcome }} / Dark: ${{ steps.dark.outcome }} / FRED: ${{ steps.fred.outcome }} / Premium: ${{ steps.premium.outcome }}"
+          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }} / Analysis: ${{ steps.analysis.outcome }} / GFW: ${{ steps.gfw.outcome }} / Radar: ${{ steps.sar.outcome }} / Dark: ${{ steps.dark.outcome }} / FRED: ${{ steps.fred.outcome }} / Premium: ${{ steps.premium.outcome }} / GDELT daily: ${{ steps.gdelt_daily.outcome }} / Stress index: ${{ steps.stress.outcome }}"
           exit 1

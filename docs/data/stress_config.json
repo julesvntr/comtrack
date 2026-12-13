@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "note": "Parameters of the Chokepoint Stress Index (analysis/stress_index.py). Weights: crude and petroleum products through each chokepoint in 2023, the last year before the Red Sea diversions (EIA, World Oil Transit Chokepoints, updated March 2026). The Cape of Good Hope is a bypass route: it is tracked as a diversion gauge, not as stress.",
+  "weights_mbd": {"malacca": 24.0, "hormuz": 21.8, "bab_el_mandeb": 9.3, "suez": 8.8, "bosphore": 3.5, "panama": 2.2},
+  "weights_source": "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints",
+  "diversion_route": "bonne_esperance",
+  "flow_weight": 0.6667,
+  "incident_weight": 0.3333,
+  "baseline_weeks": 52,
+  "min_history_weeks": 12,
+  "flow_calm_band": 0.25,
+  "incident_calm_ratio": 2.0,
+  "incident_dead_ratio": 2.0,
+  "incident_full_ratio": 10.0,
+  "incident_floor": 5.0,
+  "severity_points": {"attaque": 3, "saisie": 3, "coercition": 2, "perturbation": 1.5, "militaire": 1},
+  "episodes": [
+    {"id": "gulf2019", "label": "Tanker attacks and seizures near Hormuz", "start": "2019-05-06", "end": "2019-08-04", "chokepoints": ["hormuz"], "kind": "threat, traffic kept moving"},
+    {"id": "evergiven", "label": "Ever Given blocks the Suez Canal", "start": "2021-03-22", "end": "2021-04-04", "chokepoints": ["suez"], "kind": "physical blockage, six days"},
+    {"id": "ukraine", "label": "Russia invades Ukraine", "start": "2022-02-21", "end": "2022-04-17", "chokepoints": ["bosphore"], "kind": "war next to a chokepoint, no closure"},
+    {"id": "panama", "label": "Panama Canal drought restrictions", "start": "2023-08-07", "end": "2024-03-31", "chokepoints": ["panama"], "kind": "draft and transit limits"},
+    {"id": "redsea", "label": "Houthi attacks in the Red Sea", "start": "2023-11-13", "end": "2024-06-30", "chokepoints": ["bab_el_mandeb", "suez"], "kind": "diversion around the Cape"},
+    {"id": "war12", "label": "Israel-Iran twelve-day war", "start": "2025-06-09", "end": "2025-06-29", "chokepoints": ["hormuz"], "kind": "threat without closure"},
+    {"id": "hormuz2026", "label": "Strait of Hormuz closure", "start": "2026-02-23", "end": "2026-06-28", "chokepoints": ["hormuz"], "kind": "closure, no maritime bypass"}
+  ]
+}

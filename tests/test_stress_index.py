@@ -1,0 +1,68 @@
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "analysis"))
+import stress_index as si
+
+CFG = si.load_config()
+W0 = date(2019, 1, 7)
+
+
+def weeks(vals):
+    return {W0 + timedelta(weeks=i): v for i, v in enumerate(vals)}
+
+
+def test_config_weights_and_episodes():
+    assert set(CFG["weights_mbd"]) == {"malacca", "hormuz", "bab_el_mandeb", "suez", "bosphore", "panama"}
+    assert abs(CFG["flow_weight"] + CFG["incident_weight"] - 1) < 1e-3
+    for e in CFG["episodes"]:
+        assert e["start"] < e["end"] and set(e["chokepoints"]) <= set(CFG["weights_mbd"])
+
+
+def test_flow_gap_baseline_freezes_during_disruption():
+    vals = [100] * 30 + [10] * 60          # a closure that lasts more than a year
+    g = si.flow_gaps(weeks(vals), CFG)
+    last = g[max(g)]
+    assert last[2] == 100                  # baseline still the pre-closure normal
+    assert abs(last[0] - 0.9) < 1e-9       # still 90 % below normal
+
+
+def test_flow_gap_adapts_to_gradual_change():
+    vals = [100 + i for i in range(120)]   # slow growth stays within the calm band: baseline follows
+    g = si.flow_gaps(weeks(vals), CFG)
+    assert abs(g[max(g)][0]) < 0.3
+
+
+def test_no_look_ahead():
+    vals = [100] * 40 + [50] * 10
+    full = si.flow_gaps(weeks(vals), CFG)
+    cut = si.flow_gaps(weeks(vals[:45]), CFG)
+    assert all(full[w] == cut[w] for w in cut)
+
+
+def test_incident_pressure_scale():
+    vals = [2] * 20 + [0, 30, 300]
+    ip = si.incident_pressure(weeks(vals), CFG)
+    ks = sorted(ip)
+    assert ip[ks[-3]][0] == 0.0            # quiet week: no pressure
+    assert 0.5 < ip[ks[-2]][0] <= 1.0      # 30 points against a floor of 3
+    assert ip[ks[-1]][0] == 1.0            # capped
+
+
+def test_aggregate_weighted_and_renormalised():
+    w = W0
+    scores = {cp: {w: {"S": 0.0}} for cp in CFG["weights_mbd"]}
+    scores["hormuz"][w]["S"] = 100.0
+    total = sum(CFG["weights_mbd"].values())
+    assert abs(si.aggregate(scores, CFG)[w] - 100 * 21.8 / total) < 1e-9
+    del scores["panama"]                   # missing small chokepoint: weights renormalised
+    assert abs(si.aggregate(scores, CFG)[w] - 100 * 21.8 / (total - 2.2)) < 1e-9
+
+
+def test_build_on_repository_data():
+    out = si.build(si.load_transits(), si.load_incidents(CFG), si.load_brent(), CFG)
+    assert out["series"] and out["latest"]["csi"] is not None
+    assert 0 <= out["latest"]["csi"] <= 100
+    hz = next(e for e in out["episodes"] if e["id"] == "hormuz2026")
+    assert hz["chokepoints_detail"]["hormuz"]["peak_S"] > 50   # the closure must register

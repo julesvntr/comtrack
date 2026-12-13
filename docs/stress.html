@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comtrack : Chokepoint Stress Index</title>
+<style>
+  :root {
+    --surface: #ffffff; --surface-2: #f6f8fa; --border: #d9dee5;
+    --text: #1c2430; --text-2: #5b6675; --grid: #e6e9ee;
+    --csi: #257de0; --brent: #344054; --episode: rgba(37, 125, 224, .07);
+  }
+  html, body { margin: 0; font-family: system-ui, sans-serif; color: var(--text); background: var(--surface-2); }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 18px 60px; }
+  a { color: #2b6cb0; }
+  nav { font-size: 13px; margin-bottom: 14px; }
+  h1 { font-size: 26px; margin: 0 0 6px; line-height: 1.2; }
+  h2 { font-size: 18px; margin: 34px 0 8px; }
+  h3 { font-size: 14px; margin: 18px 0 6px; }
+  p, li { font-size: 15px; line-height: 1.55; }
+  .lead { font-size: 16px; color: var(--text-2); margin: 0 0 18px; }
+  .stamp { font-size: 12px; color: var(--text-2); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 16px 0 6px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .tile .k { font-size: 12px; color: var(--text-2); }
+  .tile .v { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .tile .s { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+  .fig { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px 8px; margin: 12px 0; position: relative; }
+  .fig .title { font-size: 14px; font-weight: 600; }
+  .fig .cap { font-size: 12px; color: var(--text-2); margin: 2px 0 6px; line-height: 1.4; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-size: 11px; fill: var(--text-2); font-family: system-ui, sans-serif; }
+  svg .lbl { fill: var(--text); font-weight: 600; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+         padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); display: none; white-space: nowrap; z-index: 2; }
+  .tip b { font-variant-numeric: tabular-nums; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); }
+  th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 600; color: var(--text-2); font-size: 12px; }
+  .tbl { border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; margin: 12px 0; }
+  .note { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+  .callout { background: #eef5fe; border: 1px solid #b6d5f8; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; margin: 14px 0; }
+  .scale { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); margin: 4px 0; }
+  .scale span.sw { width: 22px; height: 10px; border-radius: 2px; display: inline-block; }
+  code, .f { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="./">Chokepoint map</a> · <b>Chokepoint Stress Index</b> · <a href="analyse.html">Hormuz and Brent</a> · <a href="premium.html">Risk premium</a> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
+  <h1>Chokepoint Stress Index</h1>
+  <p class="lead">One weekly number for how strained seaborne oil supply is. It combines tanker transits against their own normal, incident pressure from the world press, and the share of world oil that crosses each chokepoint. Computed every week since 2019, with no look-ahead.</p>
+  <div class="stamp" id="stamp">Loading...</div>
+
+  <div class="tiles" id="tiles"></div>
+  <div class="callout" id="takeaway"></div>
+
+  <h2>1. The index since 2019</h2>
+  <div class="fig" id="f-csi">
+    <div class="title">Chokepoint Stress Index (0 to 100) and Brent spot price</div>
+    <div class="cap">Weekly. Shaded bands are the reference episodes of section 4. Two panels, two scales: the index is not plotted against the price on a shared axis.</div>
+  </div>
+
+  <h2>2. Where the stress comes from</h2>
+  <div class="tbl"><table id="t-latest"></table></div>
+  <p class="note">Score <span class="f">S = 100 x (2/3 F + 1/3 I)</span>. F: shortfall of tanker transits against the chokepoint's calm-weeks normal. I: incident pressure (0 to 1). Contribution: S times the chokepoint's weight, so contributions add up to the index.</p>
+  <div class="fig" id="f-heat">
+    <div class="title">Score by chokepoint, week by week</div>
+    <div class="cap">Darker means more stress. The Cape of Good Hope row is the diversion gauge: extra transits on the bypass route, not stress.</div>
+  </div>
+
+  <h2>3. Link with Brent</h2>
+  <div id="brent-text"></div>
+  <div class="tbl"><table id="t-brent"></table></div>
+
+  <h2>4. Validation on known episodes</h2>
+  <p>Does the index light up when it should, and stay quiet when nothing physical happens? Seven episodes, chosen before looking at the index.</p>
+  <div class="tbl"><table id="t-episodes"></table></div>
+
+  <h2>5. Robustness</h2>
+  <p>The weights and thresholds are choices, not estimates. The table recomputes the whole history under alternatives: a high correlation means the story does not hinge on the choice.</p>
+  <div class="tbl"><table id="t-sens"></table></div>
+
+  <h2>6. Methodology</h2>
+  <h3>Flow shortfall F</h3>
+  <p>For each chokepoint and week (Monday to Sunday), <span class="f">F = max(0, 1 - X / B)</span>, where X is the number of tankers that crossed (IMF PortWatch, AIS-based) and B the median of the last 52 <i>calm</i> weeks, a week being calm when transits are within 25 % of the normal of the time. The normal is not updated during a disruption: a closed strait stays stressed until traffic comes back, instead of becoming the new normal. Ship counts are used rather than deadweight tonnage because they are about twice less noisy week to week.</p>
+  <h3>Incident pressure I</h3>
+  <p>Incidents come from the GDELT Project daily event files, with the same filters as the map: events geolocated precisely within a set radius of the chokepoint and reported in an article about shipping or oil, classified by CAMEO code and article keywords. Weekly points: attack and seizure 3, coercion 2, disruption 1.5, military 1. <span class="f">I = clip((ln((s + 1) / (m + 1)) - ln 2) / (ln 10 - ln 2), 0, 1)</span>, with s the points of the week and m the median of the last 52 calm weeks (floor 5 points). Below twice the normal nothing counts, which filters out the background noise of the press; ten times the normal gives the full score. A week is calm for this baseline when it stays below twice the normal. The history runs from 2019 on the GDELT daily files; two weeks of June 2025 are missing in GDELT and count as no incident data.</p>
+  <h3>Aggregation</h3>
+  <p>The global index is the average of chokepoint scores weighted by the oil that crosses each of them in 2023, the last year before the Red Sea diversions (EIA): <span id="weights"></span>. Bab el-Mandeb and Suez carry largely the same Red Sea flow; both are kept as EIA reports them, which gives the Red Sea route a combined weight close to Hormuz. The Cape of Good Hope is a bypass, tracked separately as the share of transits above its normal.</p>
+  <h3>No look-ahead</h3>
+  <p>Every weekly value uses only data available that week: rolling medians, no full-sample normalisation, fixed weights. The history is what the index would have printed live, which is what makes the episode table meaningful.</p>
+  <h3>Limits</h3>
+  <ul>
+    <li>PortWatch only sees ships with AIS switched on. A strait crossed by dark-fleet tankers looks emptier than it is: at Hormuz in 2026 the AIS count fell near zero while commercial estimates still counted several crossings a day (see <a href="dark.html">dark tankers</a>). F measures visible traffic, not barrels.</li>
+    <li>Incident classification is automatic, so false positives remain; the log ratio against each chokepoint's own normal limits their weight.</li>
+    <li>Weights are frozen on 2023 flows; the 2/3 to 1/3 split and the thresholds are set by judgement and tested in section 5. This is a monitoring indicator, not a forecasting model.</li>
+    <li>PortWatch publishes with a lag of a few days, so the latest week is usually last week.</li>
+  </ul>
+  <p class="note" id="sources">Sources: IMF PortWatch (portwatch.imf.org), UN Global Platform. GDELT Project (gdeltproject.org). U.S. Energy Information Administration (World Oil Transit Chokepoints; Brent spot price). Code and data: <a href="https://github.com/julesvntr/comtrack">github.com/julesvntr/comtrack</a>, file <code>analysis/stress_index.py</code>, output <code>docs/data/stress_index.json</code>.</p>
+</main>
+<script>
+const NAME = { hormuz: 'Hormuz', bab_el_mandeb: 'Bab el-Mandeb', suez: 'Suez', malacca: 'Malacca',
+  bosphore: 'Turkish Straits', panama: 'Panama', cape: 'Cape (diversion)' };
+const SENS = { flows_only: 'Flows only (no incidents)', half_half: 'Flows and incidents 50/50',
+  equal_chokepoint_weights: 'Equal chokepoint weights', calm_band_15pct: 'Calm band 15 % instead of 25 %' };
+const RAMP = ['#f2f7fe', '#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'];
+const fmt = (v, k = 1) => v == null ? 'n.a.' : Number(v).toLocaleString('en-GB', { minimumFractionDigits: k, maximumFractionDigits: k });
+const sgn = (v, k = 1) => { if (v == null) return 'n.a.'; const r = Number(Number(v).toFixed(k)); return (r > 0 ? '+' : '') + fmt(Math.abs(r) === 0 ? 0 : r, k); };
+const dt = s => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+const REGIME = { calm: 'calm', elevated: 'elevated', high: 'high', severe: 'severe' };
+
+function lines(fig, rows, panels, episodes) {
+  const W = 960, ML = 44, MR = 14, PH = 170, GAP = 30, MT = 10;
+  const H = MT + panels.length * PH + (panels.length - 1) * GAP + 24;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Chokepoint Stress Index and Brent since 2019' }, fig);
+  const t0 = Date.parse(rows[0].w), t1 = Date.parse(rows[rows.length - 1].w);
+  const x = s => ML + (Date.parse(s) - t0) / (t1 - t0) * (W - ML - MR);
+  episodes.forEach(e => {
+    if (!e.covered) return;
+    const a = Math.max(ML, x(e.start)), b = Math.min(W - MR, x(e.end));
+    el('rect', { x: a, y: MT, width: Math.max(2, b - a), height: H - MT - 24, fill: css('--episode') }, svg);
+  });
+  panels.forEach((p, i) => {
+    const top = MT + i * (PH + GAP), bot = top + PH;
+    const vals = rows.map(r => r[p.key]).filter(v => v != null);
+    let lo = p.zero ? 0 : Math.min(...vals), hi = Math.max(...vals);
+    const step = niceStep((hi - lo) / 4); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    p.y = v => bot - (v - lo) / (hi - lo) * PH;
+    for (let v = lo; v <= hi + 1e-9; v += step) {
+      el('line', { x1: ML, x2: W - MR, y1: p.y(v), y2: p.y(v), stroke: css('--grid'), 'stroke-width': 1 }, svg);
+      const t = el('text', { x: ML - 6, y: p.y(v) + 4, 'text-anchor': 'end' }, svg); t.textContent = fmt(v, 0);
+    }
+    const t = el('text', { x: ML, y: top - 1, class: 'lbl' }, svg); t.textContent = p.label;
+    let d = '', pen = false;
+    rows.forEach(r => { const v = r[p.key]; if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(r.w).toFixed(1) + ' ' + p.y(v).toFixed(1); pen = true; });
+    el('path', { d, fill: 'none', stroke: p.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+  });
+  const y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1).getUTCFullYear();
+  for (let y = y0 + 1; y <= y1; y++) { const t = el('text', { x: x(y + '-01-01'), y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = y; }
+  const cross = el('line', { y1: MT, y2: H - 24, stroke: css('--text-2'), 'stroke-width': 1, visibility: 'hidden' }, svg);
+  const dots = panels.map(p => el('circle', { r: 4, fill: p.color, stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' }, svg));
+  const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
+  const hit = el('rect', { x: ML, y: 0, width: W - ML - MR, height: H, fill: 'transparent' }, svg);
+  hit.addEventListener('mousemove', ev => {
+    const b = svg.getBoundingClientRect(), sx = (ev.clientX - b.left) / b.width * W;
+    let best = rows[0], bd = 1e9;
+    rows.forEach(r => { const dd = Math.abs(x(r.w) - sx); if (dd < bd) { bd = dd; best = r; } });
+    const xx = x(best.w);
+    cross.setAttribute('x1', xx); cross.setAttribute('x2', xx); cross.setAttribute('visibility', 'visible');
+    panels.forEach((p, i) => { const v = best[p.key]; if (v == null) { dots[i].setAttribute('visibility', 'hidden'); return; }
+      dots[i].setAttribute('cx', xx); dots[i].setAttribute('cy', p.y(v)); dots[i].setAttribute('visibility', 'visible'); });
+    const ep = episodes.find(e => e.covered && best.w >= e.start && best.w <= e.end);
+    tip.innerHTML = 'Week of ' + dt(best.w) + '<br>Index <b>' + fmt(best.csi) + '</b>' + (best.brent != null ? ' · Brent <b>' + fmt(best.brent, 2) + '</b> USD' : '') + (ep ? '<br>' + esc(ep.label) : '');
+    tip.style.display = 'block';
+    const fb = fig.getBoundingClientRect(), px = ev.clientX - fb.left;
+    tip.style.left = Math.min(px + 12, fb.width - tip.offsetWidth - 6) + 'px'; tip.style.top = (ev.clientY - fb.top + 12) + 'px';
+  });
+  hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); });
+}
+
+function heat(fig, rows, keys) {
+  const W = 960, ML = 110, MR = 14, RH = 20, MT = 4, H = MT + keys.length * (RH + 2) + 22;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Stress score by chokepoint and week' }, fig);
+  const cw = (W - ML - MR) / rows.length;
+  const color = v => v == null ? '#ffffff' : RAMP[Math.min(RAMP.length - 1, Math.floor(Math.max(0, v) / 100 * RAMP.length * 1.6))];
+  keys.forEach((k, i) => {
+    const y = MT + i * (RH + 2);
+    const t = el('text', { x: ML - 8, y: y + RH / 2 + 4, 'text-anchor': 'end' }, svg); t.textContent = NAME[k];
+    rows.forEach((r, j) => { el('rect', { x: ML + j * cw, y, width: cw + 0.3, height: RH, fill: color(r[k]) }, svg); });
+  });
+  const t0 = Date.parse(rows[0].w), t1 = Date.parse(rows[rows.length - 1].w);
+  const y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1).getUTCFullYear();
+  for (let y = y0 + 1; y <= y1; y++) {
+    const xx = ML + (Date.parse(y + '-01-01') - t0) / (t1 - t0) * (W - ML - MR);
+    const t = el('text', { x: xx, y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = y;
+  }
+  const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
+  svg.addEventListener('mousemove', ev => {
+    const b = svg.getBoundingClientRect(), sx = (ev.clientX - b.left) / b.width * W, sy = (ev.clientY - b.top) / b.height * H;
+    const j = Math.floor((sx - ML) / cw), i = Math.floor((sy - MT) / (RH + 2));
+    if (j < 0 || j >= rows.length || i < 0 || i >= keys.length) { tip.style.display = 'none'; return; }
+    const r = rows[j], k = keys[i], v = r[k];
+    tip.innerHTML = NAME[k] + ', week of ' + dt(r.w) + '<br>' + (k === 'cape' ? 'Transits vs normal <b>' + sgn(v, 0) + ' %</b>' : 'Score <b>' + fmt(v) + '</b>');
+    tip.style.display = 'block';
+    const fb = fig.getBoundingClientRect(), px = ev.clientX - fb.left;
+    tip.style.left = Math.min(px + 12, fb.width - tip.offsetWidth - 6) + 'px'; tip.style.top = (ev.clientY - fb.top + 12) + 'px';
+  });
+  svg.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+  const sc = document.createElement('div'); sc.className = 'scale';
+  sc.innerHTML = 'Score 0 ' + RAMP.map(c => '<span class="sw" style="background:' + c + '"></span>').join('') + ' 60 and above';
+  fig.appendChild(sc);
+}
+
+fetch('data/stress_index.json').then(r => r.json()).then(d => {
+  const L = d.latest, cps = L.chokepoints;
+  document.getElementById('stamp').textContent = 'Latest week: ' + dt(L.week) + ' · computed ' + d.generated_at.slice(0, 10)
+    + ' · incidents ' + (d.coverage.incidents_first_week ? 'from ' + dt(d.coverage.incidents_first_week) : 'not available yet (flows only)');
+  const top = cps.slice().sort((a, b) => b.contribution - a.contribution)[0];
+  document.getElementById('tiles').innerHTML = [
+    ['Index, week of ' + dt(L.week), fmt(L.csi), REGIME[L.regime] + ' · higher than ' + fmt(L.percentile_since_start, 0) + ' % of weeks since ' + d.coverage.first_week.slice(0, 4)],
+    ['Change over 4 weeks', sgn(L.chg_4w), '1 week ' + sgn(L.chg_1w) + ' · 52 weeks ' + sgn(L.chg_52w)],
+    ['Largest contributor', NAME[top.id], fmt(top.contribution) + ' points of ' + fmt(L.csi) + ' · transits ' + sgn(top.transits_vs_normal_pct, 0) + ' % vs normal'],
+    ['Cape of Good Hope diversion', sgn(L.cape_diversion_pct, 0) + ' %', 'transits on the bypass route vs normal'],
+    ['Record', fmt(d.max.csi), 'week of ' + dt(d.max.week)],
+  ].map(([k, v, s]) => '<div class="tile"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div><div class="s">' + esc(s) + '</div></div>').join('');
+
+  const stressed = cps.filter(c => c.S >= 15).sort((a, b) => b.S - a.S);
+  document.getElementById('takeaway').innerHTML = '<b>Reading.</b> The index stands at ' + fmt(L.csi) + ' (' + REGIME[L.regime] + (d.pre_2024_reference ? '; before November 2023 the median week was ' + fmt(d.pre_2024_reference.median) + ' and nine weeks in ten stayed below ' + fmt(d.pre_2024_reference.p90, 0) : '') + '). '
+    + (stressed.length ? 'Stress is concentrated at ' + stressed.map(c => esc(NAME[c.id]) + ' (score ' + fmt(c.S, 0) + ', transits ' + sgn(c.transits_vs_normal_pct, 0) + ' % vs normal)').join(', ') + '. ' : 'No chokepoint is under marked stress. ')
+    + 'Scale: below 10 calm, 10 to 20 elevated, 20 to 35 high, above 35 severe.';
+
+  lines(document.getElementById('f-csi'), d.series, [
+    { key: 'csi', label: 'Chokepoint Stress Index', color: css('--csi'), zero: true },
+    { key: 'brent', label: 'Brent, USD per barrel (EIA, weekly)', color: css('--brent') },
+  ], d.episodes);
+
+  document.getElementById('t-latest').innerHTML = '<tr><th>Chokepoint</th><th>Oil 2023 (Mb/d)</th><th>Weight</th><th>Tankers this week</th><th>Normal</th><th>vs normal</th><th>Incident pressure I</th><th>Score S</th><th>4 weeks ago</th><th>Contribution</th></tr>'
+    + cps.map(c => '<tr><td>' + esc(NAME[c.id]) + '</td><td>' + fmt(c.oil_mbd_2023) + '</td><td>' + fmt(c.weight_pct, 0) + ' %</td><td>' + fmt(c.transits, 0) + '</td><td>' + fmt(c.normal, 0)
+      + '</td><td>' + sgn(c.transits_vs_normal_pct, 0) + ' %</td><td>' + fmt(c.I, 2) + '</td><td><b>' + fmt(c.S) + '</b></td><td>' + fmt(c.S_4w_ago) + '</td><td>' + fmt(c.contribution) + '</td></tr>').join('')
+    + '<tr><td><b>Index</b></td><td>' + fmt(cps.reduce((a, c) => a + c.oil_mbd_2023, 0)) + '</td><td>100 %</td><td></td><td></td><td></td><td></td><td></td><td></td><td><b>' + fmt(L.csi) + '</b></td></tr>';
+
+  heat(document.getElementById('f-heat'), d.series, ['hormuz', 'bab_el_mandeb', 'suez', 'malacca', 'bosphore', 'panama', 'cape']);
+
+  const B = d.brent_link, l0 = B.weekly_change_lags;
+  const best = l0.reduce((a, b) => Math.abs(b.r ?? 0) > Math.abs(a.r ?? 0) ? b : a);
+  document.getElementById('brent-text').innerHTML = '<p>Over ' + B.weeks + ' weeks, the level of the index and the Brent price correlate at ' + fmt(B.level_r, 2)
+    + ', a figure inflated by two trending series and not evidence of a link. In weekly changes, the strongest correlation is ' + fmt(best.r, 2) + ' with Brent ' + best.lag_weeks + ' week(s) later (significance threshold about ' + fmt(B.sig_threshold, 2) + '). '
+    + 'Over 4 weeks, one more point of index comes with ' + sgn(B.chg4w_beta_pct_per_point, 2) + ' % on Brent on average (correlation ' + fmt(B.chg4w_r, 2) + ').</p>'
+    + '<p>The link is weak on average and strong in a few weeks, which is the expected shape: most stress is absorbed by rerouting (Red Sea, Panama) and only a disruption without a substitute route moves the price (Hormuz 2026). The index measures physical stress on the routes; the price also carries expectations, inventories and OPEC+ policy. Turning the index into a risk premium is a separate model.</p>';
+  document.getElementById('t-brent').innerHTML = '<tr><th>Brent change measured</th><th>Correlation with weekly index change</th><th>Weeks</th></tr>'
+    + l0.map(r => '<tr><td>' + (r.lag_weeks === 0 ? 'Same week' : r.lag_weeks + ' week(s) later') + '</td><td>' + fmt(r.r, 3) + '</td><td>' + r.n + '</td></tr>').join('');
+
+  document.getElementById('t-episodes').innerHTML = '<tr><th>Episode</th><th>Type</th><th>Index before</th><th>Index peak</th><th>Chokepoint peak score</th><th>Transits at peak vs normal</th><th>Brent peak vs month before</th></tr>'
+    + d.episodes.map(e => {
+      if (!e.covered) return '<tr><td>' + esc(e.label) + '</td><td colspan="6">before the start of the index</td></tr>';
+      const det = Object.entries(e.chokepoints_detail || {});
+      return '<tr><td>' + esc(e.label) + '<br><span class="note">' + dt(e.start) + ' to ' + dt(e.end) + '</span></td><td style="text-align:left">' + esc(e.kind) + '</td><td>' + fmt(e.csi_before) + '</td><td><b>' + fmt(e.csi_peak) + '</b></td><td>'
+        + det.map(([k, v]) => esc(NAME[k]) + ' ' + fmt(v.peak_S)).join('<br>') + '</td><td>' + det.map(([k, v]) => sgn(v.transits_vs_normal_pct, 0) + ' %').join('<br>') + '</td><td>' + sgn(e.brent_peak_pct) + ' %</td></tr>';
+    }).join('');
+
+  document.getElementById('t-sens').innerHTML = '<tr><th>Variant</th><th>Correlation with the index</th><th>Peak week</th><th>Latest value</th></tr>'
+    + '<tr><td>Index as published</td><td>1.000</td><td>' + dt(d.max.week) + '</td><td>' + fmt(L.csi) + '</td></tr>'
+    + d.sensitivity.map(s => '<tr><td>' + esc(SENS[s.variant] || s.variant) + '</td><td>' + fmt(s.corr_with_csi, 3) + '</td><td>' + (s.peak_week ? dt(s.peak_week) : 'n.a.') + '</td><td>' + fmt(s.latest) + '</td></tr>').join('');
+
+  const w = d.params.weights_mbd;
+  document.getElementById('weights').textContent = Object.entries(w).map(([k, v]) => NAME[k] + ' ' + fmt(v) + ' Mb/d').join(', ');
+}).catch(e => { document.getElementById('stamp').textContent = 'Index not available yet.'; console.error(e); });
+</script>
+</body>
+</html>
