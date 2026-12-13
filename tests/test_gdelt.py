@@ -129,3 +129,8 @@ def test_cairo_and_sanaa_outside_zones():
     lines = [row(30.05, 31.25, "https://n.example/tanker-attack-in-red-sea", place="Cairo, Egypt"),
              row(15.35, 44.21, "https://n.example/red-sea-port-strike", place="Sanaa, Yemen")]
     assert gdelt.match_rows(lines, PREP) == []
+
+
+def test_clean_url_drops_scraped_html_after_the_url():
+    assert gdelt.clean_url("https://x.gr/a/1/the-100-bomb%20title=") == "https://x.gr/a/1/the-100-bomb"
+    assert gdelt.clean_url("https://x.com/a%20b-c") == "https://x.com/a%20b-c"

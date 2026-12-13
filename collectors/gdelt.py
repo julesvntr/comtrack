@@ -88,6 +88,11 @@ def haversine_km(lat1, lon1, lat2, lon2):
     return 2 * 6371 * math.asin(math.sqrt(a))
 
 
+def clean_url(url):
+    """Some GDELT source URLs carry scraped HTML after a space ("...-bomb%20title="): cut it off."""
+    return re.split(r"\s|%20(?=[a-z]+=)", url.strip(), maxsplit=1)[0]
+
+
 def url_text(url):
     """Lower-case URL path, separators turned into hyphens (input to the keyword filters)."""
     path = urlparse(url).path.lower()
@@ -158,7 +163,7 @@ def match_rows(lines, prep):
                 continue
             if haversine_km(lat, lon, z["lat"], z["lon"]) > z["r"]:
                 continue
-            url = f[C_URL]
+            url = clean_url(f[C_URL])
             ut = url_text(url)
             if not prep["maritime"].search(ut) or prep["exclude"].search(ut):
                 break
