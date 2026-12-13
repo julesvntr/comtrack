@@ -577,9 +577,9 @@
       "definition": "Brent spot minus a fundamentals fair value: what the market pays above US inventories, the SPR, US output and the dollar.",
       "sources": [
         "eia",
-        "fred"
+        "fed_h10"
       ],
-      "source_detail": "EIA weekly Brent, commercial stocks, SPR and production; broad US dollar index (Federal Reserve Board H.10) read from FRED.",
+      "source_detail": "EIA weekly Brent, commercial stocks, SPR and production; broad US dollar index (Federal Reserve Board H.10).",
       "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Weekly, latest EIA week.",
       "as_of": {
         "file": "risk_premium.json",
@@ -610,7 +610,7 @@
       "definition": "Goodness of fit of the fundamentals regression on its calibration weeks, and the share of crisis weeks outside the noise band.",
       "sources": [
         "eia",
-        "fred"
+        "fed_h10"
       ],
       "source_detail": "As the risk premium.",
       "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run.",
@@ -778,7 +778,7 @@
         "eia",
         "portwatch",
         "gdelt",
-        "fred"
+        "fed_h10"
       ],
       "source_detail": "Daily Brent and WTI closes (EIA), stress index, real-time risk premium.",
       "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run.",
@@ -931,7 +931,7 @@
       "sources": [
         "literature",
         "eia",
-        "fred"
+        "fed_h10"
       ],
       "source_detail": "Elasticities: Caldara, Cavallo and Iacoviello (2019), Journal of Monetary Economics (central and inelastic); Baumeister and Hamilton (2019), American Economic Review (elastic). Starting price: the fair value of the risk premium model by default, or the latest Brent close.",
       "frequency": "Scenario output computed in the browser, not a dated series. The figure follows the sliders and the assumptions panel; the date shown is that of the sourced inputs. The starting fair value is refreshed every Monday.",

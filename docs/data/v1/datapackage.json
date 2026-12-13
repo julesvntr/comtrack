@@ -1,12 +1,12 @@
 {
  "profile": "data-package",
  "name": "comtrack-oil-chokepoints",
- "version": "1.1.0",
+ "version": "1.2.0",
  "title": "Comtrack open data: seaborne oil chokepoints, prices and risk",
  "description": "Free, weekly-updated datasets behind julesvntr.github.io/comtrack: tanker transits through seven oil chokepoints, oil prices and US fundamentals, a chokepoint stress index, a Brent risk premium, incidents, satellite radar counts. Aggregates only: no vessel position or identity.",
  "homepage": "https://julesvntr.github.io/comtrack/data.html",
  "repository": "https://github.com/julesvntr/comtrack",
- "created": "2026-12-13T22:45:15+00:00",
+ "created": "2026-12-13T23:08:45+00:00",
  "contributors": [
   {
    "title": "Jules Ventre",
@@ -667,6 +667,66 @@
    }
   },
   {
+   "name": "us_dollar_index_weekly",
+   "title": "Broad US dollar index, weekly (Federal Reserve Board H.10)",
+   "description": "Nominal broad dollar index of the Federal Reserve Board (H.10, series JRXWTFB_N.B), weekly mean of daily values, weeks ending Friday. A control of the risk premium model.",
+   "path": "us_dollar_index_weekly.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "us_dollar_index_weekly.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/us_dollar_index_weekly.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/us_dollar_index_weekly.json",
+   "frequency": "weekly, weeks ending Friday",
+   "rows": 414,
+   "first_observation": "2019-01-04",
+   "last_observation": "2026-12-04",
+   "bytes_csv": 7853,
+   "redistribution": "open",
+   "terms": "Free reuse, including commercial, with the credit line.",
+   "credit": "Source: Board of Governors of the Federal Reserve System, H.10; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "fed_h10",
+     "title": "H.10 Foreign Exchange Rates, nominal broad dollar index",
+     "path": "https://www.federalreserve.gov/releases/h10/"
+    }
+   ],
+   "model_inputs": [],
+   "licenses": [
+    {
+     "title": "Public domain (U.S. federal government work) (H.10 Foreign Exchange Rates, nominal broad dollar index)",
+     "path": "https://www.federalreserve.gov/disclaimer.htm"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "week_ending",
+      "type": "date",
+      "description": "Friday closing the week"
+     },
+     {
+      "name": "usd_broad",
+      "type": "number",
+      "description": "Nominal broad US dollar index, weekly mean of daily values",
+      "unit": "index, January 2006 = 100"
+     }
+    ],
+    "primaryKey": [
+     "week_ending"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
    "name": "refined_product_prices_daily",
    "title": "Daily US refined product spot prices (EIA)",
    "description": "Daily spot prices of gasoline, diesel, heating oil, jet fuel and propane at the main US hubs (New York Harbor, US Gulf Coast, Los Angeles, Mont Belvieu), as published by the EIA. Holidays and retired series are empty cells.",
@@ -1112,7 +1172,7 @@
     }
    ],
    "model_inputs": [
-    "fred"
+    "fed_h10"
    ],
    "licenses": [
     {
@@ -1565,19 +1625,6 @@
   }
  ],
  "not_published": [
-  {
-   "name": "us_dollar_index_weekly",
-   "file": "fred.json",
-   "sources": [
-    {
-     "id": "fred",
-     "title": "FRED, Federal Reserve Economic Data",
-     "redistribution": "link_only"
-    }
-   ],
-   "reason": "Read from FRED, whose terms do not allow republishing FRED content in another database. Get it from the source (Federal Reserve Board H.10, FRED series DTWEXBGS).",
-   "link": "https://fred.stlouisfed.org/series/DTWEXBGS"
-  },
   {
    "name": "published_traffic_estimates",
    "file": "dark_estimates.csv",

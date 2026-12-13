@@ -11,7 +11,7 @@ what may be republished into a frozen layout that anyone can script against:
 
 Licences decide what goes in. Each dataset lists the sources whose values it contains; their
 redistribution terms come from docs/data/sources.json, the single register shared with the
-methodology pages. A dataset that contains a link_only source (FRED, quoted commercial estimates)
+methodology pages. A dataset that contains a link_only source (quoted commercial estimates, cited parameters)
 is never written: the catalogue lists it under "not_published" with the reason and a link to the
 source. A model output names the sources it only used as inputs separately, because it does not
 republish them. The strictest source of a dataset sets its terms (open, attribution,
@@ -32,7 +32,7 @@ from datetime import UTC, datetime
 from series import DATA
 
 OUT = DATA / "v1"
-VERSION = "1.1.0"  # minor: datasets or columns added; v2 only for a breaking change
+VERSION = "1.2.0"  # minor: datasets or columns added; v2 only for a breaking change
 SITE = "https://julesvntr.github.io/comtrack/data/v1/"
 REPO = "https://github.com/julesvntr/comtrack"
 RANK = {"open": 0, "attribution": 1, "non_commercial": 2, "link_only": 3}
@@ -116,6 +116,11 @@ STRESS_CP = ["hormuz", "malacca", "bab_el_mandeb", "suez", "bosporus", "panama"]
 def rows_stress():
     return [{"week_start": r["w"], "csi": r["csi"], **{f"stress_{c}": r.get(c) for c in STRESS_CP},
              "cape_traffic_vs_normal_pct": r.get("cape")} for r in read_json("stress_index.json")["series"]]
+
+
+def rows_dollar():
+    s = next(x for x in read_json("usd_broad.json")["series"] if x["id"] == "usd_broad")
+    return [{"week_ending": d, "usd_broad": v} for d, v in s["points"]]
 
 
 def rows_premium():
@@ -250,6 +255,12 @@ DATASETS = [
      "sources": ["eia"], "inputs": [], "read": rows_prices_daily,
      "fields": [F("date", "date", "Trading day"), F("brent", "number", "Brent spot price, FOB (EIA RBRTE)", "USD per barrel"),
                 F("wti", "number", "WTI spot price, Cushing (EIA RWTC)", "USD per barrel")]},
+    {"name": "us_dollar_index_weekly", "title": "Broad US dollar index, weekly (Federal Reserve Board H.10)",
+     "description": "Nominal broad dollar index of the Federal Reserve Board (H.10, series JRXWTFB_N.B), weekly mean of daily values, weeks ending Friday. A control of the risk premium model.",
+     "frequency": "weekly, weeks ending Friday", "date_field": "week_ending", "key": ["week_ending"],
+     "sources": ["fed_h10"], "inputs": [], "read": rows_dollar,
+     "fields": [F("week_ending", "date", "Friday closing the week"),
+                F("usd_broad", "number", "Nominal broad US dollar index, weekly mean of daily values", "index, January 2006 = 100")]},
     {"name": "oil_fundamentals_weekly", "title": "Weekly US oil fundamentals and spot prices (EIA)",
      "description": "EIA weekly series used by the models: Brent and WTI weekly average spot prices, US commercial crude stocks, Strategic Petroleum Reserve, crude production, imports and exports.",
      "frequency": "weekly, weeks ending Friday", "date_field": "week_ending", "key": ["week_ending"],
@@ -272,7 +283,7 @@ DATASETS = [
     {"name": "risk_premium_weekly", "title": "Brent geopolitical risk premium, weekly",
      "description": "Brent against a fair value fitted on fundamentals (US stocks, SPR, US production, broad dollar) over calm weeks only; the premium is the gap. The band is +/-1.96 standard deviations of calibration residuals. Method: premium.html.",
      "frequency": "weekly, weeks ending Friday", "date_field": "week_ending", "key": ["week_ending"],
-     "sources": ["eia"], "inputs": ["fred"], "read": rows_premium,
+     "sources": ["eia"], "inputs": ["fed_h10"], "read": rows_premium,
      "fields": [F("week_ending", "date", "Last day of the EIA week (Friday)"),
                 F("brent", "number", "Brent spot price, weekly average (EIA)", "USD per barrel"),
                 F("fair_value", "number", "Fundamentals fair value of Brent (model)", "USD per barrel"),
@@ -354,15 +365,12 @@ DATASETS = [
 ]
 
 ORDER = ["chokepoints", "chokepoint_transits_daily", "crude_flows_by_chokepoint_annual", "crude_trade_annual",
-         "crude_imports_monthly", "oil_prices_daily", "oil_fundamentals_weekly", "refined_product_prices_daily",
+         "crude_imports_monthly", "oil_prices_daily", "oil_fundamentals_weekly", "us_dollar_index_weekly", "refined_product_prices_daily",
          "refined_products_weekly", "crack_spreads_weekly", "chokepoint_stress_index_weekly", "risk_premium_weekly",
          "chokepoint_incidents_weekly", "radar_ship_counts", "radar_detections_without_ais_monthly", "ais_sample_counts"]
 DATASETS.sort(key=lambda d: ORDER.index(d["name"]))  # catalogue order: flows, prices, models, monitoring
 
 NOT_PUBLISHED = [
-    {"name": "us_dollar_index_weekly", "file": "fred.json", "sources": ["fred"],
-     "reason": "Read from FRED, whose terms do not allow republishing FRED content in another database. Get it from the source (Federal Reserve Board H.10, FRED series DTWEXBGS).",
-     "link": "https://fred.stlouisfed.org/series/DTWEXBGS"},
     {"name": "published_traffic_estimates", "file": "dark_estimates.csv", "sources": ["published_estimates"],
      "reason": "Headline figures quoted from Kpler, Vortexa, IEA, EIA, Windward and S&P Global articles. They belong to their publishers: the dark tankers page cites each one with a link to the article, but they are not offered as a dataset.",
      "link": "https://julesvntr.github.io/comtrack/dark.html"},

@@ -2,6 +2,7 @@ import math
 from datetime import date, timedelta
 
 import numpy as np
+import pytest
 
 import backtest as bt
 import prices_daily as pdl
@@ -118,13 +119,9 @@ def test_prices_merge_keeps_missing_cells_empty():
     assert rows == [["2020-01-02", "66.25", "61.17"], ["2020-01-03", "68.6", ""]]
 
 
-def test_prices_prefer_eia_and_fall_back_to_fred():
-    good = [(f"2020-01-{i:02d}", 60.0) for i in range(1, 32)] * 20
-    pts, src = pdl.get("brent", eia=lambda sid: good, fred=lambda sid: [])
+def test_prices_come_from_eia_only():
+    good = [("2020-01-02", 66.25)] * pdl.MIN_POINTS
+    pts, src = pdl.get("brent", eia=lambda sid: good)
     assert src == "EIA" and pts == good
-
-    def down(sid):
-        raise OSError("timeout")
-
-    pts, src = pdl.get("wti", eia=down, fred=lambda sid: [("2020-01-02", 61.17)])
-    assert src == "FRED" and pts == [("2020-01-02", 61.17)]
+    with pytest.raises(ValueError):
+        pdl.get("wti", eia=lambda sid: [("2020-01-02", 61.17)])

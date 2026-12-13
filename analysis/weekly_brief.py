@@ -666,7 +666,7 @@ def page(title, desc, body, canonical, brief_link=True):
   <p class="note">Written automatically from the data every Monday after the weekly collection: each sentence is a fixed
   template filled with that week's numbers, and the rules that choose the sentences are in
   <a href="https://github.com/julesvntr/comtrack/blob/main/analysis/weekly_brief.py">analysis/weekly_brief.py</a>.
-  No human or language-model editing. Sources: IMF PortWatch (transits), GDELT Project (incidents), U.S. EIA and FRED
+  No human or language-model editing. Sources: IMF PortWatch (transits), GDELT Project (incidents), U.S. EIA and the Federal Reserve Board
   (prices and stocks), Copernicus Sentinel-1 via Microsoft Planetary Computer (radar), Global Fishing Watch (dark vessels).
   Transit counts are AIS-visible traffic, not barrels.</p>
 </main>

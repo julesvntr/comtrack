@@ -6,23 +6,20 @@ so this collector keeps the daily series as they are: RBRTE (Brent, Europe) and 
 Holidays stay as empty cells.
 
 Source: the EIA daily spot price files (U.S. government data, public domain), which makes the file
-republishable in the open data catalogue. FRED republishes the same EIA series (DCOILBRENTEU,
-DCOILWTICO) but its terms forbid redistributing FRED content, so it is only a fallback when EIA does
-not answer, and a run that falls back says so in its log.
+republishable in the open data catalogue. There is no fallback to FRED, which republishes the same
+EIA series: its terms forbid redistributing FRED content.
 
-Writes docs/data/prices_daily.csv (date,brent,wti). If both sources fail, the previous file is kept.
+Writes docs/data/prices_daily.csv (date,brent,wti). If EIA fails, the previous file is kept.
 """
 import csv
 import sys
 
 from common import DATA, http_get
 from eia import KEEP_FROM, parse_xls
-from fred import URL as FRED_URL
-from fred import fetch, parse_csv
 
 OUT = DATA / "prices_daily.csv"
 EIA_XLS = "https://www.eia.gov/dnav/pet/hist_xls/{sid}d.xls"
-SERIES = {"brent": ("RBRTE", "DCOILBRENTEU"), "wti": ("RWTC", "DCOILWTICO")}
+SERIES = {"brent": "RBRTE", "wti": "RWTC"}
 MIN_POINTS = 500
 
 
@@ -30,22 +27,13 @@ def from_eia(sid):
     return parse_xls(http_get(EIA_XLS.format(sid=sid)))
 
 
-def from_fred(sid):
-    return parse_csv(fetch(FRED_URL.format(sid=sid, start=KEEP_FROM)))
-
-
-def get(name, eia=from_eia, fred=from_fred):
-    """One series from EIA, or from FRED if EIA fails. Returns (points, source)."""
-    eia_sid, fred_sid = SERIES[name]
-    try:
-        points = eia(eia_sid)
-        if len(points) >= MIN_POINTS:
-            return points, "EIA"
-        print(f"[prices] EIA {eia_sid}: only {len(points)} points")
-    except Exception as e:  # network or format error
-        print(f"[prices] EIA {eia_sid} failed: {e}")
-    print(f"[prices] falling back to FRED {fred_sid} (not republishable)")
-    return fred(fred_sid), "FRED"
+def get(name, eia=from_eia):
+    """One series from the EIA files. Returns (points, source); raises if EIA fails."""
+    sid = SERIES[name]
+    points = eia(sid)
+    if len(points) < MIN_POINTS:
+        raise ValueError(f"EIA {sid}: only {len(points)} points")
+    return points, "EIA"
 
 
 def merge(series):
@@ -72,8 +60,8 @@ def main():
     for name in SERIES:
         try:
             series[name], used[name] = get(name)
-        except Exception as e:  # both sources failed: keep the previous file
-            print(f"[prices] {name} failed on EIA and FRED: {e}")
+        except Exception as e:  # EIA failed: keep the previous file
+            print(f"[prices] {name} failed: {e}")
             sys.exit(1)
         if len(series[name]) < MIN_POINTS:
             print(f"[prices] {name}: only {len(series[name])} points, file kept")

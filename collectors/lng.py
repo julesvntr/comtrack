@@ -15,10 +15,9 @@ Three free sources, each written to its own file so that one failing source neve
    sent as the x-key header. -> docs/data/eu_gas_storage.csv
    Citation: "Source: GIE AGSI+ (Gas Infrastructure Europe)".
 
-3. Gas prices from FRED, no key. Monthly IMF benchmarks: PNGASEUUSDM (EU, Dutch TTF) and PNGASJPUSDM
-   (Japan LNG import price, a contract price largely indexed to oil, not the JKM spot assessment,
-   which is proprietary). Daily Henry Hub spot (DHHNGSP, EIA). -> docs/data/gas_prices_monthly.csv
-   (month, ttf, japan_lng, henry_hub monthly average) and docs/data/henry_hub_daily.csv.
+Gas prices are not collected here: FRED, which republishes the IMF and EIA benchmarks, does not allow
+republishing its content. When the LNG module resumes, read Henry Hub from the EIA files and the IMF
+benchmarks from the IMF itself.
 """
 import csv
 import json
@@ -26,14 +25,10 @@ import os
 import sys
 import urllib.parse
 import urllib.request
-from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fred import URL as FRED_URL  # noqa: E402
-from fred import fetch as fred_fetch
-from fred import parse_csv
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
@@ -48,8 +43,6 @@ PORT_FIELDS = ["date", "portid", "portcalls_tanker", "export_tanker"]
 AGSI_URL = "https://agsi.gie.eu/api"
 AGSI_PAGE = 300
 
-FRED_MONTHLY = {"ttf": "PNGASEUUSDM", "japan_lng": "PNGASJPUSDM"}
-FRED_DAILY_HH = "DHHNGSP"
 
 
 def get_json(url, headers=None, timeout=90):
@@ -151,40 +144,9 @@ def collect_storage():
     return f"{len(recs)} days, last {recs[-1][0]} at {recs[-1][3]} % full"
 
 
-# ---------- 3. FRED gas prices ----------
-
-def monthly_mean(points):
-    acc = defaultdict(list)
-    for d, v in points:
-        acc[d[:7]].append(v)
-    return {m: round(sum(v) / len(v), 3) for m, v in acc.items()}
-
-
-def price_rows(monthly, hh_daily):
-    """{name: [(date, v)]} monthly IMF series + daily Henry Hub -> rows [month, ttf, japan_lng, henry_hub]."""
-    series = {name: {d[:7]: v for d, v in pts} for name, pts in monthly.items()}
-    series["henry_hub"] = monthly_mean(hh_daily)
-    months = sorted(set().union(*[set(s) for s in series.values()]))
-    cols = list(FRED_MONTHLY) + ["henry_hub"]
-    return [[m] + [f"{series[c][m]:g}" if m in series[c] else "" for c in cols]
-            for m in months if m >= KEEP_FROM[:7]]
-
-
-def collect_prices(fetch=fred_fetch):
-    monthly = {name: parse_csv(fetch(FRED_URL.format(sid=sid, start=KEEP_FROM)))
-               for name, sid in FRED_MONTHLY.items()}
-    hh = parse_csv(fetch(FRED_URL.format(sid=FRED_DAILY_HH, start=KEEP_FROM)))
-    if min(len(v) for v in monthly.values()) < 50 or len(hh) < 1000:
-        raise RuntimeError("FRED gas series too short")
-    rows = price_rows(monthly, hh)
-    write_csv(DATA / "gas_prices_monthly.csv", ["month"] + list(FRED_MONTHLY) + ["henry_hub"], rows)
-    write_csv(DATA / "henry_hub_daily.csv", ["date", "henry_hub"], [[d, f"{v:g}"] for d, v in hh])
-    return f"{len(rows)} months, Henry Hub daily to {hh[-1][0]}"
-
-
 def main():
     ok = 0
-    for name, job in (("ports", collect_ports), ("storage", collect_storage), ("prices", collect_prices)):
+    for name, job in (("ports", collect_ports), ("storage", collect_storage)):
         try:
             print(f"[lng] {name}: {job()}")
             ok += 1

@@ -1,6 +1,6 @@
 {
  "dataset": "oil_fundamentals_weekly",
- "version": "1.1.0",
+ "version": "1.2.0",
  "title": "Weekly US oil fundamentals and spot prices (EIA)",
  "first_observation": "2019-01-04",
  "last_observation": "2026-12-04",
