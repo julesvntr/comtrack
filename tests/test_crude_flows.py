@@ -115,3 +115,15 @@ def test_monthly_layer_and_panel(tmp_path):
     panel = out["monthly"]["panel"]
     assert panel["reporters"][:1] == ["B"] and "C" not in panel["reporters"]   # C misses February
     assert panel["chokepoints"]["2025-01"]["hormuz"] == round(kbd[("A", "B")])
+
+
+def test_apply_us_replaces_us_flows_with_eia():
+    us = {f"2019-{m:02d}": {"CAN": 3800.0} for m in range(1, 13)}
+    us["2025-01"] = {"CAN": 4000.0, "MEX": 400.0}
+    trade = {2019: [("CAN", "USA", 2800.0, 50000.0), ("A", "B", 10.0, 1.0)], 2020: [("CAN", "USA", 3600.0, 1.0)]}
+    monthly = {"2025-01": [("CAN", "USA", 3000.0, 4.0), ("A", "B", 1.0, 0.1)]}
+    done = cf.apply_us(trade, monthly, us)
+    assert done == ["2019", "2025-01"]
+    assert ("A", "B", 10.0, 1.0) in trade[2019] and abs(dict(((e, i), k) for e, i, k, _ in trade[2019])[("CAN", "USA")] - 3800) < 1e-9
+    assert trade[2020] == [("CAN", "USA", 3600.0, 1.0)]   # no EIA months for 2020 in this test: unchanged
+    assert sorted(monthly["2025-01"]) == [("A", "B", 1.0, 0.1), ("CAN", "USA", 4000.0, 4.0), ("MEX", "USA", 400.0, 0.0)]

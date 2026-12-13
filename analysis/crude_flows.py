@@ -5,6 +5,8 @@ terminals, pipelines and passage shares), portwatch.csv (tanker transits, for th
 Output: crude_flows.json, read by docs/flows.html.
 
 Method
+- United States: imports by origin from the EIA (us_crude_imports.csv) replace the customs flows
+  into the United States wherever the EIA covers the period (whole years, and months).
 - Volume: BACI tonnes converted at BBL_PER_TONNE barrels per tonne (Energy Institute average for
   crude), divided by the days of the year, in thousand barrels a day (kb/d). A flow with no quantity,
   or with a unit value outside half to twice the year median, gets value / median USD per tonne.
@@ -106,9 +108,7 @@ def load_monthly(path=None):
             t = v / med[p]
         if not t:
             continue
-        y, m = int(p[:4]), int(p[5:7])
-        ndays = (date(y + (m == 12), m % 12 + 1, 1) - date(y, m, 1)).days
-        out[p].append((r["exporter"], r["importer"], t * BBL_PER_TONNE / ndays / 1000, v / 1e6))
+        out[p].append((r["exporter"], r["importer"], t * BBL_PER_TONNE / month_days(p) / 1000, v / 1e6))
     return dict(out)
 
 
@@ -140,6 +140,46 @@ def panel(mon, route_info, trade, ref_year):
         cps[p], traded[p] = {k: round(v) for k, v in cp.items()}, round(tot)
     return {"reporters": sorted(members), "share": round(sum(imp[c] for c in members) / world, 3),
             "shown_periods": shown, "chokepoints": cps, "traded_kbd": traded}
+
+
+def load_us(path=None):
+    """us_crude_imports.csv (EIA) -> {YYYY-MM: {exporter: kb/d}}."""
+    path = Path(path or DATA / "us_crude_imports.csv")
+    out = defaultdict(dict)
+    if path.exists():
+        for r in csv.DictReader(path.open(encoding="utf-8")):
+            out[r["period"]][r["exporter"]] = float(r["kbd"])
+    return dict(out)
+
+
+def month_days(p):
+    y, m = int(p[:4]), int(p[5:7])
+    return (date(y + (m == 12), m % 12 + 1, 1) - date(y, m, 1)).days
+
+
+def apply_us(trade, monthly, us):
+    """Replace every flow into the United States with the EIA figures, where EIA covers the period.
+
+    A year is replaced only when its twelve months are present. Values (USD) are kept from the
+    replaced customs rows of the same pair, if any. Returns the periods replaced."""
+    done = []
+    for y in list(trade):
+        months = [f"{y}-{m:02d}" for m in range(1, 13)]
+        if not all(p in us for p in months):
+            continue
+        val = {e: musd for e, i, _, musd in trade[y] if i == "USA"}
+        kbd = defaultdict(float)
+        for p in months:
+            for e, v in us[p].items():
+                kbd[e] += v * month_days(p) / days(y)
+        trade[y] = [r for r in trade[y] if r[1] != "USA"] + [(e, "USA", v, val.get(e, 0.0)) for e, v in kbd.items() if e != "USA"]
+        done.append(str(y))
+    for p in list(monthly):
+        if p in us:
+            val = {e: musd for e, i, _, musd in monthly[p] if i == "USA"}
+            monthly[p] = [r for r in monthly[p] if r[1] != "USA"] + [(e, "USA", v, val.get(e, 0.0)) for e, v in us[p].items() if e != "USA"]
+            done.append(p)
+    return done
 
 
 def coverage(monthly, trade, ref_year):
@@ -441,8 +481,11 @@ def main():
     meta_path = DATA / "crude_trade_meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
     monthly = load_monthly()
+    us_done = apply_us(trade, monthly, load_us())
     out = build(trade, geo, Router(), red_sea_share(), meta, monthly, red_sea_share(monthly=True))
     out["quantity_imputed"] = {y: imputed.get(y, 0) for y in out["years"]}
+    out["source"]["us_imports"] = "U.S. EIA, crude oil imports by country of origin (replaces customs data for the United States)"
+    out["us_eia_years"] = [p for p in us_done if len(p) == 4]
     mon = out.pop("monthly")
     if mon:
         mon["coverage"] = coverage(monthly, trade, max(trade))

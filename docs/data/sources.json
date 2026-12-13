@@ -31,7 +31,8 @@
       "collectors": [
         "collectors/eia.py",
         "collectors/prices_daily.py",
-        "collectors/refined.py"
+        "collectors/refined.py",
+        "collectors/eia_imports.py"
       ]
     },
     "fred": {

@@ -37,6 +37,10 @@ jobs:
         env:
           BACI_FORCE: ${{ github.event.inputs.force }}
         run: python collectors/baci.py
+      - name: U.S. crude imports by origin (EIA)
+        id: eia_imports
+        continue-on-error: true
+        run: python collectors/eia_imports.py
       - name: Monthly crude imports by origin (UN Comtrade, if key)
         id: comtrade
         continue-on-error: true
@@ -66,5 +70,5 @@ jobs:
       - name: Report a failed collector
         if: contains(steps.*.outcome, 'failure')
         run: |
-          echo "A step failed: BACI, Comtrade or the flow model"
+          echo "A step failed: BACI, EIA, Comtrade or the flow model"
           exit 1
