@@ -67,7 +67,7 @@
       f.className = 'site-footer';
       f.innerHTML = `<div class="in"><div><a class="brand" href="${base}">${LOGO}comtrack</a><div>World oil flows through the seven maritime chokepoints, rebuilt every week from free public data. Research project by Jules Ventre, not investment advice.</div>
         <div style="margin-top:8px"><a href="${base}methodology.html">How every figure is built</a> · <a href="${base}data.html">Open data (CSV, JSON)</a> · <a href="${base}status.html">Data status</a> · <a href="${base}changelog.html">Changelog</a> · <a href="https://github.com/julesvntr/comtrack">Code on GitHub</a></div></div>
-        <div class="src">Sources: UN Global Platform and IMF PortWatch; U.S. Energy Information Administration; FRED, Federal Reserve Bank of St. Louis; GDELT Project; Global Fishing Watch; contains modified Copernicus Sentinel data, scenes via Microsoft Planetary Computer; traffic estimates from Kpler, Vortexa and IEA as cited on each page. Map tiles © Esri, HERE, Garmin, OpenStreetMap contributors.</div></div>`;
+        <div class="src">Sources: UN Global Platform and IMF PortWatch; U.S. Energy Information Administration; Board of Governors of the Federal Reserve System (H.10); GDELT Project; Global Fishing Watch; contains modified Copernicus Sentinel data, scenes via Microsoft Planetary Computer; traffic estimates from Kpler, Vortexa and IEA as cited on each page. Map tiles © Esri, HERE, Garmin, OpenStreetMap contributors.</div></div>`;
       document.body.append(f);
     }
 

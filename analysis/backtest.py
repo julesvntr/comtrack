@@ -29,7 +29,7 @@ Tests.
   4. Long/flat Brent strategies with fixed rules (no parameter search), transaction costs, Sharpe,
      maximum drawdown, against buy-and-hold, 12-week momentum and shuffled-timing placebos.
 
-Inputs: docs/data/prices_daily.csv, stress_index.json, eia.json, fred.json.
+Inputs: docs/data/prices_daily.csv, stress_index.json, eia.json, usd_broad.json.
 Output: docs/data/backtest.json, read by docs/backtest.html.
 """
 import csv
@@ -113,11 +113,11 @@ def realtime_premium(min_train=MIN_TRAIN):
     Returns ({friday: real-time premium}, {friday: published premium}). The real-time fit for week f
     uses weeks up to f only, and no hand-picked calm windows (those were chosen with hindsight).
     """
-    eia, fred = rp.load_series("eia.json"), rp.load_series("fred.json")
+    eia, fed = rp.load_series("eia.json"), rp.load_series("usd_broad.json")
     brent = eia.get("brent", {})
     raw, names = {}, []
     for fid, src, sid, _ in rp.FUNDAMENTALS:
-        s = (eia if src == "eia" else fred).get(sid, {})
+        s = (eia if src == "eia" else fed).get(sid, {})
         if len(s) > 100:
             raw[fid] = s
             names.append(fid)

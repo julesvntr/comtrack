@@ -1,6 +1,6 @@
 {
  "dataset": "refined_product_prices_daily",
- "version": "1.1.0",
+ "version": "1.2.0",
  "title": "Daily US refined product spot prices (EIA)",
  "first_observation": "2015-01-02",
  "last_observation": "2026-12-08",

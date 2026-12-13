@@ -1,6 +1,6 @@
 {
  "dataset": "crude_flows_by_chokepoint_annual",
- "version": "1.1.0",
+ "version": "1.2.0",
  "title": "Crude oil through each chokepoint, annual (model)",
  "first_observation": "2019",
  "last_observation": "2024",

@@ -2,7 +2,7 @@
 
 Step 1, fair value. Weekly log Brent is regressed on fundamentals that a desk would check first:
 US commercial crude stocks, the Strategic Petroleum Reserve, US crude production (all EIA) and the
-broad US dollar (FRED), in logs. The model is calibrated on "calm" weeks only: before the Hormuz
+broad US dollar (Federal Reserve Board, H.10), in logs. The model is calibrated on "calm" weeks only: before the Hormuz
 closure, without the 2020 demand collapse and without windows around known geopolitical shocks.
 Calibrating on calm weeks keeps those shocks out of the coefficients.
 
@@ -14,7 +14,7 @@ transits at Hormuz and Bab el-Mandeb (IMF PortWatch), with Newey-West standard e
 weeks left out. This is an
 association, not a causal estimate: the same war drives both transits and prices.
 
-Inputs: docs/data/eia.json, docs/data/fred.json (optional, the model runs without the dollar),
+Inputs: docs/data/eia.json, docs/data/usd_broad.json (optional, the model runs without the dollar),
 docs/data/portwatch.csv, docs/data/gdelt_daily_history.csv (optional).
 Output: docs/data/risk_premium.json, read by docs/premium.html.
 """
@@ -49,7 +49,7 @@ FUNDAMENTALS = [
     ("stocks", "eia", "us_crude_stocks", "US commercial crude stocks"),
     ("spr", "eia", "us_spr", "US Strategic Petroleum Reserve"),
     ("production", "eia", "us_production", "US crude production"),
-    ("usd", "fred", "usd_broad", "Broad US dollar index"),
+    ("usd", "fed", "usd_broad", "Broad US dollar index"),
 ]
 
 # Asymptotic Engle-Granger critical values (5 % and 10 %), constant, by number of variables in
@@ -231,11 +231,11 @@ def gdelt_link(rows, gdelt):
 
 
 def build():
-    eia, fred = load_series("eia.json"), load_series("fred.json")
+    eia, fed = load_series("eia.json"), load_series("usd_broad.json")
     brent = eia.get("brent", {})
     raw, names, labels = {}, [], {}
     for fid, src, sid, label in FUNDAMENTALS:
-        s = (eia if src == "eia" else fred).get(sid, {})
+        s = (eia if src == "eia" else fed).get(sid, {})
         if len(s) > 100:
             raw[fid], labels[fid] = s, label
             names.append(fid)
@@ -341,7 +341,7 @@ def build():
         "gdelt": gdelt_link(rows, load_gdelt()),
         "series": rows,
         "sources": "U.S. Energy Information Administration (prices, inventories, production); "
-                   "FRED, Federal Reserve Bank of St. Louis (broad dollar index); IMF PortWatch (transits); "
+                   "Board of Governors of the Federal Reserve System, H.10 (broad dollar index); IMF PortWatch (transits); "
                    "GDELT Project (incidents)",
     }
 

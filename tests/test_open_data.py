@@ -53,7 +53,8 @@ def test_terms_follow_the_strictest_source(built):
     assert by["chokepoint_transits_daily"]["redistribution"] == "non_commercial"
     assert by["chokepoint_stress_index_weekly"]["redistribution"] == "non_commercial"
     assert all(r["redistribution"] != "link_only" for r in pkg["resources"])
-    assert {n["name"] for n in pkg["not_published"]} >= {"us_dollar_index_weekly", "published_traffic_estimates"}
+    assert by["us_dollar_index_weekly"]["redistribution"] == "open"  # Federal Reserve Board, public domain
+    assert "published_traffic_estimates" in {n["name"] for n in pkg["not_published"]}
 
 
 def test_every_source_id_is_in_the_register():
@@ -64,7 +65,7 @@ def test_every_source_id_is_in_the_register():
 
 def test_a_link_only_source_cannot_be_published(tmp_path, monkeypatch):
     sources = od.load_sources()
-    bad = {**PRICES, "sources": ["fred"]}
+    bad = {**PRICES, "sources": ["baltic_exchange"]}
     monkeypatch.setattr(od, "DATASETS", [bad])
     with pytest.raises(ValueError, match="link_only"):
         od.build(tmp_path / "v1", sources)

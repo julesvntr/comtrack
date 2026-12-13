@@ -10,7 +10,7 @@ flowchart LR
   subgraph Sources["Free public sources"]
     PW[IMF PortWatch]
     EIA[U.S. EIA]
-    FRED[FRED]
+    FED[Federal Reserve Board H.10]
     GD[GDELT event files]
     OW[Open Waters AIS stream]
     S1[Sentinel-1 via Planetary Computer]
@@ -19,7 +19,7 @@ flowchart LR
     BACI[CEPII BACI trade matrix]
   end
   subgraph Collectors["collectors/"]
-    portwatch & eia & refined & fred & prices_daily & gdelt & gdelt_daily & ais & sentinel1 & gfw_sar & lng & baci
+    portwatch & eia & refined & fed_h10 & prices_daily & gdelt & gdelt_daily & ais & sentinel1 & gfw_sar & lng & baci
   end
   subgraph Models["analysis/"]
     hormuz_brent & stress_index & risk_premium & refined_margins & backtest & dark_traffic & simulator & weekly_brief & og_image & site_data & open_data & crude_flows
@@ -56,11 +56,11 @@ matters only where a model reads another model's output.
 | Order | Step | Reads | Writes |
 |---|---|---|---|
 | 1 | `collectors/eia.py` | EIA API v2 (if `EIA_API_KEY`) or public history files | `eia.json` |
-| 2 | `collectors/fred.py` | FRED | `fred.json` |
-| 3 | `collectors/prices_daily.py` | EIA daily Brent and WTI spot files (FRED as fallback) | `prices_daily.csv` |
+| 2 | `collectors/fed_h10.py` | Federal Reserve Board, H.10 daily indexes (Data Download Program) | `usd_broad.json` |
+| 3 | `collectors/prices_daily.py` | EIA daily Brent and WTI spot files | `prices_daily.csv` |
 | 3b | `collectors/refined.py` | EIA daily product spot prices, weekly product stocks, demand and refinery runs (series in `refined_series.json`) | `refined_daily.csv`, `refined_weekly.csv` |
 | 4 | `collectors/portwatch.py` | PortWatch ArcGIS API, full history every run | `portwatch.csv` |
-| 5 | `collectors/lng.py` | PortWatch ports, GIE AGSI+, FRED gas prices | `lng_ports.csv`, `eu_gas_storage.csv`, `gas_prices_monthly.csv`, `henry_hub_daily.csv` |
+| 5 | `collectors/lng.py` | PortWatch ports, GIE AGSI+ | `lng_ports.csv`, `eu_gas_storage.csv` |
 | 6 | `collectors/gdelt.py` | GDELT 2.0, 672 files for the last week | `gdelt.json`, `gdelt_history.csv` |
 | 7 | `collectors/gdelt_daily.py` | GDELT 1.0 daily files, last 3 weeks | `gdelt_daily_history.csv` |
 | 8 | `collectors/ais.py` | Open Waters stream, 15 minutes | `ais_latest.json`, `history.csv` |
@@ -68,9 +68,9 @@ matters only where a model reads another model's output.
 | 10 | `collectors/gfw_sar.py` | GFW 4Wings API (if `GFW_API_TOKEN`) | `gfw_sar.json` |
 | 11 | `analysis/hormuz_brent.py` | `portwatch.csv`, `eia.json` | `analysis.json` |
 | 12 | `analysis/stress_index.py` | `portwatch.csv`, `gdelt_daily_history.csv`, `eia.json`, `stress_config.json` | `stress_index.json` |
-| 13 | `analysis/risk_premium.py` | `eia.json`, `fred.json`, `portwatch.csv`, `gdelt_daily_history.csv` | `risk_premium.json` |
+| 13 | `analysis/risk_premium.py` | `eia.json`, `usd_broad.json`, `portwatch.csv`, `gdelt_daily_history.csv` | `risk_premium.json` |
 | 13b | `analysis/refined_margins.py` | `refined_daily.csv`, `refined_weekly.csv` | `refined.json` |
-| 14 | `analysis/backtest.py` | `prices_daily.csv`, `stress_index.json`, `eia.json`, `fred.json` | `backtest.json` |
+| 14 | `analysis/backtest.py` | `prices_daily.csv`, `stress_index.json`, `eia.json`, `usd_broad.json` | `backtest.json` |
 | 15 | `analysis/dark_traffic.py` | `portwatch.csv`, `dark_estimates.csv`, `gfw_sar.json` | `dark_traffic.json` |
 | 15b | `analysis/simulator.py` | `simulator_config.json`, `portwatch.csv`, `prices_daily.csv`, `risk_premium.json` | `simulator.json` |
 | 16 | `analysis/weekly_brief.py` | the model outputs above | `briefs/`, `docs/brief/` (pages and RSS) |

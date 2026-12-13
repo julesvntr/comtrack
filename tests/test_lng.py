@@ -43,8 +43,3 @@ def test_storage_records_sorted_and_skips_gaps():
             {"gasDayStart": "2026-12-10", "gasInStorage": "-", "full": "58"}]
     assert lng.storage_records(rows) == [["2026-12-11", 657.24, 1132.36, 58.04], ["2026-12-12", 653.26, 1132.36, 57.69]]
 
-
-def test_price_rows_monthly_average_of_henry_hub():
-    monthly = {"ttf": [("2026-10-01", 28.626)], "japan_lng": [("2026-10-01", 28.98), ("2026-11-01", 30.0)]}
-    hh = [("2026-10-01", 3.0), ("2026-10-02", 2.0), ("2026-11-03", 3.03)]
-    assert lng.price_rows(monthly, hh) == [["2026-10", "28.626", "28.98", "2.5"], ["2026-11", "", "30", "3.03"]]

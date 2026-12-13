@@ -38,11 +38,11 @@ jobs:
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
         run: python collectors/eia.py
-      - name: Dollar index (FRED)
-        id: fred
+      - name: Dollar index (Federal Reserve Board H.10)
+        id: fed_h10
         continue-on-error: true
-        run: python collectors/fred.py
-      - name: Daily Brent and WTI closes (EIA, FRED as fallback)
+        run: python collectors/fed_h10.py
+      - name: Daily Brent and WTI closes (EIA)
         id: prices
         continue-on-error: true
         run: python collectors/prices_daily.py

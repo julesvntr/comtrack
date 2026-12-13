@@ -35,19 +35,19 @@
         "collectors/eia_imports.py"
       ]
     },
-    "fred": {
-      "short": "FRED",
-      "name": "FRED, Federal Reserve Economic Data",
-      "publisher": "Federal Reserve Bank of St. Louis",
-      "url": "https://fred.stlouisfed.org/",
-      "data_url": "https://fred.stlouisfed.org/series/DTWEXBGS",
-      "licence": "FRED terms of use",
-      "licence_url": "https://fred.stlouisfed.org/legal/",
-      "attribution": "Source: FRED, Federal Reserve Bank of St. Louis",
-      "redistribution": "link_only",
-      "terms_note": "The FRED terms do not allow republishing FRED content in another database without written consent. Only the broad dollar index (Federal Reserve Board H.10 release) is read from FRED, as an input of the risk premium model; daily Brent and WTI closes come from the EIA files, with FRED as a fallback only.",
+    "fed_h10": {
+      "short": "Federal Reserve Board H.10",
+      "name": "H.10 Foreign Exchange Rates, nominal broad dollar index",
+      "publisher": "Board of Governors of the Federal Reserve System",
+      "url": "https://www.federalreserve.gov/releases/h10/",
+      "data_url": "https://www.federalreserve.gov/datadownload/Choose.aspx?rel=H10",
+      "licence": "Public domain (U.S. federal government work)",
+      "licence_url": "https://www.federalreserve.gov/disclaimer.htm",
+      "attribution": "Source: Board of Governors of the Federal Reserve System, H.10",
+      "redistribution": "open",
+      "terms_note": "Board data are in the public domain and may be reused with a citation. Read from the Board's Data Download Program, whose preformatted packages the Board plans to retire on 31 March 2027.",
       "collectors": [
-        "collectors/fred.py"
+        "collectors/fed_h10.py"
       ]
     },
     "gdelt": {
