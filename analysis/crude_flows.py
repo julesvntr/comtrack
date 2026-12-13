@@ -414,7 +414,7 @@ def build(trade, geo, router, red_sea, meta=None, monthly=None, red_sea_m=None):
         "red_sea_share": {y: red_sea.get(y, 1.0) for y in years},
         "panama_share": base_shares.get("panama", 1.0),
         "suez_through_share": through,
-        "countries": {c: {"name": names.get(c, c), "pt": geo["countries"][c]["pt"]} for c in used},
+        "countries": {c: {"name": names.get(c) or {"TWN": "Taiwan"}.get(c, c), "pt": geo["countries"][c]["pt"]} for c in used},
         "chains": [[[round(lat, 2), round(lon, 2)] for lat, lon in ch] for ch in chains],
         "routes": routes,
         "flows": flows,
