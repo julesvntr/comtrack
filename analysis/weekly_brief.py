@@ -31,13 +31,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import stress_index as si  # noqa: E402
+from series import chokepoint_names  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+NAMES = chokepoint_names()
 DATA = ROOT / "docs" / "data"
 OUT_JSON = DATA / "briefs"
 OUT_HTML = ROOT / "docs" / "brief"
 SITE = "https://julesvntr.github.io/comtrack"
-CAPE = next((k for k in si.NAMES if "cape" in si.NAMES[k].lower()), "cape_good_hope")
+CAPE = next((k for k in NAMES if "cape" in NAMES[k].lower()), "cape_good_hope")
 PREWAR = (date(2026, 1, 1), date(2026, 2, 27))      # radar reference window, as on radar.html
 SHORT = {"hormuz": "Hormuz", "bab_el_mandeb": "Bab el-Mandeb", "suez": "Suez", "malacca": "Malacca",
          "panama": "Panama", CAPE: "the Cape"}
@@ -50,7 +52,7 @@ CATEGORY_LABELS = {"attaque": "attacks", "attack": "attacks", "saisie": "seizure
 def short(cp):
     if cp in SHORT:
         return SHORT[cp]
-    name = si.NAMES.get(cp, cp.replace("_", " ").title())
+    name = NAMES.get(cp, cp.replace("_", " ").title())
     return name.split("(")[-1].rstrip(")") if "(" in name else name.replace("Strait of ", "")
 
 
@@ -276,7 +278,7 @@ def chokepoint_table(inp, w):
         p = inp["scores"].get(cp, {}).get(w - timedelta(weeks=1))
         if r is None:
             continue
-        rows.append({"id": cp, "name": si.NAMES.get(cp, cp), "transits": int(r["x"]), "normal": rnd(r["b"], 0),
+        rows.append({"id": cp, "name": NAMES.get(cp, cp), "transits": int(r["x"]), "normal": rnd(r["b"], 0),
                      "vs_normal_pct": rnd(-100 * r["gap"], 0), "prev_vs_normal_pct": rnd(-100 * p["gap"], 0) if p else None,
                      "per_day": rnd(r["x"] / 7), "S": rnd(r["S"]), "S_prev": rnd(p["S"]) if p else None})
     return rows
@@ -520,7 +522,9 @@ E = html.escape
 
 
 def page(title, desc, body, canonical, brief_link=True):
+    """Full HTML page; the head carries the same sharing tags and icons as the rest of the site."""
     nav = NAV.format(brief='<a href="./">Weekly brief</a>' if brief_link else "<b>Weekly brief</b>")
+    og_type = "article" if brief_link else "website"
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -529,6 +533,20 @@ def page(title, desc, body, canonical, brief_link=True):
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{canonical}">
+<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="Comtrack">
+<meta property="og:title" content="{E(title)}">
+<meta property="og:description" content="{E(desc)}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{SITE}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hormuz tanker transits against Brent since 2025, with the latest chokepoint figures">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Jules Ventre">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Comtrack weekly brief" href="{SITE}/brief/feed.xml">
 <style>{CSS}</style>
 </head>
