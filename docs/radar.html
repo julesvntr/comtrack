@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comtrack: radar view of Hormuz and Bab el-Mandeb</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root { --surface: #fff; --surface-2: #f6f8fa; --border: #d9dee5; --text: #1c2430; --text-2: #5b6675; --grid: #e6e9ee;
+          --sar: #257de0; --ais: #f47230; --dark: #1c2430; }
+  html, body { margin: 0; font-family: system-ui, sans-serif; color: var(--text); background: var(--surface-2); }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 18px 60px; }
+  a { color: #2b6cb0; }
+  nav { font-size: 13px; margin-bottom: 14px; }
+  h1 { font-size: 26px; margin: 0 0 6px; line-height: 1.2; }
+  h2 { font-size: 18px; margin: 34px 0 8px; }
+  p, li { font-size: 15px; line-height: 1.55; }
+  .lead { font-size: 16px; color: var(--text-2); margin: 0 0 18px; }
+  .stamp, .note { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 16px 0 6px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .tile .k { font-size: 12px; color: var(--text-2); }
+  .tile .v { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .tile .s { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+  .fig { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px 8px; margin: 12px 0; position: relative; }
+  .fig .title { font-size: 14px; font-weight: 600; }
+  .fig .cap { font-size: 12px; color: var(--text-2); margin: 2px 0 6px; line-height: 1.4; }
+  .legend { font-size: 12px; color: var(--text-2); display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 4px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 5px; }
+  .legend i.line { width: 14px; height: 3px; border-radius: 2px; vertical-align: 3px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-size: 11px; fill: var(--text-2); }
+  .maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+  .map { height: 300px; border-radius: 6px; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+         padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); display: none; white-space: nowrap; z-index: 500; }
+  .callout { background: #fff8e6; border: 1px solid #f4d58d; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; margin: 14px 0; }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="./">Chokepoint map</a> · <a href="analyse.html">Hormuz vs Brent</a> · <a href="dark.html">Dark tankers</a> · <b>Radar view</b> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
+  <h1>Hormuz and Bab el-Mandeb seen by radar, AIS or not</h1>
+  <p class="lead">Free AIS receivers see nothing in the Gulf or the Red Sea, and AIS-based counts miss every ship that switches its transponder off. Sentinel-1 radar images the sea through cloud and at night: each pass is scanned here for ships, whatever they broadcast.</p>
+  <div class="stamp" id="stamp">Loading...</div>
+  <div class="tiles" id="tiles"></div>
+  <div class="callout" id="takeaway" hidden></div>
+
+  <h2>Ships per radar pass against AIS tanker transits</h2>
+  <div id="charts"></div>
+
+  <h2>Where the radar finds ships</h2>
+  <div class="fig">
+    <div class="cap">Ships detected over the processing window, counted in 0.1 degree cells (about 11 km). Fixed objects (platforms, buoys) removed. No individual position is published.</div>
+    <div class="maps" id="maps"></div>
+  </div>
+
+  <h2>Method</h2>
+  <ul>
+    <li><b>Images.</b> Copernicus Sentinel-1 GRD scenes (C-band radar, IW mode, VV polarisation) found in the Microsoft Planetary Computer catalogue. Each strait is imaged every few days, at about 02:00 or 14:30 UTC depending on the orbit. A pass covers the box in one snapshot: these are ships <i>present</i> at that moment, not transits over a day.</li>
+    <li><b>Detection.</b> Only the strait's box is read, at about 40 m resolution. Land and a 1.5 km coastal strip are masked. A pixel is kept when it is at least 8 dB brighter than the surrounding sea (2 km window, ship excluded); bright pixels are grouped into objects of at least two pixels (roughly ships over 40-50 m). Objects found at the same place on at least three dates are treated as fixed structures and dropped.</li>
+    <li><b>Size.</b> Length is estimated from the shape of each object on a blurred 40 m image: a rough cut, used only to separate tanker-sized objects (200 m and above, Aframax to VLCC) from smaller craft.</li>
+    <li><b>Dark vessels.</b> Ships seen by radar but not in AIS are "dark". Comtrack has no AIS feed in these straits to match each detection, so the radar count is compared with AIS-based transit counts (IMF PortWatch). Global Fishing Watch's own detections, matched ship by ship against AIS, give the dark share directly on the <a href="dark.html">dark tankers page</a> once its token is set.</li>
+    <li><b>Limits.</b> Small boats, ships moored alongside a coast or inside the Suez Canal (narrower than the coastal mask) are missed; rain cells and very rough sea can add false detections. Counts from passes on different orbits cover different parts of the box: compare like with like using the sea area covered.</li>
+  </ul>
+  <p class="note" id="credits">Contains modified Copernicus Sentinel data, processed by comtrack. Scenes via Microsoft Planetary Computer. Transits: UN Global Platform; IMF PortWatch.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const parseCsv = t => { const [h, ...rows] = t.trim().split('\n'); const k = h.split(',');
+  return rows.map(r => Object.fromEntries(r.split(',').map((v, i) => [k[i], v]))); };
+const getCsv = url => fetch(url).then(r => r.ok ? r.text() : '').then(t => t ? parseCsv(t) : []).catch(() => []);
+const getJson = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
+const NAMES = { hormuz: 'Strait of Hormuz', bab_el_mandeb: 'Bab el-Mandeb' };
+const fmtDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+function chart(el, cp, passes, transits, dark) {
+  const W = 900, H = 230, m = { l: 40, r: 12, t: 10, b: 26 };
+  const days = passes.map(p => p.date).concat(transits.map(t => t.date));
+  if (!passes.length) { el.innerHTML += '<p class="note">No radar pass processed yet.</p>'; return; }
+  const t0 = Date.parse(passes[0].date) - 14 * 864e5, t1 = Date.parse(passes[passes.length - 1].date) + 3 * 864e5;
+  const tr = transits.filter(t => Date.parse(t.date) >= t0 && Date.parse(t.date) <= t1);
+  const dk = dark.filter(t => Date.parse(t.date) >= t0 && Date.parse(t.date) <= t1);
+  const ymax = Math.max(5, ...passes.map(p => +p.vessels), ...tr.map(t => +t.n_tanker), ...dk.map(t => +t.unmatched)) * 1.1;
+  const x = d => m.l + (Date.parse(d) - t0) / (t1 - t0) * (W - m.l - m.r);
+  const y = v => H - m.b - v / ymax * (H - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (let i = 0; i <= 4; i++) { const v = ymax * i / 4, yy = y(v);
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${yy + 4}" text-anchor="end">${Math.round(v)}</text>`; }
+  const months = []; for (let d = new Date(t0); d <= t1; d.setUTCDate(d.getUTCDate() + 1)) if (d.getUTCDate() === 1) months.push(new Date(d));
+  months.forEach(d => s += `<text x="${x(d.toISOString().slice(0, 10))}" y="${H - 8}" text-anchor="middle">${d.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })}</text>`);
+  if (tr.length) s += `<polyline fill="none" stroke="var(--ais)" stroke-width="1.6" points="${tr.map(t => `${x(t.date)},${y(+t.n_tanker)}`).join(' ')}"/>`;
+  dk.forEach(t => s += `<rect x="${x(t.date) - 3}" y="${y(+t.unmatched)}" width="6" height="${H - m.b - y(+t.unmatched)}" fill="var(--dark)" opacity=".5"/>`);
+  passes.forEach(p => {
+    s += `<circle cx="${x(p.date)}" cy="${y(+p.vessels)}" r="5" fill="var(--sar)" data-tip="${fmtDate(p.date)} ${p.time_utc} UTC: <b>${p.vessels}</b> ships, ${p.large_vessels} tanker-sized (${Number(p.sea_km2).toLocaleString('en-GB')} km² of sea imaged)"/>`;
+    s += `<circle cx="${x(p.date)}" cy="${y(+p.large_vessels)}" r="3.5" fill="none" stroke="var(--sar)" stroke-width="1.5"/>`;
+  });
+  s += '</svg>';
+  el.insertAdjacentHTML('beforeend', s + '<div class="tip"></div>');
+  const tip = el.querySelector('.tip');
+  el.querySelectorAll('[data-tip]').forEach(c => {
+    c.addEventListener('mouseenter', () => { tip.innerHTML = c.dataset.tip; tip.style.display = 'block'; });
+    c.addEventListener('mousemove', e => { const b = el.getBoundingClientRect(); tip.style.left = (e.clientX - b.left + 12) + 'px'; tip.style.top = (e.clientY - b.top - 10) + 'px'; });
+    c.addEventListener('mouseleave', () => tip.style.display = 'none');
+  });
+}
+
+Promise.all([getJson('data/sar.json'), getCsv('data/sar_history.csv'), getCsv('data/portwatch.csv')]).then(([sar, hist, pw]) => {
+  const stamp = document.getElementById('stamp');
+  if (!sar || !hist.length) { stamp.textContent = 'The first radar run has not completed yet: this page fills in after the next weekly collection.'; return; }
+  stamp.textContent = `Updated ${sar.updated.slice(0, 10)} · radar window ${fmtDate(sar.window[0])} to ${fmtDate(sar.window[1])}`;
+  if (sar.credit) document.getElementById('credits').textContent = sar.credit + ' Transits: UN Global Platform; IMF PortWatch.';
+  const tiles = document.getElementById('tiles'), charts = document.getElementById('charts'), maps = document.getElementById('maps');
+  const take = [];
+  Object.keys(NAMES).forEach(cp => {
+    const passes = hist.filter(r => r.chokepoint === cp);
+    const transits = pw.filter(r => r.chokepoint === cp);
+    const dark = [];
+    const last = passes[passes.length - 1];
+    if (last) {
+      const sameDay = transits.find(t => t.date === last.date);
+      tiles.insertAdjacentHTML('beforeend', `<div class="tile"><div class="k">${NAMES[cp]}, last radar pass</div><div class="v">${last.vessels} ships</div><div class="s">${last.large_vessels} tanker-sized · ${fmtDate(last.date)} ${last.time_utc} UTC${sameDay ? ` · AIS tanker transits that day: ${sameDay.n_tanker}` : ''}</div></div>`);
+      const recent = passes.slice(-6), avg = recent.reduce((a, p) => a + +p.large_vessels, 0) / recent.length;
+      const lastPw = transits.slice(-28), pwAvg = lastPw.length ? lastPw.reduce((a, t) => a + +t.n_tanker, 0) / lastPw.length : null;
+      take.push(`${NAMES[cp]}: ${avg.toFixed(1)} tanker-sized ships on average in the box at each of the last ${recent.length} radar passes` + (pwAvg !== null ? `, against ${pwAvg.toFixed(1)} AIS tanker transits per day on PortWatch over its last four weeks.` : '.'));
+    }
+    const fig = document.createElement('div'); fig.className = 'fig';
+    fig.innerHTML = `<div class="title">${NAMES[cp]}</div><div class="legend"><span><i style="background:var(--sar)"></i>ships detected by radar, per pass</span><span><i style="border:1.5px solid var(--sar)"></i>of which tanker-sized</span><span><i class="line" style="background:var(--ais)"></i>AIS tanker transits per day (PortWatch)</span></div>`;
+    charts.appendChild(fig);
+    chart(fig, cp, passes, transits, dark);
+    const c = sar.chokepoints[cp];
+    if (c && window.L) {
+      const box = document.createElement('div'); box.className = 'map'; maps.appendChild(box);
+      const map = L.map(box, { scrollWheelZoom: false, attributionControl: true }).fitBounds(c.bbox);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '© OpenStreetMap' }).addTo(map);
+      L.rectangle(c.bbox, { color: '#5b6675', weight: 1, fill: false, dashArray: '4 4' }).addTo(map);
+      const mx = Math.max(1, ...c.grid.map(g => g.detections));
+      c.grid.forEach(g => L.rectangle([[g.lat, g.lon], [g.lat + 0.1, g.lon + 0.1]], { stroke: false, fillColor: '#257de0', fillOpacity: 0.15 + 0.7 * g.detections / mx })
+        .bindTooltip(`${g.detections} detections`).addTo(map));
+      L.control.attribution({ prefix: false }).addTo(map);
+      map.attributionControl.addAttribution(NAMES[cp]);
+    }
+  });
+  if (take.length) { const t = document.getElementById('takeaway'); t.hidden = false; t.innerHTML = take.join('<br>') + '<br><span class="note">Different measures: ships present at one instant against ships crossing over a day. A radar count far above the AIS count points to ships the AIS does not see.</span>'; }
+});
+</script>
+</body>
+</html>

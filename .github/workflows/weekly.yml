@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 6 * * 1"   # Monday 06:00 UTC
   workflow_dispatch:
+    inputs:
+      sar_start:
+        description: "Radar backfill: first date (YYYY-MM-DD), empty = last 6 weeks"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -11,7 +16,7 @@ permissions:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -43,6 +48,13 @@ jobs:
           OPENWATERS_TOKEN: ${{ secrets.OPENWATERS_TOKEN }}
           LISTEN_SECONDS: "900"
         run: python collectors/ais.py
+      - name: Ships seen by radar (Copernicus Sentinel-1)
+        id: sar
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          SAR_START: ${{ github.event.inputs.sar_start }}
+        run: python collectors/sentinel1.py
       - name: Satellite radar detections (Global Fishing Watch, if token)
         id: gfw
         continue-on-error: true
@@ -71,7 +83,7 @@ jobs:
           git pull --rebase origin main
           git push
       - name: Report a failed collector
-        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure' || steps.analysis.outcome == 'failure' || steps.gfw.outcome == 'failure' || steps.dark.outcome == 'failure' || steps.fred.outcome == 'failure' || steps.premium.outcome == 'failure'
+        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure' || steps.analysis.outcome == 'failure' || steps.gfw.outcome == 'failure' || steps.sar.outcome == 'failure' || steps.dark.outcome == 'failure' || steps.fred.outcome == 'failure' || steps.premium.outcome == 'failure'
         run: |
-          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }} / Analysis: ${{ steps.analysis.outcome }} / GFW: ${{ steps.gfw.outcome }} / Dark: ${{ steps.dark.outcome }} / FRED: ${{ steps.fred.outcome }} / Premium: ${{ steps.premium.outcome }}"
+          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }} / Analysis: ${{ steps.analysis.outcome }} / GFW: ${{ steps.gfw.outcome }} / Radar: ${{ steps.sar.outcome }} / Dark: ${{ steps.dark.outcome }} / FRED: ${{ steps.fred.outcome }} / Premium: ${{ steps.premium.outcome }}"
           exit 1
