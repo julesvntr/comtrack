@@ -1,0 +1,55 @@
+{
+ "dataset": "ais_sample_counts",
+ "version": "1.0.0",
+ "title": "Terrestrial AIS sample counts (Open Waters)",
+ "first_observation": "2026-12-13",
+ "last_observation": "2026-12-13",
+ "credit": "Data: AISHub contributors, via Open Waters (openwaters.io); Fintraffic / digitraffic.fi, CC BY 4.0; Kystverket and BarentsWatch, NLOD 2.0; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+ "terms": "Reuse allowed with the credit line.",
+ "catalogue": "https://julesvntr.github.io/comtrack/data/v1/datapackage.json",
+ "fields": [
+  {
+   "name": "date",
+   "type": "date",
+   "description": "Day of the snapshot (UTC)"
+  },
+  {
+   "name": "chokepoint",
+   "type": "string",
+   "description": "Chokepoint id, see chokepoints.csv"
+  },
+  {
+   "name": "tankers",
+   "type": "integer",
+   "description": "Tankers heard",
+   "unit": "count"
+  },
+  {
+   "name": "other_ships",
+   "type": "integer",
+   "description": "Other ships heard",
+   "unit": "count"
+  },
+  {
+   "name": "unknown_type",
+   "type": "integer",
+   "description": "Ships with no type reported",
+   "unit": "count"
+  },
+  {
+   "name": "listen_seconds",
+   "type": "integer",
+   "description": "Length of the listen",
+   "unit": "seconds"
+  }
+ ],
+ "data": [
+{"date":"2026-12-13","chokepoint":"hormuz","tankers":0,"other_ships":1,"unknown_type":0,"listen_seconds":900},
+{"date":"2026-12-13","chokepoint":"bab_el_mandeb","tankers":0,"other_ships":0,"unknown_type":0,"listen_seconds":900},
+{"date":"2026-12-13","chokepoint":"suez","tankers":0,"other_ships":0,"unknown_type":0,"listen_seconds":900},
+{"date":"2026-12-13","chokepoint":"malacca","tankers":505,"other_ships":910,"unknown_type":9,"listen_seconds":900},
+{"date":"2026-12-13","chokepoint":"bosporus","tankers":8,"other_ships":39,"unknown_type":0,"listen_seconds":900},
+{"date":"2026-12-13","chokepoint":"panama","tankers":64,"other_ships":285,"unknown_type":3,"listen_seconds":900},
+{"date":"2026-12-13","chokepoint":"cape_good_hope","tankers":12,"other_ships":122,"unknown_type":0,"listen_seconds":900}
+ ]
+}

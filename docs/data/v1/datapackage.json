@@ -1,0 +1,1026 @@
+{
+ "profile": "data-package",
+ "name": "comtrack-oil-chokepoints",
+ "version": "1.0.0",
+ "title": "Comtrack open data: seaborne oil chokepoints, prices and risk",
+ "description": "Free, weekly-updated datasets behind julesvntr.github.io/comtrack: tanker transits through seven oil chokepoints, oil prices and US fundamentals, a chokepoint stress index, a Brent risk premium, incidents, satellite radar counts. Aggregates only: no vessel position or identity.",
+ "homepage": "https://julesvntr.github.io/comtrack/data.html",
+ "repository": "https://github.com/julesvntr/comtrack",
+ "created": "2026-12-13T21:45:42+00:00",
+ "contributors": [
+  {
+   "title": "Jules Ventre",
+   "role": "author",
+   "path": "https://github.com/julesvntr"
+  }
+ ],
+ "version_policy": "v1 never removes or renames a column and never changes a unit or a meaning. New columns may be appended. Rows are revised when a source revises its history. A breaking change goes to /data/v2/ with v1 kept alongside.",
+ "snapshots": "https://github.com/julesvntr/comtrack/releases (one release per weekly collection, tag data-YYYY-MM-DD, zip of this folder)",
+ "licenses": [
+  {
+   "name": "CC-BY-4.0",
+   "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+   "path": "https://creativecommons.org/licenses/by/4.0/"
+  }
+ ],
+ "terms_levels": {
+  "open": "Free reuse, including commercial, with the credit line.",
+  "attribution": "Reuse allowed with the credit line.",
+  "non_commercial": "Non-commercial reuse only, with the credit line. Commercial use needs the consent of the source named in the credit."
+ },
+ "resources": [
+  {
+   "name": "chokepoints",
+   "title": "Chokepoints: ids, boxes and oil volumes",
+   "description": "Reference table of the seven chokepoints: the id used in every other file, the IMF PortWatch id, the box used for AIS and radar counts, and the oil that crossed each in 2023 (weights of the stress index).",
+   "path": "chokepoints.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "chokepoints.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/chokepoints.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/chokepoints.json",
+   "frequency": "reference, edited by hand",
+   "rows": 7,
+   "first_observation": null,
+   "last_observation": null,
+   "bytes_csv": 1151,
+   "redistribution": "open",
+   "terms": "Free reuse, including commercial, with the credit line.",
+   "credit": "Source: U.S. Energy Information Administration; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "eia",
+     "title": "U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints",
+     "path": "https://www.eia.gov/petroleum/"
+    }
+   ],
+   "model_inputs": [],
+   "licenses": [
+    {
+     "title": "Public domain (U.S. Government work) (U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints)",
+     "path": "https://www.eia.gov/about/copyrights_reuse.php"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "chokepoint",
+      "type": "string",
+      "description": "Chokepoint id, see chokepoints.csv"
+     },
+     {
+      "name": "name",
+      "type": "string",
+      "description": "Name"
+     },
+     {
+      "name": "portwatch_id",
+      "type": "string",
+      "description": "Chokepoint id in IMF PortWatch Daily Chokepoints Data"
+     },
+     {
+      "name": "lat",
+      "type": "number",
+      "description": "Centre latitude",
+      "unit": "degrees"
+     },
+     {
+      "name": "lon",
+      "type": "number",
+      "description": "Centre longitude",
+      "unit": "degrees"
+     },
+     {
+      "name": "box_south",
+      "type": "number",
+      "description": "Box, southern edge",
+      "unit": "degrees"
+     },
+     {
+      "name": "box_west",
+      "type": "number",
+      "description": "Box, western edge",
+      "unit": "degrees"
+     },
+     {
+      "name": "box_north",
+      "type": "number",
+      "description": "Box, northern edge",
+      "unit": "degrees"
+     },
+     {
+      "name": "box_east",
+      "type": "number",
+      "description": "Box, eastern edge",
+      "unit": "degrees"
+     },
+     {
+      "name": "oil_mbd_2023",
+      "type": "number",
+      "description": "Crude and petroleum products through the chokepoint in 2023 (EIA, World Oil Transit Chokepoints); empty for the Cape of Good Hope, a bypass route",
+      "unit": "million barrels per day"
+     },
+     {
+      "name": "why",
+      "type": "string",
+      "description": "Why it matters, one sentence"
+     },
+     {
+      "name": "why_source",
+      "type": "string",
+      "description": "Source of that sentence"
+     }
+    ],
+    "primaryKey": [
+     "chokepoint"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "chokepoint_transits_daily",
+   "title": "Daily tanker transits through seven chokepoints",
+   "description": "Ships crossing each chokepoint per day, as counted by IMF PortWatch from satellite and terrestrial AIS. AIS counts what transmits: during the 2026 Hormuz closure most tankers crossed with transponders off, so read Hormuz as visible traffic, not barrels.",
+   "path": "chokepoint_transits_daily.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "chokepoint_transits_daily.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/chokepoint_transits_daily.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/chokepoint_transits_daily.json",
+   "frequency": "daily, collected weekly, full history re-read every run (PortWatch revises)",
+   "rows": 20279,
+   "first_observation": "2019-01-01",
+   "last_observation": "2026-12-06",
+   "bytes_csv": 684902,
+   "redistribution": "non_commercial",
+   "terms": "Non-commercial reuse only, with the credit line. Commercial use needs the consent of the source named in the credit.",
+   "credit": "Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org); Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "portwatch",
+     "title": "IMF PortWatch, Daily Chokepoints Data",
+     "path": "https://portwatch.imf.org/"
+    }
+   ],
+   "model_inputs": [],
+   "licenses": [
+    {
+     "title": "IMF copyright and usage terms (IMF PortWatch, Daily Chokepoints Data)",
+     "path": "https://www.imf.org/en/About/copyright-and-terms"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "date",
+      "type": "date",
+      "description": "Day (UTC)"
+     },
+     {
+      "name": "chokepoint",
+      "type": "string",
+      "description": "Chokepoint id, see chokepoints.csv"
+     },
+     {
+      "name": "tankers",
+      "type": "integer",
+      "description": "Tanker transits",
+      "unit": "ships per day"
+     },
+     {
+      "name": "tanker_capacity_t",
+      "type": "number",
+      "description": "Estimated deadweight capacity of those tankers (PortWatch capacity_tanker)",
+      "unit": "metric tons"
+     },
+     {
+      "name": "all_vessels",
+      "type": "integer",
+      "description": "Transits of all vessel types",
+      "unit": "ships per day"
+     }
+    ],
+    "primaryKey": [
+     "date",
+     "chokepoint"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "oil_prices_daily",
+   "title": "Daily Brent and WTI spot prices",
+   "description": "Daily spot closes: Brent (Europe, FOB) and WTI (Cushing, Oklahoma), as published by the EIA. Holidays are empty cells.",
+   "path": "oil_prices_daily.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "oil_prices_daily.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/oil_prices_daily.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/oil_prices_daily.json",
+   "frequency": "daily, collected weekly",
+   "rows": 2043,
+   "first_observation": "2019-01-02",
+   "last_observation": "2026-12-08",
+   "bytes_csv": 46430,
+   "redistribution": "open",
+   "terms": "Free reuse, including commercial, with the credit line.",
+   "credit": "Source: U.S. Energy Information Administration; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "eia",
+     "title": "U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints",
+     "path": "https://www.eia.gov/petroleum/"
+    }
+   ],
+   "model_inputs": [],
+   "licenses": [
+    {
+     "title": "Public domain (U.S. Government work) (U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints)",
+     "path": "https://www.eia.gov/about/copyrights_reuse.php"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "date",
+      "type": "date",
+      "description": "Trading day"
+     },
+     {
+      "name": "brent",
+      "type": "number",
+      "description": "Brent spot price, FOB (EIA RBRTE)",
+      "unit": "USD per barrel"
+     },
+     {
+      "name": "wti",
+      "type": "number",
+      "description": "WTI spot price, Cushing (EIA RWTC)",
+      "unit": "USD per barrel"
+     }
+    ],
+    "primaryKey": [
+     "date"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "oil_fundamentals_weekly",
+   "title": "Weekly US oil fundamentals and spot prices (EIA)",
+   "description": "EIA weekly series used by the models: Brent and WTI weekly average spot prices, US commercial crude stocks, Strategic Petroleum Reserve, crude production, imports and exports.",
+   "path": "oil_fundamentals_weekly.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "oil_fundamentals_weekly.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/oil_fundamentals_weekly.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/oil_fundamentals_weekly.json",
+   "frequency": "weekly, weeks ending Friday",
+   "rows": 414,
+   "first_observation": "2019-01-04",
+   "last_observation": "2026-12-04",
+   "bytes_csv": 21992,
+   "redistribution": "open",
+   "terms": "Free reuse, including commercial, with the credit line.",
+   "credit": "Source: U.S. Energy Information Administration; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "eia",
+     "title": "U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints",
+     "path": "https://www.eia.gov/petroleum/"
+    }
+   ],
+   "model_inputs": [],
+   "licenses": [
+    {
+     "title": "Public domain (U.S. Government work) (U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints)",
+     "path": "https://www.eia.gov/about/copyrights_reuse.php"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "week_ending",
+      "type": "date",
+      "description": "Last day of the EIA week (Friday)"
+     },
+     {
+      "name": "brent",
+      "type": "number",
+      "description": "Brent spot price, weekly average (EIA RBRTE)",
+      "unit": "USD per barrel"
+     },
+     {
+      "name": "wti",
+      "type": "number",
+      "description": "WTI spot price, weekly average (EIA RWTC)",
+      "unit": "USD per barrel"
+     },
+     {
+      "name": "us_crude_stocks",
+      "type": "number",
+      "description": "US commercial crude stocks, excluding SPR (EIA WCESTUS1)",
+      "unit": "thousand barrels"
+     },
+     {
+      "name": "us_spr",
+      "type": "number",
+      "description": "US Strategic Petroleum Reserve (EIA WCSSTUS1)",
+      "unit": "thousand barrels"
+     },
+     {
+      "name": "us_production",
+      "type": "number",
+      "description": "US crude production (EIA WCRFPUS2)",
+      "unit": "thousand barrels per day"
+     },
+     {
+      "name": "us_imports",
+      "type": "number",
+      "description": "US crude imports (EIA WCRIMUS2)",
+      "unit": "thousand barrels per day"
+     },
+     {
+      "name": "us_exports",
+      "type": "number",
+      "description": "US crude exports (EIA WCREXUS2)",
+      "unit": "thousand barrels per day"
+     }
+    ],
+    "primaryKey": [
+     "week_ending"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "chokepoint_stress_index_weekly",
+   "title": "Chokepoint Stress Index, weekly",
+   "description": "One number from 0 to 100 for how strained seaborne oil supply is, and the score of each chokepoint: two thirds tanker flow gap against a calm baseline, one third severity-weighted incidents, weighted by the oil each chokepoint carries. Built with expanding windows only, so each week shows what the index said at the time. Method: stress.html.",
+   "path": "chokepoint_stress_index_weekly.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "chokepoint_stress_index_weekly.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/chokepoint_stress_index_weekly.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/chokepoint_stress_index_weekly.json",
+   "frequency": "weekly, weeks starting Monday",
+   "rows": 401,
+   "first_observation": "2019-04-01",
+   "last_observation": "2026-11-30",
+   "bytes_csv": 16146,
+   "redistribution": "non_commercial",
+   "terms": "Non-commercial reuse only, with the credit line. Commercial use needs the consent of the source named in the credit.",
+   "credit": "Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org); Source: The GDELT Project (gdeltproject.org); Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "portwatch",
+     "title": "IMF PortWatch, Daily Chokepoints Data",
+     "path": "https://portwatch.imf.org/"
+    },
+    {
+     "id": "gdelt",
+     "title": "GDELT Project, Events 1.0 daily files and Events 2.0",
+     "path": "https://www.gdeltproject.org/"
+    }
+   ],
+   "model_inputs": [
+    "eia"
+   ],
+   "licenses": [
+    {
+     "title": "IMF copyright and usage terms (IMF PortWatch, Daily Chokepoints Data)",
+     "path": "https://www.imf.org/en/About/copyright-and-terms"
+    },
+    {
+     "title": "GDELT terms of use (unlimited use and redistribution with citation) (GDELT Project, Events 1.0 daily files and Events 2.0)",
+     "path": "https://www.gdeltproject.org/about.html#termsofuse"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "week_start",
+      "type": "date",
+      "description": "Monday of the week"
+     },
+     {
+      "name": "csi",
+      "type": "number",
+      "description": "Chokepoint Stress Index",
+      "unit": "points, 0 to 100"
+     },
+     {
+      "name": "stress_hormuz",
+      "type": "number",
+      "description": "Stress score of hormuz",
+      "unit": "points, 0 to 100"
+     },
+     {
+      "name": "stress_malacca",
+      "type": "number",
+      "description": "Stress score of malacca",
+      "unit": "points, 0 to 100"
+     },
+     {
+      "name": "stress_bab_el_mandeb",
+      "type": "number",
+      "description": "Stress score of bab_el_mandeb",
+      "unit": "points, 0 to 100"
+     },
+     {
+      "name": "stress_suez",
+      "type": "number",
+      "description": "Stress score of suez",
+      "unit": "points, 0 to 100"
+     },
+     {
+      "name": "stress_bosporus",
+      "type": "number",
+      "description": "Stress score of bosporus",
+      "unit": "points, 0 to 100"
+     },
+     {
+      "name": "stress_panama",
+      "type": "number",
+      "description": "Stress score of panama",
+      "unit": "points, 0 to 100"
+     },
+     {
+      "name": "cape_traffic_vs_normal_pct",
+      "type": "number",
+      "description": "Cape of Good Hope tanker transits against their calm baseline (diversion gauge, not part of the index)",
+      "unit": "percent"
+     }
+    ],
+    "primaryKey": [
+     "week_start"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "risk_premium_weekly",
+   "title": "Brent geopolitical risk premium, weekly",
+   "description": "Brent against a fair value fitted on fundamentals (US stocks, SPR, US production, broad dollar) over calm weeks only; the premium is the gap. The band is +/-1.96 standard deviations of calibration residuals. Method: premium.html.",
+   "path": "risk_premium_weekly.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "risk_premium_weekly.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/risk_premium_weekly.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/risk_premium_weekly.json",
+   "frequency": "weekly, weeks ending Friday",
+   "rows": 414,
+   "first_observation": "2019-01-04",
+   "last_observation": "2026-12-04",
+   "bytes_csv": 21445,
+   "redistribution": "open",
+   "terms": "Free reuse, including commercial, with the credit line.",
+   "credit": "Source: U.S. Energy Information Administration; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "eia",
+     "title": "U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints",
+     "path": "https://www.eia.gov/petroleum/"
+    }
+   ],
+   "model_inputs": [
+    "fred"
+   ],
+   "licenses": [
+    {
+     "title": "Public domain (U.S. Government work) (U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints)",
+     "path": "https://www.eia.gov/about/copyrights_reuse.php"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "week_ending",
+      "type": "date",
+      "description": "Last day of the EIA week (Friday)"
+     },
+     {
+      "name": "brent",
+      "type": "number",
+      "description": "Brent spot price, weekly average (EIA)",
+      "unit": "USD per barrel"
+     },
+     {
+      "name": "fair_value",
+      "type": "number",
+      "description": "Fundamentals fair value of Brent (model)",
+      "unit": "USD per barrel"
+     },
+     {
+      "name": "band_low",
+      "type": "number",
+      "description": "Lower edge of the normal-noise band",
+      "unit": "USD per barrel"
+     },
+     {
+      "name": "band_high",
+      "type": "number",
+      "description": "Upper edge of the normal-noise band",
+      "unit": "USD per barrel"
+     },
+     {
+      "name": "premium_usd",
+      "type": "number",
+      "description": "Brent minus fair value",
+      "unit": "USD per barrel"
+     },
+     {
+      "name": "premium_pct",
+      "type": "number",
+      "description": "Premium in log points",
+      "unit": "percent"
+     },
+     {
+      "name": "calibration_week",
+      "type": "boolean",
+      "description": "True if the week was used to fit the model (calm week)"
+     }
+    ],
+    "primaryKey": [
+     "week_ending"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "chokepoint_incidents_weekly",
+   "title": "Maritime incidents near chokepoints, weekly (GDELT)",
+   "description": "News events geolocated within a radius of each chokepoint and filtered on maritime words, from the GDELT 1.0 daily event files, by category. Counts of articles and events only; no article text.",
+   "path": "chokepoint_incidents_weekly.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "chokepoint_incidents_weekly.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/chokepoint_incidents_weekly.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/chokepoint_incidents_weekly.json",
+   "frequency": "weekly, weeks starting Monday",
+   "rows": 2877,
+   "first_observation": "2019-01-07",
+   "last_observation": "2026-11-30",
+   "bytes_csv": 117804,
+   "redistribution": "open",
+   "terms": "Free reuse, including commercial, with the credit line.",
+   "credit": "Source: The GDELT Project (gdeltproject.org); Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "gdelt",
+     "title": "GDELT Project, Events 1.0 daily files and Events 2.0",
+     "path": "https://www.gdeltproject.org/"
+    }
+   ],
+   "model_inputs": [],
+   "licenses": [
+    {
+     "title": "GDELT terms of use (unlimited use and redistribution with citation) (GDELT Project, Events 1.0 daily files and Events 2.0)",
+     "path": "https://www.gdeltproject.org/about.html#termsofuse"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "week_start",
+      "type": "date",
+      "description": "Monday of the week"
+     },
+     {
+      "name": "chokepoint",
+      "type": "string",
+      "description": "Chokepoint id, see chokepoints.csv"
+     },
+     {
+      "name": "days",
+      "type": "integer",
+      "description": "Days of GDELT files available in the week",
+      "unit": "days"
+     },
+     {
+      "name": "articles",
+      "type": "integer",
+      "description": "Articles matched",
+      "unit": "count"
+     },
+     {
+      "name": "incidents",
+      "type": "integer",
+      "description": "Distinct events matched",
+      "unit": "count"
+     },
+     {
+      "name": "attack",
+      "type": "integer",
+      "description": "Events classified as attack",
+      "unit": "count"
+     },
+     {
+      "name": "seizure",
+      "type": "integer",
+      "description": "Events classified as seizure",
+      "unit": "count"
+     },
+     {
+      "name": "coercion",
+      "type": "integer",
+      "description": "Events classified as coercion",
+      "unit": "count"
+     },
+     {
+      "name": "disruption",
+      "type": "integer",
+      "description": "Events classified as disruption",
+      "unit": "count"
+     },
+     {
+      "name": "military",
+      "type": "integer",
+      "description": "Events classified as military",
+      "unit": "count"
+     },
+     {
+      "name": "protest",
+      "type": "integer",
+      "description": "Events classified as protest",
+      "unit": "count"
+     },
+     {
+      "name": "sanctions",
+      "type": "integer",
+      "description": "Events classified as sanctions",
+      "unit": "count"
+     }
+    ],
+    "primaryKey": [
+     "week_start",
+     "chokepoint"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "radar_ship_counts",
+   "title": "Ships seen by satellite radar at Hormuz and Bab el-Mandeb",
+   "description": "Ships detected by comtrack's own detector on each Copernicus Sentinel-1 radar pass over the chokepoint box. Radar sees ships whether or not they transmit AIS. Counts per pass only, no detection position. Method: radar.html.",
+   "path": "radar_ship_counts.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "radar_ship_counts.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/radar_ship_counts.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/radar_ship_counts.json",
+   "frequency": "per satellite pass, a few per week",
+   "rows": 122,
+   "first_observation": "2026-01-01",
+   "last_observation": "2026-12-12",
+   "bytes_csv": 10354,
+   "redistribution": "open",
+   "terms": "Free reuse, including commercial, with the credit line.",
+   "credit": "Contains modified Copernicus Sentinel data [year], processed by comtrack; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "sentinel1",
+     "title": "Copernicus Sentinel-1 GRD scenes",
+     "path": "https://planetarycomputer.microsoft.com/dataset/sentinel-1-grd"
+    }
+   ],
+   "model_inputs": [],
+   "licenses": [
+    {
+     "title": "Copernicus Sentinel data licence (free, full and open access) (Copernicus Sentinel-1 GRD scenes)",
+     "path": "https://sentinel.esa.int/documents/247904/690755/Sentinel_Data_Legal_Notice"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "date",
+      "type": "date",
+      "description": "Acquisition day (UTC)"
+     },
+     {
+      "name": "time_utc",
+      "type": "string",
+      "description": "Acquisition time, HH:MM UTC"
+     },
+     {
+      "name": "chokepoint",
+      "type": "string",
+      "description": "Chokepoint id, see chokepoints.csv"
+     },
+     {
+      "name": "scene",
+      "type": "string",
+      "description": "Sentinel-1 scene id"
+     },
+     {
+      "name": "orbit",
+      "type": "string",
+      "description": "ascending or descending"
+     },
+     {
+      "name": "sea_km2",
+      "type": "number",
+      "description": "Sea area of the box covered by the scene",
+      "unit": "km2"
+     },
+     {
+      "name": "vessels",
+      "type": "integer",
+      "description": "Vessels detected",
+      "unit": "count"
+     },
+     {
+      "name": "large_vessels",
+      "type": "integer",
+      "description": "Vessels longer than about 200 m",
+      "unit": "count"
+     },
+     {
+      "name": "fixed_objects",
+      "type": "integer",
+      "description": "Fixed objects (platforms, anchored structures) removed from the count",
+      "unit": "count"
+     }
+    ],
+    "primaryKey": [
+     "scene",
+     "chokepoint"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "radar_detections_without_ais_monthly",
+   "title": "Radar detections with and without AIS, monthly (Global Fishing Watch)",
+   "description": "Monthly totals of vessels detected on Sentinel-1 radar by Global Fishing Watch in each box, split by whether a matching AIS signal was found. A high share without AIS means dark traffic.",
+   "path": "radar_detections_without_ais_monthly.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "radar_detections_without_ais_monthly.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/radar_detections_without_ais_monthly.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/radar_detections_without_ais_monthly.json",
+   "frequency": "monthly",
+   "rows": 48,
+   "first_observation": "2025-01",
+   "last_observation": "2026-12",
+   "bytes_csv": 1592,
+   "redistribution": "non_commercial",
+   "terms": "Non-commercial reuse only, with the credit line. Commercial use needs the consent of the source named in the credit.",
+   "credit": "Global Fishing Watch (globalfishingwatch.org), Copernicus Sentinel-1; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "gfw",
+     "title": "Global Fishing Watch, SAR vessel detections (public-global-sar-presence)",
+     "path": "https://globalfishingwatch.org/our-apis/"
+    }
+   ],
+   "model_inputs": [],
+   "licenses": [
+    {
+     "title": "CC BY-NC 4.0 (Global Fishing Watch, SAR vessel detections (public-global-sar-presence))",
+     "path": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "month",
+      "type": "string",
+      "description": "Month, YYYY-MM"
+     },
+     {
+      "name": "chokepoint",
+      "type": "string",
+      "description": "Chokepoint id, see chokepoints.csv"
+     },
+     {
+      "name": "detections_with_ais",
+      "type": "integer",
+      "description": "Detections matched to an AIS signal",
+      "unit": "count"
+     },
+     {
+      "name": "detections_without_ais",
+      "type": "integer",
+      "description": "Detections with no AIS match",
+      "unit": "count"
+     },
+     {
+      "name": "share_without_ais",
+      "type": "number",
+      "description": "detections_without_ais / all detections",
+      "unit": "fraction"
+     }
+    ],
+    "primaryKey": [
+     "month",
+     "chokepoint"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "ais_sample_counts",
+   "title": "Terrestrial AIS sample counts (Open Waters)",
+   "description": "Ships heard in each chokepoint box during a 15-minute listen to the free terrestrial AIS stream at each weekly run (the last run of the day if there were several). A sample, not a census: terrestrial receivers are blind at Hormuz, Bab el-Mandeb and Suez.",
+   "path": "ais_sample_counts.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "ais_sample_counts.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/ais_sample_counts.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/ais_sample_counts.json",
+   "frequency": "one snapshot per weekly run",
+   "rows": 7,
+   "first_observation": "2026-12-13",
+   "last_observation": "2026-12-13",
+   "bytes_csv": 287,
+   "redistribution": "attribution",
+   "terms": "Reuse allowed with the credit line.",
+   "credit": "Data: AISHub contributors, via Open Waters (openwaters.io); Fintraffic / digitraffic.fi, CC BY 4.0; Kystverket and BarentsWatch, NLOD 2.0; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "openwaters_ais",
+     "title": "Open Waters terrestrial AIS stream",
+     "path": "https://openwaters.io/"
+    }
+   ],
+   "model_inputs": [],
+   "licenses": [
+    {
+     "title": "Mixed: AISHub terms, CC BY 4.0 (Fintraffic), NLOD 2.0 (Kystverket, BarentsWatch), ODbL (volunteer database) (Open Waters terrestrial AIS stream)",
+     "path": "https://www.aishub.net/join-us"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "date",
+      "type": "date",
+      "description": "Day of the snapshot (UTC)"
+     },
+     {
+      "name": "chokepoint",
+      "type": "string",
+      "description": "Chokepoint id, see chokepoints.csv"
+     },
+     {
+      "name": "tankers",
+      "type": "integer",
+      "description": "Tankers heard",
+      "unit": "count"
+     },
+     {
+      "name": "other_ships",
+      "type": "integer",
+      "description": "Other ships heard",
+      "unit": "count"
+     },
+     {
+      "name": "unknown_type",
+      "type": "integer",
+      "description": "Ships with no type reported",
+      "unit": "count"
+     },
+     {
+      "name": "listen_seconds",
+      "type": "integer",
+      "description": "Length of the listen",
+      "unit": "seconds"
+     }
+    ],
+    "primaryKey": [
+     "date",
+     "chokepoint"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  }
+ ],
+ "not_published": [
+  {
+   "name": "us_dollar_index_weekly",
+   "file": "fred.json",
+   "sources": [
+    {
+     "id": "fred",
+     "title": "FRED, Federal Reserve Economic Data",
+     "redistribution": "link_only"
+    }
+   ],
+   "reason": "Read from FRED, whose terms do not allow republishing FRED content in another database. Get it from the source (Federal Reserve Board H.10, FRED series DTWEXBGS).",
+   "link": "https://fred.stlouisfed.org/series/DTWEXBGS"
+  },
+  {
+   "name": "published_traffic_estimates",
+   "file": "dark_estimates.csv",
+   "sources": [
+    {
+     "id": "published_estimates",
+     "title": "Published traffic estimates (Kpler, Vortexa, IEA, U.S. EIA, Windward, S&P Global Commodities at Sea)",
+     "redistribution": "link_only"
+    }
+   ],
+   "reason": "Headline figures quoted from Kpler, Vortexa, IEA, EIA, Windward and S&P Global articles. They belong to their publishers: the dark tankers page cites each one with a link to the article, but they are not offered as a dataset.",
+   "link": "https://julesvntr.github.io/comtrack/dark.html"
+  },
+  {
+   "name": "ship_positions",
+   "file": null,
+   "sources": [
+    {
+     "id": "openwaters_ais",
+     "title": "Open Waters terrestrial AIS stream",
+     "redistribution": "attribution"
+    },
+    {
+     "id": "gfw",
+     "title": "Global Fishing Watch, SAR vessel detections (public-global-sar-presence)",
+     "redistribution": "non_commercial"
+    }
+   ],
+   "reason": "Never stored. AIS and radar positions and vessel identities stay in memory during a run; only counts per chokepoint are written (AISHub and GFW terms).",
+   "link": "https://github.com/julesvntr/comtrack/blob/main/ARCHITECTURE.md#data-conventions"
+  }
+ ]
+}

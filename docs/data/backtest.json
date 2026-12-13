@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-12-13T21:25:25Z",
+ "generated_at": "2026-12-13T21:45:41Z",
  "question": "Do the Chokepoint Stress Index and the geopolitical risk premium anticipate Brent, the Brent-WTI spread or Brent volatility, with only the information available at the time?",
  "timing": {
-  "decision": "Friday close, daily FRED closes (DCOILBRENTEU, DCOILWTICO)",
+  "decision": "Friday close, daily EIA spot closes (RBRTE, RWTC)",
   "stress_index_lag_days": 11,
   "premium_lag_days": 7,
   "premium_realtime": "expanding-window refit every week, first after 104 weeks, no hand-picked calm windows",

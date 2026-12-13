@@ -1,0 +1,8 @@
+chokepoint,name,portwatch_id,lat,lon,box_south,box_west,box_north,box_east,oil_mbd_2023,why,why_source
+hormuz,Strait of Hormuz,chokepoint6,26.4,56.3,25.6,55.6,27,57.2,21.8,"About 20 million barrels per day in 2024, roughly one fifth of global oil consumption and more than a quarter of seaborne oil trade (EIA, June 2025).",https://www.eia.gov/todayinenergy/detail.php?id=65504
+bab_el_mandeb,Bab el-Mandeb,chokepoint4,12.7,43.4,12.2,42.9,13.3,43.9,9.3,"Southern gate of the Red Sea, where commercial shipping has come under attack.",
+suez,Suez Canal,chokepoint1,30.4,32.5,29.7,32.2,31.4,32.7,8.8,Link between the Mediterranean and the Red Sea.,
+malacca,Strait of Malacca / Singapore,chokepoint5,1.3,103.9,1,103.4,1.7,104.5,24,Main route for Gulf oil to East Asia.,
+bosporus,Bosporus,chokepoint3,41.1,29.05,40.95,28.9,41.3,29.2,3.5,"Exit of the Black Sea, for Russian and Kazakh exports.",
+panama,Panama Canal,chokepoint2,9.1,-79.7,8.8,-80,9.5,-79.4,2.2,"Link between the Atlantic and the Pacific, constrained by water levels.",
+cape_good_hope,Cape of Good Hope,chokepoint7,-34.6,18.5,-35.6,17.5,-33.6,19.8,,Detour route when ships avoid the Red Sea.,

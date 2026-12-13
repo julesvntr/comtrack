@@ -1,0 +1,90 @@
+{
+ "dataset": "radar_detections_without_ais_monthly",
+ "version": "1.0.0",
+ "title": "Radar detections with and without AIS, monthly (Global Fishing Watch)",
+ "first_observation": "2025-01",
+ "last_observation": "2026-12",
+ "credit": "Global Fishing Watch (globalfishingwatch.org), Copernicus Sentinel-1; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+ "terms": "Non-commercial reuse only, with the credit line. Commercial use needs the consent of the source named in the credit.",
+ "catalogue": "https://julesvntr.github.io/comtrack/data/v1/datapackage.json",
+ "fields": [
+  {
+   "name": "month",
+   "type": "string",
+   "description": "Month, YYYY-MM"
+  },
+  {
+   "name": "chokepoint",
+   "type": "string",
+   "description": "Chokepoint id, see chokepoints.csv"
+  },
+  {
+   "name": "detections_with_ais",
+   "type": "integer",
+   "description": "Detections matched to an AIS signal",
+   "unit": "count"
+  },
+  {
+   "name": "detections_without_ais",
+   "type": "integer",
+   "description": "Detections with no AIS match",
+   "unit": "count"
+  },
+  {
+   "name": "share_without_ais",
+   "type": "number",
+   "description": "detections_without_ais / all detections",
+   "unit": "fraction"
+  }
+ ],
+ "data": [
+{"month":"2025-01","chokepoint":"bab_el_mandeb","detections_with_ais":54,"detections_without_ais":5,"share_without_ais":0.085},
+{"month":"2025-01","chokepoint":"hormuz","detections_with_ais":758,"detections_without_ais":607,"share_without_ais":0.445},
+{"month":"2025-02","chokepoint":"bab_el_mandeb","detections_with_ais":53,"detections_without_ais":5,"share_without_ais":0.086},
+{"month":"2025-02","chokepoint":"hormuz","detections_with_ais":819,"detections_without_ais":715,"share_without_ais":0.466},
+{"month":"2025-03","chokepoint":"bab_el_mandeb","detections_with_ais":59,"detections_without_ais":14,"share_without_ais":0.192},
+{"month":"2025-03","chokepoint":"hormuz","detections_with_ais":739,"detections_without_ais":605,"share_without_ais":0.45},
+{"month":"2025-04","chokepoint":"bab_el_mandeb","detections_with_ais":54,"detections_without_ais":8,"share_without_ais":0.129},
+{"month":"2025-04","chokepoint":"hormuz","detections_with_ais":892,"detections_without_ais":673,"share_without_ais":0.43},
+{"month":"2025-05","chokepoint":"bab_el_mandeb","detections_with_ais":67,"detections_without_ais":16,"share_without_ais":0.193},
+{"month":"2025-05","chokepoint":"hormuz","detections_with_ais":806,"detections_without_ais":569,"share_without_ais":0.414},
+{"month":"2025-06","chokepoint":"bab_el_mandeb","detections_with_ais":61,"detections_without_ais":14,"share_without_ais":0.187},
+{"month":"2025-06","chokepoint":"hormuz","detections_with_ais":748,"detections_without_ais":675,"share_without_ais":0.474},
+{"month":"2025-07","chokepoint":"bab_el_mandeb","detections_with_ais":40,"detections_without_ais":15,"share_without_ais":0.273},
+{"month":"2025-07","chokepoint":"hormuz","detections_with_ais":864,"detections_without_ais":754,"share_without_ais":0.466},
+{"month":"2025-08","chokepoint":"bab_el_mandeb","detections_with_ais":52,"detections_without_ais":12,"share_without_ais":0.188},
+{"month":"2025-08","chokepoint":"hormuz","detections_with_ais":793,"detections_without_ais":644,"share_without_ais":0.448},
+{"month":"2025-09","chokepoint":"bab_el_mandeb","detections_with_ais":53,"detections_without_ais":10,"share_without_ais":0.159},
+{"month":"2025-09","chokepoint":"hormuz","detections_with_ais":922,"detections_without_ais":648,"share_without_ais":0.413},
+{"month":"2025-10","chokepoint":"bab_el_mandeb","detections_with_ais":63,"detections_without_ais":13,"share_without_ais":0.171},
+{"month":"2025-10","chokepoint":"hormuz","detections_with_ais":742,"detections_without_ais":870,"share_without_ais":0.54},
+{"month":"2025-11","chokepoint":"bab_el_mandeb","detections_with_ais":57,"detections_without_ais":19,"share_without_ais":0.25},
+{"month":"2025-11","chokepoint":"hormuz","detections_with_ais":671,"detections_without_ais":793,"share_without_ais":0.542},
+{"month":"2025-12","chokepoint":"bab_el_mandeb","detections_with_ais":65,"detections_without_ais":19,"share_without_ais":0.226},
+{"month":"2025-12","chokepoint":"hormuz","detections_with_ais":692,"detections_without_ais":833,"share_without_ais":0.546},
+{"month":"2026-01","chokepoint":"bab_el_mandeb","detections_with_ais":54,"detections_without_ais":10,"share_without_ais":0.156},
+{"month":"2026-01","chokepoint":"hormuz","detections_with_ais":722,"detections_without_ais":989,"share_without_ais":0.578},
+{"month":"2026-02","chokepoint":"bab_el_mandeb","detections_with_ais":71,"detections_without_ais":8,"share_without_ais":0.101},
+{"month":"2026-02","chokepoint":"hormuz","detections_with_ais":691,"detections_without_ais":790,"share_without_ais":0.533},
+{"month":"2026-03","chokepoint":"bab_el_mandeb","detections_with_ais":59,"detections_without_ais":11,"share_without_ais":0.157},
+{"month":"2026-03","chokepoint":"hormuz","detections_with_ais":309,"detections_without_ais":711,"share_without_ais":0.697},
+{"month":"2026-04","chokepoint":"bab_el_mandeb","detections_with_ais":93,"detections_without_ais":27,"share_without_ais":0.225},
+{"month":"2026-04","chokepoint":"hormuz","detections_with_ais":574,"detections_without_ais":560,"share_without_ais":0.494},
+{"month":"2026-05","chokepoint":"bab_el_mandeb","detections_with_ais":76,"detections_without_ais":26,"share_without_ais":0.255},
+{"month":"2026-05","chokepoint":"hormuz","detections_with_ais":233,"detections_without_ais":575,"share_without_ais":0.712},
+{"month":"2026-06","chokepoint":"bab_el_mandeb","detections_with_ais":91,"detections_without_ais":23,"share_without_ais":0.202},
+{"month":"2026-06","chokepoint":"hormuz","detections_with_ais":283,"detections_without_ais":743,"share_without_ais":0.724},
+{"month":"2026-07","chokepoint":"bab_el_mandeb","detections_with_ais":133,"detections_without_ais":55,"share_without_ais":0.293},
+{"month":"2026-07","chokepoint":"hormuz","detections_with_ais":714,"detections_without_ais":1169,"share_without_ais":0.621},
+{"month":"2026-08","chokepoint":"bab_el_mandeb","detections_with_ais":104,"detections_without_ais":50,"share_without_ais":0.325},
+{"month":"2026-08","chokepoint":"hormuz","detections_with_ais":799,"detections_without_ais":1300,"share_without_ais":0.619},
+{"month":"2026-09","chokepoint":"bab_el_mandeb","detections_with_ais":120,"detections_without_ais":37,"share_without_ais":0.236},
+{"month":"2026-09","chokepoint":"hormuz","detections_with_ais":734,"detections_without_ais":1231,"share_without_ais":0.626},
+{"month":"2026-10","chokepoint":"bab_el_mandeb","detections_with_ais":116,"detections_without_ais":44,"share_without_ais":0.275},
+{"month":"2026-10","chokepoint":"hormuz","detections_with_ais":811,"detections_without_ais":1487,"share_without_ais":0.647},
+{"month":"2026-11","chokepoint":"bab_el_mandeb","detections_with_ais":117,"detections_without_ais":43,"share_without_ais":0.269},
+{"month":"2026-11","chokepoint":"hormuz","detections_with_ais":597,"detections_without_ais":1600,"share_without_ais":0.728},
+{"month":"2026-12","chokepoint":"bab_el_mandeb","detections_with_ais":36,"detections_without_ais":30,"share_without_ais":0.455},
+{"month":"2026-12","chokepoint":"hormuz","detections_with_ais":139,"detections_without_ais":455,"share_without_ais":0.766}
+ ]
+}
