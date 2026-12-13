@@ -93,7 +93,8 @@ trade comes from yearly releases, so it has its own workflow and its own concurr
 | Order | Step | Reads | Writes |
 |---|---|---|---|
 | 1 | `collectors/baci.py` | CEPII page (version check), then the BACI HS17 archive (about 1 GB) only for a new release | `crude_trade.csv`, `crude_trade_meta.json` |
-| 2 | `analysis/crude_flows.py` | `crude_trade.csv`, `crude_terminals.json`, `portwatch.csv` | `crude_flows.json` (flow map, about 30 s with `searoute`) |
+| 2 | `collectors/comtrade.py` | UN Comtrade API, monthly imports by origin since 2023 (if `COMTRADE_API_KEY`) | `crude_trade_monthly.csv`, `crude_trade_monthly_meta.json` |
+| 3 | `analysis/crude_flows.py` | `crude_trade.csv`, `crude_trade_monthly.csv`, `crude_terminals.json`, `portwatch.csv` | `crude_flows.json`, `crude_flows_monthly.json` (about 30 s with `searoute`) |
 
 `crude_flows.json` keeps each route's geometry once: segments shared by the same set of routes are
 merged into chains, routes list their chains, flows list their routes with the volume on each, and
@@ -142,6 +143,7 @@ All optional: the pipeline runs without any of them.
 | `CDSE_CLIENT_ID`, `CDSE_CLIENT_SECRET` | `sentinel1.py` | anonymous Planetary Computer access |
 | `PC_SDK_SUBSCRIPTION_KEY` | `sentinel1.py` | anonymous rate limits |
 | `AGSI_API_KEY` | `lng.py` | anonymous AGSI+ access |
+| `COMTRADE_API_KEY` | `comtrade.py` | step skipped, no monthly view on the trade flows page |
 
 ## Quality
 

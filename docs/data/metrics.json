@@ -1337,6 +1337,43 @@
         "docs/data/crude_flows.json",
         "docs/data/crude_terminals.json"
       ]
+    },
+    {
+      "id": "monthly_crude_imports",
+      "group": "Flows",
+      "name": "Monthly crude imports by origin (importer-reported)",
+      "unit": "million barrels per day (mb/d); kb/d per chokepoint",
+      "pages": [
+        "flows.html"
+      ],
+      "definition": "Crude oil (HS 2709) imported in a month by the countries that report monthly to UN Comtrade, by country of origin, routed over the sea lanes like the annual flows. Chokepoint figures use a fixed panel of the importers that report every month.",
+      "sources": [
+        "un_comtrade",
+        "marnet",
+        "portwatch"
+      ],
+      "source_detail": "UN Comtrade API, monthly imports (flow M), commodity 2709, all partners, totals over customs procedure and transport mode; net weight in kg and value in USD, from January 2023.",
+      "frequency": "Collected on the 3rd of each month by the Trade flows workflow; importers publish with a lag of two to six months, so the latest months fill in over time.",
+      "as_of": {
+        "file": "crude_trade_monthly_meta.json",
+        "path": "generated_at"
+      },
+      "method": "Kilograms to tonnes, times 7.33 barrels per tonne, divided by the days of the month; quantities with a unit value outside half to twice the month median are rebuilt from the value. Routes as in the annual model, with the Red Sea share set each month from PortWatch. A month is shown when its reporters held at least half of 2024 world imports (BACI). The panel keeps the importers present in every shown month.",
+      "uncertainty": "Coverage is the main source of error: the panel holds {{crude_flows_monthly.json:panel.share|pct}} of 2024 world imports and leaves out China and Korea. From March 2026 the Hormuz figure is an upper bound, because Saudi and UAE exports keep their normal split between Gulf and Red Sea or Fujairah terminals.",
+      "limitations": [
+        "Only importers that report monthly: China (from 2025) and Korea (from 2026) are missing, and the latest months have few reporters.",
+        "Origins as declared by the importer, which can differ from the loading country (transshipment, relabelled Iranian crude).",
+        "Recent months are revised as late declarations arrive."
+      ],
+      "code": [
+        "collectors/comtrade.py",
+        "analysis/crude_flows.py"
+      ],
+      "data": [
+        "docs/data/crude_trade_monthly.csv",
+        "docs/data/crude_trade_monthly_meta.json",
+        "docs/data/crude_flows_monthly.json"
+      ]
     }
   ]
 }

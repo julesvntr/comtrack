@@ -196,6 +196,21 @@
       "collectors": [
         "collectors/baci.py"
       ]
+    },
+    "un_comtrade": {
+      "short": "UN Comtrade",
+      "name": "UN Comtrade database, monthly merchandise trade by partner (HS 2709)",
+      "publisher": "United Nations Statistics Division",
+      "url": "https://comtrade.un.org/",
+      "data_url": "https://comtradeapi.un.org/",
+      "licence": "UN Comtrade terms of use",
+      "licence_url": "https://comtradewiki.azurewebsites.net/?p=893",
+      "attribution": "Source: UN Comtrade",
+      "redistribution": "attribution",
+      "terms_note": "Free visualisation and analytics tools are exempt from the distribution fee up to 100,000 original records, with the credit 'Source: UN Comtrade'. Comtrack keeps about 18,000 monthly import records of one product, read with a free API key (secret COMTRADE_API_KEY).",
+      "collectors": [
+        "collectors/comtrade.py"
+      ]
     }
   }
 }
