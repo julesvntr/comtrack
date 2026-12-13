@@ -1,8 +1,27 @@
 # Comtrack
 
-Map of oil tanker flows through the strategic oil chokepoints (Hormuz, Bab el-Mandeb, Suez, Malacca, Bosporus, Panama, Cape of Good Hope) alongside oil market fundamentals, updated automatically every week. First module of a multi-commodity tool.
+**The Strait of Hormuz did not close in 2026. It went dark, and Brent priced it.** Comtrack is a weekly monitor of oil flows through the world's chokepoints, built only from free public data, that follows the story from counting ships to a probability-weighted price call.
 
 Site: https://julesvntr.github.io/comtrack/
+
+## The story in three numbers
+Figures as of the collection of 13 December 2026; the site reads them live from `docs/data/` after every weekly run.
+
+| | | |
+|---|---|---|
+| **-96%** | AIS-visible tanker transits through Hormuz since March 2026, against the same weeks a year earlier (IMF PortWatch) | Visible is not barrels: Kpler still counts about 9 crossings a day |
+| **49% to 67%** | Share of Sentinel-1 radar vessel detections around Hormuz with no AIS match, 12 months before the war against Sep to Nov 2026 (Global Fishing Watch) | Our own radar detector sees 31% fewer ships per pass, not 96% |
+| **+17 USD/bbl** | Geopolitical premium in Brent (99.13) over a fundamentals fair value (81.79), week of 4 December 2026 | Peak +57 USD in April 2026 |
+
+Chokepoint Stress Index, the project's own weekly indicator: **41.0** (week of 30 November 2026, severe), against 3.8 in a typical week before November 2023.
+
+## The argument
+1. **Count the ships.** Daily tanker transits through seven chokepoints since 2019 ([map](https://julesvntr.github.io/comtrack/map.html), [Hormuz vs Brent](https://julesvntr.github.io/comtrack/analyse.html)).
+2. **Question the count.** An AIS count is not a volume: published estimates and two independent radar sources show most tankers still cross, transponders off ([dark tankers](https://julesvntr.github.io/comtrack/dark.html), [radar view](https://julesvntr.github.io/comtrack/radar.html)).
+3. **Price the risk.** A fundamentals fair value for Brent isolates the geopolitical premium ([risk premium](https://julesvntr.github.io/comtrack/premium.html)).
+4. **Monitor and make a call.** A weekly stress index across six oil chokepoints ([index](https://julesvntr.github.io/comtrack/stress.html)) and a research note with reopening scenarios to end Q1 2027 and a probability-weighted Brent against the futures ([HTML](https://julesvntr.github.io/comtrack/research/hormuz-note.html), [PDF](https://julesvntr.github.io/comtrack/research/hormuz-note.pdf)).
+
+Built by Jules Ventre.
 
 ## How it works
 A GitHub Actions job runs every Monday, launches independent collectors (one failing does not stop the others) and commits the results to `docs/data/`.
@@ -16,7 +35,7 @@ A GitHub Actions job runs every Monday, launches independent collectors (one fai
 - **Geopolitical risk premium** ([page](https://julesvntr.github.io/comtrack/premium.html)): `analysis/risk_premium.py` builds a weekly fair value for Brent from fundamentals (US commercial stocks, SPR, US production from EIA, broad dollar index from FRED via `collectors/fred.py`), calibrated on calm weeks only (Covid and known geopolitical shocks excluded). Premium = Brent minus fair value, with a ±1.96 sigma noise band, an event study (Abqaiq, Ukraine, Red Sea, 12-day war, Hormuz), robustness across specifications, an out-of-sample check and a regression of the premium on chokepoint transit gaps (Newey-West), in `docs/data/risk_premium.json`. Finding: the Hormuz closure opened a premium of up to 57 USD a barrel, above Ukraine 2022; the link with transits is a regime switch, not a slope.
 - **Dark tankers** ([page](https://julesvntr.github.io/comtrack/dark.html)): `analysis/dark_traffic.py` sets PortWatch's AIS-visible tanker transits against every published estimate of real traffic (Kpler, Vortexa, IEA, EIA, Windward), hand-curated with sources in `docs/data/dark_estimates.csv`. Each estimate becomes a share of the source's own pre-war level, then PortWatch transits per day, so that visible and estimated traffic share one unit; output in `docs/data/dark_traffic.json`. Finding: since March 2026, 95% to 99% of tanker traffic through Hormuz is invisible to the AIS count (0.4 visible a day against about 9 crossings estimated by Kpler in mid-November); in the Red Sea traffic was rerouted round the Cape, not hidden. Independent check: `collectors/gfw_sar.py` counts Global Fishing Watch radar vessel detections (Sentinel-1) with and without an AIS match, month by month (`docs/data/gfw_sar.json`, free token in the `GFW_API_TOKEN` secret): detections with no AIS match around Hormuz doubled, from about 740 a month before the war to 1,440 (Sep to Nov 2026), while matched ones stayed level.
 - **Radar view of Hormuz and Bab el-Mandeb** ([page](https://julesvntr.github.io/comtrack/radar.html)): `collectors/sentinel1.py` reads Copernicus Sentinel-1 radar scenes (Microsoft Planetary Computer catalogue, anonymous access, no key) over each strait's box, masks land and a 1.5 km coastal strip, keeps objects clearly brighter than the surrounding sea (adaptive 8 dB threshold), drops fixed objects seen at the same place on several dates, and counts ships per pass, AIS on or off. Only counts and a 0.1 degree density grid are published (`docs/data/sar.json`, `docs/data/sar_history.csv`). Free terrestrial AIS sees nothing in these straits; this is the only direct free view that needs no account.
-- Static site (GitHub Pages) reading these files, with the trend per chokepoint and per series. No server, zero cost.
+- Static site (GitHub Pages) reading these files: a landing page (`docs/index.html`) whose headline figures are computed in the browser from the latest data, the chokepoint map with the trend per chokepoint and per series (`docs/map.html`), and one page per model. No server, zero cost.
 
 ## Known limitations
 - Terrestrial AIS sample: coverage depends on volunteer stations, it is not a census. First run (2026-12-13, 15 min): 473 tankers at Malacca/Singapore, 60 at Panama, 11 at the Bosporus, 10 at the Cape, but none at Hormuz, Bab el-Mandeb or Suez, where free terrestrial coverage is close to nil. Hence PortWatch for the counts.
