@@ -51,6 +51,15 @@ jobs:
         id: flows
         continue-on-error: true
         run: python analysis/crude_flows.py
+      # Models that read crude_flows.json, rebuilt here so the site never mixes two versions of the map
+      - name: Simulator exposure (importers and exporters per chokepoint)
+        id: simulator
+        continue-on-error: true
+        run: python analysis/simulator.py
+      - name: Open data catalogue
+        id: open_data
+        continue-on-error: true
+        run: python analysis/open_data.py
       - name: Commit data
         env:
           BRANCH: ${{ github.ref_name }}
@@ -70,5 +79,5 @@ jobs:
       - name: Report a failed collector
         if: contains(steps.*.outcome, 'failure')
         run: |
-          echo "A step failed: BACI, EIA, Comtrade or the flow model"
+          echo "A step failed: BACI, EIA, Comtrade, the flow model, the simulator or the open data catalogue"
           exit 1
