@@ -56,7 +56,7 @@ matters only where a model reads another model's output.
 | Order | Step | Reads | Writes |
 |---|---|---|---|
 | 1 | `collectors/eia.py` | EIA API v2 (if `EIA_API_KEY`) or public history files | `eia.json` |
-| 2 | `collectors/fed_h10.py` | Federal Reserve Board, H.10 daily indexes (Data Download Program) | `usd_broad.json` |
+| 2 | `collectors/fed_h10.py` | Federal Reserve Board, H.10 daily indexes (release XML, `FRB_h10_xml.zip`) | `usd_broad.json` |
 | 3 | `collectors/prices_daily.py` | EIA daily Brent and WTI spot files | `prices_daily.csv` |
 | 3b | `collectors/refined.py` | EIA daily product spot prices, weekly product stocks, demand and refinery runs (series in `refined_series.json`) | `refined_daily.csv`, `refined_weekly.csv` |
 | 4 | `collectors/portwatch.py` | PortWatch ArcGIS API, full history every run | `portwatch.csv` |

@@ -1,33 +1,28 @@
 """Weekly collector for the broad US dollar index, from the Federal Reserve Board's H.10 release.
 
 The nominal broad dollar index (series JRXWTFB_N.B) is a work of the Board of Governors of the
-Federal Reserve System, in the public domain. It is read from the Board's Data Download Program
-(no key): the id of the "H.10 Daily Indexes" package is looked up on the release's package page,
-then the package is downloaded as CSV from January 2019. Daily values are averaged into weeks
-ending on Friday, the EIA convention, so they line up with the oil prices in docs/data/eia.json.
-Used by analysis/risk_premium.py and analysis/backtest.py as a fundamental control.
+Federal Reserve System, in the public domain. It is read from the XML file of the H.10 release
+page (FRB_h10_xml.zip, about 2 MB, SDMX 1.0, every H.10 series since 1971), which the Board keeps
+after it retires the preformatted packages of its Data Download Program on 31 March 2027. Daily
+values from January 2019 are averaged into weeks ending on Friday, the EIA convention, so they line
+up with the oil prices in docs/data/eia.json. Used by analysis/risk_premium.py and
+analysis/backtest.py as a fundamental control.
 
-The Board has announced that the preformatted packages of the Data Download Program will be
-retired on 31 March 2027. Until a replacement is wired in, a failed download keeps the previous
-points, flags the series and fails the step, so the weekly run turns red.
-
-Writes docs/data/usd_broad.json.
+A failed download keeps the previous points, flags the series and fails the step, so the weekly
+run turns red. Writes docs/data/usd_broad.json.
 """
-import csv
 import io
 import json
-import re
 import sys
+import xml.etree.ElementTree as ET
+import zipfile
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 
 from common import DATA, http_get
 
-BASE = "https://www.federalreserve.gov/datadownload/"
-CHOOSE = BASE + "Choose.aspx?rel=H10"
-OUTPUT = (BASE + "Output.aspx?rel=H10&series={pkg}&from={start}&to={end}"
-          "&filetype=csv&label=include&layout=seriescolumn&type=package")
-PACKAGE_LABEL = "H.10 Statistical Release - Daily Indexes"
+ZIP_URL = "https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip"
+DATA_FILE = "H10_data.xml"
 KEEP_FROM = "2019-01-01"
 SERIES = [
     {"id": "usd_broad", "code": "JRXWTFB_N.B", "label": "Nominal broad US dollar index",
@@ -36,29 +31,28 @@ SERIES = [
 SOURCE = "Board of Governors of the Federal Reserve System, H.10 Foreign Exchange Rates (public domain)"
 
 
-def package_id(html):
-    """Id of the daily indexes package: the last 32-hex token before its label on the page."""
-    i = html.find(PACKAGE_LABEL)
-    ids = re.findall(r"\b[0-9a-f]{32}\b", html[:i]) if i >= 0 else []
-    if not ids:
-        raise ValueError("H.10 daily indexes package not found on the package page")
-    return ids[-1]
+def read_zip(blob):
+    """The data file of the release archive, as bytes."""
+    with zipfile.ZipFile(io.BytesIO(blob)) as z:
+        return z.read(DATA_FILE)
 
 
-def parse_csv(text, code):
-    """Data Download Program CSV (six header rows, then date and one column per series)."""
-    rows = list(csv.reader(io.StringIO(text)))
-    head = next((r for r in rows if r and r[0] == "Time Period"), None)
-    if not head or code not in head:
-        raise ValueError(f"column {code} not in the H.10 file")
-    col, out = head.index(code), []
-    for r in rows[rows.index(head) + 1:]:
-        if len(r) <= col:
-            continue
-        try:
-            out.append((date.fromisoformat(r[0].strip()).isoformat(), float(r[col])))
-        except ValueError:  # "ND": no data (holidays)
-            continue
+def parse_xml(xml, code):
+    """SDMX compact file -> sorted [(ISO date, value)] of one series; ND (no data) days skipped."""
+    out, found = [], False
+    for _, el in ET.iterparse(io.BytesIO(xml), events=("end",)):
+        if el.tag.endswith("Series"):
+            if el.get("SERIES_NAME") == code:
+                found = True
+                for o in el:
+                    if o.tag.endswith("Obs") and o.get("OBS_STATUS") == "A":
+                        try:
+                            out.append((date.fromisoformat(o.get("TIME_PERIOD")).isoformat(), float(o.get("OBS_VALUE"))))
+                        except (TypeError, ValueError):
+                            continue
+            el.clear()
+    if not found:
+        raise ValueError(f"series {code} not in the H.10 file")
     return sorted(out)
 
 
@@ -75,27 +69,24 @@ def weekly_mean(points):
     return [(w.isoformat(), round(sum(v) / len(v), 4)) for w, v in sorted(acc.items())]
 
 
-def download(today=None):
-    today = today or date.today()
-    pkg = package_id(http_get(CHOOSE).decode("utf-8", "replace"))
-    start = date.fromisoformat(KEEP_FROM).strftime("%m/%d/%Y")
-    return http_get(OUTPUT.format(pkg=pkg, start=start, end=today.strftime("%m/%d/%Y"))).decode("utf-8-sig")
+def download():
+    return read_zip(http_get(ZIP_URL, timeout=120))
 
 
-def build(series, text_getter=download, previous=None):
+def build(series, xml_getter=download, previous=None):
     previous = previous or {}
     out = {"generated_at": datetime.now(UTC).isoformat(timespec="seconds"), "source": SOURCE,
-           "source_url": "https://www.federalreserve.gov/releases/h10/", "series": []}
+           "source_url": ZIP_URL, "series": []}
     try:
-        text, err = text_getter(), None
+        xml, err = xml_getter(), None
     except Exception as e:
-        text, err = None, e
+        xml, err = None, e
     for s in series:
         entry = dict(s)
         try:
             if err:
                 raise err
-            points = weekly_mean(parse_csv(text, s["code"]))
+            points = weekly_mean(parse_xml(xml, s["code"]))
             if len(points) < 100:
                 raise ValueError(f"only {len(points)} weeks")
             entry["points"] = [[d, v] for d, v in points if d >= KEEP_FROM]
