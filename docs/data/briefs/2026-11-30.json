@@ -2,7 +2,7 @@
  "week": "2026-11-30",
  "week_end": "2026-12-06",
  "published": "2026-12-07",
- "generated_at": "2026-12-13T20:26:14+00:00",
+ "generated_at": "2026-12-13T20:28:59+00:00",
  "title": "Stress index eases to 41.0, Brent -3.0% at $96.89",
  "bullets": [
   {
@@ -41,7 +41,7 @@
  "chokepoints": [
   {
    "id": "malacca",
-   "name": "Strait of Malacca",
+   "name": "Strait of Malacca / Singapore",
    "transits": 504,
    "normal": 518.0,
    "vs_normal_pct": -3.0,
@@ -85,7 +85,7 @@
   },
   {
    "id": "bosporus",
-   "name": "Turkish Straits (Bosphorus)",
+   "name": "Bosporus",
    "transits": 70,
    "normal": 156.0,
    "vs_normal_pct": -55.0,
