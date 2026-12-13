@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "note": "Rectangles approximatifs (lat, lon) à affiner. Source des coordonnées : repérage manuel, à vérifier.",
+  "note": "Rectangles approximatifs (lat, lon), contrôlés à vue sur la géographie des détroits le 13/12/2026 ; ils englobent les approches, pas seulement le passage le plus étroit.",
   "chokepoints": [
-    {"id": "hormuz", "name": "Détroit d'Ormuz", "center": [26.4, 56.3], "bbox": [[25.6, 55.6], [27.0, 57.2]], "why": "Environ un cinquième du pétrole consommé dans le monde transite par là selon l'EIA (à revérifier avant publication)."},
+    {"id": "hormuz", "name": "Détroit d'Ormuz", "center": [26.4, 56.3], "bbox": [[25.6, 55.6], [27.0, 57.2]], "why": "Environ 20 millions de barils par jour en 2024, soit à peu près un cinquième de la consommation mondiale de pétrole et plus d'un quart du commerce maritime de pétrole (EIA, juin 2025).", "source": "https://www.eia.gov/todayinenergy/detail.php?id=65504"},
     {"id": "bab_el_mandeb", "name": "Bab el-Mandeb", "center": [12.7, 43.4], "bbox": [[12.2, 42.9], [13.3, 43.9]], "why": "Porte sud de la mer Rouge, zone d'attaques sur la navigation commerciale."},
     {"id": "suez", "name": "Canal de Suez", "center": [30.4, 32.5], "bbox": [[29.7, 32.2], [31.4, 32.7]], "why": "Liaison Méditerranée - mer Rouge."},
     {"id": "malacca", "name": "Détroit de Malacca / Singapour", "center": [1.3, 103.9], "bbox": [[1.0, 103.4], [1.7, 104.5]], "why": "Principal accès du pétrole du Golfe vers l'Asie de l'Est."},
