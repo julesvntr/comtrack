@@ -34,14 +34,14 @@
   <div id="side">
     <h1>Comtrack</h1>
     <div class="sub" id="stamp">Chargement...</div>
-    <h2>Goulets stratégiques</h2>
+    <h2>Pétroliers aux goulets stratégiques</h2>
     <div id="list"></div>
     <h2>Marché pétrole (EIA, hebdomadaire)</h2>
     <div class="sub" id="eia-stamp"></div>
     <div id="market"></div>
     <div id="note">
-      Pétroliers : échantillon hebdomadaire (type AIS 80 à 89) observé pendant une courte écoute du flux AIS terrestre gratuit d'Open Waters. Ce n'est pas un recensement : les navires sans signal, hors couverture ou à AIS éteint n'apparaissent pas. La courbe de chaque goulet montre le nombre observé à chaque collecte.<br>
-      Prix, stocks et flux : U.S. Energy Information Administration, séries hebdomadaires publiques.<br>
+      Passages : nombre quotidien de pétroliers par goulet, moyenne sur 7 jours ; la courbe montre les moyennes hebdomadaires sur un an. Échantillon AIS : pétroliers (type 80 à 89) vus pendant 15 minutes d'écoute du flux AIS terrestre gratuit, quasi aveugle au Moyen-Orient. Seuls des comptages agrégés sont publiés, aucune position individuelle.<br>
+      Sources : UN Global Platform ; IMF PortWatch (portwatch.imf.org). Data: AISHub contributors, via Open Waters (openwaters.io) ; Fintraffic / digitraffic.fi, licence CC BY 4.0 ; Kystverket et BarentsWatch, NLOD 2.0 ; récepteurs bénévoles, base ODbL. Prix, stocks et flux : U.S. Energy Information Administration.<br>
       Mise à jour une fois par semaine, choix assumé : site statique, coût nul. Code : <a href="https://github.com/julesvntr/comtrack">github.com/julesvntr/comtrack</a>.
     </div>
   </div>
@@ -74,28 +74,47 @@ function parseCsv(text) {
   return lines.filter(Boolean).map(l => Object.fromEntries(l.split(',').map((x, i) => [cols[i], x])));
 }
 
-const history = fetch('data/history.csv').then(r => r.ok ? r.text() : '').then(t => t ? parseCsv(t) : []).catch(() => []);
+const getCsv = url => fetch(url).then(r => r.ok ? r.text() : '').then(t => t ? parseCsv(t) : []).catch(() => []);
+const getJson = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
 
-Promise.all([fetch('data/ais_latest.json').then(r => r.json()), history]).then(([d, hist]) => {
-  document.getElementById('stamp').textContent = 'Dernière collecte AIS : ' + d.generated_at.replace('T', ' ').replace('+00:00', ' UTC') + ' (écoute ' + Math.round(d.listen_seconds / 60) + ' min)';
+// Moyennes hebdomadaires (blocs de 7 jours en partant de la fin) d'une série quotidienne.
+function weekly(vals) {
+  const out = [];
+  for (let end = vals.length; end >= 7; end -= 7) out.unshift(vals.slice(end - 7, end).reduce((a, b) => a + b, 0) / 7);
+  return out;
+}
+
+Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch.csv'), getJson('data/ais_latest.json')]).then(([cfg, pw, ais]) => {
+  const aisBy = Object.fromEntries(((ais && ais.chokepoints) || []).map(c => [c.id, c]));
+  const lastPw = pw.length ? pw[pw.length - 1].date : null;
+  document.getElementById('stamp').textContent = 'Passages : IMF PortWatch, dernière donnée ' + (lastPw || 'n.d.')
+    + (ais ? ' · Échantillon AIS : ' + ais.generated_at.slice(0, 10) : '');
   const list = document.getElementById('list');
-  d.chokepoints.forEach(c => {
+  cfg.chokepoints.forEach(c => {
     const [[a, b], [e, f]] = c.bbox;
+    const rows = pw.filter(r => r.chokepoint === c.id);
+    const daily = rows.map(r => Number(r.n_tanker));
+    const last7 = daily.slice(-7), prev7 = daily.slice(-371, -364);
+    const avg = last7.length ? last7.reduce((x, y) => x + y, 0) / last7.length : null;
+    const avgY = prev7.length === 7 ? prev7.reduce((x, y) => x + y, 0) / 7 : null;
+    const yoy = avg != null && avgY ? 100 * (avg / avgY - 1) : null;
+    const s = aisBy[c.id];
     const rect = L.rectangle([[a, b], [e, f]], { color: '#2b6cb0', weight: 1, fillOpacity: 0.08 }).addTo(map);
-    rect.bindPopup('<b>' + esc(c.name) + '</b><br>' + esc(c.why) + '<br>Pétroliers observés : ' + c.tanker_count);
-    c.tankers.forEach(t => {
-      if (t.lat == null) return;
-      L.circleMarker([t.lat, t.lon], { radius: 4, color: '#b7410e', weight: 1, fillOpacity: 0.8 }).addTo(map)
-        .bindPopup('<b>' + esc(t.name || 'Sans nom') + '</b><br>MMSI ' + esc(t.mmsi) + '<br>Vitesse ' + esc(t.sog) + ' nd<br>Destination : ' + esc(t.destination || 'n.c.'));
-    });
-    const series = hist.filter(r => r.chokepoint === c.id).map(r => Number(r.tankers));
+    rect.bindPopup('<b>' + esc(c.name) + '</b><br>' + esc(c.why)
+      + '<br>Pétroliers par jour (moyenne 7 j) : ' + fmt(avg, 1)
+      + (s ? '<br>Échantillon AIS terrestre : ' + s.tanker_count + ' pétroliers' : ''));
+    L.circleMarker(c.center, { radius: 4 + Math.sqrt(avg || 0) * 2, color: '#b7410e', weight: 1, fillOpacity: 0.5 }).addTo(map)
+      .on('click', () => rect.openPopup());
     const el = document.createElement('div');
     el.className = 'card click';
-    el.innerHTML = '<b>' + esc(c.name) + '</b><div class="row"><div><span class="n">' + c.tanker_count + '</span> <span class="meta">pétroliers · ' + c.other_count + ' autres · ' + c.unknown_type_count + ' type inconnu</span></div>' + spark(series, 90, 26, '#b7410e') + '</div>';
+    el.innerHTML = '<b>' + esc(c.name) + '</b><div class="row"><div><span class="n">' + fmt(avg, 1) + '</span> <span class="meta">pétroliers/jour (7 j)'
+      + (yoy != null ? ' · 1 an ' + chg(yoy, '%', 0) + ' %' : '') + '</span><br><span class="meta">'
+      + (s ? 'Échantillon AIS : ' + s.tanker_count + ' pétroliers' : 'Pas d\'échantillon AIS') + '</span></div>'
+      + spark(weekly(daily).slice(-52), 90, 26, '#b7410e') + '</div>';
     el.onclick = () => { map.fitBounds([[a, b], [e, f]]); rect.openPopup(); };
     list.appendChild(el);
   });
-}).catch(() => { document.getElementById('stamp').textContent = 'Aucune donnée AIS pour le moment : lance la collecte une première fois.'; });
+}).catch(() => { document.getElementById('stamp').textContent = 'Données de passages indisponibles pour le moment.'; });
 
 function chg(x, unit, d) {
   if (x == null) return '';
