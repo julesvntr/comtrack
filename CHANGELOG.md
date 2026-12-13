@@ -1,0 +1,42 @@
+# Changelog
+
+Modules added, method changes and corrections that move a published figure, newest first.
+Also on the site: [https://julesvntr.github.io/comtrack/changelog.html](https://julesvntr.github.io/comtrack/changelog.html). Each weekly data run is listed on
+[https://julesvntr.github.io/comtrack/status.html](https://julesvntr.github.io/comtrack/status.html).
+
+<!-- Generated from docs/data/changelog.json by analysis/changelog.py --md. Edit the JSON, not this file. -->
+
+## 13 December 2026
+
+### New
+
+- **[Data status page and changelog](https://julesvntr.github.io/comtrack/status.html)**. Every collector and model reports the outcome of its last run, the date of its latest observation and when it last worked. A failed source keeps its previous file and shows up as failed; a source that stops publishing shows up as late.
+- **[Monthly layer of the crude flow map](https://julesvntr.github.io/comtrack/flows.html)**. Importer-reported UN Comtrade flows routed month by month since 2023, with the coverage of each month and a fixed panel of 25 importers for like-for-like comparisons (China stops reporting monthly in 2025).
+- **[Crude oil trade flows since 2019](https://julesvntr.github.io/comtrack/flows.html)**. Animated world map of crude trade from the CEPII BACI matrix (HS 2709), routed over sea lanes and pipelines to give volumes per lane and per chokepoint; checked against the EIA 2023 chokepoint figures.
+- **[Refined products and crack spreads](https://julesvntr.github.io/comtrack/refined.html)**. U.S. product spot prices since 2015, product stocks against their five-year range, and an inventory model of the diesel crack. Free European and Asian product prices do not exist under a licence that allows publication, so U.S. hubs only.
+- **[Chokepoint closure simulator](https://julesvntr.github.io/comtrack/simulator.html)**. Pick a chokepoint, a cut and a duration: barrels lost after bypasses and stocks, extra sailing days, freight and a Brent range, every input sourced and editable. Checked against Hormuz in May 2026 and the Red Sea in 2024.
+- **[Open data catalogue](https://julesvntr.github.io/comtrack/data.html)**. Stable CSV and JSON files with a documented schema, a Frictionless datapackage and a dated release after every weekly collection. Each dataset keeps the terms of its strictest source.
+- **[Methodology register](https://julesvntr.github.io/comtrack/methodology.html)**. One entry per figure on the site: definition, source and licence, date of the latest data, method, uncertainty and limits, opened from the info button next to each number.
+- **[Weekly brief](https://julesvntr.github.io/comtrack/brief/)**. A rules-based desk note every Monday from the latest data, with an archive and an RSS feed. No language model writes it: templates and thresholds only.
+- **[Backtest of the stress index and the premium](https://julesvntr.github.io/comtrack/backtest.html)**. Out-of-sample tests, Granger tests and simple strategies with only the information available at the time. Result: no robust predictive power, reported as such.
+- **[Radar view of Hormuz and Bab el-Mandeb](https://julesvntr.github.io/comtrack/radar.html)**. Ships detected on Copernicus Sentinel-1 scenes by comtrack's own detector, then Global Fishing Watch detections without AIS: in Hormuz, ships present fell by about a third while AIS transits fell by 96%.
+- **[Dark tankers](https://julesvntr.github.io/comtrack/dark.html)**. AIS-visible transits set against published estimates of real traffic: during the closure most tankers crossed Hormuz without transmitting.
+- **[Chokepoint Stress Index](https://julesvntr.github.io/comtrack/stress.html)**. Weekly index since 2019 combining transit shortfalls, weighted by the oil each chokepoint carries, and incident pressure from GDELT, calibrated on the 2019-2026 history.
+- **[Geopolitical risk premium in Brent](https://julesvntr.github.io/comtrack/premium.html)**. Fundamentals fair value of Brent (stocks, SPR, production, dollar) calibrated on calm weeks; the residual is the premium, linked to chokepoint transits.
+- **[Research note on Hormuz reopening scenarios](https://julesvntr.github.io/comtrack/research/hormuz-note.html)**. Three scenarios to the end of 1Q 2027 with probabilities and Brent ranges, set against futures, in HTML and PDF.
+- **[Hormuz transits against Brent](https://julesvntr.github.io/comtrack/analyse.html)**. Weekly transits and Brent since 2019, before and after the closure, with cross-correlations for every chokepoint.
+- **[World map of the seven oil chokepoints](https://julesvntr.github.io/comtrack/map.html)**. Daily tanker transits through Hormuz, Bab el-Mandeb, Suez, Malacca, Panama, the Bosporus and the Cape of Good Hope from IMF PortWatch since 2019, EIA market panel and GDELT incidents, rebuilt every Monday by GitHub Actions.
+
+### Improved
+
+- **[Refining margins linked to the chokepoints](https://julesvntr.github.io/comtrack/refined.html)**. Diesel crack residual set against chokepoint transits, propane as a share of WTI, and a refining margins line in the weekly brief.
+- **[Simulator: route map and four sourced episodes](https://julesvntr.github.io/comtrack/simulator.html)**. Map of the usual lanes and their detours; one-click episodes for the Red Sea 2024, Hormuz 2Q 2026, the Panama drought and a Malacca closure.
+- **[Open data 1.1](https://julesvntr.github.io/comtrack/data.html)**. Five datasets added: refined product prices and stocks, crack spreads, annual crude trade (CEPII BACI), monthly crude imports (UN Comtrade) and modelled crude volumes per chokepoint.
+- **[Weekly brief: novelty rule and charts](https://julesvntr.github.io/comtrack/brief/)**. An item already published the week before loses half its weight if it has barely moved, so the brief leads with what changed. 12-week charts of the stress index and Brent.
+- **[Redesign of the site](https://julesvntr.github.io/comtrack/index.html)**. One design system for every page, light and dark themes, mobile layout, self-hosted fonts and map library; the home page becomes the world flow map, with Hormuz as the case study.
+
+### Fixed
+
+- **[U.S. crude imports taken from the EIA in the flow map](https://julesvntr.github.io/comtrack/flows.html)**. Flows into the United States now use EIA imports by country of origin instead of partner-reported trade, annual and monthly. The 2020 fall in U.S. imports is restated after the EIA correction; Canada to the U.S. was under-reported in 2019 in the trade matrix.
+- **[Daily Brent and WTI from public-domain EIA files](https://julesvntr.github.io/comtrack/methodology.html)**. FRED terms forbid republishing its series: daily closes now come from the EIA, with FRED kept only as a fallback. Only the dollar index still comes from FRED, as a model input that is not republished.
+- **[Aggregate AIS counts only](https://julesvntr.github.io/comtrack/map.html)**. The AIS collector keeps counts per chokepoint and no vessel position or identity, in line with the AISHub terms that apply from 1 January 2027.

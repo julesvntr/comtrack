@@ -5,10 +5,10 @@ name: Deploy site
 on:
   push:
     branches: [main]
-    paths: ["docs/**"]
-  # data commits pushed by the weekly collection use GITHUB_TOKEN and do not trigger push events
+    paths: ["docs/**", "analysis/**", "collectors/**", ".github/workflows/**"]
+  # data commits pushed by the scheduled collections use GITHUB_TOKEN and do not trigger push events
   workflow_run:
-    workflows: ["Weekly collection"]
+    workflows: ["Weekly collection", "Trade flows"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -33,6 +33,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0  # full history and tags for the changelog page
+      - name: Commit log and data snapshots for the changelog page
+        continue-on-error: true
+        run: python3 analysis/changelog.py --git
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -4,3 +4,4 @@ __pycache__/
 .coverage
 .pytest_cache/
 .ruff_cache/
+docs/data/changelog_git.json
