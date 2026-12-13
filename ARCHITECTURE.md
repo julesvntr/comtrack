@@ -37,6 +37,7 @@ flowchart LR
 | `analysis/` | Models and derived outputs. They read `docs/data/` only and never call the network. |
 | `analysis/series.py` | Shared calendar, weekly transit aggregation and small statistics helpers. |
 | `docs/` | The site (one HTML page per model, no build step) and its data. |
+| `docs/assets/` | Shared look of the site: `comtrack.css` (design tokens, light and dark themes), `site.js` (header, footer, theme switch, chart helpers; add a page to its `NAV` list), `flows.js` (schematic tanker lanes for the maps), self-hosted fonts (SIL OFL) and Leaflet (BSD-2). |
 | `docs/data/` | Every input and output, committed: the history is the git log. |
 | `tests/` | Unit tests per script, plus `test_pipeline.py`, which rebuilds every model from the committed data. |
 | `.github/workflows/` | `weekly.yml` (collection), `tests.yml` (lint and tests on every push). |

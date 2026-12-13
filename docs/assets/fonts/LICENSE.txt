@@ -1,0 +1,2 @@
+Inter (Rasmus Andersson) and Source Serif 4 (Adobe), latin subsets, both under the SIL Open Font License 1.1:
+https://openfontlicense.org
