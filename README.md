@@ -29,8 +29,9 @@ A GitHub Actions job runs every Monday, launches independent collectors (one fai
 1. No key needed for AIS: anonymous Open Waters access is enough (limit: 100 square degrees of area, the 7 chokepoints use about 10). A free non-commercial token is optional, in the `OPENWATERS_TOKEN` secret.
 2. EIA: without a key, the collector reads the public EIA history files. With a free key (eia.gov/opendata) in the `EIA_API_KEY` secret, it uses the more stable API v2.
 3. Settings > Pages: source "Deploy from a branch", branch `main`, folder `/docs`.
-4. Optional: a free non-commercial Global Fishing Watch token (globalfishingwatch.org/our-apis/tokens) in the `GFW_API_TOKEN` secret, for radar detections.
-5. Actions tab > "Weekly collection" > Run workflow for the first run. To backfill the radar history, give a start date (`sar_start`, e.g. 2025-12-01).
+4. Radar view: no key needed (anonymous Microsoft Planetary Computer access). Backup only if that access fails: a free Copernicus Data Space account with an OAuth client, in the `CDSE_CLIENT_ID` and `CDSE_CLIENT_SECRET` secrets (about 1,000 of the 10,000 free monthly processing units per weekly run).
+5. Optional: a free non-commercial Global Fishing Watch token (globalfishingwatch.org/our-apis/tokens) in the `GFW_API_TOKEN` secret, for radar detections.
+6. Actions tab > "Weekly collection" > Run workflow for the first run. To backfill the radar history, give a start date (`sar_start`, e.g. 2025-12-01).
 
 Tests: `pip install -r requirements.txt pytest && pytest -q` (also run by GitHub Actions on every push).
 
