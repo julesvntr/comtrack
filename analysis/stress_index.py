@@ -28,6 +28,8 @@ from pathlib import Path
 import series
 from series import DATA, chokepoint_names, monday, pearson
 
+NAMES = chokepoint_names()  # {id: name}, also used by weekly_brief.py
+
 
 def rnd(x, k=1):
     return series.rnd(x, k)
@@ -241,14 +243,13 @@ def build(transits, incidents, brent, cfg):
         return csi[ws[-1]] if ws else None
 
     total_w = sum(cfg["weights_mbd"].values())
-    names = chokepoint_names()
     latest_cp = []
     for cp, wt in sorted(cfg["weights_mbd"].items(), key=lambda kv: -kv[1]):
         r = scores[cp].get(last)
         if r is None:
             continue
         prev = scores[cp].get(last - timedelta(weeks=4))
-        latest_cp.append({"id": cp, "name": names.get(cp, cp), "weight_pct": rnd(100 * wt / total_w),
+        latest_cp.append({"id": cp, "name": NAMES.get(cp, cp), "weight_pct": rnd(100 * wt / total_w),
                           "oil_mbd_2023": wt, "S": rnd(r["S"]), "S_4w_ago": rnd(prev["S"]) if prev else None,
                           "F": rnd(r["F"], 3), "I": rnd(r["I"], 3), "transits": r["x"], "normal": rnd(r["b"]),
                           "transits_vs_normal_pct": rnd(-100 * r["gap"]), "incident_points": r["pts"],
