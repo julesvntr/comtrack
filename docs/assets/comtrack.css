@@ -57,7 +57,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 36px 22px 72px; }
 /* Header */
 .site-header { position: sticky; top: 0; z-index: 1000; background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px); border-bottom: 1px solid var(--border); }
-.site-header .bar { max-width: 1280px; margin: 0 auto; padding: 0 22px; height: 58px; display: flex; align-items: center; gap: 18px; }
+.site-header .bar { max-width: 1400px; margin: 0 auto; padding: 0 22px; height: 58px; display: flex; align-items: center; gap: 18px; }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); text-decoration: none; font-weight: 680; font-size: 16.5px; letter-spacing: -.01em; white-space: nowrap; }
 .brand svg { width: 24px; height: 24px; flex: none; }
 .site-nav { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; }
@@ -74,7 +74,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 36px 22px 72px; }
 .menu-btn { display: none; }
 :root[data-theme="dark"] .i-sun, :root:not([data-theme="dark"]) .i-moon { display: none; }
 
-@media (max-width: 1240px) {
+@media (max-width: 1380px) {
   .menu-btn { display: inline-grid; }
   .site-nav { position: fixed; inset: 58px 0 auto 0; flex-direction: column; align-items: stretch; gap: 0; padding: 10px 18px 22px;
     background: var(--bg); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); max-height: calc(100vh - 58px); overflow-y: auto;

@@ -118,6 +118,68 @@
       "redistribution": "link_only",
       "terms_note": "One hand-curated row per published headline figure, with its source and the article that reported it. No commercial dataset is copied.",
       "collectors": []
+    },
+    "iea": {
+      "short": "IEA",
+      "name": "International Energy Agency, press releases and reports",
+      "publisher": "International Energy Agency",
+      "url": "https://www.iea.org/news/iea-member-countries-to-carry-out-largest-ever-oil-stock-release-amid-market-disruptions-from-middle-east-conflict/",
+      "licence": "IEA terms and conditions (figures cited with a link)",
+      "licence_url": "https://www.iea.org/terms",
+      "attribution": "Source: IEA",
+      "redistribution": "link_only",
+      "terms_note": "Headline figures from public IEA releases are cited with a link; no IEA dataset is copied.",
+      "collectors": []
+    },
+    "literature": {
+      "short": "Academic literature",
+      "name": "Published estimates of short-run oil supply and demand elasticities",
+      "publisher": "Caldara, Cavallo and Iacoviello (2019), Journal of Monetary Economics; Baumeister and Hamilton (2019), American Economic Review",
+      "url": "https://doi.org/10.1016/j.jmoneco.2018.08.004",
+      "licence": "Cited parameters from peer-reviewed articles",
+      "licence_url": "https://doi.org/10.1257/aer.20151569",
+      "attribution": "Caldara, Cavallo and Iacoviello (2019); Baumeister and Hamilton (2019)",
+      "redistribution": "link_only",
+      "terms_note": "Four parameters are cited with their reference; no text or data from the articles is reproduced.",
+      "collectors": []
+    },
+    "unctad": {
+      "short": "UNCTAD",
+      "name": "UNCTAD, Review of Maritime Transport 2024",
+      "publisher": "United Nations Conference on Trade and Development",
+      "url": "https://unctad.org/system/files/official-document/rmt2024ch2_en.pdf",
+      "licence": "United Nations terms of use (figures cited with a link)",
+      "licence_url": "https://www.un.org/en/about-us/terms-of-use",
+      "attribution": "Source: UNCTAD, Review of Maritime Transport 2024",
+      "redistribution": "link_only",
+      "terms_note": "One figure is cited (oil tanker fleet in dwt on 1 January 2024).",
+      "collectors": []
+    },
+    "baltic_exchange": {
+      "short": "Baltic Exchange",
+      "name": "Baltic Exchange, Baltic Tanker Investor Indices quarterly report",
+      "publisher": "The Baltic Exchange",
+      "url": "https://www.balticexchange.com/content/dam/balticexchange/consumer/documents/Baltic%20Tanker%20Investor%20Indices%20Quarterly%202Q25-8AUG25.pdf",
+      "licence": "Proprietary; one public headline figure cited with a link",
+      "licence_url": "https://www.balticexchange.com/en/terms-and-conditions.html",
+      "attribution": "Source: Baltic Exchange",
+      "redistribution": "link_only",
+      "terms_note": "Baltic Exchange indices are licensed data: only the 12-month average VLCC time-charter equivalent published in a free quarterly report is cited, rounded, as an editable assumption.",
+      "collectors": []
+    },
+    "marnet": {
+      "short": "MARNET (Eurostat)",
+      "name": "MARNET maritime network, via the searoute package",
+      "publisher": "Eurostat (network); searoute package (Apache-2.0)",
+      "url": "https://github.com/eurostat/searoute",
+      "licence": "searoute package, Apache-2.0; MARNET network published by Eurostat",
+      "licence_url": "https://github.com/eurostat/searoute",
+      "attribution": "Sea distances: MARNET network, Eurostat",
+      "redistribution": "attribution",
+      "terms_note": "Only the resulting lane distances are stored in simulator_config.json; the network is not redistributed.",
+      "collectors": [
+        "analysis/simulator_routes.py"
+      ]
     }
   }
 }

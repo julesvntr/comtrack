@@ -92,6 +92,7 @@
     if (n.nodeType !== 1) return;
     if (n instanceof SVGElement) fix(n);
     if (n.querySelectorAll) n.querySelectorAll('svg, svg *').forEach(fix);
+    if (owner && !owner.isConnected) close();
     if (n.matches('[data-metric]')) info(n);
     if (n.querySelectorAll) n.querySelectorAll('[data-metric]').forEach(info);
   }))).observe(root, { childList: true, subtree: true });
