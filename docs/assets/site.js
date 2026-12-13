@@ -67,7 +67,7 @@
       f.className = 'site-footer';
       f.innerHTML = `<div class="in"><div><a class="brand" href="${base}">${LOGO}comtrack</a><div>World oil flows through the seven maritime chokepoints, rebuilt every week from free public data. Research project by Jules Ventre, not investment advice.</div>
         <div style="margin-top:8px"><a href="https://github.com/julesvntr/comtrack">Code and data on GitHub</a></div></div>
-        <div class="src">Sources: UN Global Platform and IMF PortWatch; U.S. Energy Information Administration; FRED, Federal Reserve Bank of St. Louis; GDELT Project; Global Fishing Watch; contains modified Copernicus Sentinel data, scenes via Microsoft Planetary Computer; traffic estimates from Kpler, Vortexa and IEA as cited on each page. Map tiles © OpenStreetMap contributors, © CARTO.</div></div>`;
+        <div class="src">Sources: UN Global Platform and IMF PortWatch; U.S. Energy Information Administration; FRED, Federal Reserve Bank of St. Louis; GDELT Project; Global Fishing Watch; contains modified Copernicus Sentinel data, scenes via Microsoft Planetary Computer; traffic estimates from Kpler, Vortexa and IEA as cited on each page. Map tiles © Esri, HERE, Garmin, OpenStreetMap contributors.</div></div>`;
       document.body.append(f);
     }
 
@@ -103,11 +103,11 @@
       const w = (node && node.clientWidth) || design;
       return w >= 640 ? design : Math.max(320, Math.round(w - 4));
     },
-    // Leaflet basemap that follows the theme (CARTO light or dark, OpenStreetMap data).
+    // Leaflet basemap that follows the theme (Esri light or dark gray canvas, no key needed).
     basemap(map) {
-      const url = t => `https://{s}.basemaps.cartocdn.com/${t === 'dark' ? 'dark_all' : 'light_all'}/{z}/{x}/{y}{r}.png`;
-      const layer = L.tileLayer(url(root.dataset.theme), { maxZoom: 12, subdomains: 'abcd',
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' }).addTo(map);
+      const url = t => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${t === 'dark' ? 'Dark' : 'Light'}_Gray_Base/MapServer/tile/{z}/{y}/{x}`;
+      const layer = L.tileLayer(url(root.dataset.theme), { maxZoom: 16,
+        attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors' }).addTo(map);
       document.addEventListener('themechange', e => layer.setUrl(url(e.detail)));
       return layer;
     },
