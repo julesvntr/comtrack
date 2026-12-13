@@ -1,0 +1,476 @@
+{
+ "generated_at": "2026-12-13T21:15:42Z",
+ "brent_latest": {
+  "date": "2026-12-08",
+  "usd": 101.36,
+  "source": "FRED, DCOILBRENTEU (EIA Europe Brent spot)"
+ },
+ "brent_fair": {
+  "usd": 81.79,
+  "week": "2026-12-04",
+  "source": "comtrack risk premium model (premium.html)"
+ },
+ "names": {
+  "hormuz": "Strait of Hormuz",
+  "bab_el_mandeb": "Bab el-Mandeb",
+  "suez": "Suez Canal",
+  "malacca": "Strait of Malacca / Singapore",
+  "bosporus": "Bosporus",
+  "panama": "Panama Canal",
+  "cape_good_hope": "Cape of Good Hope"
+ },
+ "extra_nm": {
+  "hormuz": 0,
+  "bab_el_mandeb": 4731,
+  "suez": 4731,
+  "malacca": 1146,
+  "bosporus": 0,
+  "panama": 5338,
+  "cape_good_hope": 348
+ },
+ "portwatch_tankers_per_day": {
+  "hormuz": {
+   "1H25": 50.5,
+   "2023": 57.2,
+   "recent": 0.4,
+   "recent_to": "2026-12-06"
+  },
+  "bab_el_mandeb": {
+   "1H25": 11.3,
+   "2023": 26.1,
+   "recent": 8.7,
+   "recent_to": "2026-12-06"
+  },
+  "suez": {
+   "1H25": 13.9,
+   "2023": 25.6,
+   "recent": 14.6,
+   "recent_to": "2026-12-06"
+  },
+  "malacca": {
+   "1H25": 80.9,
+   "2023": 83.7,
+   "recent": 74.3,
+   "recent_to": "2026-12-06"
+  },
+  "bosporus": {
+   "1H25": 23.8,
+   "2023": 24.4,
+   "recent": 13.4,
+   "recent_to": "2026-12-06"
+  },
+  "panama": {
+   "1H25": 12.4,
+   "2023": 12.8,
+   "recent": 12.5,
+   "recent_to": "2026-12-06"
+  },
+  "cape_good_hope": {
+   "1H25": 16.2,
+   "2023": 9.1,
+   "recent": 16.7,
+   "recent_to": "2026-12-06"
+  }
+ },
+ "episodes": [
+  {
+   "id": "redsea",
+   "label": "Red Sea attacks, 2024 against 2023",
+   "chokepoint": "bab_el_mandeb",
+   "baseline": "2023",
+   "flow_before_mbd": 9.3,
+   "flow_after_mbd": 4.1,
+   "cut": 0.5591,
+   "flow_after_source": "EIA Table 1, Bab el-Mandeb 2024",
+   "model": {
+    "affected_mbd": 5.2,
+    "piped_mbd": 0,
+    "rerouted_mbd": 5.2,
+    "stranded_mbd": 0.0,
+    "offset_mbd": 0.0,
+    "net_loss_mbd": 0.0,
+    "net_loss_share": 0.0,
+    "lost_bbl": 0.0,
+    "extra_days_one_way": 15.163,
+    "extra_days_round_trip": 30.327,
+    "on_water_bbl": 157688779.038,
+    "vlcc_equivalent": 78.844,
+    "fleet_share": 0.032,
+    "freight_usd_bbl": 1.061,
+    "freight_cost_usd": 309070006.915,
+    "stock_cover_days": null,
+    "brent_delta": {
+     "inelastic": 0.0,
+     "central": 0.0,
+     "elastic": 0.0
+    }
+   },
+   "observed": {
+    "brent_before": 86.77,
+    "brent_after": 83.79,
+    "brent_change": -3.0,
+    "windows": [
+     [
+      "2023-10-01",
+      "2023-11-30"
+     ],
+     [
+      "2024-01-01",
+      "2024-06-30"
+     ]
+    ],
+    "shut_in_mbd": null,
+    "shut_in_source": null,
+    "premium_peak_usd": 5.9,
+    "note": "Cape of Good Hope flows rose from 6.2 to 9.3 million b/d (EIA): the oil was rerouted, not lost."
+   }
+  },
+  {
+   "id": "hormuz",
+   "label": "Hormuz closure, May 2026",
+   "chokepoint": "hormuz",
+   "baseline": "1H25",
+   "flow_before_mbd": 20.9,
+   "flow_after_mbd": 4.9,
+   "cut": 0.7656,
+   "flow_after_source": "EIA, Hormuz flows averaged 4.9 million b/d in 2Q26 (see the dark tankers page)",
+   "model": {
+    "affected_mbd": 16.001,
+    "piped_mbd": 4.7,
+    "rerouted_mbd": 0.0,
+    "stranded_mbd": 11.301,
+    "offset_mbd": 0.0,
+    "net_loss_mbd": 11.301,
+    "net_loss_share": 0.108,
+    "lost_bbl": 632858240.0,
+    "extra_days_one_way": 0.0,
+    "extra_days_round_trip": 0.0,
+    "on_water_bbl": 0.0,
+    "vlcc_equivalent": 0.0,
+    "fleet_share": 0.0,
+    "freight_usd_bbl": 0.0,
+    "freight_cost_usd": 0.0,
+    "stock_cover_days": 106.185,
+    "brent_delta": {
+     "inelastic": 46.5,
+     "central": 31.0,
+     "elastic": 14.9
+    }
+   },
+   "observed": {
+    "brent_before": 68.69,
+    "brent_after": 107.14,
+    "brent_change": 38.5,
+    "windows": [
+     [
+      "2026-01-01",
+      "2026-02-27"
+     ],
+     [
+      "2026-05-01",
+      "2026-05-31"
+     ]
+    ],
+    "shut_in_mbd": 10.9,
+    "shut_in_source": "EIA STEO, December 2026: Middle East shut-in supply peaked at 10.9 million b/d in May",
+    "premium_peak_usd": 57.1,
+    "note": null
+   }
+  }
+ ],
+ "config": {
+  "version": 1,
+  "note": "Hand-curated inputs of the chokepoint closure simulator (analysis/simulator.py, docs/simulator.html). Every number carries its source; 'assumption' marks a round value chosen by comtrack that the page lets the reader change. The lanes block is written by analysis/simulator_routes.py.",
+  "flow_source": {
+   "name": "U.S. EIA, World Oil Transit Chokepoints, Table 1 (crude oil and petroleum products, million b/d), last updated 3 March 2026",
+   "url": "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints",
+   "licence": "Public domain (U.S. federal government work), cited with its date"
+  },
+  "baselines": {
+   "1H25": {
+    "label": "First half of 2025 (latest EIA period, before the Hormuz closure)",
+    "portwatch": [
+     "2025-01-01",
+     "2025-06-30"
+    ]
+   },
+   "2023": {
+    "label": "2023 (before the Red Sea attacks)",
+    "portwatch": [
+     "2023-01-01",
+     "2023-11-14"
+    ]
+   }
+  },
+  "world": {
+   "supply_mbd": {
+    "1H25": 104.4,
+    "2023": 102.6,
+    "source": "EIA World Oil Transit Chokepoints, Table 1 (world total oil supply, from the STEO of February 2026)"
+   },
+   "maritime_trade_mbd": {
+    "1H25": 79.8,
+    "2023": 80.2,
+    "source": "EIA World Oil Transit Chokepoints, Table 1"
+   }
+  },
+  "elasticities": {
+   "note": "Short-run price elasticities of world oil supply and demand. A net supply loss of s percent of world supply moves the price by about s / (supply elasticity + |demand elasticity|) percent.",
+   "presets": [
+    {
+     "id": "inelastic",
+     "label": "Inelastic market",
+     "supply": 0.08,
+     "demand": -0.08,
+     "source": "Caldara, Cavallo and Iacoviello (2019), Oil price elasticities and oil price fluctuations, Journal of Monetary Economics 103, panel IV estimates",
+     "url": "https://doi.org/10.1016/j.jmoneco.2018.08.004"
+    },
+    {
+     "id": "central",
+     "label": "Central",
+     "supply": 0.1,
+     "demand": -0.14,
+     "source": "Caldara, Cavallo and Iacoviello (2019), elasticities identified in their structural VAR",
+     "url": "https://doi.org/10.1016/j.jmoneco.2018.08.004"
+    },
+    {
+     "id": "elastic",
+     "label": "Elastic market",
+     "supply": 0.15,
+     "demand": -0.35,
+     "source": "Baumeister and Hamilton (2019), Structural interpretation of vector autoregressions with incomplete identification, American Economic Review 109(5): 1873-1910, posterior medians",
+     "url": "https://doi.org/10.1257/aer.20151569"
+    }
+   ]
+  },
+  "shipping": {
+   "speed_kn": {
+    "value": 13,
+    "source": "assumption: typical laden tanker service speed"
+   },
+   "cargo_bbl": {
+    "value": 2000000,
+    "source": "assumption: one VLCC carries about 2 million barrels of crude"
+   },
+   "day_cost_usd": {
+    "value": 70000,
+    "source": "assumption: Baltic Exchange VLCC time-charter equivalent of about 39,400 USD/day (12 months to 2Q25, Baltic Tanker Investor Indices) plus about 30,000 USD/day of fuel; spot rates have traded far higher during the 2026 crisis",
+    "url": "https://www.balticexchange.com/content/dam/balticexchange/consumer/documents/Baltic%20Tanker%20Investor%20Indices%20Quarterly%202Q25-8AUG25.pdf"
+   },
+   "bbl_per_tonne": {
+    "value": 7.33,
+    "source": "standard conversion for crude oil (BP Statistical Review / Energy Institute)"
+   },
+   "tanker_fleet_dwt": {
+    "value": 665424000,
+    "source": "UNCTAD, Review of Maritime Transport 2024, Table II.1: oil tanker fleet on 1 January 2024",
+    "url": "https://unctad.org/system/files/official-document/rmt2024ch2_en.pdf"
+   }
+  },
+  "stocks": {
+   "iea_public_bbl": {
+    "value": 1200000000,
+    "source": "IEA, 11 March 2026: members hold over 1.2 billion barrels of public emergency stocks, plus 600 million barrels of obligated industry stocks",
+    "url": "https://www.iea.org/news/iea-member-countries-to-carry-out-largest-ever-oil-stock-release-amid-market-disruptions-from-middle-east-conflict/"
+   },
+   "iea_release_2026_bbl": {
+    "value": 400000000,
+    "source": "IEA collective action of 11 March 2026, the largest ever",
+    "url": "https://www.iea.org/news/iea-member-countries-to-carry-out-largest-ever-oil-stock-release-amid-market-disruptions-from-middle-east-conflict/"
+   }
+  },
+  "chokepoints": {
+   "hormuz": {
+    "flow_mbd": {
+     "1H25": 20.9,
+     "2023": 21.8
+    },
+    "bypass_mbd": 4.7,
+    "bypass_note": "Saudi East-West pipeline to Yanbu and the UAE Abu Dhabi pipeline to Fujairah could together provide about 4.7 million b/d to bypass the strait (EIA, March 2026). EIA's June 2025 estimate of unused capacity was 2.6 million b/d; Aramco ran the East-West line at 7 million b/d in 2019. Iran's Goreh-Jask line (about 0.3 million b/d) is left out.",
+    "bypass_source": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+    "reroute_share": 0,
+    "reroute_note": "The Persian Gulf has no other sea exit: barrels that cannot be piped are stranded.",
+    "spare_note": "Most of the world's spare production capacity (Saudi Arabia, the UAE, Kuwait, Iraq) sits inside the Gulf, behind the strait."
+   },
+   "bab_el_mandeb": {
+    "flow_mbd": {
+     "1H25": 4.2,
+     "2023": 9.3
+    },
+    "bypass_mbd": 0,
+    "bypass_note": "No pipeline replaces the strait for traffic between the Gulf and Europe; the Saudi East-West line can move Gulf crude to Yanbu, on the Red Sea north of the strait (counted under Hormuz).",
+    "reroute_share": 1,
+    "reroute_note": "Ships sail around the Cape of Good Hope instead, as most did from early 2024."
+   },
+   "suez": {
+    "flow_mbd": {
+     "1H25": 4.9,
+     "2023": 8.8
+    },
+    "bypass_mbd": 2.5,
+    "bypass_note": "The SUMED pipeline (Ain Sukhna to Sidi Kerir, 2.5 million b/d, northbound) is included in the EIA flow and keeps running if only the canal is blocked.",
+    "bypass_source": "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints",
+    "reroute_share": 1,
+    "reroute_note": "Ships sail around the Cape of Good Hope instead."
+   },
+   "malacca": {
+    "flow_mbd": {
+     "1H25": 23.2,
+     "2023": 24.0
+    },
+    "bypass_mbd": 0,
+    "bypass_note": "The Myanmar-China crude pipeline is a small alternative; EIA gives no capacity, so it is left out.",
+    "reroute_share": 1,
+    "reroute_note": "Ships go through the Lombok and Makassar straits, as laden VLCCs too deep for Malacca already do."
+   },
+   "bosporus": {
+    "flow_mbd": {
+     "1H25": 3.7,
+     "2023": 3.5
+    },
+    "flow_note": "EIA row: Turkish Straits (Dardanelles).",
+    "bypass_mbd": 0,
+    "bypass_note": "The Baku-Tbilisi-Ceyhan and Iraq-Turkiye pipelines bypass the straits for Azeri and Kurdish crude, not for oil loaded in Black Sea ports.",
+    "reroute_share": 0,
+    "reroute_note": "The Black Sea has no other sea exit."
+   },
+   "panama": {
+    "flow_mbd": {
+     "1H25": 2.3,
+     "2023": 2.2
+    },
+    "flow_note": "EIA uses canal fiscal years (October to September).",
+    "bypass_mbd": 0.46,
+    "bypass_note": "Trans-Panama Pipeline: 864,000 b/d of capacity, nearly 400,000 b/d used in 2024 and 2025 (EIA), so about 0.46 million b/d spare.",
+    "bypass_source": "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints",
+    "reroute_share": 1,
+    "reroute_note": "Ships take the long way, via Suez or the Cape for US Gulf exports to Asia (EIA: southern routes add up to 8,000 miles)."
+   },
+   "cape_good_hope": {
+    "flow_mbd": {
+     "1H25": 9.1,
+     "2023": 6.2
+    },
+    "flow_note": "Open ocean, not a strait: EIA lists it as the alternative route for the Red Sea.",
+    "bypass_mbd": 0,
+    "bypass_note": "No pipeline alternative.",
+    "reroute_share": 1,
+    "reroute_note": "The Cape cannot be blockaded like a strait: ships can pass further offshore. The detour shown is that offshore track; for Gulf cargoes to Europe the alternative is Suez, if open."
+   }
+  },
+  "episodes": [
+   {
+    "id": "redsea",
+    "label": "Red Sea attacks, 2024 against 2023",
+    "chokepoint": "bab_el_mandeb",
+    "baseline": "2023",
+    "flow_after_mbd": 4.1,
+    "flow_after_source": "EIA Table 1, Bab el-Mandeb 2024",
+    "p0_window": [
+     "2023-10-01",
+     "2023-11-30"
+    ],
+    "after_window": [
+     "2024-01-01",
+     "2024-06-30"
+    ],
+    "observed_note": "Cape of Good Hope flows rose from 6.2 to 9.3 million b/d (EIA): the oil was rerouted, not lost.",
+    "premium_event": "redsea"
+   },
+   {
+    "id": "hormuz",
+    "label": "Hormuz closure, May 2026",
+    "chokepoint": "hormuz",
+    "baseline": "1H25",
+    "flow_after_mbd": 4.9,
+    "flow_after_source": "EIA, Hormuz flows averaged 4.9 million b/d in 2Q26 (see the dark tankers page)",
+    "observed_shut_in_mbd": 10.9,
+    "observed_shut_in_source": "EIA STEO, December 2026: Middle East shut-in supply peaked at 10.9 million b/d in May",
+    "p0_window": [
+     "2026-01-01",
+     "2026-02-27"
+    ],
+    "after_window": [
+     "2026-05-01",
+     "2026-05-31"
+    ],
+    "premium_event": "hormuz"
+   }
+  ],
+  "lanes": {
+   "suez": [
+    {
+     "from": "Ras Tanura",
+     "to": "Rotterdam",
+     "usual_nm": 6515,
+     "detour_nm": 11298,
+     "extra_nm": 4783
+    },
+    {
+     "from": "Primorsk",
+     "to": "Sikka",
+     "usual_nm": 7570,
+     "detour_nm": 12249,
+     "extra_nm": 4679
+    }
+   ],
+   "bab_el_mandeb": [
+    {
+     "from": "Ras Tanura",
+     "to": "Rotterdam",
+     "usual_nm": 6515,
+     "detour_nm": 11298,
+     "extra_nm": 4783
+    },
+    {
+     "from": "Primorsk",
+     "to": "Sikka",
+     "usual_nm": 7570,
+     "detour_nm": 12249,
+     "extra_nm": 4679
+    }
+   ],
+   "malacca": [
+    {
+     "from": "Ras Tanura",
+     "to": "Ningbo",
+     "usual_nm": 5834,
+     "detour_nm": 7071,
+     "extra_nm": 1237
+    },
+    {
+     "from": "Ras Tanura",
+     "to": "Yokohama",
+     "usual_nm": 6690,
+     "detour_nm": 7745,
+     "extra_nm": 1055
+    }
+   ],
+   "panama": [
+    {
+     "from": "Houston",
+     "to": "Yokohama",
+     "usual_nm": 9329,
+     "detour_nm": 14667,
+     "extra_nm": 5338
+    }
+   ],
+   "cape_good_hope": [
+    {
+     "from": "Bonny",
+     "to": "Ningbo",
+     "usual_nm": 10093,
+     "detour_nm": 10526,
+     "extra_nm": 433
+    },
+    {
+     "from": "Santos",
+     "to": "Ningbo",
+     "usual_nm": 10971,
+     "detour_nm": 11234,
+     "extra_nm": 263
+    }
+   ]
+  }
+ }
+}
