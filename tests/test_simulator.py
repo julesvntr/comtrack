@@ -106,3 +106,16 @@ def test_javascript_model_gives_the_same_numbers():
                 assert out[k] is None
             else:
                 assert math.isclose(v, out[k], rel_tol=1e-9, abs_tol=1e-9), (sc["chokepoint"], k)
+
+
+def test_crude_exposure_sums_routed_flows_by_country():
+    js = {"years": [2023, 2024], "source": {"trade": "BACI"}, "countries": {"SAU": {"name": "Saudi Arabia"}},
+          "routes": [{"via": ["hormuz", "malacca"]}, {"via": ["hormuz"]}, {"via": []}],
+          "flows": {"2024": [["SAU", "CHN", 300, 0, [[0, 200], [2, 100]]], ["IRQ", "IND", 100, 0, [[1, 100]]]]}}
+    e = sim.exposure(js)
+    h = e["by_chokepoint"]["hormuz"]
+    assert e["year"] == 2024 and h["total_kbd"] == 300
+    assert h["importers"][0] == {"iso": "CHN", "name": "CHN", "kbd": 200, "share": 0.667}
+    assert h["exporters"][0]["name"] == "Saudi Arabia"
+    assert e["by_chokepoint"]["malacca"]["total_kbd"] == 200
+    assert sim.exposure(None) is None

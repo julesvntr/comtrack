@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-13T21:18:35Z",
+ "generated_at": "2026-12-13T21:35:00Z",
  "brent_latest": {
   "date": "2026-12-08",
   "usd": 101.36,
@@ -178,6 +178,565 @@
    }
   }
  ],
+ "crude_exposure": {
+  "year": 2024,
+  "source": "CEPII BACI (HS 2709, crude petroleum oils), Etalab Open Licence 2.0",
+  "by_chokepoint": {
+   "bab_el_mandeb": {
+    "total_kbd": 3895,
+    "importers": [
+     {
+      "iso": "IND",
+      "name": "India",
+      "kbd": 891,
+      "share": 0.229
+     },
+     {
+      "iso": "CHN",
+      "name": "China",
+      "kbd": 715,
+      "share": 0.183
+     },
+     {
+      "iso": "KOR",
+      "name": "Rep. of Korea",
+      "kbd": 628,
+      "share": 0.161
+     },
+     {
+      "iso": "TWN",
+      "name": "Taiwan",
+      "kbd": 439,
+      "share": 0.113
+     },
+     {
+      "iso": "USA",
+      "name": "USA",
+      "kbd": 210,
+      "share": 0.054
+     },
+     {
+      "iso": "JPN",
+      "name": "Japan",
+      "kbd": 167,
+      "share": 0.043
+     }
+    ],
+    "exporters": [
+     {
+      "iso": "USA",
+      "name": "USA",
+      "kbd": 1169,
+      "share": 0.3
+     },
+     {
+      "iso": "SAU",
+      "name": "Saudi Arabia",
+      "kbd": 957,
+      "share": 0.246
+     },
+     {
+      "iso": "RUS",
+      "name": "Russian Federation",
+      "kbd": 843,
+      "share": 0.217
+     },
+     {
+      "iso": "IRQ",
+      "name": "Iraq",
+      "kbd": 313,
+      "share": 0.08
+     },
+     {
+      "iso": "MEX",
+      "name": "Mexico",
+      "kbd": 268,
+      "share": 0.069
+     },
+     {
+      "iso": "COL",
+      "name": "Colombia",
+      "kbd": 57,
+      "share": 0.015
+     }
+    ]
+   },
+   "malacca": {
+    "total_kbd": 13339,
+    "importers": [
+     {
+      "iso": "CHN",
+      "name": "China",
+      "kbd": 5427,
+      "share": 0.407
+     },
+     {
+      "iso": "KOR",
+      "name": "Rep. of Korea",
+      "kbd": 2504,
+      "share": 0.188
+     },
+     {
+      "iso": "JPN",
+      "name": "Japan",
+      "kbd": 2243,
+      "share": 0.168
+     },
+     {
+      "iso": "TWN",
+      "name": "Taiwan",
+      "kbd": 1038,
+      "share": 0.078
+     },
+     {
+      "iso": "THA",
+      "name": "Thailand",
+      "kbd": 731,
+      "share": 0.055
+     },
+     {
+      "iso": "SGP",
+      "name": "Singapore",
+      "kbd": 568,
+      "share": 0.043
+     }
+    ],
+    "exporters": [
+     {
+      "iso": "SAU",
+      "name": "Saudi Arabia",
+      "kbd": 4264,
+      "share": 0.32
+     },
+     {
+      "iso": "ARE",
+      "name": "United Arab Emirates",
+      "kbd": 3039,
+      "share": 0.228
+     },
+     {
+      "iso": "IRQ",
+      "name": "Iraq",
+      "kbd": 1621,
+      "share": 0.122
+     },
+     {
+      "iso": "USA",
+      "name": "USA",
+      "kbd": 1118,
+      "share": 0.084
+     },
+     {
+      "iso": "OMN",
+      "name": "Oman",
+      "kbd": 925,
+      "share": 0.069
+     },
+     {
+      "iso": "KWT",
+      "name": "Kuwait",
+      "kbd": 837,
+      "share": 0.063
+     }
+    ]
+   },
+   "suez": {
+    "total_kbd": 3436,
+    "importers": [
+     {
+      "iso": "IND",
+      "name": "India",
+      "kbd": 819,
+      "share": 0.238
+     },
+     {
+      "iso": "CHN",
+      "name": "China",
+      "kbd": 516,
+      "share": 0.15
+     },
+     {
+      "iso": "KOR",
+      "name": "Rep. of Korea",
+      "kbd": 513,
+      "share": 0.149
+     },
+     {
+      "iso": "TWN",
+      "name": "Taiwan",
+      "kbd": 405,
+      "share": 0.118
+     },
+     {
+      "iso": "USA",
+      "name": "USA",
+      "kbd": 247,
+      "share": 0.072
+     },
+     {
+      "iso": "POL",
+      "name": "Poland",
+      "kbd": 119,
+      "share": 0.035
+     }
+    ],
+    "exporters": [
+     {
+      "iso": "USA",
+      "name": "USA",
+      "kbd": 1169,
+      "share": 0.34
+     },
+     {
+      "iso": "RUS",
+      "name": "Russian Federation",
+      "kbd": 843,
+      "share": 0.245
+     },
+     {
+      "iso": "SAU",
+      "name": "Saudi Arabia",
+      "kbd": 504,
+      "share": 0.147
+     },
+     {
+      "iso": "IRQ",
+      "name": "Iraq",
+      "kbd": 315,
+      "share": 0.092
+     },
+     {
+      "iso": "MEX",
+      "name": "Mexico",
+      "kbd": 268,
+      "share": 0.078
+     },
+     {
+      "iso": "COL",
+      "name": "Colombia",
+      "kbd": 57,
+      "share": 0.016
+     }
+    ]
+   },
+   "cape_good_hope": {
+    "total_kbd": 6072,
+    "importers": [
+     {
+      "iso": "CHN",
+      "name": "China",
+      "kbd": 2127,
+      "share": 0.35
+     },
+     {
+      "iso": "IND",
+      "name": "India",
+      "kbd": 1712,
+      "share": 0.282
+     },
+     {
+      "iso": "USA",
+      "name": "USA",
+      "kbd": 360,
+      "share": 0.059
+     },
+     {
+      "iso": "SGP",
+      "name": "Singapore",
+      "kbd": 264,
+      "share": 0.044
+     },
+     {
+      "iso": "IDN",
+      "name": "Indonesia",
+      "kbd": 208,
+      "share": 0.034
+     },
+     {
+      "iso": "POL",
+      "name": "Poland",
+      "kbd": 149,
+      "share": 0.025
+     }
+    ],
+    "exporters": [
+     {
+      "iso": "RUS",
+      "name": "Russian Federation",
+      "kbd": 1446,
+      "share": 0.238
+     },
+     {
+      "iso": "BRA",
+      "name": "Brazil",
+      "kbd": 1023,
+      "share": 0.168
+     },
+     {
+      "iso": "AGO",
+      "name": "Angola",
+      "kbd": 821,
+      "share": 0.135
+     },
+     {
+      "iso": "SAU",
+      "name": "Saudi Arabia",
+      "kbd": 661,
+      "share": 0.109
+     },
+     {
+      "iso": "IRQ",
+      "name": "Iraq",
+      "kbd": 537,
+      "share": 0.088
+     },
+     {
+      "iso": "NGA",
+      "name": "Nigeria",
+      "kbd": 361,
+      "share": 0.06
+     }
+    ]
+   },
+   "bosporus": {
+    "total_kbd": 2496,
+    "importers": [
+     {
+      "iso": "IND",
+      "name": "India",
+      "kbd": 745,
+      "share": 0.299
+     },
+     {
+      "iso": "ITA",
+      "name": "Italy",
+      "kbd": 565,
+      "share": 0.226
+     },
+     {
+      "iso": "CHN",
+      "name": "China",
+      "kbd": 269,
+      "share": 0.108
+     },
+     {
+      "iso": "NLD",
+      "name": "Netherlands",
+      "kbd": 153,
+      "share": 0.061
+     },
+     {
+      "iso": "GRC",
+      "name": "Greece",
+      "kbd": 124,
+      "share": 0.05
+     },
+     {
+      "iso": "FRA",
+      "name": "France",
+      "kbd": 107,
+      "share": 0.043
+     }
+    ],
+    "exporters": [
+     {
+      "iso": "KAZ",
+      "name": "Kazakhstan",
+      "kbd": 1305,
+      "share": 0.523
+     },
+     {
+      "iso": "RUS",
+      "name": "Russian Federation",
+      "kbd": 1040,
+      "share": 0.417
+     },
+     {
+      "iso": "NOR",
+      "name": "Norway",
+      "kbd": 28,
+      "share": 0.011
+     },
+     {
+      "iso": "GUY",
+      "name": "Guyana",
+      "kbd": 25,
+      "share": 0.01
+     },
+     {
+      "iso": "IRQ",
+      "name": "Iraq",
+      "kbd": 25,
+      "share": 0.01
+     },
+     {
+      "iso": "LBY",
+      "name": "Libya",
+      "kbd": 21,
+      "share": 0.008
+     }
+    ]
+   },
+   "hormuz": {
+    "total_kbd": 13366,
+    "importers": [
+     {
+      "iso": "CHN",
+      "name": "China",
+      "kbd": 3718,
+      "share": 0.278
+     },
+     {
+      "iso": "IND",
+      "name": "India",
+      "kbd": 2016,
+      "share": 0.151
+     },
+     {
+      "iso": "JPN",
+      "name": "Japan",
+      "kbd": 1817,
+      "share": 0.136
+     },
+     {
+      "iso": "KOR",
+      "name": "Rep. of Korea",
+      "kbd": 1766,
+      "share": 0.132
+     },
+     {
+      "iso": "USA",
+      "name": "USA",
+      "kbd": 558,
+      "share": 0.042
+     },
+     {
+      "iso": "TWN",
+      "name": "Taiwan",
+      "kbd": 501,
+      "share": 0.037
+     }
+    ],
+    "exporters": [
+     {
+      "iso": "SAU",
+      "name": "Saudi Arabia",
+      "kbd": 5449,
+      "share": 0.408
+     },
+     {
+      "iso": "IRQ",
+      "name": "Iraq",
+      "kbd": 3474,
+      "share": 0.26
+     },
+     {
+      "iso": "ARE",
+      "name": "United Arab Emirates",
+      "kbd": 2751,
+      "share": 0.206
+     },
+     {
+      "iso": "KWT",
+      "name": "Kuwait",
+      "kbd": 967,
+      "share": 0.072
+     },
+     {
+      "iso": "QAT",
+      "name": "Qatar",
+      "kbd": 694,
+      "share": 0.052
+     },
+     {
+      "iso": "OMN",
+      "name": "Oman",
+      "kbd": 10,
+      "share": 0.001
+     }
+    ]
+   },
+   "panama": {
+    "total_kbd": 104,
+    "importers": [
+     {
+      "iso": "KOR",
+      "name": "Rep. of Korea",
+      "kbd": 28,
+      "share": 0.27
+     },
+     {
+      "iso": "TWN",
+      "name": "Taiwan",
+      "kbd": 21,
+      "share": 0.205
+     },
+     {
+      "iso": "CHN",
+      "name": "China",
+      "kbd": 15,
+      "share": 0.141
+     },
+     {
+      "iso": "PAN",
+      "name": "Panama",
+      "kbd": 12,
+      "share": 0.114
+     },
+     {
+      "iso": "SGP",
+      "name": "Singapore",
+      "kbd": 8,
+      "share": 0.073
+     },
+     {
+      "iso": "THA",
+      "name": "Thailand",
+      "kbd": 5,
+      "share": 0.049
+     }
+    ],
+    "exporters": [
+     {
+      "iso": "USA",
+      "name": "USA",
+      "kbd": 66,
+      "share": 0.632
+     },
+     {
+      "iso": "ECU",
+      "name": "Ecuador",
+      "kbd": 17,
+      "share": 0.162
+     },
+     {
+      "iso": "MEX",
+      "name": "Mexico",
+      "kbd": 13,
+      "share": 0.124
+     },
+     {
+      "iso": "COL",
+      "name": "Colombia",
+      "kbd": 2,
+      "share": 0.017
+     },
+     {
+      "iso": "VEN",
+      "name": "Venezuela",
+      "kbd": 2,
+      "share": 0.014
+     },
+     {
+      "iso": "NGA",
+      "name": "Nigeria",
+      "kbd": 1,
+      "share": 0.011
+     }
+    ]
+   }
+  }
+ },
  "config": {
   "version": 1,
   "note": "Hand-curated inputs of the chokepoint closure simulator (analysis/simulator.py, docs/simulator.html). Every number carries its source; 'assumption' marks a round value chosen by comtrack that the page lets the reader change. The lanes block is written by analysis/simulator_routes.py.",

@@ -87,6 +87,9 @@
     <div class="cap">Green: spare pipeline capacity around the chokepoint. Blue: rerouted by sea, delivered late. Grey: offset by emergency stocks or spare capacity outside the area (set in the assumptions). Red: net loss to the market, the part that moves the price.</div>
   </div>
   <p id="txt-flow"></p>
+  <h3 id="exp-title">Who sends and who receives the crude</h3>
+  <div class="tbl"><table id="t-exp"></table></div>
+  <p class="note" id="exp-note"></p>
 
   <h2>2. How far Brent could move</h2>
   <div class="fig" id="f-brent">
@@ -265,6 +268,16 @@ function render(syncInputs = true) {
   $('txt-brent').innerHTML = `A net loss of ${fmt(100 * r.net_loss_share, 1)} % of world supply moves Brent by ` + CFG.elasticities.presets.map(p => `${sgn(100 * r.net_loss_share / (p.supply - p.demand), 0)} % in the ${p.label.toLowerCase()} case (elasticity sum ${fmt(p.supply - p.demand, 2)})`).join(', ') + `. These short-run elasticities are estimated on monthly data over several decades; they already fold in the usual stock draws and demand response, which is why the offsets field starts at zero.`;
   tableAll();
   tableSources(cp);
+  tableExposure(cp);
+}
+
+function tableExposure(cp) {
+  const E = D.crude_exposure, x = E && E.by_chokepoint[cp];
+  if (!x) { $('t-exp').innerHTML = ''; $('exp-note').textContent = 'No country breakdown available for this chokepoint.'; return; }
+  const n = Math.max(x.importers.length, x.exporters.length), cell = c => c ? `<td>${c.name}</td><td>${fmt(c.kbd / 1000, 2)}</td><td>${fmt(100 * c.share, 0)} %</td>` : '<td></td><td></td><td></td>';
+  $('t-exp').innerHTML = `<thead><tr><th>Importer</th><th>mb/d</th><th>Share</th><th class="l">Exporter</th><th>mb/d</th><th>Share</th></tr></thead><tbody>` +
+    Array.from({ length: n }, (_, i) => `<tr>${cell(x.importers[i])}${cell(x.exporters[i]).replace('<td>', '<td class="l">')}</tr>`).join('') + '</tbody>';
+  $('exp-note').innerHTML = `Crude oil only, ${E.year}: ${fmt(x.total_kbd / 1000, 1)} mb/d routed through ${D.names[cp].startsWith('Bab') ? '' : 'the '}${D.names[cp]} on the <a href="flows.html">crude flow map</a>, from country-to-country trade (${E.source}) assigned to the shortest sea route. Annual trade data, before the 2026 crisis; it misses refined products and relabelled cargoes (Iranian crude declared as Malaysian, for example), so it undercounts Hormuz and Malacca against the EIA totals above. Read it for who is exposed, not for volumes.`;
 }
 
 function flowText(r, sc, cp) {

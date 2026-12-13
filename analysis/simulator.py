@@ -179,7 +179,29 @@ def fair_value(premium):
     return {"usd": summary["fair"], "week": summary.get("latest_week"), "source": "comtrack risk premium model (premium.html)"}
 
 
-def build(cfg, closes, baselines, premium=None):
+def exposure(flows_js, top=6):
+    """Crude through each chokepoint by importer and by exporter, latest year of crude_flows.json."""
+    if not flows_js or not flows_js.get("years"):
+        return None
+    year = str(max(flows_js["years"]))
+    routes, names = flows_js["routes"], {**flows_js.get("countries", {}), "TWN": {"name": "Taiwan"}}
+    acc = {}
+    for exp, imp, _kbd, _value, split in flows_js["flows"].get(year, []):
+        for idx, kbd in split:
+            for cp in routes[idx].get("via", []):
+                a = acc.setdefault(cp, {"importers": {}, "exporters": {}})
+                a["importers"][imp] = a["importers"].get(imp, 0) + kbd
+                a["exporters"][exp] = a["exporters"].get(exp, 0) + kbd
+    out = {"year": int(year), "source": flows_js.get("source", {}).get("trade"), "by_chokepoint": {}}
+    for cp, a in acc.items():
+        total = sum(a["importers"].values())
+        rank = lambda d, total=total: [{"iso": k, "name": (names.get(k) or {}).get("name") or k, "kbd": round(v), "share": round(v / total, 3)}
+                          for k, v in sorted(d.items(), key=lambda kv: -kv[1])[:top]]
+        out["by_chokepoint"][cp] = {"total_kbd": round(total), "importers": rank(a["importers"]), "exporters": rank(a["exporters"])}
+    return out
+
+
+def build(cfg, closes, baselines, premium=None, flows_js=None):
     names = chokepoint_names()
     last_date, last_close = closes[-1] if closes else (None, None)
     return {
@@ -190,6 +212,7 @@ def build(cfg, closes, baselines, premium=None):
         "extra_nm": {cp: extra_nm(cfg, cp) for cp in cfg["chokepoints"]},
         "portwatch_tankers_per_day": baselines,
         "episodes": episodes(cfg, closes, premium),
+        "crude_exposure": exposure(flows_js),
         "config": cfg,
     }
 
@@ -198,7 +221,9 @@ def main():
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
     premium_path = DATA / "risk_premium.json"
     premium = json.loads(premium_path.read_text(encoding="utf-8")) if premium_path.exists() else None
-    out = build(cfg, brent_closes(), portwatch_baselines(cfg), premium)
+    flows_path = DATA / "crude_flows.json"
+    flows_js = json.loads(flows_path.read_text(encoding="utf-8")) if flows_path.exists() else None
+    out = build(cfg, brent_closes(), portwatch_baselines(cfg), premium, flows_js)
     OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     for ep in out["episodes"]:
         m, o = ep["model"], ep["observed"]
