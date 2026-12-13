@@ -16,4 +16,6 @@
   <url><loc>https://julesvntr.github.io/comtrack/backtest.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://julesvntr.github.io/comtrack/methodology.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://julesvntr.github.io/comtrack/research/hormuz-note.pdf</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://julesvntr.github.io/comtrack/status.html</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://julesvntr.github.io/comtrack/changelog.html</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
 </urlset>
