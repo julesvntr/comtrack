@@ -50,7 +50,7 @@
 </head>
 <body>
 <main>
-<nav><a href="../">Chokepoint map</a> · <a href="../analyse.html">Hormuz vs Brent analysis</a> · <b>Research note</b> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
+<nav><a href="../">Chokepoint map</a> · <a href="../analyse.html">Hormuz vs Brent</a> · <b>Research note</b> · <a href="../premium.html">Risk premium</a> · <a href="../dark.html">Dark tankers</a> · <a href="../stress.html">Stress index</a> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
 <p class="dl"><a href="hormuz-note.pdf">Download PDF</a></p>
 
 <div class="masthead"><span><b>Comtrack</b> · Commodities research</span><span>Crude oil · Strait of Hormuz</span><span>13 December 2026</span></div>
@@ -62,7 +62,7 @@
 <div class="keypoints">
 <h2>Key points</h2>
 <ul>
-  <li><b>Risk premium nearly gone.</b> Brent February futures settled at <b>$84.77</b> on 11 December (-7.5% on the week) after a US House vote to curb military action against Iran and a less hawkish new Israeli government. A simple supply-loss calibration puts the fundamental level near $80, leaving a premium of about $5, against at least $48 in October and $15 in November.</li>
+  <li><b>Risk premium nearly gone.</b> Brent February futures settled at <b>$84.77</b> on 11 December (-7.5% on the week) after a US House vote to curb military action against Iran and a less hawkish new Israeli government. A simple supply-loss calibration puts the fundamental level near $80, leaving a premium of about $5, against at least $48 in October and $15 in November. Comtrack's fundamentals fair-value model gives the same picture on spot: $81.8 fair value, +$17 premium on 4 December, inside its noise band, versus +$57 at the April peak.</li>
   <li><b>The physical market has not reopened.</b> Visible tanker transits at Hormuz averaged 0.3 per day in early December against 50 before the war; UKMTO puts traffic about 80% below pre-conflict levels; at least six tankers were attacked in early December. Dated Brent traded about $9 above futures on 4 December and the spot Brent-WTI spread was $13.8, three times its pre-war average.</li>
   <li><b>Scenarios to end-1Q27:</b> negotiated reopening 35% (Brent $68 to 75), managed closure 45% ($82 to 95), escalation 20% ($105 to 130). Probability-weighted value <b>$88.4</b>, about $4 above the strip, with a fat right tail.</li>
   <li><b>Expression:</b> Brent 1Q27 call spreads rather than outright length, plus long Brent-WTI as a cheap hedge on the escalation tail (probability-weighted spread about $10 vs about $7.6 in futures).</li>
@@ -80,7 +80,7 @@
   <tr><td>Middle East shut-in supply, mb/d</td><td>0</td><td>10.9 (May)</td><td>3.2 (Nov)</td><td class="l">EIA STEO, Dec</td></tr>
   <tr><td>Brent annualised volatility</td><td>28%</td><td></td><td>60% (crisis avg)</td><td class="l">Comtrack, weekly</td></tr>
 </table>
-<p>The strait has been closed to unauthorised traffic since the truce broke down on 12 July. Iran's position is unchanged: it would reopen within two days if Washington meets its seven conditions first (Araghchi, 6 December), and its security council insists there will be "no exceptions, no discounts" (4 December). Washington has not answered publicly. Meanwhile Gulf barrels move by other means: overland pipelines (about 9 mb/d of bypass capacity via Yanbu, Fujairah and Ceyhan), ship-to-ship transfers in the Gulf of Oman and dark transits. Estimates of Gulf crude exports range from about 12 mb/d (Rystad, Sep-Oct) to over 14 mb/d through Hormuz including transfers (Kpler, mid-October), against roughly 18 mb/d before the war.</p>
+<p>The strait has been closed to unauthorised traffic since the truce broke down on 12 July. Iran's position is unchanged: it would reopen within two days if Washington meets its seven conditions first (Araghchi, 6 December), and its security council insists there will be "no exceptions, no discounts" (4 December). Washington has not answered publicly. Meanwhile Gulf barrels move by other means: overland pipelines (about 9 mb/d of bypass capacity via Yanbu, Fujairah and Ceyhan), ship-to-ship transfers in the Gulf of Oman and dark transits. Published estimates of oil actually clearing the strait (compiled on our <a href="../dark.html">dark tankers page</a>) rose from 1.8 mb/d in March to 4.9 mb/d in 2Q26 and 11 to 14 mb/d in September-October, then fell back to 8.6 to 10.2 mb/d in mid-November (Kpler, Vortexa), against 17 to 21 mb/d before the war. Kpler counted about 9 tanker crossings a day in mid-November, dark ones included, when PortWatch saw 0.4: the visible counter now captures roughly one ship in twenty.</p>
 
 <figure>
   <div class="fig-title">Figure 1. Visible transits collapsed in March and never recovered; Brent and the Brent-WTI spread trade on headlines</div>
@@ -110,6 +110,7 @@
   <tr class="hl"><td>11 Dec 2026 (futures)</td><td>84.8</td><td>3.2</td><td>80.2</td><td>about 4.6</td><td class="l">House vote, new Israeli government</td></tr>
 </table>
 <p>The premium has tracked the incident tape and the diplomatic news far more than physical supply: shut-ins rose between October and November while Brent fell $28. On futures the market now prices something close to a resolved crisis. The physical market disagrees: Dated Brent at a $9 premium to futures and a $12.6 M1-M6 backwardation say prompt barrels are still scarce. The calibration is crude (two points, with strategic stock releases and demand destruction folded in), but even halving the sensitivity leaves the conclusion intact: the October premium was large and the current one is small.</p>
+<p><b>Cross-check with an independent model.</b> Comtrack's <a href="../premium.html">risk premium model</a> regresses log Brent on US commercial stocks, the SPR, US production and the dollar, calibrated on calm weeks only. On 4 December it puts fair value at <b>$81.8</b> and the spot premium at <b>+$17.3</b> (+19%), just at the edge of its &plusmn;19% noise band; the crisis peak was +$57 (10 April), above Ukraine 2022 (+$49). Our supply-loss split gives $18.9 on the same spot price, and the February future at $84.8 sits only $3 above that fair value. Two different methods, same conclusion: on futures, little premium is left. The model's own caveats apply (US-only fundamentals, an endogenous SPR, levels not cointegrated), so we read both as orders of magnitude.</p>
 
 <h2>4. Scenarios to end-1Q27</h2>
 <table>
@@ -146,11 +147,12 @@
   <tr><td>Brent M1-M6 spread</td><td>$12.6</td><td class="l">below $5</td><td class="l">above $15</td><td class="l">futures curve</td></tr>
   <tr><td>Attacks on shipping per week</td><td>6 in 4 days (early Dec)</td><td class="l">none for a month</td><td class="l">above 10 (Oct peak: 12)</td><td class="l">UKMTO; Comtrack GDELT layer</td></tr>
   <tr><td>US answer to Iran's two-day offer</td><td>none public</td><td class="l">sequenced deal announced</td><td class="l">new strikes on Iran</td><td class="l">news flow</td></tr>
+  <tr><td>Chokepoint Stress Index (0 to 100)</td><td>41.0, severe</td><td class="l">below 20</td><td class="l">above 46.5 (Aug peak)</td><td class="l"><a href="../stress.html">Comtrack stress index</a></td></tr>
   <tr><td>Middle East shut-ins</td><td>3.2 mb/d</td><td class="l">below 1.5 mb/d</td><td class="l">above 5 mb/d</td><td class="l">EIA STEO, January 2027</td></tr>
 </table>
 
 <div class="disclaimer small">
-<p><b>Method and sources.</b> Transits: IMF PortWatch daily chokepoint data (AIS), aggregated weekly; prices: EIA weekly spot Brent and WTI; analysis code and data in the public <a href="https://github.com/julesvntr/comtrack">comtrack repository</a> (analysis/hormuz_brent.py, analysis/note_figures.py). Futures settlements of 30 November and 11 December 2026, shut-ins and balances from the EIA Short-Term Energy Outlook (December 2026), flow estimates from Kpler and Rystad as reported in the press, incident counts from UKMTO and press reports. Probabilities and scenario ranges are the author's judgement. This note is an independent student project, not investment advice; figures may be revised.</p>
+<p><b>Method and sources.</b> Transits: IMF PortWatch daily chokepoint data (AIS), aggregated weekly; prices: EIA weekly spot Brent and WTI; analysis code and data in the public <a href="https://github.com/julesvntr/comtrack">comtrack repository</a> (analysis/hormuz_brent.py, analysis/note_figures.py; risk premium model, dark-traffic estimates and stress index on their own pages). Futures settlements of 30 November and 11 December 2026, shut-ins and balances from the EIA Short-Term Energy Outlook (December 2026), flow estimates from Kpler and Rystad as reported in the press, incident counts from UKMTO and press reports. Probabilities and scenario ranges are the author's judgement. This note is an independent student project, not investment advice; figures may be revised.</p>
 </div>
 </main>
 </body>
