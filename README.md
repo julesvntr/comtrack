@@ -79,9 +79,9 @@ The code is under the [MIT licence](LICENSE). The data files in `docs/data/` are
 
 | Source | Files | Terms | Credit |
 |---|---|---|---|
-| IMF PortWatch | `portwatch*.csv`, `lng_ports.csv` | IMF terms, reuse with attribution | Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org) |
+| IMF PortWatch | `portwatch*.csv`, `lng_ports.csv` | IMF terms: reuse with attribution and a note that the data were transformed; commercial reuse needs IMF consent | Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org) |
 | U.S. EIA | `eia.json`, `prices_daily.csv`, `refined_daily.csv`, `refined_weekly.csv` | U.S. government data, public domain | U.S. Energy Information Administration |
-| FRED | `fred.json`, `gas_prices_monthly.csv`, `henry_hub_daily.csv` | FRED terms; underlying series from EIA, IMF and the Federal Reserve Board | Federal Reserve Bank of St. Louis, FRED |
+| FRED | `fred.json`, `gas_prices_monthly.csv`, `henry_hub_daily.csv` | FRED terms do not allow republishing FRED content: these files are model inputs, left out of the open data catalogue (`docs/data/v1/`); underlying series from the Federal Reserve Board (H.10), EIA and IMF | Federal Reserve Bank of St. Louis, FRED |
 | GDELT Project | `gdelt*.json`, `gdelt*.csv` | Open data, citation requested; only counts and links to articles are published | GDELT Project (gdeltproject.org) |
 | Open Waters (AISHub, Fintraffic, Kystverket, volunteer receivers) | `ais_latest.json`, `history.csv` | Derived statistics only (AISHub); CC BY 4.0 (Fintraffic); NLOD 2.0 (Kystverket, BarentsWatch); ODbL (volunteers) | Data: AISHub contributors, via Open Waters (openwaters.io) |
 | Copernicus Sentinel-1, via Microsoft Planetary Computer | `sar.json`, `sar_history.csv` | Free and open Copernicus licence | Contains modified Copernicus Sentinel data, processed by comtrack |
@@ -98,4 +98,4 @@ The code is under the [MIT licence](LICENSE). The data files in `docs/data/` are
 GitHub disables scheduled workflows in a public repository after 60 days without activity. Here every run commits its data, so the repository stays active.
 
 ## Roadmap
-Done: chokepoint transits (PortWatch), AIS sample, EIA fundamentals, incidents (GDELT), Hormuz vs Brent analysis, Chokepoint Stress Index, research note, dark tankers (visible versus estimated). Next: incidents versus prices, then other commodities.
+Done: chokepoint transits (PortWatch), AIS sample, EIA fundamentals, incidents (GDELT), Hormuz vs Brent analysis, Chokepoint Stress Index, risk premium, backtest of the signals against prices, research note, dark tankers (visible versus estimated), radar counts, refined products and cracks, world crude trade flows, closure simulator, weekly brief, open data. Next: deeper oil market coverage (futures curve, spreads, inventories), then other commodities.
