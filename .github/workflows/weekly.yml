@@ -46,6 +46,12 @@ jobs:
         id: prices
         continue-on-error: true
         run: python collectors/prices_daily.py
+      - name: Refined product prices, stocks and demand (EIA)
+        id: refined
+        continue-on-error: true
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: python collectors/refined.py
       - name: Chokepoint transits (IMF PortWatch)
         id: portwatch
         continue-on-error: true

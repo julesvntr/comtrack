@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "note": "EIA series for refined products. 'daily' are spot prices (EIA series PET.<sid>.D, history file <sid>d.xls); 'weekly' are Weekly Petroleum Status Report series (PET.<sid>.W, <sid>w.xls). To add a series, add a line; the column name is the id.",
+  "daily": [
+    {"id": "brent", "sid": "RBRTE", "label": "Brent, FOB Europe", "unit": "USD/barrel"},
+    {"id": "wti", "sid": "RWTC", "label": "WTI, Cushing", "unit": "USD/barrel"},
+    {"id": "gasoline_nyh", "sid": "EER_EPMRU_PF4_Y35NY_DPG", "label": "Conventional regular gasoline, New York Harbor", "unit": "USD/gallon"},
+    {"id": "gasoline_usgc", "sid": "EER_EPMRU_PF4_RGC_DPG", "label": "Conventional regular gasoline, US Gulf Coast", "unit": "USD/gallon"},
+    {"id": "rbob_la", "sid": "EER_EPMRR_PF4_Y05LA_DPG", "label": "RBOB regular gasoline, Los Angeles", "unit": "USD/gallon"},
+    {"id": "heating_oil_nyh", "sid": "EER_EPD2F_PF4_Y35NY_DPG", "label": "No. 2 heating oil, New York Harbor", "unit": "USD/gallon"},
+    {"id": "ulsd_nyh", "sid": "EER_EPD2DXL0_PF4_Y35NY_DPG", "label": "Ultra-low-sulfur diesel, New York Harbor", "unit": "USD/gallon"},
+    {"id": "ulsd_usgc", "sid": "EER_EPD2DXL0_PF4_RGC_DPG", "label": "Ultra-low-sulfur diesel, US Gulf Coast", "unit": "USD/gallon"},
+    {"id": "ulsd_la", "sid": "EER_EPD2DXL0_PF4_Y05LA_DPG", "label": "Ultra-low-sulfur diesel, Los Angeles", "unit": "USD/gallon"},
+    {"id": "jet_usgc", "sid": "EER_EPJK_PF4_RGC_DPG", "label": "Kerosene-type jet fuel, US Gulf Coast", "unit": "USD/gallon"},
+    {"id": "propane_mb", "sid": "EER_EPLLPA_PF4_Y44MB_DPG", "label": "Propane, Mont Belvieu", "unit": "USD/gallon"}
+  ],
+  "weekly": [
+    {"id": "gasoline_stocks", "sid": "WGTSTUS1", "label": "US total motor gasoline stocks", "unit": "thousand barrels"},
+    {"id": "distillate_stocks", "sid": "WDISTUS1", "label": "US distillate fuel oil stocks", "unit": "thousand barrels"},
+    {"id": "jet_stocks", "sid": "WKJSTUS1", "label": "US kerosene-type jet fuel stocks", "unit": "thousand barrels"},
+    {"id": "gasoline_demand", "sid": "WGFUPUS2", "label": "US finished motor gasoline product supplied", "unit": "thousand barrels/day"},
+    {"id": "distillate_demand", "sid": "WDIUPUS2", "label": "US distillate fuel oil product supplied", "unit": "thousand barrels/day"},
+    {"id": "jet_demand", "sid": "WKJUPUS2", "label": "US kerosene-type jet fuel product supplied", "unit": "thousand barrels/day"},
+    {"id": "distillate_exports", "sid": "WDIEXUS2", "label": "US distillate fuel oil exports", "unit": "thousand barrels/day"},
+    {"id": "refinery_utilization", "sid": "WPULEUS3", "label": "US refinery utilization, share of operable capacity", "unit": "percent"},
+    {"id": "crude_runs", "sid": "WCRRIUS2", "label": "US refiner net input of crude oil", "unit": "thousand barrels/day"}
+  ]
+}
