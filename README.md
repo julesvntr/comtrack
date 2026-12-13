@@ -1,6 +1,6 @@
 # Comtrack
 
-**The Strait of Hormuz did not close in 2026. It went dark, and Brent priced it.** Comtrack is a weekly monitor of oil flows through the world's chokepoints, built only from free public data, that follows the story from counting ships to a probability-weighted price call.
+**The Strait of Hormuz closed in March 2026. Its tankers went dark, and Brent priced it.** Comtrack is a weekly monitor of oil flows through the world's chokepoints, built only from free public data, that follows the story from counting ships to a probability-weighted price call.
 
 Site: https://julesvntr.github.io/comtrack/
 
