@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-13T20:29:41+00:00",
+ "generated_at": "2026-12-13T20:42:05+00:00",
  "listen_seconds": 900,
  "coverage_note": "Terrestrial AIS aggregated by Open Waters (AISHub, volunteer stations, Nordic feeds): a sample, not a census.",
  "sources": "Data: AISHub contributors, via Open Waters (openwaters.io). Aggregate counts only.",
@@ -23,7 +23,7 @@
    ],
    "why": "About 20 million barrels per day in 2024, roughly one fifth of global oil consumption and more than a quarter of seaborne oil trade (EIA, June 2025).",
    "tanker_count": 0,
-   "other_count": 4,
+   "other_count": 3,
    "unknown_type_count": 0
   },
   {
@@ -88,9 +88,9 @@
     ]
    ],
    "why": "Main route for Gulf oil to East Asia.",
-   "tanker_count": 494,
-   "other_count": 886,
-   "unknown_type_count": 20
+   "tanker_count": 498,
+   "other_count": 898,
+   "unknown_type_count": 13
   },
   {
    "id": "bosporus",
@@ -110,9 +110,9 @@
     ]
    ],
    "why": "Exit of the Black Sea, for Russian and Kazakh exports.",
-   "tanker_count": 6,
-   "other_count": 44,
-   "unknown_type_count": 0
+   "tanker_count": 5,
+   "other_count": 43,
+   "unknown_type_count": 1
   },
   {
    "id": "panama",
@@ -132,9 +132,9 @@
     ]
    ],
    "why": "Link between the Atlantic and the Pacific, constrained by water levels.",
-   "tanker_count": 63,
-   "other_count": 291,
-   "unknown_type_count": 3
+   "tanker_count": 64,
+   "other_count": 294,
+   "unknown_type_count": 2
   },
   {
    "id": "cape_good_hope",
@@ -154,9 +154,9 @@
     ]
    ],
    "why": "Detour route when ships avoid the Red Sea.",
-   "tanker_count": 10,
+   "tanker_count": 9,
    "other_count": 120,
-   "unknown_type_count": 1
+   "unknown_type_count": 0
   }
  ]
 }
