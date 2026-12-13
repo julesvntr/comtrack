@@ -37,6 +37,10 @@ jobs:
         env:
           BACI_FORCE: ${{ github.event.inputs.force }}
         run: python collectors/baci.py
+      - name: Crude flow map (routes, chokepoint volumes)
+        id: flows
+        continue-on-error: true
+        run: python analysis/crude_flows.py
       - name: Commit data
         env:
           BRANCH: ${{ github.ref_name }}
@@ -56,5 +60,5 @@ jobs:
       - name: Report a failed collector
         if: contains(steps.*.outcome, 'failure')
         run: |
-          echo "BACI collection failed"
+          echo "A step failed: BACI collection or the flow model"
           exit 1
