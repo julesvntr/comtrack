@@ -3,229 +3,306 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Comtrack: oil tanker flows through strategic chokepoints</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<title>Comtrack: the Strait of Hormuz went dark, and Brent priced it</title>
+<meta name="description" content="Weekly monitor of oil flows through the world's chokepoints, built from free public data: AIS transits, radar satellites, a fundamentals fair value for Brent and a chokepoint stress index.">
 <style>
-  html, body { height: 100%; margin: 0; font-family: system-ui, sans-serif; color: #1c2430; }
-  #wrap { display: grid; grid-template-columns: 360px 1fr; height: 100%; }
-  #side { padding: 16px; overflow-y: auto; border-right: 1px solid #d9dee5; background: #f6f8fa; }
-  #map { height: 100%; }
-  h1 { font-size: 18px; margin: 0 0 4px; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #5b6675; margin: 18px 0 8px; }
-  .sub { font-size: 12px; color: #5b6675; margin-bottom: 4px; }
-  .card { background: #fff; border: 1px solid #d9dee5; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
-  .card.click { cursor: pointer; }
-  .card.click:hover { border-color: #2b6cb0; }
-  .card b { display: block; font-size: 14px; }
-  .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
-  .meta { font-size: 12px; color: #5b6675; }
-  .n { font-size: 20px; font-weight: 600; color: #b7410e; font-variant-numeric: tabular-nums; }
-  .v { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .up { color: #1f7a3e; } .down { color: #b42318; }
-  .err { font-size: 11px; color: #b42318; }
-  svg.spark { display: block; }
-  .pill { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; background: #eef1f5; color: #344054; vertical-align: middle; }
-  .pill.haut { background: #fde2e1; color: #b42318; } .pill.hausse { background: #fef0c7; color: #93370d; }
-  .inc { font-size: 12px; margin-top: 6px; line-height: 1.35; }
-  .inc a { color: #1c2430; text-decoration: none; } .inc a:hover { text-decoration: underline; }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
-  .legend { font-size: 11px; color: #5b6675; display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 8px; }
-  #note { font-size: 11px; color: #5b6675; margin-top: 14px; line-height: 1.45; }
-  #note a { color: #2b6cb0; }
-  @media (max-width: 700px) { #wrap { grid-template-columns: 1fr; grid-template-rows: 45% 55%; } #side { order: 2; } }
+  :root {
+    --bg: #f6f8fa; --surface: #ffffff; --border: #d9dee5; --grid: #e6e9ee;
+    --text: #1c2430; --text-2: #5b6675; --accent: #257de0; --accent-ink: #1f5fae;
+    --warn: #b42318; --warn-bg: #fde2e1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent-ink); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  header.top { border-bottom: 1px solid var(--border); background: var(--surface); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 52px; }
+  .brand { font-weight: 700; letter-spacing: .02em; color: var(--text); text-decoration: none; }
+  header nav { display: flex; gap: 18px; font-size: 14px; }
+  header nav a { color: var(--text-2); text-decoration: none; }
+  header nav a:hover { color: var(--text); }
+
+  .hero { padding: 48px 0 28px; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); margin: 0 0 12px; }
+  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.08; margin: 0 0 16px; letter-spacing: -.01em; max-width: 820px; }
+  .lead { font-size: clamp(16px, 2vw, 19px); line-height: 1.55; color: var(--text-2); margin: 0 0 24px; max-width: 760px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-block; padding: 10px 16px; border-radius: 6px; font-size: 15px; font-weight: 600; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  .btn.primary { background: var(--text); border-color: var(--text); color: #fff; }
+  .btn:hover { border-color: var(--text-2); }
+  .asof { font-size: 12px; color: var(--text-2); margin-top: 18px; }
+
+  section { padding: 22px 0; }
+  h2 { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); margin: 0 0 14px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 18px 16px; display: flex; flex-direction: column; }
+  .kpi .k { font-size: 13px; font-weight: 600; color: var(--text); }
+  .kpi .v { font-size: clamp(34px, 5vw, 44px); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; margin: 8px 0 6px; line-height: 1; }
+  .kpi .v small { font-size: .45em; font-weight: 600; color: var(--text-2); letter-spacing: 0; }
+  .kpi .s { font-size: 13px; line-height: 1.5; color: var(--text-2); flex: 1; }
+  .kpi .more { font-size: 13px; margin-top: 10px; }
+
+  .csi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; display: grid; grid-template-columns: 260px 1fr; gap: 22px; align-items: center; }
+  .csi .k { font-size: 13px; font-weight: 600; }
+  .csi .v { font-size: 52px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1; margin: 8px 0; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 10px; background: #eef1f5; color: #344054; vertical-align: 10px; margin-left: 6px; text-transform: capitalize; }
+  .pill.hot { background: var(--warn-bg); color: var(--warn); }
+  .csi .s { font-size: 13px; line-height: 1.5; color: var(--text-2); }
+  .csi svg { display: block; width: 100%; height: auto; }
+  .csi svg text { font-size: 11px; fill: var(--text-2); font-family: inherit; }
+
+  ol.story { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 10px; }
+  ol.story li { counter-increment: s; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px 14px 58px; position: relative; font-size: 15px; line-height: 1.55; }
+  ol.story li::before { content: counter(s); position: absolute; left: 18px; top: 14px; width: 26px; height: 26px; border-radius: 50%; background: var(--text); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+  ol.story b { display: block; font-size: 15px; margin-bottom: 2px; }
+  ol.story .go { font-size: 13px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; transition: border-color .15s; }
+  .card:hover { border-color: var(--accent); }
+  .card .t { font-size: 15px; font-weight: 650; margin-bottom: 6px; }
+  .card .d { font-size: 13px; line-height: 1.5; color: var(--text-2); flex: 1; }
+  .card .tag { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 8px; }
+  .card.feature { grid-column: span 3; flex-direction: row; gap: 22px; align-items: center; border-color: #b6d5f8; background: #f4f9ff; }
+  .card.feature .body { flex: 1; }
+  .card.feature .nums { display: flex; gap: 22px; flex-wrap: wrap; }
+  .card.feature .nums div { font-size: 12px; color: var(--text-2); }
+  .card.feature .nums b { display: block; font-size: 22px; color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .stack { font-size: 14px; line-height: 1.6; color: var(--text-2); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .stack b { color: var(--text); }
+
+  footer { border-top: 1px solid var(--border); margin-top: 26px; padding: 20px 0 40px; font-size: 13px; color: var(--text-2); line-height: 1.6; }
+  footer .by { color: var(--text); font-weight: 600; }
+
+  @media (max-width: 820px) {
+    .kpis, .grid { grid-template-columns: 1fr; }
+    .card.feature { grid-column: auto; flex-direction: column; align-items: flex-start; }
+    .csi { grid-template-columns: 1fr; }
+    header nav { gap: 12px; font-size: 13px; }
+    header nav .opt { display: none; }
+    .hero { padding-top: 32px; }
+  }
 </style>
 </head>
 <body>
-<div id="wrap">
-  <div id="side">
-    <h1>Comtrack</h1>
-    <div class="sub" id="stamp">Loading...</div>
-    <div class="card click" id="csi-card" onclick="location.href='stress.html'"><b>Chokepoint Stress Index</b><div class="row"><div><span class="n" id="csi-v">...</span> <span class="meta" id="csi-m"></span></div><span id="csi-spark"></span></div><span class="meta">Transits against their normal, incidents and oil weight of six chokepoints, weekly since 2019. <a href="stress.html">Index and methodology</a></span></div>
-    <div class="card click" onclick="location.href='analyse.html'"><b>Analysis: Hormuz vs Brent</b><span class="meta">Transits, prices, episodes from 2019 to 2026, limitations. <a href="analyse.html">Read the analysis</a></span></div>
-    <div class="card click" onclick="location.href='premium.html'"><b>Geopolitical risk premium</b><span class="meta">Brent against a fundamentals fair value, residual premium, link with chokepoints. <a href="premium.html">Read</a></span></div>
-    <div class="card click" onclick="location.href='dark.html'"><b>Dark tankers at Hormuz</b><span class="meta">AIS-visible transits against published estimates (Kpler, Vortexa, IEA): how much traffic the count misses. <a href="dark.html">Read the method</a></span></div>
-    <div class="card click" onclick="location.href='radar.html'"><b>Radar view: Hormuz and Bab el-Mandeb</b><span class="meta">Ships detected on Sentinel-1 radar images, AIS or not, against AIS transit counts. <a href="radar.html">Open</a></span></div>
-    <h2>Tankers at strategic chokepoints</h2>
-    <div id="list"></div>
-    <h2>Chokepoint incidents (GDELT, weekly)</h2>
-    <div class="sub" id="gdelt-stamp"></div>
-    <div class="legend" id="gdelt-legend"></div>
-    <div id="incidents"></div>
-    <h2>Oil market (EIA, weekly)</h2>
-    <div class="sub" id="eia-stamp"></div>
-    <div id="market"></div>
-    <div id="note">
-      Transits: daily number of tankers per chokepoint, 7-day average; the sparkline shows weekly averages over one year. AIS sample: tankers (types 80 to 89) seen during a 15-minute capture of the free terrestrial AIS feed, which is nearly blind in the Middle East. Only aggregate counts are published, no individual positions.<br>
-      Incidents: world news events extracted by the GDELT Project, kept when geolocated near a chokepoint and when the article is about shipping or oil, then classified by type (CAMEO codes and URL keywords). Automatic classification: false positives remain; the level compares the week with the previous 12. Titles rebuilt from article URLs.<br>
-      Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org). Data: AISHub contributors, via Open Waters (openwaters.io); Fintraffic / digitraffic.fi, CC BY 4.0 licence; Kystverket and BarentsWatch, NLOD 2.0; volunteer receivers, ODbL database. Incidents: GDELT Project (gdeltproject.org). Prices, stocks and flows: U.S. Energy Information Administration.<br>
-      Updated once a week by design: static site, zero cost. Code: <a href="https://github.com/julesvntr/comtrack">github.com/julesvntr/comtrack</a>.
-    </div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./">Comtrack</a>
+    <nav>
+      <a href="map.html">Map</a>
+      <a href="research/hormuz-note.html">Research note</a>
+      <a class="opt" href="#models">Models</a>
+      <a href="https://github.com/julesvntr/comtrack">Code</a>
+    </nav>
   </div>
-  <div id="map"></div>
-</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <p class="eyebrow">Oil chokepoint monitor · free public data · updated weekly</p>
+    <h1>The Strait of Hormuz did not close. It went dark, and Brent priced it.</h1>
+    <p class="lead">Since the strikes of 28 February 2026, the tankers that ships' transponders (AIS) report through Hormuz have all but vanished. Radar satellites still see the ships, and Brent still trades well above what fundamentals justify. Comtrack measures that gap every week, from counting ships to a probability-weighted price call.</p>
+    <div class="cta">
+      <a class="btn primary" href="research/hormuz-note.html">Read the research note</a>
+      <a class="btn" href="map.html">Open the live map</a>
+    </div>
+    <div class="asof" id="asof">Loading the latest data...</div>
+  </div>
+
+  <section>
+    <h2>Three numbers</h2>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="k">Visible tanker traffic at Hormuz</div>
+        <div class="v" id="k1">...</div>
+        <div class="s" id="k1s">AIS-visible tanker transits since March 2026 against the year before (IMF PortWatch).</div>
+        <div class="more"><a href="analyse.html">Transits against Brent</a></div>
+      </div>
+      <div class="kpi">
+        <div class="k">Radar ships with no AIS signal</div>
+        <div class="v" id="k2">...</div>
+        <div class="s" id="k2s">Share of Sentinel-1 vessel detections around Hormuz matched to no AIS signal (Global Fishing Watch).</div>
+        <div class="more"><a href="dark.html">Dark tankers method</a></div>
+      </div>
+      <div class="kpi">
+        <div class="k">Geopolitical premium in Brent</div>
+        <div class="v" id="k3">...</div>
+        <div class="s" id="k3s">Brent against a fair value built from inventories, SPR, US output and the dollar, calibrated on calm weeks.</div>
+        <div class="more"><a href="premium.html">Risk premium model</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Chokepoint Stress Index, this week</h2>
+    <a class="csi" href="stress.html" style="text-decoration:none;color:inherit">
+      <div>
+        <div class="k">Six chokepoints, weighted by the oil they carry</div>
+        <div class="v"><span id="csi-v">...</span><span class="pill" id="csi-r"></span></div>
+        <div class="s" id="csi-s">Transits against their own normal, plus incident pressure from the world press. Weekly since 2019, no look-ahead.</div>
+      </div>
+      <div id="csi-chart"></div>
+    </a>
+  </section>
+
+  <section>
+    <h2>The argument in four steps</h2>
+    <ol class="story">
+      <li><b>Count the ships.</b><span id="st1">Daily tanker transits through seven chokepoints since 2019, from IMF PortWatch. At Hormuz the count collapsed in March 2026; in the Red Sea in 2024 traffic was rerouted round the Cape instead.</span> <a class="go" href="map.html">Map</a> · <a class="go" href="analyse.html">Hormuz vs Brent</a></li>
+      <li><b>Question the count.</b><span id="st2">An AIS count is not a volume. Published estimates (Kpler, Vortexa, IEA) and two independent radar sources show that most tankers still cross, transponders off.</span> <a class="go" href="dark.html">Dark tankers</a> · <a class="go" href="radar.html">Radar view</a></li>
+      <li><b>Price the risk.</b><span id="st3">A fundamentals fair value for Brent isolates the geopolitical premium: what the market pays above inventories, supply and the dollar.</span> <a class="go" href="premium.html">Risk premium</a></li>
+      <li><b>Monitor and make a call.</b><span id="st4">A weekly stress index tracks the six oil chokepoints at once; the research note turns it into reopening scenarios to end Q1 2027 with a probability-weighted Brent against the futures.</span> <a class="go" href="stress.html">Stress index</a> · <a class="go" href="research/hormuz-note.html">Research note</a></li>
+    </ol>
+  </section>
+
+  <section id="models">
+    <h2>Research and models</h2>
+    <div class="grid">
+      <a class="card feature" href="research/hormuz-note.html">
+        <div class="body">
+          <div class="tag">Research note · 13 December 2026</div>
+          <div class="t">Hormuz: the market has priced the reopening before the ships</div>
+          <div class="d">Commodities-desk style note: residual premium in Brent, reopening, status quo and escalation with probabilities and price ranges, impact on the Brent-WTI spread, indicators to watch. HTML and PDF.</div>
+        </div>
+        <div class="nums">
+          <div><b>88.4</b>Probability-weighted Brent, USD</div>
+          <div><b>84.8</b>Brent February futures, 11 Dec</div>
+        </div>
+      </a>
+      <a class="card" href="premium.html"><div class="tag">Model</div><div class="t">Geopolitical risk premium</div><div class="d">Log Brent on US stocks, SPR, production and the broad dollar, fitted on calm weeks only. Event study from Abqaiq to Hormuz, robustness across specifications, out-of-sample check.</div></a>
+      <a class="card" href="stress.html"><div class="tag">Indicator</div><div class="t">Chokepoint Stress Index</div><div class="d">Transit gaps against a baseline that does not reset in a crisis, GDELT incidents by severity, weighted by EIA oil flows. Validated on seven episodes since 2019.</div></a>
+      <a class="card" href="dark.html"><div class="tag">Model</div><div class="t">Dark tankers</div><div class="d">Every published estimate of real traffic converted to one unit and set against what AIS sees. Cross-checked with Global Fishing Watch radar detections.</div></a>
+      <a class="card" href="radar.html"><div class="tag">Satellite</div><div class="t">Radar view of Hormuz and Bab el-Mandeb</div><div class="d">Ships counted on raw Copernicus Sentinel-1 images with an in-house detector, AIS on or off. No key, no account.</div></a>
+      <a class="card" href="analyse.html"><div class="tag">Analysis</div><div class="t">Hormuz transits against Brent</div><div class="d">Lagged correlations since 2019, four disruption episodes compared, Brent-WTI spread, redistribution of traffic across routes.</div></a>
+      <a class="card" href="map.html"><div class="tag">Live</div><div class="t">Chokepoint map</div><div class="d">Seven chokepoints with tankers per day, one-year trend, incidents and EIA fundamentals on one screen.</div></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it is built</h2>
+    <div class="stack">
+      <b>Python collectors</b> for IMF PortWatch, EIA, FRED, GDELT, Global Fishing Watch and Sentinel-1 radar scenes, each independent so one failing source never stops the rest. <b>GitHub Actions</b> runs them every Monday, recomputes the models and commits the results. <b>A static site</b> on GitHub Pages reads those files: every number on this page is read from the latest data, not typed in. Tested on every push, zero running cost, aggregate counts only (no individual ship position is published).
+    </div>
+  </section>
+
+  <footer>
+    <span class="by">Built by Jules Ventre.</span> Code and data: <a href="https://github.com/julesvntr/comtrack">github.com/julesvntr/comtrack</a>.<br>
+    Sources: UN Global Platform and IMF PortWatch; U.S. Energy Information Administration; FRED, Federal Reserve Bank of St. Louis; GDELT Project; Global Fishing Watch; contains modified Copernicus Sentinel data, scenes via Microsoft Planetary Computer; traffic estimates from Kpler, Vortexa and IEA as cited on each page. Research project, not investment advice.
+  </footer>
+</main>
+
 <script>
-const map = L.map('map', { worldCopyJump: true }).setView([22, 40], 3);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; OpenStreetMap', maxZoom: 12 }).addTo(map);
-
-function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-const fmt = (x, d = 0) => x == null ? 'n/a' : Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-
-// Minimal SVG sparkline: numeric values, last point marked.
-function spark(vals, w = 120, h = 28, color = '#2b6cb0') {
-  const v = vals.filter(x => x != null && !isNaN(x));
-  if (v.length < 2) return '<span class="meta">history building up</span>';
-  const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
-  const pts = v.map((x, i) => [i * (w - 4) / (v.length - 1) + 2, h - 3 - (x - lo) / span * (h - 6)]);
-  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-  const [lx, ly] = pts[pts.length - 1];
-  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
-    <path d="${d}" fill="none" stroke="${color}" stroke-width="1.5"/><circle cx="${lx}" cy="${ly}" r="2.5" fill="${color}"/></svg>`;
-}
-
-function parseCsv(text) {
-  const [head, ...lines] = text.trim().split(/\r?\n/);
-  const cols = head.split(',');
-  return lines.filter(Boolean).map(l => Object.fromEntries(l.split(',').map((x, i) => [cols[i], x])));
-}
-
-const getCsv = url => fetch(url).then(r => r.ok ? r.text() : '').then(t => t ? parseCsv(t) : []).catch(() => []);
 const getJson = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
+const getCsv = url => fetch(url).then(r => r.ok ? r.text() : '').then(t => {
+  if (!t) return [];
+  const [h, ...rows] = t.trim().split(/\r?\n/); const k = h.split(',');
+  return rows.filter(Boolean).map(r => Object.fromEntries(r.split(',').map((v, i) => [k[i], v])));
+}).catch(() => []);
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 0) => x == null || isNaN(x) ? 'n/a' : Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const signed = (x, d = 0) => (x > 0 ? '+' : x < 0 ? '−' : '') + fmt(Math.abs(x), d);
+const day = d => d ? new Date(d.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : 'n/a';
+const pctOf = x => fmt(100 * x, 0) + '%';
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const WAR = '2026-02-28';
 
-// Weekly averages (7-day blocks counted back from the end) of a daily series.
-function weekly(vals) {
-  const out = [];
-  for (let end = vals.length; end >= 7; end -= 7) out.unshift(vals.slice(end - 7, end).reduce((a, b) => a + b, 0) / 7);
-  return out;
+// Radar: ships present per pass, last six weeks against before the war, same orbit tracks (as on radar.html).
+function radarChange(hist) {
+  const all = hist.filter(r => r.chokepoint === 'hormuz');
+  if (!all.length) return null;
+  const trackOf = p => { const [h, m] = p.time_utc.split(':').map(Number); return Math.round((h * 60 + m) / 15); };
+  const by = {}; all.forEach(p => (by[trackOf(p)] = by[trackOf(p)] || []).push(p));
+  const cut = new Date(Date.parse(all[all.length - 1].date) - 42 * 864e5).toISOString().slice(0, 10);
+  const rows = Object.values(by).map(ps => {
+    const pre = ps.filter(p => p.date < WAR), now = ps.filter(p => p.date > cut);
+    return { n: pre.length, v0: mean(pre.map(p => +p.vessels)), v1: mean(now.map(p => +p.vessels)), ok: pre.length && now.length };
+  }).filter(r => r.ok);
+  if (!rows.length) return null;
+  const w = rows.reduce((a, r) => a + r.n, 0);
+  const v0 = rows.reduce((a, r) => a + r.v0 * r.n, 0) / w, v1 = rows.reduce((a, r) => a + r.v1 * r.n, 0) / w;
+  return 100 * (v1 / v0 - 1);
 }
 
-Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch.csv'), getJson('data/ais_latest.json'), getJson('data/dark_traffic.json')]).then(([cfg, pw, ais, dark]) => {
-  const darkBy = (dark && dark.chokepoints) || {};
-  const aisBy = Object.fromEntries(((ais && ais.chokepoints) || []).map(c => [c.id, c]));
-  const lastPw = pw.length ? pw[pw.length - 1].date : null;
-  document.getElementById('stamp').textContent = 'Transits: IMF PortWatch, latest data ' + (lastPw || 'n/a')
-    + (ais ? ' · AIS sample: ' + ais.generated_at.slice(0, 10) : '');
-  const list = document.getElementById('list');
-  cfg.chokepoints.forEach(c => {
-    const [[a, b], [e, f]] = c.bbox;
-    const rows = pw.filter(r => r.chokepoint === c.id);
-    const daily = rows.map(r => Number(r.n_tanker));
-    const last7 = daily.slice(-7), prev7 = daily.slice(-371, -364);
-    const avg = last7.length ? last7.reduce((x, y) => x + y, 0) / last7.length : null;
-    const avgY = prev7.length === 7 ? prev7.reduce((x, y) => x + y, 0) / 7 : null;
-    const yoy = avg != null && avgY ? 100 * (avg / avgY - 1) : null;
-    const s = aisBy[c.id];
-    // Latest published estimate of real traffic, AIS-dark included (see dark.html)
-    const dk = darkBy[c.id] && darkBy[c.id].summary;
-    const tr = dk && (dk.latest['transit estimate'] || dk.latest['volume estimate']);
-    const darkLine = tr ? 'Estimated incl. AIS-dark: ' + fmt(tr.metric === 'tanker_transits_per_day' ? tr.value : tr.implied_per_day, 0) + '/day ('
-      + esc(tr.source) + ', ' + tr.period_end.slice(8, 10) + '/' + tr.period_end.slice(5, 7) + ')' : '';
-    const rect = L.rectangle([[a, b], [e, f]], { color: '#2b6cb0', weight: 1, fillOpacity: 0.08 }).addTo(map);
-    rect.bindPopup('<b>' + esc(c.name) + '</b><br>' + esc(c.why)
-      + '<br>Tankers per day (7-day average): ' + fmt(avg, 1)
-      + (darkLine ? '<br>' + darkLine + ' · <a href="dark.html">method</a>' : '')
-      + (s ? '<br>Terrestrial AIS sample: ' + s.tanker_count + ' tankers' : ''));
-    L.circleMarker(c.center, { radius: 4 + Math.sqrt(avg || 0) * 2, color: '#b7410e', weight: 1, fillOpacity: 0.5 }).addTo(map)
-      .on('click', () => rect.openPopup());
-    const el = document.createElement('div');
-    el.className = 'card click';
-    el.innerHTML = '<b>' + esc(c.name) + '</b><div class="row"><div><span class="n">' + fmt(avg, 1) + '</span> <span class="meta">tankers/day (7 d)'
-      + (yoy != null ? ' · 1 yr ' + chg(yoy, '%', 0) + '%' : '') + '</span><br><span class="meta">'
-      + (darkLine ? '<b style="display:inline;font-size:12px;color:#257de0">' + darkLine + '</b><br>' : '')
-      + (s ? 'AIS sample: ' + s.tanker_count + ' tankers' : 'No AIS sample') + '</span></div>'
-      + spark(weekly(daily).slice(-52), 90, 26, '#b7410e') + '</div>';
-    el.onclick = () => { map.fitBounds([[a, b], [e, f]]); rect.openPopup(); };
-    list.appendChild(el);
-  });
-}).catch(() => { document.getElementById('stamp').textContent = 'Transit data unavailable for now.'; });
-
-function chg(x, unit, d) {
-  if (x == null) return '';
-  const cls = x > 0 ? 'up' : x < 0 ? 'down' : '';
-  return '<span class="' + cls + '">' + (x > 0 ? '+' : '') + fmt(x, d) + '</span>';
+function csiChart(series, ref, max) {
+  const W = 720, H = 170, m = { l: 30, r: 10, t: 10, b: 22 };
+  const pts = series.filter(p => p.csi != null);
+  if (pts.length < 2) return '';
+  const t0 = Date.parse(pts[0].w), t1 = Date.parse(pts[pts.length - 1].w);
+  const ymax = Math.max(10, ...pts.map(p => p.csi)) * 1.08;
+  const x = d => m.l + (Date.parse(d) - t0) / (t1 - t0) * (W - m.l - m.r);
+  const y = v => H - m.b - v / ymax * (H - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Chokepoint Stress Index, weekly since ${pts[0].w.slice(0, 4)}">`;
+  [0, 20, 40].filter(v => v < ymax).forEach(v => s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`);
+  for (let yr = +pts[0].w.slice(0, 4) + 1; yr <= +pts[pts.length - 1].w.slice(0, 4); yr++) {
+    const xx = x(yr + '-01-01'); s += `<text x="${xx}" y="${H - 6}" text-anchor="middle">${yr}</text>`;
+  }
+  if (ref != null) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(ref)}" y2="${y(ref)}" stroke="#98a2b3" stroke-dasharray="3 3"/><text x="${W - m.r - 4}" y="${y(ref) - 4}" text-anchor="end">typical week before Nov 2023: ${fmt(ref, 1)}</text>`;
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + x(p.w).toFixed(1) + ' ' + y(p.csi).toFixed(1)).join(' ');
+  s += `<path d="${d} L${x(pts[pts.length - 1].w).toFixed(1)} ${y(0)} L${x(pts[0].w).toFixed(1)} ${y(0)} Z" fill="var(--accent)" opacity=".08"/>`;
+  s += `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.6"/>`;
+  const last = pts[pts.length - 1];
+  s += `<circle cx="${x(last.w)}" cy="${y(last.csi)}" r="3.5" fill="var(--accent)"/>`;
+  if (max) s += `<text x="${x(max.week) - 6}" y="${y(max.csi) - 6}" text-anchor="end">record ${fmt(max.csi, 1)}</text>`;
+  return s + '</svg>';
 }
 
-fetch('data/eia.json').then(r => r.json()).then(d => {
-  document.getElementById('eia-stamp').textContent = 'Updated: ' + d.generated_at.slice(0, 10);
-  const box = document.getElementById('market');
-  d.series.forEach(s => {
-    const sm = s.summary || {};
-    const dec = s.group === 'prix' ? 2 : 0;
-    const el = document.createElement('div');
-    el.className = 'card';
-    el.innerHTML = '<b>' + esc(s.label) + '</b><div class="row"><div><span class="v">' + fmt(sm.last, dec) + '</span> <span class="meta">' + esc(s.unit) + '</span><br>'
-      + '<span class="meta">week of ' + esc(sm.last_date || 'n/a') + ' · 1 wk ' + chg(sm.chg_1w, s.unit, dec)
-      + (sm.chg_52w_pct != null ? ' · 1 yr ' + chg(sm.chg_52w_pct, '%', 1) + '%' : '') + '</span></div>'
-      + spark((s.points || []).slice(-52).map(p => p[1])) + '</div>'
-      + (s.error ? '<div class="err">Latest update failed, previous values shown.</div>' : '');
-    box.appendChild(el);
-  });
-}).catch(() => { document.getElementById('eia-stamp').textContent = 'EIA data not collected yet.'; });
-// Chokepoint Stress Index: latest value and one-year trend at the top of the panel.
-getJson('data/stress_index.json').then(d => {
-  if (!d) { document.getElementById('csi-v').textContent = 'n/a'; return; }
-  const L = d.latest;
-  document.getElementById('csi-v').textContent = fmt(L.csi, 1);
-  document.getElementById('csi-m').innerHTML = esc(L.regime) + ' · week of ' + esc(L.week) + ' · 4 wk ' + chg(L.chg_4w, '', 1);
-  document.getElementById('csi-spark').innerHTML = spark(d.series.slice(-52).map(r => r.csi), 90, 26, '#257de0');
+Promise.all([
+  getJson('data/analysis.json'), getJson('data/dark_traffic.json'), getJson('data/risk_premium.json'),
+  getJson('data/stress_index.json'), getCsv('data/sar_history.csv')
+]).then(([an, dk, rp, si, sar]) => {
+  const stamps = [];
+
+  // 1. Visible traffic at Hormuz
+  const yoy = an && an.crisis_yoy_pct && an.crisis_yoy_pct.hormuz;
+  const hz = dk && dk.chokepoints && dk.chokepoints.hormuz;
+  if (yoy != null) {
+    $('k1').textContent = signed(yoy, 0) + '%';
+    let s = 'AIS-visible tanker transits since March 2026 against the same weeks a year earlier (IMF PortWatch).';
+    const tr = hz && hz.summary && hz.summary.latest && hz.summary.latest['transit estimate'];
+    if (tr) s += ` Visible is not barrels: ${tr.source} still counted about ${fmt(tr.value, 0)} crossings a day in mid-${new Date(tr.period_end + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' })}, against ${fmt(tr.visible_per_day, 1)} visible.`;
+    $('k1s').textContent = s;
+    if (an.regimes && an.regimes.crise) stamps.push('transits ' + day(an.regimes.crise.to));
+  } else $('k1').textContent = 'n/a';
+
+  // 2. Dark share on radar
+  const ss = dk && dk.sar_summary && dk.sar_summary.hormuz;
+  if (ss && ss.baseline_dark_share != null && ss.recent_dark_share != null) {
+    $('k2').innerHTML = pctOf(ss.baseline_dark_share) + ' <small>to</small> ' + pctOf(ss.recent_dark_share);
+    const mo = ss.recent_months || [];
+    const mname = m => new Date(m + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
+    $('k2s').textContent = `Share of Sentinel-1 vessel detections around Hormuz matched to no AIS signal, ${ss.baseline_months} months before the war against ${mo.length ? mname(mo[0]) + ' to ' + mname(mo[mo.length - 1]) + ' ' + mo[mo.length - 1].slice(0, 4) : 'the last months'}. Unmatched detections went from ${fmt(ss.baseline_unmatched_per_month)} to ${fmt(ss.recent_unmatched_per_month)} a month (Global Fishing Watch).`;
+  } else $('k2').textContent = 'n/a';
+
+  // 3. Risk premium
+  const sm = rp && rp.summary;
+  if (sm) {
+    $('k3').innerHTML = signed(sm.premium_usd, 0) + ' <small>USD/bbl</small>';
+    $('k3s').textContent = `Brent at ${fmt(sm.brent, 2)} against a fundamentals fair value of ${fmt(sm.fair, 2)}, week of ${day(sm.latest_week)}. Crisis peak ${signed(sm.crisis_peak_usd, 0)} USD (${day(sm.crisis_peak_week)}); the fair value uses inventories, SPR, US output and the dollar, fitted on calm weeks only.`;
+    stamps.push('Brent ' + day(sm.latest_week));
+  } else $('k3').textContent = 'n/a';
+
+  // Stress index
+  if (si && si.latest) {
+    const L = si.latest, ref = si.pre_2024_reference;
+    $('csi-v').textContent = fmt(L.csi, 1);
+    $('csi-r').textContent = L.regime || '';
+    if (/sever|high/i.test(L.regime || '')) $('csi-r').classList.add('hot');
+    $('csi-s').textContent = `Week of ${day(L.week)}: ${fmt(L.percentile_since_start, 0)}th percentile since 2019, against ${ref ? fmt(ref.median, 1) : 'n/a'} in a typical week before November 2023`
+      + (si.max ? ` and a record ${fmt(si.max.csi, 1)} (${day(si.max.week)})` : '') + `. Transits against their own normal plus incident pressure from the press, weighted by the oil each chokepoint carries.`;
+    $('csi-chart').innerHTML = csiChart(si.series || [], ref && ref.median, si.max);
+    stamps.push('stress index ' + day(L.week));
+  } else $('csi-v').textContent = 'n/a';
+
+  // Story lines with live figures
+  if (yoy != null) $('st1').textContent = `Daily tanker transits through seven chokepoints since 2019, from IMF PortWatch. At Hormuz the AIS-visible count fell ${fmt(Math.abs(yoy), 0)}% from March 2026; in the Red Sea in 2024 traffic was rerouted round the Cape instead, with little effect on price.`;
+  const rc = radarChange(sar);
+  if (rc != null && ss) $('st2').textContent = `An AIS count is not a volume. Our own Sentinel-1 detector counts ${fmt(Math.abs(rc), 0)}% ${rc < 0 ? 'fewer' : 'more'} ships in the strait per radar pass than in January-February 2026, where AIS shows ${fmt(Math.abs(yoy), 0)}% fewer, and Global Fishing Watch's matched detections show the share without AIS rising to ${pctOf(ss.recent_dark_share)}. Most tankers still cross, transponders off.`;
+  if (sm) $('st3').textContent = `A fundamentals fair value for Brent isolates the geopolitical premium: ${signed(sm.premium_usd, 0)} USD a barrel today, ${signed(sm.crisis_peak_usd, 0)} at the April peak, above the Ukraine shock of 2022. Its link with transits is a regime switch, not a slope.`;
+
+  $('asof').textContent = stamps.length ? 'Latest data: ' + stamps.join(' · ') + '. Refreshed every Monday.' : 'Data unavailable for now.';
 });
-// GDELT incidents: map points, one card per chokepoint with level, trend and headlines.
-// Category and level values are internal keys from the collector; labels are English.
-const CAT = {
-  'attaque': ['Attack', '#b42318'], 'saisie': ['Seizure', '#e04f16'], 'coercition': ['Coercion', '#dc6803'],
-  'perturbation': ['Disruption', '#6941c6'], 'militaire': ['Military', '#475467'],
-  'contestation': ['Protest', '#98a2b3'], 'sanctions': ['Sanctions', '#0e7090'], 'actualité': ['News', '#98a2b3']
-};
-const PLURAL = { 'military': 'military', 'sanctions': 'sanctions', 'news': 'news' };
-const LEVEL = { 'élevé': 'haut', 'en hausse': 'hausse' };
-const LEVEL_LABEL = { 'élevé': 'high', 'en hausse': 'rising', 'normal': 'normal', 'n.d.': 'level n/a' };
-const incidentLayer = L.layerGroup().addTo(map);
-L.control.layers(null, { 'Incidents (GDELT)': incidentLayer }, { collapsed: false, position: 'topright' }).addTo(map);
-
-// Fixed offset per article: many events share the geocoded point of the same city.
-function jitter(url) {
-  let h = 0;
-  for (const ch of url) h = (h * 31 + ch.charCodeAt(0)) | 0;
-  return [((h & 255) / 255 - 0.5) * 0.12, (((h >> 8) & 255) / 255 - 0.5) * 0.12];
-}
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const day = s => s ? MON[Number(s.slice(5, 7)) - 1] + ' ' + Number(s.slice(8, 10)) : '';
-const short = (s, n = 95) => s && s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s;
-const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
-
-const gdeltHistory = fetch('data/gdelt_history.csv').then(r => r.ok ? r.text() : '').then(t => t ? parseCsv(t) : []).catch(() => []);
-
-Promise.all([fetch('data/gdelt.json').then(r => r.json()), gdeltHistory]).then(([d, hist]) => {
-  document.getElementById('gdelt-stamp').textContent = 'Week of ' + day(d.period.start) + ' to ' + day(d.period.end) + ', ' + d.period.end.slice(0, 4) + ' · collected ' + d.generated_at.slice(0, 10);
-  document.getElementById('gdelt-legend').innerHTML = ['attaque', 'saisie', 'coercition', 'perturbation', 'militaire', 'sanctions', 'actualité']
-    .map(k => '<span><span class="dot" style="background:' + CAT[k][1] + '"></span>' + CAT[k][0] + '</span>').join('');
-  const box = document.getElementById('incidents');
-  d.chokepoints.forEach(c => {
-    const zone = L.circle(c.center, { radius: c.radius_km * 1000, color: '#b42318', weight: 1, dashArray: '4 4', fill: false }).addTo(incidentLayer);
-    c.items.slice().reverse().forEach(it => {
-      const [cat, color] = CAT[it.category] || CAT['actualité'];
-      const [dy, dx] = jitter(it.url);
-      L.circleMarker([it.lat + dy, it.lon + dx], { radius: it.incident ? 5 : 3.5, color: color, weight: 1, fillColor: color, fillOpacity: it.incident ? 0.85 : 0.45 })
-        .addTo(incidentLayer)
-        .bindPopup('<b>' + esc(it.title || it.domain) + '</b><br>' + esc(cat) + ' · ' + esc(it.place) + ' · ' + day(it.date)
-          + '<br><a href="' + esc(safeUrl(it.url)) + '" target="_blank" rel="noopener">' + esc(it.domain) + '</a>' + (it.articles > 1 ? ' · ' + it.articles + ' articles' : ''));
-    });
-    const series = hist.filter(r => r.chokepoint === c.id).map(r => Number(r.incidents));
-    const parts = Object.entries(c.counts).filter(([k]) => k !== 'actualité').sort((a, b) => b[1] - a[1])
-      .map(([k, n]) => { const w = CAT[k] ? CAT[k][0].toLowerCase() : k; return n + ' ' + (n > 1 ? (PLURAL[w] || w + 's') : w); }).join(', ');
-    const top = c.items.filter(it => it.incident).slice(0, 3).map(it =>
-      '<div class="inc"><span class="dot" style="background:' + (CAT[it.category] || CAT['actualité'])[1] + '"></span><a href="' + esc(safeUrl(it.url)) + '" target="_blank" rel="noopener">'
-      + esc(short(it.title) || it.domain) + '</a> <span class="meta">' + esc(it.domain) + ', ' + day(it.date) + '</span></div>').join('');
-    const el = document.createElement('div');
-    el.className = 'card click';
-    el.innerHTML = '<b>' + esc(c.name) + ' <span class="pill ' + (LEVEL[c.level] || '') + '">' + esc(LEVEL_LABEL[c.level] || c.level) + '</span></b>'
-      + '<div class="row"><div><span class="n">' + c.incidents + '</span> <span class="meta">incidents · ' + c.articles + ' articles</span><br><span class="meta">' + esc(parts || 'no classified incident') + '</span></div>'
-      + spark(series, 90, 26, '#b42318') + '</div>' + top;
-    el.onclick = e => { if (e.target.tagName !== 'A') map.fitBounds(zone.getBounds()); };
-    box.appendChild(el);
-  });
-}).catch(() => { document.getElementById('gdelt-stamp').textContent = 'GDELT incidents not collected yet.'; });
 </script>
 </body>
 </html>
