@@ -15,9 +15,10 @@ on:
 permissions:
   contents: write
 
-# Shares the queue of the weekly collection: both commit to docs/data.
+# Own queue: sharing the weekly one would cancel a pending run (GitHub keeps one pending run per
+# group). The commit step rebases on main, so the two jobs can commit side by side.
 concurrency:
-  group: weekly-collection
+  group: trade-flows
   cancel-in-progress: false
 
 jobs:
