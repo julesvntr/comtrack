@@ -3,6 +3,7 @@
   "note": "Single register of the data sources behind comtrack. Every metric in metrics.json and every dataset of the open data catalogue refers to these ids instead of restating a licence. redistribution: open (any reuse, credit appreciated or required by courtesy), attribution (reuse allowed with the credit line), non_commercial (reuse allowed with credit, no commercial use), link_only (figures may be cited and linked, the data itself is not republished). Checked on 2026-12-13.",
   "sources": {
     "portwatch": {
+      "short": "IMF PortWatch",
       "name": "IMF PortWatch, Daily Chokepoints Data",
       "publisher": "International Monetary Fund and UN Global Platform",
       "url": "https://portwatch.imf.org/",
@@ -17,6 +18,7 @@
       ]
     },
     "eia": {
+      "short": "U.S. EIA",
       "name": "U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints",
       "publisher": "U.S. Energy Information Administration",
       "url": "https://www.eia.gov/petroleum/",
@@ -27,10 +29,13 @@
       "redistribution": "open",
       "terms_note": "EIA data are in the public domain and may be reused without permission; EIA asks to be cited as the source.",
       "collectors": [
-        "collectors/eia.py"
+        "collectors/eia.py",
+        "collectors/prices_daily.py",
+        "collectors/refined.py"
       ]
     },
     "fred": {
+      "short": "FRED",
       "name": "FRED, Federal Reserve Economic Data",
       "publisher": "Federal Reserve Bank of St. Louis",
       "url": "https://fred.stlouisfed.org/",
@@ -39,13 +44,13 @@
       "licence_url": "https://fred.stlouisfed.org/legal/",
       "attribution": "Source: FRED, Federal Reserve Bank of St. Louis",
       "redistribution": "link_only",
-      "terms_note": "The FRED terms do not allow republishing FRED content in another database without written consent. The daily Brent and WTI closes read from FRED are EIA series (DCOILBRENTEU, DCOILWTICO) and are credited to the EIA; the broad dollar index comes from the Federal Reserve Board H.10 release.",
+      "terms_note": "The FRED terms do not allow republishing FRED content in another database without written consent. Only the broad dollar index (Federal Reserve Board H.10 release) is read from FRED, as an input of the risk premium model; daily Brent and WTI closes come from the EIA files, with FRED as a fallback only.",
       "collectors": [
-        "collectors/fred.py",
-        "collectors/prices_daily.py"
+        "collectors/fred.py"
       ]
     },
     "gdelt": {
+      "short": "GDELT",
       "name": "GDELT Project, Events 1.0 daily files and Events 2.0",
       "publisher": "The GDELT Project",
       "url": "https://www.gdeltproject.org/",
@@ -61,6 +66,7 @@
       ]
     },
     "openwaters_ais": {
+      "short": "Open Waters AIS",
       "name": "Open Waters terrestrial AIS stream",
       "publisher": "Open Waters, aggregating AISHub contributors, Fintraffic (digitraffic.fi), Kystverket and BarentsWatch, and volunteer receivers",
       "url": "https://openwaters.io/",
@@ -74,6 +80,7 @@
       ]
     },
     "sentinel1": {
+      "short": "Copernicus Sentinel-1",
       "name": "Copernicus Sentinel-1 GRD scenes",
       "publisher": "European Union Copernicus programme and ESA, scenes served by Microsoft Planetary Computer (backup: Copernicus Data Space Ecosystem)",
       "url": "https://planetarycomputer.microsoft.com/dataset/sentinel-1-grd",
@@ -87,6 +94,7 @@
       ]
     },
     "gfw": {
+      "short": "Global Fishing Watch",
       "name": "Global Fishing Watch, SAR vessel detections (public-global-sar-presence)",
       "publisher": "Global Fishing Watch",
       "url": "https://globalfishingwatch.org/our-apis/",
@@ -100,6 +108,7 @@
       ]
     },
     "published_estimates": {
+      "short": "Published estimates",
       "name": "Published traffic estimates (Kpler, Vortexa, IEA, U.S. EIA, Windward, S&P Global Commodities at Sea)",
       "publisher": "Each estimate's own publisher, as reported in the article linked on its row",
       "url": "https://github.com/julesvntr/comtrack/blob/main/docs/data/dark_estimates.csv",

@@ -16,7 +16,7 @@
   const NAV = [
     ['Monitor', [['map.html', 'Flow map'], ['stress.html', 'Stress index'], ['radar.html', 'Radar'], ['dark.html', 'Dark tankers']]],
     ['Analysis', [['analyse.html', 'Hormuz vs Brent'], ['premium.html', 'Risk premium'], ['backtest.html', 'Backtest']]],
-    ['Research', [['research/hormuz-note.html', 'Research note'], ['brief/', 'Weekly brief'], ['data.html', 'Open data']]],
+    ['Research', [['research/hormuz-note.html', 'Research note'], ['brief/', 'Weekly brief'], ['methodology.html', 'Methods'], ['data.html', 'Open data']]],
   ];
   const here = location.pathname.replace(/^.*\/docs\//, '').replace(/^\/comtrack\//, '').replace(/^\//, '');
   const page = (here.match(/((research|brief)\/)?[^/]*$/) || [''])[0] || 'index.html';
@@ -66,7 +66,7 @@
       const f = document.createElement('footer');
       f.className = 'site-footer';
       f.innerHTML = `<div class="in"><div><a class="brand" href="${base}">${LOGO}comtrack</a><div>World oil flows through the seven maritime chokepoints, rebuilt every week from free public data. Research project by Jules Ventre, not investment advice.</div>
-        <div style="margin-top:8px"><a href="https://github.com/julesvntr/comtrack">Code on GitHub</a> · <a href="${base}data.html">Open data (CSV, JSON)</a></div></div>
+        <div style="margin-top:8px"><a href="${base}methodology.html">How every figure is built</a> · <a href="${base}data.html">Open data (CSV, JSON)</a> · <a href="https://github.com/julesvntr/comtrack">Code on GitHub</a></div></div>
         <div class="src">Sources: UN Global Platform and IMF PortWatch; U.S. Energy Information Administration; FRED, Federal Reserve Bank of St. Louis; GDELT Project; Global Fishing Watch; contains modified Copernicus Sentinel data, scenes via Microsoft Planetary Computer; traffic estimates from Kpler, Vortexa and IEA as cited on each page. Map tiles © Esri, HERE, Garmin, OpenStreetMap contributors.</div></div>`;
       document.body.append(f);
     }
@@ -92,12 +92,95 @@
     if (n.nodeType !== 1) return;
     if (n instanceof SVGElement) fix(n);
     if (n.querySelectorAll) n.querySelectorAll('svg, svg *').forEach(fix);
+    if (n.matches('[data-metric]')) info(n);
+    if (n.querySelectorAll) n.querySelectorAll('[data-metric]').forEach(info);
   }))).observe(root, { childList: true, subtree: true });
 
+  // Methodology: an "i" button next to any element with data-metric="id" opens the entry of
+  // data/metrics.json for that figure (definition, source, licence, latest data, uncertainty).
+  const cache = {};
+  const load = f => cache[f] || (cache[f] = fetch(base + 'data/' + f).then(r => {
+    if (!r.ok) throw new Error(f);
+    return f.endsWith('.json') ? r.json() : r.text();
+  }));
+  const dig = (doc, path) => path.split('.').reduce((o, k) => o == null ? null : o[k], doc);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = (v, f) => v == null || isNaN(v) ? 'n/a' : f === 'pct'
+    ? (100 * v).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '%'
+    : Number(v).toLocaleString('en-US', { minimumFractionDigits: +f || 0, maximumFractionDigits: +f || 0 });
+  const day = s => !s ? 'n/a' : /^\d{4}$/.test(s) ? s
+    : new Date(String(s).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  // Fill {{file:path|format}} templates from the current data files.
+  async function fill(text) {
+    const parts = [...String(text).matchAll(/\{\{([^}|:]+):([^}|]+)(?:\|([^}]+))?\}\}/g)];
+    const vals = await Promise.all(parts.map(([, f, p, k]) => load(f).then(d => num(dig(d, p), k)).catch(() => 'n/a')));
+    let i = 0;
+    return esc(text).replace(/\{\{[^}]+\}\}/g, () => vals[i++]);
+  }
+  // Date of the latest observation behind a metric.
+  async function asOf(a) {
+    if (a.value) return day(a.value);
+    try {
+      if (a.path) return day(dig(await load(a.file), a.path));
+      const [head, ...rows] = (await load(a.file)).trim().split(/\r?\n/), c = head.split(',').indexOf(a.column);
+      return day(rows.map(r => r.split(',')[c]).filter(Boolean).sort().pop());
+    } catch (e) { return 'n/a'; }
+  }
+  const register = () => Promise.all([load('metrics.json'), load('sources.json')]).then(([m, s]) =>
+    ({ metrics: Object.fromEntries(m.metrics.map(x => [x.id, x])), sources: s.sources }));
+  const pop = document.createElement('div');
+  pop.className = 'mi-pop'; pop.setAttribute('role', 'dialog'); pop.hidden = true;
+  let owner = null;
+  function close() { if (owner) owner.setAttribute('aria-expanded', 'false'); owner = null; pop.hidden = true; }
+  async function open(btn, id) {
+    if (owner === btn) return close();
+    close(); owner = btn; btn.setAttribute('aria-expanded', 'true');
+    if (!pop.isConnected) document.body.append(pop);
+    pop.innerHTML = '<p class="note">Loading the methodology...</p>'; pop.hidden = false; place(btn);
+    try {
+      const { metrics, sources } = await register(), m = metrics[id];
+      if (!m) throw new Error(id);
+      const src = m.sources.map(k => sources[k]).filter(Boolean)
+        .map(s => `${esc(s.short)} (<a href="${esc(s.licence_url)}" target="_blank" rel="noopener">licence</a>)`).join(', ');
+      const [unc, when] = await Promise.all([fill(m.uncertainty), asOf(m.as_of)]);
+      if (owner !== btn) return;
+      pop.setAttribute('aria-label', m.name);
+      pop.innerHTML = `<div class="mi-h">${esc(m.name)}</div><p>${esc(m.definition)}</p>
+        <dl><dt>Source</dt><dd>${src}</dd><dt>Latest data</dt><dd>${when} · ${esc(m.frequency.split('. ')[0].replace(/\.$/, ''))}</dd>
+        <dt>Uncertainty</dt><dd>${unc}</dd></dl>
+        <a class="mi-more" href="${base}methodology.html#${esc(id)}">Full method, limits and code</a>`;
+      place(btn);
+    } catch (e) { pop.innerHTML = '<p class="note">Methodology unavailable for now. See <a href="' + base + 'methodology.html">the methodology page</a>.</p>'; }
+  }
+  function place(btn) {
+    const b = btn.getBoundingClientRect(), w = Math.min(340, innerWidth - 16);
+    pop.style.width = w + 'px';
+    pop.style.left = Math.max(8, Math.min(b.left + scrollX - 12, scrollX + innerWidth - w - 8)) + 'px';
+    const below = b.bottom + 8 + pop.offsetHeight < innerHeight || b.top < pop.offsetHeight + 8;
+    pop.style.top = (below ? b.bottom + scrollY + 8 : b.top + scrollY - pop.offsetHeight - 8) + 'px';
+  }
+  function info(node) {
+    if (node.dataset.mi) return;
+    node.dataset.mi = '1';
+    const id = node.dataset.metric, at = node.querySelector(':scope > .k, :scope > .title, :scope > .ss') || node;
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'mi'; btn.textContent = 'i';
+    btn.setAttribute('aria-label', 'How this figure is built'); btn.setAttribute('aria-expanded', 'false'); btn.title = 'Source and method';
+    btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); open(btn, id); });
+    at.append(btn);
+  }
+  document.addEventListener('pointerdown', e => { if (owner && !pop.contains(e.target) && e.target !== owner) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && owner) { const b = owner; close(); b.focus(); } });
+  addEventListener('resize', close);
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', shell); else shell();
+  const scan = () => document.querySelectorAll('[data-metric]').forEach(info);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
 
   // Chart helpers shared by the pages.
   window.CT = {
+    // Methodology register and helpers, shared with methodology.html.
+    register, fill, asOf, day,
     // Drawing width for an SVG chart: the design width on desktop, the real width on a phone so text stays legible.
     width(node, design) {
       const w = (node && node.clientWidth) || design;
