@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
 API_URL = "https://api.eia.gov/v2/seriesid/PET.{sid}.W?api_key={key}"
 XLS_URL = "https://www.eia.gov/dnav/pet/hist_xls/{sid}w.xls"
-KEEP_WEEKS = 156  # trois ans d'historique dans le fichier publié
+KEEP_FROM = "2019-01-01"  # même profondeur que PortWatch, pour l'analyse passages contre prix
 UA = {"User-Agent": "comtrack-collector (github.com/julesvntr/comtrack)"}
 
 
@@ -109,7 +109,7 @@ def build(series, key, getter=get_series, previous=None):
             if not points:
                 raise ValueError("série vide")
             entry.update({"mode": mode, "summary": summarize(points),
-                          "points": [[d, v] for d, v in points[-KEEP_WEEKS:]]})
+                          "points": [[d, v] for d, v in points if d >= KEEP_FROM]})
         except Exception as e:  # une série en échec ne bloque pas les autres
             print(f"[eia] {s['sid']} en échec : {e}", file=sys.stderr)
             old = previous.get(s["id"])
