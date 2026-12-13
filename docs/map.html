@@ -116,7 +116,7 @@ function weekly(vals) {
   return out;
 }
 
-Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch.csv'), getJson('data/ais_latest.json'), getJson('data/dark_traffic.json')]).then(([cfg, pw, ais, dark]) => {
+Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch_recent.csv'), getJson('data/ais_latest.json'), getJson('data/dark_traffic.json')]).then(([cfg, pw, ais, dark]) => {
   const darkBy = (dark && dark.chokepoints) || {};
   const aisBy = Object.fromEntries(((ais && ais.chokepoints) || []).map(c => [c.id, c]));
   const lastPw = pw.length ? pw[pw.length - 1].date : null;

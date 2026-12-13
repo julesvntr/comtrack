@@ -108,6 +108,10 @@ jobs:
         id: og
         continue-on-error: true
         run: python analysis/og_image.py
+      - name: Light data files for the site pages
+        id: site_data
+        continue-on-error: true
+        run: python analysis/site_data.py
       - name: Commit data (also keeps the repository active)
         env:
           BRANCH: ${{ github.ref_name }}
@@ -128,7 +132,7 @@ jobs:
           echo "could not push the data commit after 3 attempts"
           exit 1
       - name: Report a failed collector
-        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure' || steps.analysis.outcome == 'failure' || steps.gfw.outcome == 'failure' || steps.sar.outcome == 'failure' || steps.dark.outcome == 'failure' || steps.fred.outcome == 'failure' || steps.premium.outcome == 'failure' || steps.gdelt_daily.outcome == 'failure' || steps.stress.outcome == 'failure' || steps.prices.outcome == 'failure' || steps.backtest.outcome == 'failure' || steps.lng.outcome == 'failure' || steps.brief.outcome == 'failure' || steps.og.outcome == 'failure'
+        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure' || steps.analysis.outcome == 'failure' || steps.gfw.outcome == 'failure' || steps.sar.outcome == 'failure' || steps.dark.outcome == 'failure' || steps.fred.outcome == 'failure' || steps.premium.outcome == 'failure' || steps.gdelt_daily.outcome == 'failure' || steps.stress.outcome == 'failure' || steps.prices.outcome == 'failure' || steps.backtest.outcome == 'failure' || steps.lng.outcome == 'failure' || steps.brief.outcome == 'failure' || steps.og.outcome == 'failure' || steps.site_data.outcome == 'failure'
         run: |
-          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }} / Analysis: ${{ steps.analysis.outcome }} / GFW: ${{ steps.gfw.outcome }} / Radar: ${{ steps.sar.outcome }} / Dark: ${{ steps.dark.outcome }} / FRED: ${{ steps.fred.outcome }} / Premium: ${{ steps.premium.outcome }} / GDELT daily: ${{ steps.gdelt_daily.outcome }} / Stress index: ${{ steps.stress.outcome }} / Daily prices: ${{ steps.prices.outcome }} / Backtest: ${{ steps.backtest.outcome }} / LNG: ${{ steps.lng.outcome }} / Brief: ${{ steps.brief.outcome }} / Preview card: ${{ steps.og.outcome }}"
+          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }} / Analysis: ${{ steps.analysis.outcome }} / GFW: ${{ steps.gfw.outcome }} / Radar: ${{ steps.sar.outcome }} / Dark: ${{ steps.dark.outcome }} / FRED: ${{ steps.fred.outcome }} / Premium: ${{ steps.premium.outcome }} / GDELT daily: ${{ steps.gdelt_daily.outcome }} / Stress index: ${{ steps.stress.outcome }} / Daily prices: ${{ steps.prices.outcome }} / Backtest: ${{ steps.backtest.outcome }} / LNG: ${{ steps.lng.outcome }} / Brief: ${{ steps.brief.outcome }} / Preview card: ${{ steps.og.outcome }} / Site data: ${{ steps.site_data.outcome }}"
           exit 1

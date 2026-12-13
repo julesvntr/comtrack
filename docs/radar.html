@@ -146,7 +146,7 @@ function chart(el, cp, passes, transits, dark) {
   });
 }
 
-Promise.all([getJson('data/sar.json'), getCsv('data/sar_history.csv'), getCsv('data/portwatch.csv')]).then(([sar, hist, pw]) => {
+Promise.all([getJson('data/sar.json'), getCsv('data/sar_history.csv'), getCsv('data/portwatch_recent.csv')]).then(([sar, hist, pw]) => {
   const stamp = document.getElementById('stamp');
   if (!sar || !hist.length) { stamp.textContent = 'The first radar run has not completed yet: this page fills in after the next weekly collection.'; return; }
   stamp.textContent = `Updated ${sar.updated.slice(0, 10)} · radar window ${fmtDate(sar.window[0])} to ${fmtDate(sar.window[1])}`;
