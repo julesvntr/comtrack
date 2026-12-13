@@ -1,6 +1,6 @@
 # Comtrack
 
-**The Strait of Hormuz did not close in 2026. It went dark, and Brent priced it.** Comtrack is a weekly monitor of oil flows through the world's chokepoints, built only from free public data, that follows the story from counting ships to a probability-weighted price call.
+**Hormuz didn't stop in 2026. It went dark, and Brent priced it.** Comtrack is a weekly monitor of oil flows through the world's chokepoints, built only from free public data, that follows the story from counting ships to a probability-weighted price call.
 
 Site: https://julesvntr.github.io/comtrack/
 
@@ -17,7 +17,7 @@ Chokepoint Stress Index, the project's own weekly indicator: **41.0** (week of 3
 
 ## The argument
 1. **Count the ships.** Daily tanker transits through seven chokepoints since 2019 ([map](https://julesvntr.github.io/comtrack/map.html), [Hormuz vs Brent](https://julesvntr.github.io/comtrack/analyse.html)).
-2. **Question the count.** An AIS count is not a volume: published estimates and two independent radar sources show most tankers still cross, transponders off ([dark tankers](https://julesvntr.github.io/comtrack/dark.html), [radar view](https://julesvntr.github.io/comtrack/radar.html)).
+2. **Question the count.** An AIS count is not a volume: published estimates and two independent radar sources show tankers still crossing with transponders off: far fewer than before the war, far more than the AIS count shows ([dark tankers](https://julesvntr.github.io/comtrack/dark.html), [radar view](https://julesvntr.github.io/comtrack/radar.html)).
 3. **Price the risk.** A fundamentals fair value for Brent isolates the geopolitical premium ([risk premium](https://julesvntr.github.io/comtrack/premium.html)).
 4. **Monitor and make a call.** A weekly stress index across six oil chokepoints ([index](https://julesvntr.github.io/comtrack/stress.html)) and a research note with reopening scenarios to end Q1 2027 and a probability-weighted Brent against the futures ([HTML](https://julesvntr.github.io/comtrack/research/hormuz-note.html), [PDF](https://julesvntr.github.io/comtrack/research/hormuz-note.pdf)).
 
