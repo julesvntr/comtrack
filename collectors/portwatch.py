@@ -1,16 +1,16 @@
-"""Collecteur des comptages quotidiens de passages aux goulets publiés par IMF PortWatch.
+"""Collector for the daily chokepoint transit counts published by IMF PortWatch.
 
-PortWatch (FMI, à partir des données AIS satellitaires et terrestres de la UN Global Platform) publie,
-pour 28 goulets et depuis 2019, le nombre de navires par type et leur capacité estimée. On en garde
-les pétroliers et le total pour les goulets définis dans docs/data/chokepoints.json (champ
-portwatch_id). C'est la source principale des comptages : elle couvre Ormuz, Bab el-Mandeb et Suez,
-où l'AIS terrestre gratuit ne voit presque rien.
+PortWatch (IMF, built on satellite and terrestrial AIS data from the UN Global Platform) publishes,
+for 28 chokepoints since 2019, the number of ships by type and their estimated capacity. Tankers and
+the total are kept for the chokepoints defined in docs/data/chokepoints.json (portwatch_id field).
+This is the main source for counts: it covers Hormuz, Bab el-Mandeb and Suez, where free terrestrial
+AIS sees almost nothing.
 
-Accès : API ArcGIS publique, sans clé. Licence : réutilisation et redistribution autorisées avec
-attribution (conditions du FMI). Citation : "Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org)".
+Access: public ArcGIS API, no key. Licence: reuse and redistribution allowed with attribution (IMF
+terms). Citation: "Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org)".
 
-Écrit docs/data/portwatch.csv : date, chokepoint, n_tanker, capacity_tanker, n_total.
-L'historique complet est relu à chaque exécution, ce qui intègre les révisions de PortWatch.
+Writes docs/data/portwatch.csv: date, chokepoint, n_tanker, capacity_tanker, n_total.
+The full history is re-read on every run, which picks up PortWatch revisions.
 """
 import csv
 import json
@@ -39,12 +39,12 @@ def fetch_json(params):
     with urllib.request.urlopen(req, timeout=60) as r:
         data = json.loads(r.read())
     if "error" in data:
-        raise RuntimeError(f"ArcGIS : {data['error']}")
+        raise RuntimeError(f"ArcGIS: {data['error']}")
     return data
 
 
 def fetch_all(portids, fetch=fetch_json):
-    """Toutes les lignes des goulets demandés, en paginant (resultOffset)."""
+    """All rows for the requested chokepoints, paginating with resultOffset."""
     where = "portid IN (" + ",".join("'" + p + "'" for p in portids) + ")"
     rows, offset = [], 0
     while True:
@@ -58,14 +58,14 @@ def fetch_all(portids, fetch=fetch_json):
 
 
 def to_records(rows, id_map):
-    """Lignes ArcGIS -> [(date, goulet, n_tanker, capacity_tanker, n_total)] triées, sans doublon."""
+    """ArcGIS rows -> sorted, de-duplicated [(date, chokepoint, n_tanker, capacity_tanker, n_total)]."""
     seen = {}
     for r in rows:
         cp = id_map.get(r.get("portid"))
         d = r.get("date")
         if cp is None or not d:
             continue
-        if isinstance(d, (int, float)):  # certaines couches renvoient des millisecondes epoch
+        if isinstance(d, (int, float)):  # some layers return epoch milliseconds
             d = datetime.fromtimestamp(d / 1000, tz=timezone.utc).date().isoformat()
         seen[(str(d)[:10], cp)] = (r.get("n_tanker"), r.get("capacity_tanker"), r.get("n_total"))
     return [(d, cp, *v) for (d, cp), v in sorted(seen.items())]
@@ -76,13 +76,13 @@ def main():
     id_map = {c["portwatch_id"]: c["id"] for c in cps}
     records = to_records(fetch_all(list(id_map)), id_map)
     if not records:
-        print("[portwatch] aucune ligne reçue", file=sys.stderr)
+        print("[portwatch] no rows received", file=sys.stderr)
         sys.exit(1)
     with (DATA / "portwatch.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["date", "chokepoint", "n_tanker", "capacity_tanker", "n_total"])
         w.writerows(records)
-    print(f"[portwatch] {len(records)} lignes, dernière date {records[-1][0]}")
+    print(f"[portwatch] {len(records)} rows, latest date {records[-1][0]}")
 
 
 if __name__ == "__main__":

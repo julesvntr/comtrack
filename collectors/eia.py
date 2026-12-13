@@ -1,14 +1,14 @@
-"""Collecteur hebdomadaire des fondamentaux pétrole publiés par l'EIA (Energy Information Administration).
+"""Weekly collector for the oil fundamentals published by the EIA (Energy Information Administration).
 
-Séries suivies (définies dans docs/data/eia_series.json) : prix spot Brent et WTI, stocks commerciaux
-de brut américains, réserve stratégique (SPR), production, importations et exportations de brut.
+Series tracked (defined in docs/data/eia_series.json): Brent and WTI spot prices, US commercial crude
+stocks, Strategic Petroleum Reserve (SPR), crude production, imports and exports.
 
-Deux modes d'accès, choisis automatiquement :
-  - EIA_API_KEY présent : API v2 de l'EIA (endpoint seriesid), clé gratuite sur eia.gov/opendata ;
-  - sinon : fichiers historiques publics de l'EIA (hist_xls), sans clé.
+Two access modes, chosen automatically:
+  - EIA_API_KEY set: EIA API v2 (seriesid endpoint), free key at eia.gov/opendata;
+  - otherwise: public EIA history files (hist_xls), no key.
 
-Écrit docs/data/eia.json, lu par la carte. Une série en échec n'arrête pas les autres : elle est
-marquée en erreur dans le fichier et l'ancienne valeur est conservée si elle existe.
+Writes docs/data/eia.json, read by the map. A failing series does not stop the others: it is
+flagged as an error in the file and the previous values are kept if they exist.
 """
 import json
 import os
@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
 API_URL = "https://api.eia.gov/v2/seriesid/PET.{sid}.W?api_key={key}"
 XLS_URL = "https://www.eia.gov/dnav/pet/hist_xls/{sid}w.xls"
-KEEP_FROM = "2019-01-01"  # même profondeur que PortWatch, pour l'analyse passages contre prix
+KEEP_FROM = "2019-01-01"  # same depth as PortWatch, for the transits versus price analysis
 UA = {"User-Agent": "comtrack-collector (github.com/julesvntr/comtrack)"}
 
 
@@ -36,7 +36,7 @@ def fetch(url, timeout=60):
 
 
 def parse_api(payload):
-    """Réponse JSON de l'API v2 -> liste [(date ISO, valeur)] triée."""
+    """API v2 JSON response -> sorted list of [(ISO date, value)]."""
     data = json.loads(payload)["response"]["data"]
     out = []
     for row in data:
@@ -52,10 +52,10 @@ def excel_date(serial):
 
 
 def parse_rows(rows):
-    """Lignes de la feuille 'Data 1' -> liste [(date ISO, valeur)].
+    """Rows of the 'Data 1' sheet -> list of [(ISO date, value)].
 
-    Les trois premières lignes sont des en-têtes ; on garde toute ligne dont la première cellule
-    est une date Excel (nombre) et la seconde un nombre, ce qui résiste à un changement d'en-tête.
+    The first three rows are headers; any row whose first cell is an Excel date (a number) and
+    whose second cell is a number is kept, which survives a change in the headers.
     """
     out = []
     for r in rows:
@@ -68,7 +68,7 @@ def parse_rows(rows):
 
 
 def parse_xls(payload):
-    import xlrd  # importé ici pour pouvoir tester le reste sans la dépendance
+    import xlrd  # imported here so the rest can be tested without the dependency
 
     book = xlrd.open_workbook(file_contents=payload)
     sheet = book.sheet_by_name("Data 1")
@@ -82,7 +82,7 @@ def get_series(sid, key):
 
 
 def summarize(points):
-    """Dernière valeur, variation sur une semaine et sur un an (52 semaines)."""
+    """Last value, change over one week and over one year (52 weeks)."""
     if not points:
         return {}
     last_d, last_v = points[-1]
@@ -100,18 +100,18 @@ def summarize(points):
 def build(series, key, getter=get_series, previous=None):
     previous = previous or {}
     out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-           "source": "U.S. Energy Information Administration (EIA), données publiques",
+           "source": "U.S. Energy Information Administration (EIA), public data",
            "series": []}
     for s in series:
         entry = {k: s[k] for k in ("id", "sid", "label", "unit", "group")}
         try:
             points, mode = getter(s["sid"], key)
             if not points:
-                raise ValueError("série vide")
+                raise ValueError("empty series")
             entry.update({"mode": mode, "summary": summarize(points),
                           "points": [[d, v] for d, v in points if d >= KEEP_FROM]})
-        except Exception as e:  # une série en échec ne bloque pas les autres
-            print(f"[eia] {s['sid']} en échec : {e}", file=sys.stderr)
+        except Exception as e:  # a failing series does not block the others
+            print(f"[eia] {s['sid']} failed: {e}", file=sys.stderr)
             old = previous.get(s["id"])
             if old and old.get("points"):
                 entry.update({k: old[k] for k in ("mode", "summary", "points") if k in old})
@@ -129,7 +129,7 @@ def main():
     out = build(load_series(), key, previous=previous)
     target.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     ok = sum(1 for s in out["series"] if "error" not in s)
-    print(f"[eia] {ok}/{len(out['series'])} séries à jour")
+    print(f"[eia] {ok}/{len(out['series'])} series up to date")
     if ok == 0:
         sys.exit(1)
 

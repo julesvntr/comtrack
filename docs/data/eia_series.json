@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "note": "Identifiants de séries hebdomadaires EIA (préfixe PET., suffixe .W). Ajouter une série = ajouter une ligne.",
+  "note": "EIA weekly series identifiers (prefix PET., suffix .W). To add a series, add a line.",
   "series": [
-    {"id": "brent", "sid": "RBRTE", "label": "Brent, prix spot FOB", "unit": "USD/baril", "group": "prix"},
-    {"id": "wti", "sid": "RWTC", "label": "WTI Cushing, prix spot", "unit": "USD/baril", "group": "prix"},
-    {"id": "us_crude_stocks", "sid": "WCESTUS1", "label": "Stocks commerciaux de brut US (hors SPR)", "unit": "milliers de barils", "group": "stocks"},
-    {"id": "us_spr", "sid": "WCSSTUS1", "label": "Réserve stratégique US (SPR)", "unit": "milliers de barils", "group": "stocks"},
-    {"id": "us_production", "sid": "WCRFPUS2", "label": "Production de brut US", "unit": "milliers de barils/jour", "group": "flux"},
-    {"id": "us_imports", "sid": "WCRIMUS2", "label": "Importations de brut US", "unit": "milliers de barils/jour", "group": "flux"},
-    {"id": "us_exports", "sid": "WCREXUS2", "label": "Exportations de brut US", "unit": "milliers de barils/jour", "group": "flux"}
+    {"id": "brent", "sid": "RBRTE", "label": "Brent, FOB spot price", "unit": "USD/barrel", "group": "prix"},
+    {"id": "wti", "sid": "RWTC", "label": "WTI Cushing, spot price", "unit": "USD/barrel", "group": "prix"},
+    {"id": "us_crude_stocks", "sid": "WCESTUS1", "label": "US commercial crude stocks (excl. SPR)", "unit": "thousand barrels", "group": "stocks"},
+    {"id": "us_spr", "sid": "WCSSTUS1", "label": "US Strategic Petroleum Reserve (SPR)", "unit": "thousand barrels", "group": "stocks"},
+    {"id": "us_production", "sid": "WCRFPUS2", "label": "US crude production", "unit": "thousand barrels/day", "group": "flux"},
+    {"id": "us_imports", "sid": "WCRIMUS2", "label": "US crude imports", "unit": "thousand barrels/day", "group": "flux"},
+    {"id": "us_exports", "sid": "WCREXUS2", "label": "US crude exports", "unit": "thousand barrels/day", "group": "flux"}
   ]
 }

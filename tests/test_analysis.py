@@ -6,9 +6,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "analysis"))
 import hormuz_brent as hb  # noqa: E402
 
 
-def test_week_end_vendredi():
-    assert hb.week_end(date(2026, 3, 1)) == date(2026, 3, 6)   # dimanche -> vendredi suivant
-    assert hb.week_end(date(2026, 3, 6)) == date(2026, 3, 6)   # vendredi -> lui-même
+def test_week_end_friday():
+    assert hb.week_end(date(2026, 3, 1)) == date(2026, 3, 6)   # Sunday -> next Friday
+    assert hb.week_end(date(2026, 3, 6)) == date(2026, 3, 6)   # Friday -> itself
 
 
 def test_pearson():
@@ -17,8 +17,8 @@ def test_pearson():
     assert hb.pearson([1, 1, 1], [1, 2, 3]) is None
 
 
-def test_cross_corr_retrouve_le_decalage():
-    # le prix réagit deux semaines après les passages : pic de corrélation au décalage +2
+def test_cross_corr_finds_the_lag():
+    # price reacts two weeks after transits: correlation peaks at lag +2
     weeks = [date(2020, 1, 3) + timedelta(weeks=i) for i in range(80)]
     shocks = [((i * 7919) % 13) - 6 for i in range(80)]
     flows = {w: 50 + s for w, s in zip(weeks, shocks)}
@@ -32,7 +32,7 @@ def test_cross_corr_retrouve_le_decalage():
     assert best["lag"] == 2 and best["r"] < -0.9 and band > 0
 
 
-def test_pct_et_window():
+def test_pct_and_window():
     s = {date(2026, 1, 2) + timedelta(weeks=i): float(i) for i in range(10)}
     c = date(2026, 1, 2) + timedelta(weeks=5)
     assert hb.window_mean(s, c, True, 2) == 3.5

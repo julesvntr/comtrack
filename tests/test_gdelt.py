@@ -10,7 +10,7 @@ PREP = gdelt.prepare(CFG, CHOKES)
 
 
 def row(lat, lon, url, root="19", geo_type="4", place="Fujairah, United Arab Emirates", added="20261201101500", n_art="6"):
-    """Ligne Events 2.0 de 61 colonnes, seules les colonnes lues sont remplies."""
+    """Events 2.0 line with 61 columns, only the columns that are read are filled."""
     f = [""] * 61
     f[gdelt.C_ROOT], f[gdelt.C_GOLDSTEIN], f[gdelt.C_NARTICLES] = root, "-10.0", n_art
     f[gdelt.C_GEO_TYPE], f[gdelt.C_GEO_NAME] = geo_type, place
@@ -28,11 +28,11 @@ def test_config_matches_chokepoints():
 
 def test_match_rows_filters_geo_and_maritime():
     lines = [
-        row(25.12, 56.33, "https://news.example/world/tanker-attacked-off-fujairah-2026"),   # retenu
-        row(25.12, 56.33, "https://news.example/sport/football-results"),                     # pas maritime
-        row(25.12, 56.33, "https://news.example/tanker-seized", geo_type="1"),                # centroïde de pays
-        row(48.85, 2.35, "https://news.example/tanker-attacked-paris"),                       # hors rayon
-        row("x", 56.33, "https://news.example/tanker"),                                       # coordonnée illisible
+        row(25.12, 56.33, "https://news.example/world/tanker-attacked-off-fujairah-2026"),   # kept
+        row(25.12, 56.33, "https://news.example/sport/football-results"),                     # not maritime
+        row(25.12, 56.33, "https://news.example/tanker-seized", geo_type="1"),                # country centroid
+        row(48.85, 2.35, "https://news.example/tanker-attacked-paris"),                       # outside radius
+        row("x", 56.33, "https://news.example/tanker"),                                       # unreadable coordinate
         "ligne\tcourte\n",
     ]
     out = gdelt.match_rows(lines, PREP)
@@ -73,7 +73,7 @@ def test_headline_from_url():
 
 
 def test_week_bounds_and_slots():
-    now = datetime(2026, 12, 13, 15, 0, tzinfo=timezone.utc)  # dimanche
+    now = datetime(2026, 12, 13, 15, 0, tzinfo=timezone.utc)  # Sunday
     start, end = gdelt.week_bounds(now)
     assert start.isoformat()[:10] == "2026-11-30" and end.isoformat()[:10] == "2026-12-07"
     s = list(gdelt.slots(start, end))
@@ -86,7 +86,7 @@ def test_alert_level():
     assert gdelt.alert_level(hist, "hormuz", "2026-11-02", 3) == ("en hausse", 1.5)
     assert gdelt.alert_level(hist, "hormuz", "2026-11-02", 2) == ("normal", 1.0)
     one = [dict(r, incidents="1") for r in hist]
-    assert gdelt.alert_level(one, "hormuz", "2026-11-02", 2) == ("normal", 2.0)  # trop peu pour conclure
+    assert gdelt.alert_level(one, "hormuz", "2026-11-02", 2) == ("normal", 2.0)  # too few to conclude
     assert gdelt.alert_level(hist[:3], "hormuz", "2026-11-02", 9)[0] == "n.d."
 
 
@@ -94,7 +94,7 @@ def test_collect_and_build(tmp_path):
     start, end = gdelt.week_bounds(datetime(2026, 12, 13, tzinfo=timezone.utc))
 
     def fetcher(ts, prep):
-        if ts.endswith("0000"):  # un fichier par heure "manque"
+        if ts.endswith("0000"):  # one file per hour is "missing"
             return None
         if ts == "20261201101500":
             return gdelt.match_rows([row(25.12, 56.33, "https://n.example/tanker-attacked-off-fujairah"),

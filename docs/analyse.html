@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Comtrack : Ormuz face au Brent</title>
+<title>Comtrack: Hormuz vs Brent</title>
 <style>
   :root {
     --surface: #ffffff; --surface-2: #f6f8fa; --border: #d9dee5;
@@ -47,72 +47,72 @@
 </head>
 <body>
 <main>
-  <nav><a href="./">Carte des goulets</a> · <b>Analyse Ormuz et Brent</b> · <a href="research/hormuz-note.html">Research note (EN)</a> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
-  <h1>Ormuz face au Brent : ce que disent les passages de pétroliers, et ce qu'ils ne disent pas</h1>
-  <p class="lead">Passages hebdomadaires de pétroliers à Ormuz et aux six autres goulets (IMF PortWatch, depuis 2019) confrontés au prix spot du Brent (EIA). Recalculé chaque semaine avec les données de la carte.</p>
-  <div class="stamp" id="stamp">Chargement...</div>
+  <nav><a href="./">Chokepoint map</a> · <b>Hormuz and Brent analysis</b> · <a href="research/hormuz-note.html">Research note</a> · <a href="https://github.com/julesvntr/comtrack">Code</a></nav>
+  <h1>Hormuz vs Brent: what tanker transits tell you, and what they don't</h1>
+  <p class="lead">Weekly tanker transits through Hormuz and the six other chokepoints (IMF PortWatch, since 2019) set against the Brent spot price (EIA). Recomputed every week with the map data.</p>
+  <div class="stamp" id="stamp">Loading...</div>
 
   <div class="tiles" id="tiles"></div>
 
   <div class="callout" id="takeaway"></div>
 
-  <h2>1. Sept ans de passages et de prix</h2>
+  <h2>1. Seven years of transits and prices</h2>
   <div class="fig" id="f-long">
-    <div class="title">Pétroliers par jour à Ormuz et Brent, moyennes hebdomadaires</div>
-    <div class="cap">Deux panneaux, un axe chacun, même échelle de temps. Zone rosée : fermeture du détroit depuis le 1er mars 2026.</div>
+    <div class="title">Tankers per day through Hormuz and Brent, weekly averages</div>
+    <div class="cap">Two panels, one axis each, same time scale. Shaded area: strait closed since 1 March 2026.</div>
   </div>
   <p id="txt-long"></p>
 
-  <h2>2. Pas de lien en temps normal</h2>
+  <h2>2. No link in normal times</h2>
   <div class="fig" id="f-xcorr">
-    <div class="title">Corrélation entre variation hebdomadaire des passages à Ormuz et variation du Brent, selon le décalage</div>
-    <div class="cap">Avant la crise uniquement. Décalage positif : les passages précèdent le prix. Pointillés : seuil de significativité à 95 % (±1,96/√n).</div>
+    <div class="title">Correlation between weekly changes in Hormuz transits and changes in Brent, by lag</div>
+    <div class="cap">Pre-crisis only. Positive lag: transits lead price. Dashed lines: 95% significance threshold (±1.96/√n).</div>
   </div>
   <p id="txt-xcorr"></p>
 
-  <h2>3. Un lien non linéaire : tout dépend de l'existence d'une route de secours</h2>
+  <h2>3. A non-linear link: it all depends on whether a fallback route exists</h2>
   <div class="tbl"><table id="t-events"></table></div>
-  <p class="note">Moyennes des 6 semaines avant et après la date de rupture ; pic : plus haut hebdomadaire du Brent dans les 6 semaines suivantes, rapporté à la moyenne d'avant.</p>
+  <p class="note">Averages over the 6 weeks before and after the disruption date; peak: highest weekly Brent in the following 6 weeks, relative to the prior average.</p>
   <p id="txt-events"></p>
 
-  <h2>4. Depuis la fermeture : le compteur est à zéro, le prix vit sa vie</h2>
+  <h2>4. Since the closure: the counter is at zero, the price has a life of its own</h2>
   <div class="fig" id="f-zoom">
-    <div class="title">Ormuz et Brent depuis juillet 2025, avec les principaux événements</div>
-    <div class="cap">Repères : 13/06/2025 guerre de 12 jours ; 28/02/2026 frappes sur l'Iran ; 08/04 cessez-le-feu ; 17/06 mémorandum d'Islamabad ; 12/07 nouvelle fermeture ; octobre, record d'attaques ; novembre, reprise des exportations du Golfe.</div>
+    <div class="title">Hormuz and Brent since July 2025, with the main events</div>
+    <div class="cap">Markers: 13 Jun 2025, 12-day war; 28 Feb 2026, strikes on Iran; 8 Apr, ceasefire; 17 Jun, Islamabad memorandum; 12 Jul, new closure; October, record number of attacks; November, Gulf exports resume.</div>
   </div>
   <p id="txt-zoom"></p>
 
   <div class="fig" id="f-spread">
-    <div class="title">Écart Brent moins WTI, USD par baril</div>
-    <div class="cap">Le Brent est le prix du brut transporté par mer ; le WTI celui du brut enclavé de Cushing (Oklahoma).</div>
+    <div class="title">Brent minus WTI spread, USD per barrel</div>
+    <div class="cap">Brent prices seaborne crude; WTI prices landlocked crude at Cushing (Oklahoma).</div>
   </div>
   <p id="txt-spread"></p>
 
-  <h2>5. Où sont passés les pétroliers</h2>
+  <h2>5. Where did the tankers go</h2>
   <div class="tbl"><table id="t-yoy"></table></div>
   <p id="txt-yoy"></p>
 
-  <h2>6. Limites, à dire avant qu'on les pose</h2>
+  <h2>6. Limitations, stated before anyone asks</h2>
   <ul id="limits">
-    <li><b>Un compteur AIS n'est pas un volume.</b> PortWatch compte les navires dont le transpondeur AIS est visible. En guerre, beaucoup traversent transpondeur éteint. Mi-novembre 2026, Kpler estimait environ 9 traversées de pétroliers par jour et 8,6 millions de barils par jour franchissant Ormuz (la moitié d'avant-guerre), Vortexa 10,2 millions, quand PortWatch voyait moins d'un pétrolier par jour. La chute de 96 % mesure l'effondrement du trafic <i>visible</i>, donc assuré et déclaré, pas celle des barils. Sources : <a href="https://www.marketcalls.in/commodities/strait-of-hormuz-november-2026.html">synthèse Kpler et Vortexa</a>, <a href="https://globalmaritimeinsider.substack.com/p/satellite-imagery-shows-hormuz-oil">écart AIS et satellite</a>.</li>
-    <li><b>Des navires, pas des barils.</b> Un VLCC porte 2 millions de barils, un petit pétrolier de produits 300 000 ; le comptage ne distingue ni la taille, ni le sens, ni les navires sur lest.</li>
-    <li><b>Peu d'épisodes.</b> Quatre ruptures en sept ans : la comparaison entre épisodes illustre un mécanisme, elle ne l'estime pas.</li>
-    <li><b>Causalité.</b> En crise, passages et prix réagissent aux mêmes nouvelles (frappes, accords, assurance). La baisse du Brent fin juin 2026 coïncide avec la reprise des passages, mais les deux découlent du mémorandum d'Islamabad : on ne peut pas attribuer la baisse aux passages eux-mêmes.</li>
-    <li><b>Tests multiples.</b> 17 décalages testés : un ou deux franchissent le seuil à 95 % par hasard. Seul un résultat robuste sur plusieurs goulets ou sous-périodes compterait.</li>
-    <li><b>Saisonnalité.</b> Les passages visibles à Ormuz creusent chaque hiver (novembre à février) : les comparaisons se font sur un an glissant ou sur fenêtres courtes.</li>
-    <li><b>Fréquence et délai.</b> Prix spot en moyenne hebdomadaire (pas de futures ni de courbe) ; PortWatch publie avec quelques jours de retard.</li>
+    <li><b>An AIS count is not a volume.</b> PortWatch counts ships whose AIS transponder is visible. In wartime, many cross with the transponder off. In mid-November 2026, Kpler estimated about 9 tanker crossings per day and 8.6 million barrels per day through Hormuz (half the pre-war level), Vortexa 10.2 million, while PortWatch saw less than one tanker per day. The 96% drop measures the collapse of <i>visible</i> traffic, that is insured and declared, not of barrels. Sources: <a href="https://www.marketcalls.in/commodities/strait-of-hormuz-november-2026.html">Kpler and Vortexa summary</a>, <a href="https://globalmaritimeinsider.substack.com/p/satellite-imagery-shows-hormuz-oil">AIS vs satellite gap</a>.</li>
+    <li><b>Ships, not barrels.</b> A VLCC carries 2 million barrels, a small product tanker 300,000; the count does not distinguish size, direction or ships in ballast.</li>
+    <li><b>Few episodes.</b> Four disruptions in seven years: comparing episodes illustrates a mechanism, it does not estimate it.</li>
+    <li><b>Causality.</b> In a crisis, transits and prices react to the same news (strikes, agreements, insurance). The drop in Brent in late June 2026 coincides with the recovery in transits, but both stem from the Islamabad memorandum: the drop cannot be attributed to the transits themselves.</li>
+    <li><b>Multiple testing.</b> 17 lags tested: one or two cross the 95% threshold by chance. Only a result that holds across several chokepoints or sub-periods would count.</li>
+    <li><b>Seasonality.</b> Visible transits through Hormuz dip every winter (November to February): comparisons are made year on year or over short windows.</li>
+    <li><b>Frequency and lag.</b> Spot prices as weekly averages (no futures, no curve); PortWatch publishes with a lag of a few days.</li>
   </ul>
 
-  <h2>Méthode</h2>
-  <p class="note">Semaines finissant le vendredi, comme les prix hebdomadaires EIA (moyennes des prix quotidiens). Passages : moyenne quotidienne des pétroliers de la semaine, semaines complètes seulement. Corrélations sur les variations hebdomadaires (passages en différence, Brent en log-différence) pour éviter les corrélations fallacieuses entre séries en niveau. Calcul : <a href="https://github.com/julesvntr/comtrack/blob/main/analysis/hormuz_brent.py">analysis/hormuz_brent.py</a>, résultats dans <a href="data/analysis.json">data/analysis.json</a>. Sources : UN Global Platform ; IMF PortWatch (portwatch.imf.org) ; U.S. Energy Information Administration. Chronologie : presse et Wikipédia (crise du détroit d'Ormuz de 2026).</p>
+  <h2>Method</h2>
+  <p class="note">Weeks ending on Friday, like EIA weekly prices (averages of daily prices). Transits: daily average of tankers over the week, complete weeks only. Correlations on weekly changes (transits in differences, Brent in log differences) to avoid spurious correlation between series in levels. Code: <a href="https://github.com/julesvntr/comtrack/blob/main/analysis/hormuz_brent.py">analysis/hormuz_brent.py</a>, results in <a href="data/analysis.json">data/analysis.json</a>. Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org); U.S. Energy Information Administration. Timeline: press and Wikipedia (2026 Strait of Hormuz crisis).</p>
 </main>
 
 <script>
-const CP = { hormuz: 'Ormuz', bab_el_mandeb: 'Bab el-Mandeb', suez: 'Suez', bonne_esperance: 'Cap de Bonne-Espérance',
-             malacca: 'Malacca', bosphore: 'Bosphore', panama: 'Panama' };
-const fmt = (v, k = 1) => v == null ? 'n.d.' : v.toLocaleString('fr-FR', { minimumFractionDigits: k, maximumFractionDigits: k });
-const sgn = (v, k = 0) => v == null ? 'n.d.' : (v > 0 ? '+' : '') + fmt(v, k) + ' %';
-const frDate = s => new Date(s + 'T00:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const CP = { hormuz: 'Hormuz', bab_el_mandeb: 'Bab el-Mandeb', suez: 'Suez', bonne_esperance: 'Cape of Good Hope',
+             malacca: 'Malacca', bosphore: 'Bosporus', panama: 'Panama' };
+const fmt = (v, k = 1) => v == null ? 'n/a' : v.toLocaleString('en-US', { minimumFractionDigits: k, maximumFractionDigits: k });
+const sgn = (v, k = 0) => v == null ? 'n/a' : (v > 0 ? '+' : '') + fmt(v, k) + '%';
+const fmtDate = s => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const NS = 'http://www.w3.org/2000/svg';
 function el(tag, attrs, parent) {
   const e = document.createElementNS(NS, tag);
@@ -122,7 +122,7 @@ function el(tag, attrs, parent) {
 }
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
-// Panneaux empilés, un axe chacun, axe du temps partagé, réticule et info-bulle communs.
+// Stacked panels, one axis each, shared time axis, common crosshair and tooltip.
 function stacked(fig, rows, panels, opts = {}) {
   const W = 940, ML = 46, MR = 14, PH = opts.ph || 150, GAP = 26, MT = 8;
   const H = MT + panels.length * PH + (panels.length - 1) * GAP + 24;
@@ -166,7 +166,7 @@ function stacked(fig, rows, panels, opts = {}) {
       }
     });
   });
-  // axe du temps
+  // time axis
   const y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1).getUTCFullYear();
   const monthly = opts.monthly;
   if (monthly) {
@@ -174,14 +174,14 @@ function stacked(fig, rows, panels, opts = {}) {
     for (; d.getTime() <= t1; d.setUTCMonth(d.getUTCMonth() + (opts.monthly))) {
       const s = d.toISOString().slice(0, 10), xx = x(s);
       const t = el('text', { x: xx, y: H - 6, 'text-anchor': 'middle' }, svg);
-      t.textContent = d.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit', timeZone: 'UTC' });
+      t.textContent = d.toLocaleDateString('en-GB', { month: 'short', year: '2-digit', timeZone: 'UTC' });
     }
   } else {
     for (let y = y0 + 1; y <= y1; y++) {
       const xx = x(y + '-01-01'); const t = el('text', { x: xx, y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = y;
     }
   }
-  // réticule et info-bulle
+  // crosshair and tooltip
   const cross = el('line', { y1: MT, y2: H - 24, stroke: css('--text-2'), 'stroke-width': 1, visibility: 'hidden' }, svg);
   const dots = panels.flatMap(p => p.series.map(s => ({ p, s, c: el('circle', { r: 4, fill: s.color, stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' }, svg) })));
   const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
@@ -197,8 +197,8 @@ function stacked(fig, rows, panels, opts = {}) {
       if (v == null) { o.c.setAttribute('visibility', 'hidden'); return; }
       o.c.setAttribute('cx', xx); o.c.setAttribute('cy', o.p.y(v)); o.c.setAttribute('visibility', 'visible');
     });
-    tip.innerHTML = 'Semaine au ' + frDate(best.w) + '<br>' + panels.flatMap(p => p.series.map(s =>
-      `<span style="color:${s.color}">●</span> ${s.name} : <b>${fmt(best[s.key], s.k != null ? s.k : 1)}</b>`)).join('<br>');
+    tip.innerHTML = 'Week to ' + fmtDate(best.w) + '<br>' + panels.flatMap(p => p.series.map(s =>
+      `<span style="color:${s.color}">●</span> ${s.name}: <b>${fmt(best[s.key], s.k != null ? s.k : 1)}</b>`)).join('<br>');
     tip.style.display = 'block';
     const fb = fig.getBoundingClientRect();
     let left = ev.clientX - fb.left + 14; if (left > fb.width - 200) left = ev.clientX - fb.left - 200;
@@ -213,7 +213,7 @@ function niceStep(raw) {
 
 function xcorrChart(fig, lags, band) {
   const W = 940, H = 220, ML = 46, MR = 14, MT = 10, MB = 30;
-  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Corrélations croisées' }, fig);
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Cross-correlations' }, fig);
   const lim = Math.max(0.3, ...lags.map(l => Math.abs(l.r || 0))) ;
   const y = v => MT + (lim - v) / (2 * lim) * (H - MT - MB);
   const bw = (W - ML - MR) / lags.length;
@@ -231,13 +231,13 @@ function xcorrChart(fig, lags, band) {
     const t = el('text', { x: cx, y: H - 12, 'text-anchor': 'middle' }, svg); t.textContent = (l.lag > 0 ? '+' : '') + l.lag;
     const hit = el('rect', { x: cx - bw / 2, y: MT, width: bw, height: H - MT - MB, fill: 'transparent' }, svg);
     hit.addEventListener('mousemove', ev => {
-      tip.innerHTML = `Décalage ${l.lag > 0 ? '+' : ''}${l.lag} semaine(s)<br>r = <b>${fmt(l.r, 2)}</b> (n = ${l.n})`;
+      tip.innerHTML = `Lag ${l.lag > 0 ? '+' : ''}${l.lag} week(s)<br>r = <b>${fmt(l.r, 2)}</b> (n = ${l.n})`;
       const fb = fig.getBoundingClientRect(); tip.style.display = 'block';
       tip.style.left = Math.min(ev.clientX - fb.left + 12, fb.width - 170) + 'px'; tip.style.top = (ev.clientY - fb.top - 10) + 'px';
     });
     hit.addEventListener('mouseleave', () => tip.style.display = 'none');
   });
-  const t = el('text', { x: W - MR, y: H - 0, 'text-anchor': 'end' }, svg); t.textContent = 'décalage en semaines';
+  const t = el('text', { x: W - MR, y: H - 0, 'text-anchor': 'end' }, svg); t.textContent = 'lag in weeks';
 }
 
 fetch('data/analysis.json').then(r => r.json()).then(a => {
@@ -245,58 +245,58 @@ fetch('data/analysis.json').then(r => r.json()).then(a => {
   const rows = a.series.filter(r => r.w >= '2019-01-04');
   const last = [...rows].reverse().find(r => r.hormuz != null), lastB = [...rows].reverse().find(r => r.brent != null);
   rows.forEach(r => { r.spread = r.brent != null && r.wti != null ? +(r.brent - r.wti).toFixed(2) : null; });
-  document.getElementById('stamp').textContent = 'Calculé le ' + frDate(a.generated_at.slice(0, 10)) +
-    ' ; passages jusqu\'à la semaine au ' + frDate(last.w) + ', Brent jusqu\'au ' + frDate(lastB.w) + '.';
+  document.getElementById('stamp').textContent = 'Computed on ' + fmtDate(a.generated_at.slice(0, 10)) +
+    '; transits up to the week to ' + fmtDate(last.w) + ', Brent up to ' + fmtDate(lastB.w) + '.';
 
   const H = ev.hormuz;
   document.getElementById('tiles').innerHTML = [
-    ['Pétroliers visibles à Ormuz', fmt(av.hormuz_mean) + ' → ' + fmt(cr.hormuz_mean), 'par jour, moyenne avant crise puis depuis mars 2026'],
-    ['Brent, 6 semaines après', sgn(H.brent_chg_pct), 'pic à ' + sgn(H.brent_peak_pct) + ' ; de ' + fmt(H.brent_before, 0) + ' à ' + fmt(H.brent_after, 0) + ' USD en moyenne'],
-    ['Volatilité du Brent', fmt(av.brent_vol_52w_pct, 0) + ' % → ' + fmt(cr.brent_vol_ann_pct, 0) + ' %', 'annualisée : 52 semaines avant la crise, puis depuis'],
-    ['Écart Brent moins WTI', fmt(av.spread_mean, 1) + ' → ' + fmt(cr.spread_mean, 1) + ' USD', 'moyenne ; pic à ' + fmt(cr.spread_max, 1) + ' USD en crise'],
+    ['Visible tankers through Hormuz', fmt(av.hormuz_mean) + ' → ' + fmt(cr.hormuz_mean), 'per day, pre-crisis average then since March 2026'],
+    ['Brent, 6 weeks after', sgn(H.brent_chg_pct), 'peak at ' + sgn(H.brent_peak_pct) + '; from ' + fmt(H.brent_before, 0) + ' to ' + fmt(H.brent_after, 0) + ' USD on average'],
+    ['Brent volatility', fmt(av.brent_vol_52w_pct, 0) + '% → ' + fmt(cr.brent_vol_ann_pct, 0) + '%', 'annualised: 52 weeks before the crisis, then since'],
+    ['Brent minus WTI spread', fmt(av.spread_mean, 1) + ' → ' + fmt(cr.spread_mean, 1) + ' USD', 'average; peak at ' + fmt(cr.spread_max, 1) + ' USD in the crisis'],
   ].map(t => `<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('');
 
-  document.getElementById('takeaway').innerHTML = `<b>En une phrase.</b> En temps normal, les passages à Ormuz n'expliquent pas le Brent ; ils deviennent décisifs le jour où le détroit ferme, parce qu'aucune route maritime ne le remplace : passages visibles ${sgn(H.flows_chg_pct)}, Brent ${sgn(H.brent_chg_pct)} en six semaines. Ensuite le compteur reste bloqué près de zéro et le prix est piloté par les anticipations de réouverture, les stocks et les barils qui passent hors des radars AIS.`;
+  document.getElementById('takeaway').innerHTML = `<b>In one sentence.</b> In normal times, Hormuz transits do not explain Brent; they become decisive the day the strait closes, because no sea route replaces it: visible transits ${sgn(H.flows_chg_pct)}, Brent ${sgn(H.brent_chg_pct)} in six weeks. After that the counter stays stuck near zero and the price is driven by expectations of reopening, by inventories and by barrels moving off the AIS radar.`;
 
   const pal = { brent: css('--brent'), flows: css('--flows'), wti: css('--wti') };
   stacked(document.getElementById('f-long'), rows, [
-    { label: 'Ormuz, pétroliers par jour', min: 0, series: [{ key: 'hormuz', name: 'Ormuz (pétroliers/jour)', color: pal.flows }] },
-    { label: 'Brent, USD par baril', series: [{ key: 'brent', name: 'Brent (USD/baril)', color: pal.brent, k: 2 }] },
-  ], { crisis: a.crisis_start, aria: 'Passages à Ormuz et Brent depuis 2019' });
+    { label: 'Hormuz, tankers per day', min: 0, series: [{ key: 'hormuz', name: 'Hormuz (tankers/day)', color: pal.flows }] },
+    { label: 'Brent, USD per barrel', series: [{ key: 'brent', name: 'Brent (USD/barrel)', color: pal.brent, k: 2 }] },
+  ], { crisis: a.crisis_start, aria: 'Hormuz transits and Brent since 2019' });
 
-  document.getElementById('txt-long').innerHTML = `Avant 2026, Ormuz voit passer ${fmt(av.hormuz_mean)} pétroliers par jour en moyenne (${av.from ? 'semaines du ' + frDate(av.from) + ' au ' + frDate(av.to) : ''}), avec un cycle saisonnier marqué et des épisodes qui n'entament pas le flux : attaque d'Abqaiq en 2019, guerre de 12 jours en juin 2025. Le Brent, lui, traverse le Covid, le choc de 2022 et la détente de 2023 à 2025 sans que la courbe des passages ne bouge. La rupture du 1er mars 2026 est d'une autre nature : le flux visible tombe à ${fmt(H.flows_after)} pétrolier par jour en moyenne sur les six semaines suivantes.`;
+  document.getElementById('txt-long').innerHTML = `Before 2026, Hormuz sees ${fmt(av.hormuz_mean)} tankers per day on average (${av.from ? 'weeks from ' + fmtDate(av.from) + ' to ' + fmtDate(av.to) : ''}), with a marked seasonal cycle and episodes that leave the flow intact: the Abqaiq attack in 2019, the 12-day war in June 2025. Brent, meanwhile, goes through Covid, the 2022 shock and the 2023 to 2025 easing without the transit line moving. The break of 1 March 2026 is of a different nature: the visible flow falls to ${fmt(H.flows_after)} tankers per day on average over the following six weeks.`;
 
   const xc = a.cross_corr_hormuz, band = xc.band95, out = xc.lags.filter(l => Math.abs(l.r) > band);
   xcorrChart(document.getElementById('f-xcorr'), xc.lags, band);
   const n0 = xc.lags.find(l => l.lag === 0);
   const others = Object.entries(a.cross_corr_others).filter(([k]) => k !== 'hormuz').map(([k, v]) => `${CP[k]} ${fmt(v.r0, 2)}`).join(', ');
   const capeX = a.cross_corr_others.bonne_esperance;
-  document.getElementById('txt-xcorr').innerHTML = `Sur ${n0.n} semaines avant la crise, la corrélation contemporaine entre variation des passages et variation du Brent vaut ${fmt(n0.r, 2)}, sous le seuil de ${fmt(band, 2)}. ${out.length ? out.length + ' décalage(s) sur 17 franchissent le seuil (' + out.map(l => (l.lag > 0 ? '+' : '') + l.lag + ' : ' + fmt(l.r, 2)).join(' ; ') + '), ce que le seul hasard produit avec autant de tests.' : 'Aucun des 17 décalages ne franchit le seuil : les passages ne précèdent pas le prix, et le prix ne précède pas les passages.'} En niveau, la même paire affiche pourtant ${fmt(av.corr_levels, 2)} : deux séries qui dérivent dans le temps se ressemblent sans rien expliquer, d'où le travail en variations. Aux autres goulets, les corrélations contemporaines sont tout aussi nulles (${others}) ; seul le Cap de Bonne-Espérance dépasse le seuil à un décalage (${(capeX.best_lag > 0 ? '+' : '') + capeX.best_lag} semaines, r = ${fmt(capeX.best_r, 2)}), probablement porté par le seul épisode de détournement de 2024 et non par une relation stable. Lecture : le flux à Ormuz est quasi inélastique à court terme, fixé par les quotas de l'OPEP+ et les capacités de chargement du Golfe ; ses variations hebdomadaires (calendrier des chargements, météo, couverture AIS) sont du bruit pour le prix, qui se forme sur l'équilibre mondial et les anticipations. Un compteur de passages n'est pas un signal de trading en régime normal.`;
+  document.getElementById('txt-xcorr').innerHTML = `Over ${n0.n} pre-crisis weeks, the contemporaneous correlation between changes in transits and changes in Brent is ${fmt(n0.r, 2)}, below the ${fmt(band, 2)} threshold. ${out.length ? out.length + ' of 17 lags cross the threshold (' + out.map(l => (l.lag > 0 ? '+' : '') + l.lag + ': ' + fmt(l.r, 2)).join('; ') + '), which chance alone produces with this many tests.' : 'None of the 17 lags crosses the threshold: transits do not lead price, and price does not lead transits.'} In levels, the same pair nevertheless shows ${fmt(av.corr_levels, 2)}: two series drifting over time look alike without explaining anything, hence working in changes. At the other chokepoints, contemporaneous correlations are just as flat (${others}); only the Cape of Good Hope crosses the threshold at one lag (${(capeX.best_lag > 0 ? '+' : '') + capeX.best_lag} weeks, r = ${fmt(capeX.best_r, 2)}), probably driven by the single 2024 diversion episode rather than a stable relationship. Reading: the Hormuz flow is nearly inelastic in the short run, set by OPEC+ quotas and Gulf loading capacity; its weekly changes (loading schedules, weather, AIS coverage) are noise for the price, which forms on the global balance and on expectations. A transit counter is not a trading signal in normal conditions.`;
 
   const tE = document.getElementById('t-events');
-  tE.innerHTML = '<tr><th>Épisode</th><th>Goulet</th><th>Passages avant</th><th>après</th><th>variation</th><th>Brent, variation</th><th>Brent, pic</th></tr>' +
-    a.events.map(e => `<tr><td>${e.label}<br><span class="note">${frDate(e.date)} · ${e.kind}</span></td><td>${CP[e.chokepoint]}</td><td>${fmt(e.flows_before)}</td><td>${fmt(e.flows_after)}</td><td>${sgn(e.flows_chg_pct)}</td><td>${sgn(e.brent_chg_pct)}</td><td>${sgn(e.brent_peak_pct)}</td></tr>`).join('');
+  tE.innerHTML = '<tr><th>Episode</th><th>Chokepoint</th><th>Transits before</th><th>after</th><th>change</th><th>Brent, change</th><th>Brent, peak</th></tr>' +
+    a.events.map(e => `<tr><td>${e.label}<br><span class="note">${fmtDate(e.date)} · ${e.kind}</span></td><td>${CP[e.chokepoint]}</td><td>${fmt(e.flows_before)}</td><td>${fmt(e.flows_after)}</td><td>${sgn(e.flows_chg_pct)}</td><td>${sgn(e.brent_chg_pct)}</td><td>${sgn(e.brent_peak_pct)}</td></tr>`).join('');
   const RS = ev.redsea, W12 = ev.war12, AB = ev.abqaiq;
-  document.getElementById('txt-events').innerHTML = `Ce tableau porte le cœur de l'argument. <b>Mer Rouge, fin 2023</b> : les passages à Bab el-Mandeb chutent de ${fmt(-RS.flows_chg_pct, 0)} % en six semaines (puis de plus de moitié), mais le Brent varie de ${sgn(RS.brent_chg_pct)} (pic à ${sgn(RS.brent_peak_pct)}). Les navires contournent par le Cap de Bonne-Espérance : le choc coûte du temps et du fret (une à deux semaines de plus vers l'Europe), pas des barils. <b>Guerre de 12 jours, juin 2025</b> : aucune baisse des passages (${sgn(W12.flows_chg_pct)}), et pourtant le Brent prend ${sgn(W12.brent_peak_pct)} au pic avant de se dégonfler : c'est une prime de risque pure, sans perte physique. ${AB.brent_peak_pct != null ? '<b>Abqaiq, septembre 2019</b> : la moitié de la production saoudienne arrêtée, passages stables, Brent ' + sgn(AB.brent_peak_pct) + ' au pic et ' + sgn(AB.brent_chg_pct) + ' sur six semaines, la production étant rétablie en quelques semaines. ' : ''}<b>Ormuz, mars 2026</b> : environ 20 millions de barils par jour, un cinquième du pétrole transporté par mer, n'ont pas d'alternative maritime ; les oléoducs de contournement (East-West saoudien vers Yanbu, ADCOP émirien vers Fujairah, Kirkouk-Ceyhan) plafonnent autour de 9 millions. Les barils manquent physiquement, le prix doit détruire de la demande : ${sgn(H.brent_chg_pct)} en six semaines. Ce qui compte n'est pas la taille de la baisse des passages mais la substituabilité de la route.`;
+  document.getElementById('txt-events').innerHTML = `This table carries the core of the argument. <b>Red Sea, late 2023</b>: transits through Bab el-Mandeb fall ${fmt(-RS.flows_chg_pct, 0)}% in six weeks (then by more than half), yet Brent moves ${sgn(RS.brent_chg_pct)} (peak at ${sgn(RS.brent_peak_pct)}). Ships go around the Cape of Good Hope: the shock costs time and freight (one to two extra weeks to Europe), not barrels. <b>12-day war, June 2025</b>: no drop in transits (${sgn(W12.flows_chg_pct)}), and yet Brent gains ${sgn(W12.brent_peak_pct)} at the peak before deflating: a pure risk premium, with no physical loss. ${AB.brent_peak_pct != null ? '<b>Abqaiq, September 2019</b>: half of Saudi output knocked out, transits stable, Brent ' + sgn(AB.brent_peak_pct) + ' at the peak and ' + sgn(AB.brent_chg_pct) + ' over six weeks, as production was restored within weeks. ' : ''}<b>Hormuz, March 2026</b>: about 20 million barrels per day, one fifth of seaborne oil, have no maritime alternative; the bypass pipelines (Saudi East-West to Yanbu, the Emirati ADCOP to Fujairah, Kirkuk-Ceyhan) top out around 9 million. Barrels are physically missing, so price has to destroy demand: ${sgn(H.brent_chg_pct)} in six weeks. What matters is not the size of the drop in transits but whether the route can be substituted.`;
 
   const zoom = rows.filter(r => r.w >= '2025-07-01');
   stacked(document.getElementById('f-zoom'), zoom, [
-    { label: 'Ormuz, pétroliers par jour', min: 0, series: [{ key: 'hormuz', name: 'Ormuz (pétroliers/jour)', color: pal.flows }] },
-    { label: 'Brent, USD par baril', series: [{ key: 'brent', name: 'Brent (USD/baril)', color: pal.brent, k: 2 }] },
+    { label: 'Hormuz, tankers per day', min: 0, series: [{ key: 'hormuz', name: 'Hormuz (tankers/day)', color: pal.flows }] },
+    { label: 'Brent, USD per barrel', series: [{ key: 'brent', name: 'Brent (USD/barrel)', color: pal.brent, k: 2 }] },
   ], { crisis: a.crisis_start, monthly: 2, aria: 'Zoom 2025-2026',
-       marks: [{ d: '2026-02-28', t: 'frappes' }, { d: '2026-04-08', t: 'cessez-le-feu', row: 1 }, { d: '2026-06-17', t: 'mémorandum' }, { d: '2026-07-12', t: 'refermeture', row: 1 }] });
-  document.getElementById('txt-zoom').innerHTML = `Depuis la fermeture, PortWatch compte en moyenne ${fmt(cr.hormuz_mean)} pétrolier visible par jour, quasiment constant, quand le Brent parcourt ${fmt(cr.brent_min, 0)} à ${fmt(cr.brent_max, 0)} USD et que sa volatilité annualisée passe de ${fmt(av.brent_vol_52w_pct, 0)} % sur l'année précédente à ${fmt(cr.brent_vol_ann_pct, 0)} %. Une variable qui ne bouge plus ne peut pas expliquer un prix qui bouge : ce sont les nouvelles sur la réouverture qui font le prix (cessez-le-feu du 8 avril, Brent -13 % dans la journée ; mémorandum d'Islamabad le 17 juin ; refermeture le 12 juillet), ainsi que les déstockages (la réserve stratégique américaine tombe à son plus bas depuis 1982) et les barils qui sortent par oléoduc ou transpondeur éteint. La seule fenêtre où le compteur remonte, fin juin et début juillet, avec une quinzaine de pétroliers visibles par jour, coïncide avec le point bas du Brent vers 70 USD : cohérent, mais les deux mouvements ont la même cause politique. La baisse de novembre (-19 % sur le mois) illustre la limite inverse : le Brent recule parce que les exportations du Golfe remontent (oléoducs, transits non déclarés), alors que PortWatch reste à moins d'un pétrolier par jour.`;
+       marks: [{ d: '2026-02-28', t: 'strikes' }, { d: '2026-04-08', t: 'ceasefire', row: 1 }, { d: '2026-06-17', t: 'memorandum' }, { d: '2026-07-12', t: 'reclosure', row: 1 }] });
+  document.getElementById('txt-zoom').innerHTML = `Since the closure, PortWatch has counted on average ${fmt(cr.hormuz_mean)} visible tankers per day, almost constant, while Brent ranges from ${fmt(cr.brent_min, 0)} to ${fmt(cr.brent_max, 0)} USD and its annualised volatility rises from ${fmt(av.brent_vol_52w_pct, 0)}% over the previous year to ${fmt(cr.brent_vol_ann_pct, 0)}%. A variable that no longer moves cannot explain a price that does: news about reopening sets the price (ceasefire on 8 April, Brent -13% on the day; Islamabad memorandum on 17 June; reclosure on 12 July), together with inventory draws (the US Strategic Petroleum Reserve falls to its lowest since 1982) and barrels leaving by pipeline or with transponders off. The only window where the counter recovers, late June and early July, with about fifteen visible tankers per day, coincides with the Brent low near 70 USD: consistent, but both moves share the same political cause. The November drop (-19% over the month) shows the opposite limit: Brent falls because Gulf exports recover (pipelines, undeclared transits), while PortWatch stays below one tanker per day.`;
 
   stacked(document.getElementById('f-spread'), rows.filter(r => r.spread != null), [
-    { label: 'Brent moins WTI, USD par baril', zero: true, series: [{ key: 'spread', name: 'Écart Brent moins WTI', color: pal.wti, k: 2 }] },
-  ], { crisis: a.crisis_start, ph: 140, monthly: rows.filter(r => r.spread != null).length < 200 ? 3 : 0, aria: 'Écart Brent WTI' });
-  document.getElementById('txt-spread').innerHTML = `L'écart entre Brent et WTI est un indicateur plus propre de la rupture que le niveau du Brent, parce qu'il neutralise les facteurs communs (dollar, demande mondiale, politique de l'OPEP+). Il passe de ${fmt(av.spread_mean, 1)} USD en moyenne avant la crise à ${fmt(cr.spread_mean, 1)} USD depuis, avec un pic à ${fmt(cr.spread_max, 1)} USD. Le choc frappe le brut maritime ; le brut américain enclavé, limité par les capacités d'export du golfe du Mexique, en profite moins. C'est là qu'on lit le coût de la route.`;
+    { label: 'Brent minus WTI, USD per barrel', zero: true, series: [{ key: 'spread', name: 'Brent minus WTI spread', color: pal.wti, k: 2 }] },
+  ], { crisis: a.crisis_start, ph: 140, monthly: rows.filter(r => r.spread != null).length < 200 ? 3 : 0, aria: 'Brent WTI spread' });
+  document.getElementById('txt-spread').innerHTML = `The Brent-WTI spread is a cleaner gauge of the disruption than the Brent level, because it nets out common factors (dollar, global demand, OPEC+ policy). It goes from ${fmt(av.spread_mean, 1)} USD on average before the crisis to ${fmt(cr.spread_mean, 1)} USD since, peaking at ${fmt(cr.spread_max, 1)} USD. The shock hits seaborne crude; landlocked US crude, capped by Gulf of Mexico export capacity, benefits less. This is where the cost of the route shows.`;
 
   const yy = a.crisis_yoy_pct;
-  document.getElementById('t-yoy').innerHTML = '<tr><th>Goulet</th><th>Passages de pétroliers depuis mars 2026, par rapport aux mêmes semaines un an plus tôt</th></tr>' +
+  document.getElementById('t-yoy').innerHTML = '<tr><th>Chokepoint</th><th>Tanker transits since March 2026, versus the same weeks one year earlier</th></tr>' +
     Object.keys(CP).map(k => `<tr><td>${CP[k]}</td><td>${sgn(yy[k])}</td></tr>`).join('');
-  document.getElementById('txt-yoy').innerHTML = `La fermeture redistribue le trafic plus qu'elle ne le déplace vers un autre goulet : Malacca recule (${sgn(yy.malacca)}), moins de brut du Golfe partant vers l'Asie ; le Cap (${sgn(yy.bonne_esperance)}), Suez (${sgn(yy.suez)}) et Panama (${sgn(yy.panama)}) progressent, compatibles avec des exportations saoudiennes réorientées par Yanbu et la mer Rouge et des acheteurs asiatiques qui se tournent vers les Amériques et l'Afrique de l'Ouest. Ce sont des hypothèses : le comptage ne dit ni l'origine ni la destination des cargaisons.`;
-}).catch(e => { document.getElementById('stamp').textContent = 'Erreur de chargement : ' + e; });
+  document.getElementById('txt-yoy').innerHTML = `The closure redistributes traffic more than it shifts it to another chokepoint: Malacca declines (${sgn(yy.malacca)}), with less Gulf crude heading to Asia; the Cape (${sgn(yy.bonne_esperance)}), Suez (${sgn(yy.suez)}) and Panama (${sgn(yy.panama)}) rise, consistent with Saudi exports rerouted via Yanbu and the Red Sea and Asian buyers turning to the Americas and West Africa. These are hypotheses: the count says nothing about the origin or destination of cargoes.`;
+}).catch(e => { document.getElementById('stamp').textContent = 'Loading error: ' + e; });
 </script>
 </body>
 </html>

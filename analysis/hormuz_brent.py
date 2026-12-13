@@ -1,11 +1,11 @@
-"""Analyse des passages de pétroliers à Ormuz (et aux autres goulets) face au Brent.
+"""Tanker transits through Hormuz (and the other chokepoints) versus Brent.
 
-Entrées : docs/data/portwatch.csv (passages quotidiens IMF PortWatch) et docs/data/eia.json (prix
-hebdomadaires EIA). Sortie : docs/data/analysis.json, lu par docs/analyse.html.
+Inputs: docs/data/portwatch.csv (daily IMF PortWatch transits) and docs/data/eia.json (weekly EIA
+prices). Output: docs/data/analysis.json, read by docs/analyse.html.
 
-Tout est calculé en fréquence hebdomadaire, semaines finissant le vendredi comme les prix EIA
-(moyenne des prix quotidiens de la semaine). Les passages sont la moyenne quotidienne de la semaine.
-Aucune dépendance hors bibliothèque standard, pour tourner tel quel dans GitHub Actions.
+Everything is computed at weekly frequency, weeks ending on Friday like EIA prices (average of the
+week's daily prices). Transits are the daily average over the week.
+Standard library only, so it runs as is in GitHub Actions.
 """
 import csv
 import json
@@ -17,19 +17,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
 CHOKEPOINTS = ["hormuz", "bab_el_mandeb", "suez", "bonne_esperance", "malacca", "bosphore", "panama"]
-CRISIS_START = "2026-03-01"   # premier jour où les passages visibles s'effondrent (frappes du 28/02)
-MAX_LAG = 8                   # semaines
+CRISIS_START = "2026-03-01"   # first day visible transits collapse (strikes of 28 Feb)
+MAX_LAG = 8                   # weeks
 
-# Épisodes comparés : date de rupture, goulet touché, fenêtre (semaines) avant et après.
+# Episodes compared: disruption date, chokepoint hit, window (weeks) before and after.
 EVENTS = [
-    {"id": "abqaiq", "label": "Attaque d'Abqaiq (Arabie saoudite)", "date": "2019-09-14",
-     "chokepoint": "hormuz", "kind": "choc d'offre sans fermeture de détroit"},
-    {"id": "redsea", "label": "Mer Rouge : attaques houthies", "date": "2023-12-15",
-     "chokepoint": "bab_el_mandeb", "kind": "contournement possible par le Cap"},
-    {"id": "war12", "label": "Guerre Israël-Iran de 12 jours", "date": "2025-06-13",
-     "chokepoint": "hormuz", "kind": "menace sans baisse des passages"},
-    {"id": "hormuz", "label": "Fermeture d'Ormuz", "date": CRISIS_START,
-     "chokepoint": "hormuz", "kind": "pas de route maritime alternative"},
+    {"id": "abqaiq", "label": "Abqaiq attack (Saudi Arabia)", "date": "2019-09-14",
+     "chokepoint": "hormuz", "kind": "supply shock without a strait closure"},
+    {"id": "redsea", "label": "Red Sea: Houthi attacks", "date": "2023-12-15",
+     "chokepoint": "bab_el_mandeb", "kind": "detour possible via the Cape"},
+    {"id": "war12", "label": "12-day Israel-Iran war", "date": "2025-06-13",
+     "chokepoint": "hormuz", "kind": "threat without a drop in transits"},
+    {"id": "hormuz", "label": "Closure of Hormuz", "date": CRISIS_START,
+     "chokepoint": "hormuz", "kind": "no alternative sea route"},
 ]
 WINDOW = 6
 
@@ -39,7 +39,7 @@ def d(s):
 
 
 def week_end(day):
-    """Vendredi qui clôt la semaine du jour donné (convention EIA)."""
+    """Friday that closes the week of the given day (EIA convention)."""
     return day + timedelta(days=(4 - day.weekday()) % 7)
 
 
@@ -50,7 +50,7 @@ def load_portwatch():
             weekly[r["chokepoint"]][week_end(d(r["date"]))].append(float(r["n_tanker"]))
     out = {}
     for cp, weeks in weekly.items():
-        # une semaine incomplète (moins de 7 jours) est écartée, sauf pour l'affichage de la dernière
+        # incomplete weeks (fewer than 7 days) are dropped
         out[cp] = {w: sum(v) / len(v) for w, v in weeks.items() if len(v) == 7}
     return out
 
@@ -82,10 +82,10 @@ def rnd(x, k=3):
 
 
 def cross_corr(weeks, flows, price, max_lag):
-    """Corrélation entre variation des passages en t et variation du log-Brent en t+lag.
+    """Correlation between the change in transits at t and the change in log Brent at t+lag.
 
-    lag > 0 : les passages précèdent le prix ; lag < 0 : le prix précède les passages.
-    Variations hebdomadaires, pour éviter la corrélation fallacieuse entre séries en niveau.
+    lag > 0: transits lead price; lag < 0: price leads transits.
+    Weekly changes, to avoid spurious correlation between series in levels.
     """
     df = {}
     dp = {}
@@ -129,7 +129,7 @@ def event_table(pw, eia):
         fl = pw.get(ev["chokepoint"], {})
         f0, f1 = window_mean(fl, c, True, WINDOW), window_mean(fl, c, False, WINDOW)
         p0, p1 = window_mean(brent, c, True, WINDOW), window_mean(brent, c, False, WINDOW)
-        # pic du Brent dans les 6 semaines suivantes, par rapport à la moyenne d'avant
+        # Brent peak in the following 6 weeks, relative to the prior average
         after = [v for k, v in brent.items() if c <= k <= c + timedelta(weeks=WINDOW)]
         peak = max(after) if after else None
         out.append({**ev, "flows_before": rnd(f0, 1), "flows_after": rnd(f1, 1),
@@ -182,7 +182,7 @@ def build():
     pre_weeks = [w for w in weeks if w < cs]
 
     lags, band = cross_corr(pre_weeks, pw["hormuz"], brent, MAX_LAG)
-    # même calcul pour les autres goulets, au décalage 0 et au meilleur décalage
+    # same computation for the other chokepoints, at lag 0 and at the best lag
     others = {}
     for cp in CHOKEPOINTS:
         res, b = cross_corr(pre_weeks, pw.get(cp, {}), brent, MAX_LAG)
@@ -191,7 +191,7 @@ def build():
         others[cp] = {"r0": next((r["r"] for r in res if r["lag"] == 0), None),
                       "best_lag": best and best["lag"], "best_r": best and best["r"], "band": rnd(b)}
 
-    # écart moyen des passages en crise par rapport aux mêmes semaines de l'année d'avant
+    # average gap of crisis transits versus the same weeks one year earlier
     crisis_yoy = {}
     for cp in CHOKEPOINTS:
         s = pw.get(cp, {})
@@ -215,11 +215,11 @@ def build():
         "brent_from": min(brent).isoformat() if brent else None,
         "series": series,
         "regimes": regime_stats(weeks, pw, eia),
-        "cross_corr_hormuz": {"sample": "avant crise", "lags": lags, "band95": rnd(band)},
+        "cross_corr_hormuz": {"sample": "pre-crisis", "lags": lags, "band95": rnd(band)},
         "cross_corr_others": others,
         "crisis_yoy_pct": crisis_yoy,
         "events": event_table(pw, eia),
-        "sources": "IMF PortWatch (passages AIS), U.S. Energy Information Administration (prix spot)",
+        "sources": "IMF PortWatch (AIS transits), U.S. Energy Information Administration (spot prices)",
     }
 
 
@@ -228,8 +228,8 @@ def main():
     (DATA / "analysis.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")),
                                         encoding="utf-8")
     r = out["regimes"]
-    print(f"[analyse] {len(out['series'])} semaines ; Brent depuis {out['brent_from']} ; "
-          f"Ormuz {r['avant']['hormuz_mean']} -> {r['crise']['hormuz_mean']} pétroliers/jour")
+    print(f"[analysis] {len(out['series'])} weeks; Brent since {out['brent_from']}; "
+          f"Hormuz {r['avant']['hormuz_mean']} -> {r['crise']['hormuz_mean']} tankers/day")
 
 
 if __name__ == "__main__":

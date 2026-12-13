@@ -1,21 +1,25 @@
-"""Collecteur hebdomadaire des incidents autour des goulets pétroliers, à partir de GDELT Events 2.0.
+"""Weekly collector of incidents around the oil chokepoints, from GDELT Events 2.0.
 
-GDELT publie toutes les 15 minutes un fichier des événements extraits de la presse mondiale, chacun
-codé (typologie CAMEO : attaque, coercition, menace...), géolocalisé et rattaché à l'article source.
-Pour la dernière semaine complète (lundi à dimanche, UTC), le collecteur :
-  - télécharge les 672 fichiers de la semaine (data.gdeltproject.org, sans clé ni quota) ;
-  - garde les événements localisés précisément (ville ou lieu, pas un centroïde de pays) dans le
-    rayon d'un goulet ET dont l'adresse de l'article contient un mot maritime (tanker, navy, port...)
-    sans mot exclu (sport, huile de palme...) ;
-  - les classe (code CAMEO, puis mots de l'adresse) en attaque, saisie, coercition, perturbation,
-    militaire, contestation, sanctions ou simple actualité, et dédoublonne par article.
+Every 15 minutes GDELT publishes a file of events extracted from world news, each coded (CAMEO
+typology: attack, coercion, threat...), geolocated and linked to its source article.
+For the last complete week (Monday to Sunday, UTC), the collector:
+  - downloads the week's 672 files (data.gdeltproject.org, no key, no quota);
+  - keeps events geolocated precisely (city or landmark, not a country centroid) within the radius
+    of a chokepoint AND whose article URL contains a maritime word (tanker, navy, port...) and no
+    excluded word (sport, palm oil...);
+  - classifies them (CAMEO code, then URL keywords) as attack, seizure, coercion, disruption,
+    military, protest, sanctions or plain news, and de-duplicates by article.
 
-Paramètres dans docs/data/gdelt_config.json. Écrit docs/data/gdelt.json (lu par la carte) et met à
-jour docs/data/gdelt_history.csv (une ligne par semaine et par goulet). GDELT_WEEKS=n (variable
-d'environnement) traite les n dernières semaines, pour amorcer l'historique.
+Category and level values are stored as short internal keys (attaque, saisie, coercition,
+perturbation, militaire, contestation, sanctions, actualité; levels élevé, en hausse, normal, n.d.);
+the site maps them to English labels.
 
-Pourquoi les fichiers bruts plutôt que l'API DOC de GDELT : depuis GitHub Actions, l'API DOC renvoie
-une erreur 429 à la plupart des requêtes (adresses IP partagées), les fichiers statiques non.
+Settings in docs/data/gdelt_config.json. Writes docs/data/gdelt.json (read by the map) and updates
+docs/data/gdelt_history.csv (one row per week and per chokepoint). GDELT_WEEKS=n (environment
+variable) processes the last n weeks, to seed the history.
+
+Why raw files rather than the GDELT DOC API: from GitHub Actions, the DOC API returns HTTP 429 to
+most requests (shared IP addresses), while the static files do not.
 """
 import csv
 import io
@@ -38,12 +42,12 @@ DATA = ROOT / "docs" / "data"
 FILE_URL = "http://data.gdeltproject.org/gdeltv2/{ts}.export.CSV.zip"
 UA = {"User-Agent": "comtrack-collector (github.com/julesvntr/comtrack)"}
 WORKERS = 8
-KEEP_ITEMS = 40  # articles publiés par goulet dans gdelt.json
+KEEP_ITEMS = 40  # articles published per chokepoint in gdelt.json
 
-# Colonnes du format GDELT Events 2.0 (61 colonnes, séparateur tabulation)
+# GDELT Events 2.0 columns (61 columns, tab separated)
 C_ROOT, C_GOLDSTEIN, C_NARTICLES = 28, 30, 33
 C_GEO_TYPE, C_GEO_NAME, C_LAT, C_LON, C_ADDED, C_URL = 51, 52, 56, 57, 59, 60
-PRECISE_GEO = {"3", "4"}  # 3 = ville US, 4 = ville ou lieu hors US ; 1, 2, 5 = pays ou région
+PRECISE_GEO = {"3", "4"}  # 3 = US city, 4 = non-US city or landmark; 1, 2, 5 = country or region
 
 HISTORY_COLS = ["semaine", "chokepoint", "articles", "incidents", "attaque", "saisie", "coercition",
                 "perturbation", "militaire", "contestation", "sanctions"]
@@ -58,7 +62,7 @@ def load_config():
 
 
 def word_regex(words):
-    """Mots -> regex à frontières de mot, formes simples tolérées (s, es, ed, ing)."""
+    """Words -> word-boundary regex, simple forms allowed (s, es, ed, ing)."""
     alt = "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
     return re.compile(r"(?<![a-z])(?:" + alt + r")(?:s|es|ed|ing)?(?![a-z])")
 
@@ -81,7 +85,7 @@ def prepare(cfg, chokes):
             "incident": set(cfg["incident_categories"])}
 
 
-# --- outils ----------------------------------------------------------------------------------
+# --- helpers ---------------------------------------------------------------------------------
 
 def haversine_km(lat1, lon1, lat2, lon2):
     p1, p2 = math.radians(lat1), math.radians(lat2)
@@ -90,13 +94,13 @@ def haversine_km(lat1, lon1, lat2, lon2):
 
 
 def url_text(url):
-    """Chemin de l'URL en minuscules, séparateurs ramenés à des tirets (base des filtres par mots)."""
+    """Lower-case URL path, separators turned into hyphens (input to the keyword filters)."""
     path = urlparse(url).path.lower()
     return re.sub(r"(?:%20|[_+.])+", "-", path)
 
 
 def headline(url):
-    """Titre lisible tiré de l'adresse : le segment le plus long qui contient au moins trois mots."""
+    """Readable headline from the URL: the longest path segment with at least three words."""
     best = ""
     for s in (unquote(s) for s in urlparse(url).path.split("/") if s):
         s = re.sub(r"\.(html?|php|aspx?|cms|ece)$", "", s.split("=")[0], flags=re.I)
@@ -118,7 +122,7 @@ def iso_added(s):
 
 
 def week_bounds(now=None, weeks_back=1):
-    """Lundi 00:00 UTC de la semaine complète visée (weeks_back=1 : la dernière) et lundi suivant."""
+    """Monday 00:00 UTC of the target complete week (weeks_back=1: the last one) and the next Monday."""
     now = now or datetime.now(timezone.utc)
     this_monday = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
     start = this_monday - timedelta(weeks=weeks_back)
@@ -132,10 +136,10 @@ def slots(start, end):
         t += timedelta(minutes=15)
 
 
-# --- filtrage et classement ------------------------------------------------------------------
+# --- filtering and classification ----------------------------------------------------------
 
 def categorize(root, url_t, prep):
-    """Catégorie la plus grave entre le code CAMEO et les mots de l'adresse, plus les étiquettes."""
+    """Most severe category between the CAMEO code and the URL keywords, plus the tags."""
     tags = [t for t, rx in prep["tags"].items() if rx.search(url_t)]
     cands = tags + ([prep["cameo"][root]] if root in prep["cameo"] else [])
     cat = min(cands, key=lambda c: prep["rank"].get(c, 99)) if cands else "actualité"
@@ -143,7 +147,7 @@ def categorize(root, url_t, prep):
 
 
 def match_rows(lines, prep):
-    """Lignes du fichier Events -> événements retenus, chacun rattaché à un goulet."""
+    """Events file lines -> retained events, each assigned to a chokepoint."""
     out = []
     for line in lines:
         f = line.rstrip("\r\n").split("\t")
@@ -182,7 +186,7 @@ def parse_zip(payload):
 
 
 def fetch_slot(ts, prep, retries=3):
-    """Un fichier de 15 minutes -> événements retenus. None si le fichier manque (GDELT a quelques trous)."""
+    """One 15-minute file -> retained events. None if the file is missing (GDELT has a few gaps)."""
     url = FILE_URL.format(ts=ts)
     err = None
     for _ in range(retries):
@@ -196,13 +200,13 @@ def fetch_slot(ts, prep, retries=3):
             err = e
         except Exception as e:
             err = e
-    print(f"[gdelt] {ts} illisible : {err}", file=sys.stderr)
+    print(f"[gdelt] {ts} unreadable: {err}", file=sys.stderr)
     return None
 
 
 def merge(events, prep):
-    """Un article produit souvent plusieurs événements, et une dépêche est reprise par plusieurs sites :
-    une seule entrée par goulet et par titre (ou par adresse quand aucun titre n'est lisible)."""
+    """One article often yields several events, and a dispatch is picked up by several sites:
+    a single entry per chokepoint and per headline (or per URL when no headline can be read)."""
     by = {}
     for e in events:
         k = (e["zone"], (headline(e["url"]) or e["url"]).lower())
@@ -220,7 +224,7 @@ def merge(events, prep):
     return list(by.values())
 
 
-# --- agrégation ------------------------------------------------------------------------------
+# --- aggregation ------------------------------------------------------------------------------
 
 def summarize_zone(items, prep):
     counts = {}
@@ -231,7 +235,7 @@ def summarize_zone(items, prep):
 
 
 def alert_level(history_rows, zone, week, incidents):
-    """Incidents de la semaine contre la médiane des 12 semaines précédentes (au moins 4 connues)."""
+    """Incidents this week versus the median of the previous 12 weeks (at least 4 known)."""
     prev = sorted((r["semaine"], int(r["incidents"])) for r in history_rows
                   if r["chokepoint"] == zone and r["semaine"] < week)
     prev = [v for _, v in prev[-12:]]
@@ -283,7 +287,7 @@ def collect_week(start, end, prep, fetcher=fetch_slot, workers=WORKERS):
 def build(items, start, end, files, missing, prep, history_rows):
     week = start.date().isoformat()
     out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-           "source": "GDELT Project, Events 2.0 (événements extraits de la presse mondiale)",
+           "source": "GDELT Project, Events 2.0 (events extracted from world news)",
            "period": {"start": week, "end": (end - timedelta(days=1)).date().isoformat()},
            "files": files, "files_missing": missing, "chokepoints": []}
     for z in prep["zones"]:
@@ -309,25 +313,25 @@ def main():
     hist_path = DATA / "gdelt_history.csv"
     history = read_history(hist_path)
     out = None
-    for back in range(weeks, 0, -1):  # du plus ancien au plus récent, pour que le niveau voie l'historique
+    for back in range(weeks, 0, -1):  # oldest to newest, so the level sees the history
         start, end = week_bounds(weeks_back=back)
         items, files, missing = collect_week(start, end, prep)
         week = start.date().isoformat()
-        print(f"[gdelt] semaine du {week} : {files - missing}/{files} fichiers, {len(items)} articles retenus")
+        print(f"[gdelt] week of {week}: {files - missing}/{files} files, {len(items)} articles kept")
         if files - missing < files * 0.8:
-            print(f"[gdelt] semaine du {week} trop incomplète, ignorée", file=sys.stderr)
+            print(f"[gdelt] week of {week} too incomplete, skipped", file=sys.stderr)
             continue
         out = build(items, start, end, files, missing, prep, history)
         history = [r for r in history if r["semaine"] != week]
         history += [history_row(week, z["id"], [i for i in items if i["zone"] == z["id"]], prep)
                     for z in prep["zones"]]
     if out is None:
-        print("[gdelt] aucune semaine exploitable, fichiers précédents conservés", file=sys.stderr)
+        print("[gdelt] no usable week, previous files kept", file=sys.stderr)
         sys.exit(1)
     (DATA / "gdelt.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     write_history(hist_path, history)
     for c in out["chokepoints"]:
-        print(f"[gdelt] {c['id']}: {c['articles']} articles, {c['incidents']} incidents, niveau {c['level']}, {c['counts']}")
+        print(f"[gdelt] {c['id']}: {c['articles']} articles, {c['incidents']} incidents, level {c['level']}, {c['counts']}")
 
 
 if __name__ == "__main__":

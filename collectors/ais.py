@@ -1,17 +1,17 @@
-"""Collecteur AIS hebdomadaire.
+"""Weekly AIS collector.
 
-Écoute le flux Open Waters (v1, accès anonyme, sans clé) pendant N secondes sur les rectangles des goulets,
-retient les pétroliers (type AIS 80 à 89) et écrit :
-  - docs/data/ais_latest.json  : comptages du dernier instantané, lus par la carte
-  - docs/data/history.csv      : une ligne par goulet et par exécution
+Listens to the Open Waters stream (v1, anonymous access, no key) for N seconds over the chokepoint
+boxes, keeps tankers (AIS types 80 to 89) and writes:
+  - docs/data/ais_latest.json  : counts from the latest snapshot, read by the map
+  - docs/data/history.csv      : one row per chokepoint and per run
 
-Licence : seuls des comptages agrégés sont écrits. Les positions et identifiants (MMSI, nom, IMO)
-restent en mémoire le temps du calcul ; les conditions d'AISHub, principale source d'Open Waters,
-interdisent de redistribuer les positions brutes, mais autorisent les statistiques dérivées.
+Licence: only aggregate counts are written. Positions and identifiers (MMSI, name, IMO) stay in
+memory during the computation; the terms of AISHub, the main source behind Open Waters, forbid
+redistributing raw positions but allow derived statistics.
 
-Variables d'environnement :
-  OPENWATERS_TOKEN   jeton Open Waters, facultatif (l'accès anonyme suffit pour ces zones)
-  LISTEN_SECONDS     durée d'écoute, 900 par défaut
+Environment variables:
+  OPENWATERS_TOKEN   Open Waters token, optional (anonymous access is enough for these areas)
+  LISTEN_SECONDS     capture duration, 900 by default
 """
 import asyncio
 import csv
@@ -34,7 +34,7 @@ def is_tanker(ship_type):
 
 
 def locate(lat, lon, chokepoints):
-    """Renvoie l'id du goulet contenant le point, sinon None."""
+    """Return the id of the chokepoint containing the point, else None."""
     for c in chokepoints:
         (la1, lo1), (la2, lo2) = c["bbox"]
         if min(la1, la2) <= lat <= max(la1, la2) and min(lo1, lo2) <= lon <= max(lo1, lo2):
@@ -43,14 +43,14 @@ def locate(lat, lon, chokepoints):
 
 
 class Tracker:
-    """Agrège les messages AIS en mémoire, sans rien écrire."""
+    """Aggregates AIS messages in memory, writing nothing."""
 
     def __init__(self, chokepoints):
         self.chokepoints = chokepoints
         self.ships = {}  # mmsi -> dict
 
     def handle(self, msg):
-        """Traite une trame d'événement Open Waters v1."""
+        """Handle an Open Waters v1 event frame."""
         if msg.get("type") != "event":
             return
         kind = msg.get("msg_type")
@@ -82,7 +82,7 @@ class Tracker:
             ship.setdefault("name", "")
 
     def snapshot(self):
-        """Comptages par goulet. Aucune donnée individuelle n'en sort."""
+        """Counts per chokepoint. No individual data leaves this method."""
         per = {c["id"]: {"tankers": 0, "other": 0, "unknown": 0} for c in self.chokepoints}
         for s in self.ships.values():
             if "lat" not in s:
@@ -100,16 +100,16 @@ class Tracker:
 
 
 async def listen(token, seconds, tracker):
-    import websockets  # importé ici pour pouvoir tester le reste sans la dépendance
+    import websockets  # imported here so the rest can be tested without the dependency
 
     url = URL + ("?key=" + token if token else "")
-    # Open Waters v1 : boîtes au format [minLat, minLon, maxLat, maxLon]
+    # Open Waters v1: boxes as [minLat, minLon, maxLat, maxLon]
     boxes = []
     for c in tracker.chokepoints:
         (la1, lo1), (la2, lo2) = c["bbox"]
         boxes.append([min(la1, la2), min(lo1, lo2), max(la1, la2), max(lo1, lo2)])
     async with websockets.connect(url, open_timeout=20, max_size=2**22) as ws:
-        await ws.recv()  # trame "welcome"
+        await ws.recv()  # "welcome" frame
         await ws.send(json.dumps({"type": "subscribe", "bbox": boxes, "snapshot": True}))
         loop = asyncio.get_running_loop()
         end = loop.time() + seconds
@@ -129,8 +129,8 @@ def write_outputs(per, chokepoints, seconds, now):
     out = {
         "generated_at": now.isoformat(timespec="seconds"),
         "listen_seconds": seconds,
-        "coverage_note": "AIS terrestre agrégé par Open Waters (AISHub, stations volontaires, flux nordiques) : échantillon, pas un recensement.",
-        "sources": "Data: AISHub contributors, via Open Waters (openwaters.io). Comptages agrégés uniquement.",
+        "coverage_note": "Terrestrial AIS aggregated by Open Waters (AISHub, volunteer stations, Nordic feeds): a sample, not a census.",
+        "sources": "Data: AISHub contributors, via Open Waters (openwaters.io). Aggregate counts only.",
         "chokepoints": [],
     }
     rows = []
