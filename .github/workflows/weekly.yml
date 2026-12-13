@@ -24,6 +24,10 @@ jobs:
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
         run: python collectors/eia.py
+      - name: Dollar index (FRED)
+        id: fred
+        continue-on-error: true
+        run: python collectors/fred.py
       - name: Chokepoint transits (IMF PortWatch)
         id: portwatch
         continue-on-error: true
@@ -49,6 +53,10 @@ jobs:
         id: analysis
         continue-on-error: true
         run: python analysis/hormuz_brent.py
+      - name: Geopolitical risk premium (fundamentals fair value)
+        id: premium
+        continue-on-error: true
+        run: python analysis/risk_premium.py
       - name: Visible versus estimated traffic (dark tankers)
         id: dark
         continue-on-error: true
@@ -63,7 +71,7 @@ jobs:
           git pull --rebase origin main
           git push
       - name: Report a failed collector
-        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure' || steps.analysis.outcome == 'failure' || steps.gfw.outcome == 'failure' || steps.dark.outcome == 'failure'
+        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure' || steps.analysis.outcome == 'failure' || steps.gfw.outcome == 'failure' || steps.dark.outcome == 'failure' || steps.fred.outcome == 'failure' || steps.premium.outcome == 'failure'
         run: |
-          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }} / Analysis: ${{ steps.analysis.outcome }} / GFW: ${{ steps.gfw.outcome }} / Dark: ${{ steps.dark.outcome }}"
+          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }} / Analysis: ${{ steps.analysis.outcome }} / GFW: ${{ steps.gfw.outcome }} / Dark: ${{ steps.dark.outcome }} / FRED: ${{ steps.fred.outcome }} / Premium: ${{ steps.premium.outcome }}"
           exit 1
