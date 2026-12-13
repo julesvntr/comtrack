@@ -112,3 +112,73 @@ def test_retries_transient_errors(monkeypatch):
     assert s1.with_retries(lambda: R(next(codes))).status_code == 200
     with pytest.raises(s1.requests.HTTPError):
         s1.with_retries(lambda: R(502), tries=2)
+
+
+def test_tiles_cover_grid_within_limit():
+    ts = list(s1.tiles(4000, 3500, 2500))
+    assert len(ts) == 4 and all(h <= 2500 and w <= 2500 for _, _, h, w in ts)
+    assert sum(h * w for _, _, h, w in ts) == 4000 * 3500
+
+
+def test_merge_slices_groups_one_pass():
+    def f(i, platform, when):
+        return {"id": i, "properties": {"platform": platform, "datetime": when, "sat:orbit_state": "descending"}}
+    feats = [f("b", "sentinel-1a", "2026-11-01T02:00:35Z"), f("a", "sentinel-1a", "2026-11-01T02:00:10Z"),
+             f("c", "sentinel-1c", "2026-11-04T14:30:00Z")]
+    passes = s1.merge_slices(feats)
+    assert [p["id"] for p in passes] == ["a", "c"] and passes[0]["orbit"] == "descending"
+
+
+def test_cdse_read_assembles_tiles(monkeypatch):
+    rasterio = pytest.importorskip("rasterio")
+    from rasterio.io import MemoryFile
+    import datetime as dt
+
+    calls = []
+
+    class Resp:
+        status_code = 200
+
+        def __init__(self, content):
+            self.content = content
+
+        def raise_for_status(self):
+            pass
+
+    class Sess:
+        def post(self, url, json=None, headers=None, timeout=None):
+            calls.append(json)
+            h, w = json["output"]["height"], json["output"]["width"]
+            arr = np.full((h, w), 2000, dtype="uint16")  # sqrt(sigma0) = 0.1 -> sigma0 = 0.01
+            with MemoryFile() as mem:
+                with mem.open(driver="GTiff", width=w, height=h, count=1, dtype="uint16") as ds:
+                    ds.write(arr, 1)
+                return Resp(mem.read())
+
+    monkeypatch.setattr(s1, "CDSE_MAX_PX", 100)
+    t = dt.datetime(2026, 11, 1, 2, 0, tzinfo=dt.timezone.utc)
+    pas = {"start": t, "end": t, "id": "x", "orbit": "descending", "platform": "sentinel-1a"}
+    inten, lats, lons, valid = s1.cdse_read(Sess(), pas, [56.0, 26.0, 56.1, 26.06], 0.0005)
+    assert inten.shape == (120, 200) and len(calls) == 4
+    assert valid.all() and np.allclose(inten, 0.01)
+    assert calls[0]["input"]["data"][0]["processing"]["orthorectify"] is True
+    assert abs(lats[0] - 26.05975) < 1e-6 and abs(lons[-1] - 56.09975) < 1e-6
+
+
+def test_sas_token_per_container(monkeypatch):
+    urls = []
+
+    class R:
+        status_code = 200
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"token": "st=1"}
+
+    monkeypatch.setattr(s1.requests, "get", lambda url, headers=None, timeout=None: urls.append(url) or R())
+    s1._tokens.clear()
+    href = "https://sentinel1euwest.blob.core.windows.net/s1-grd/GRD/2026/12/1/IW/DV/x/measurement/iw-vv.tiff"
+    assert s1.sas_token(href) == "st=1" and s1.sas_token(href) == "st=1"
+    assert urls == ["https://planetarycomputer.microsoft.com/api/sas/v1/token/sentinel1euwest/s1-grd"]
