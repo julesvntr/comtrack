@@ -158,7 +158,7 @@ def episodes(cfg, closes, premium=None):
             | {"brent_delta": {k: round(v, 1) for k, v in r["brent_delta"].items()}},
             "observed": {
                 "brent_before": p0, "brent_after": p1,
-                "brent_change": round(p1 - p0, 1) if p0 and p1 else None,
+                "brent_change": round(p1 - p0, 2) if p0 and p1 else None,
                 "windows": [ep["p0_window"], ep["after_window"]],
                 "shut_in_mbd": ep.get("observed_shut_in_mbd"),
                 "shut_in_source": ep.get("observed_shut_in_source"),
