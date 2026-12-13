@@ -1,0 +1,20 @@
+name: Bug or wrong figure
+description: Something is broken, or a number on the site looks wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: Page or file, what you see, what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Link to the source figure, a screenshot, or the failing workflow run.
+  - type: input
+    id: where
+    attributes:
+      label: Page URL or file path

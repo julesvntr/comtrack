@@ -1,0 +1,16 @@
+name: Idea or analysis
+description: A new model, chart, page or change of method.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you would add or change, and why it matters for someone following commodity flows.
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Method and data
+      description: Which files in docs/data it would use, or what new data it needs.

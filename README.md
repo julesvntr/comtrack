@@ -61,10 +61,26 @@ A GitHub Actions job runs every Monday, launches independent collectors (one fai
 
 Tests and local run: `pip install -r requirements.txt pytest ruff && ruff check . && pytest -q`, then any collector or model with `python collectors/<name>.py` or `python analysis/<name>.py`, and `python -m http.server -d docs` for the site (details in [ARCHITECTURE.md](ARCHITECTURE.md#running-locally)).
 
-## Sources and licences
-- **Aggregate counts only.** Since the site is static, every file it shows can be downloaded, hence redistributed. The terms of AISHub, the main source behind Open Waters, forbid redistributing positions and tracks but allow derived statistics. The AIS collector therefore keeps positions and identifiers in memory and writes only counts per chokepoint.
-- Credits: Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org). Data: AISHub contributors, via Open Waters (openwaters.io). Fintraffic / digitraffic.fi, CC BY 4.0 licence. Kystverket and BarentsWatch, NLOD 2.0. Volunteer receivers, ODbL database. U.S. Energy Information Administration. Federal Reserve Bank of St. Louis, FRED (broad dollar index, Federal Reserve Board H.10). GDELT Project (gdeltproject.org), open data: only links to articles and counts are published. Traffic estimates: Kpler, Vortexa, IEA, EIA, Windward, S&P Global Commodities at Sea, cited via the linked articles. Radar: Global Fishing Watch, Copernicus Sentinel-1, CC BY-NC 4.0 (monthly totals only). Contains modified Copernicus Sentinel data, processed by comtrack (free and open Copernicus licence; scenes via Microsoft Planetary Computer).
+## Licence and data licences
+The code is under the [MIT licence](LICENSE). The data files in `docs/data/` are derived from the sources below and keep their terms: reuse them with the credit shown, and check each source's terms for commercial use.
+
+| Source | Files | Terms | Credit |
+|---|---|---|---|
+| IMF PortWatch | `portwatch*.csv`, `lng_ports.csv` | IMF terms, reuse with attribution | Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org) |
+| U.S. EIA | `eia.json` | U.S. government data, public domain | U.S. Energy Information Administration |
+| FRED | `fred.json`, `prices_daily.csv`, `gas_prices_monthly.csv`, `henry_hub_daily.csv` | FRED terms; underlying series from EIA, IMF and the Federal Reserve Board | Federal Reserve Bank of St. Louis, FRED |
+| GDELT Project | `gdelt*.json`, `gdelt*.csv` | Open data, citation requested; only counts and links to articles are published | GDELT Project (gdeltproject.org) |
+| Open Waters (AISHub, Fintraffic, Kystverket, volunteer receivers) | `ais_latest.json`, `history.csv` | Derived statistics only (AISHub); CC BY 4.0 (Fintraffic); NLOD 2.0 (Kystverket, BarentsWatch); ODbL (volunteers) | Data: AISHub contributors, via Open Waters (openwaters.io) |
+| Copernicus Sentinel-1, via Microsoft Planetary Computer | `sar.json`, `sar_history.csv` | Free and open Copernicus licence | Contains modified Copernicus Sentinel data, processed by comtrack |
+| Global Fishing Watch | `gfw_sar.json` | CC BY-NC 4.0, non-commercial; monthly totals only | Global Fishing Watch |
+| GIE AGSI+ | `eu_gas_storage.csv` | GIE terms, attribution | Source: GIE AGSI+ (Gas Infrastructure Europe) |
+| Published estimates (Kpler, Vortexa, IEA, EIA, Windward, S&P Global) | `dark_estimates.csv` | Single figures quoted from public articles, each with its link | cited per row |
+
+- **Aggregate counts only.** Since the site is static, every file it shows can be downloaded, hence redistributed. The terms of AISHub, the main source behind Open Waters, forbid redistributing positions and tracks but allow derived statistics. Collectors keep positions and identifiers in memory and write only aggregates.
 - aisstream.io shuts down on 31 December 2026; Open Waters coverage after that date remains to be measured.
+
+## Contributing
+Proposals are welcome: new free sources, chokepoints, commodities, models or fixes. Read [CONTRIBUTING.md](CONTRIBUTING.md), open an issue with one of the templates, then a pull request; every pull request is reviewed before it is merged. [Code of conduct](CODE_OF_CONDUCT.md).
 
 ## Keeping scheduled jobs alive
 GitHub disables scheduled workflows in a public repository after 60 days without activity. Here every run commits its data, so the repository stays active.

@@ -3,10 +3,16 @@ name: Tests
 on:
   push:
     paths-ignore: ["docs/data/**", "docs/brief/**"]
+  # Pull requests, forks included, run with the "pull_request" event: read-only token and no
+  # repository secrets. Never switch to "pull_request_target", which would expose them.
   pull_request:
 
 permissions:
   contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
