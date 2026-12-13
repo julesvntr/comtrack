@@ -41,7 +41,7 @@ ISO = {
     "Poland": "POL", "Portugal": "PRT", "Romania": "ROU", "Taiwan": "TWN", "Uruguay": "URY", "Belgium": "BEL",
     "Finland": "FIN", "Latvia": "LVA", "Morocco": "MAR", "Israel": "ISR", "Jamaica": "JAM", "Cuba": "CUB",
     "Dominican Republic": "DOM", "Aruba": "ABW", "Costa Rica": "CRI", "El Salvador": "SLV", "Honduras": "HND",
-    "Nicaragua": "NIC", "Suriname": "SUR", "Ukraine": "UKR", "Turkmenistan": "TKM", "Uzbekistan": "UZB",
+    "Nicaragua": "NIC", "Suriname": "SUR", "Ukraine": "UKR", "Bahama Islands": "BHS", "Georgia": "GEO", "Ivory Coast (Cote d'Ivore)": "CIV", "Virgin Islands": "VIR", "Turkmenistan": "TKM", "Uzbekistan": "UZB",
 }
 HEADER = re.compile(r"Imports from (.+?) of Crude Oil", re.I)
 
