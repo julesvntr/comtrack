@@ -20,9 +20,11 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <script src="assets/simulator-model.js"></script>
+<script src="assets/vendor/leaflet/leaflet.js" defer></script>
 <style>
   @media (min-width: 900px) { #tiles { grid-template-columns: repeat(3, 1fr); } }
   :root { --piped: var(--c3); --rerouted: var(--c1); --offset: var(--c4); --lost: var(--neg); }
@@ -51,6 +53,17 @@
   #t-all tr.sel td { background: var(--accent-soft); }
   td.l, th.l { text-align: left; }
   #f-brent:has(.empty) { min-height: 0; }
+  #lane-map { height: 380px; border-radius: 8px; overflow: hidden; background: var(--bg); }
+  .leaflet-container { font-family: var(--font); background: var(--bg); }
+  .leaflet-tooltip { background: var(--raise); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 12.5px; line-height: 1.45; }
+  .leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent) !important; color: var(--text-3); }
+  .leaflet-control-attribution a { color: var(--text-2); }
+  .leaflet-bar a { background: var(--surface); color: var(--text); border-color: var(--border) !important; }
+  .scen { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+  .scen button { font: inherit; font-size: 12.5px; padding: 5px 11px; border-radius: 8px; border: 1px dashed var(--border-2); background: transparent; color: var(--text-2); cursor: pointer; }
+  .scen button:hover, .scen button[aria-pressed="true"] { border-style: solid; border-color: var(--accent); color: var(--text); }
+  #scen-note { font-size: 12.5px; color: var(--text-2); margin: 4px 0 14px; min-height: 1.2em; }
+  @media (max-width: 640px) { #lane-map { height: 300px; } }
 </style>
 </head>
 <body>
@@ -62,6 +75,9 @@
   <div class="panel no-print" id="panel">
     <label class="lbl-cp" style="font-size:12.5px;font-weight:600;color:var(--text-2)">Chokepoint</label>
     <div class="seg" id="cps" role="group" aria-label="Chokepoint"></div>
+    <label style="font-size:12.5px;font-weight:600;color:var(--text-2)">Or load an episode</label>
+    <div class="scen" id="scens" role="group" aria-label="Episodes"></div>
+    <div id="scen-note"></div>
     <div class="ctl">
       <div><label for="cut">Traffic cut <output id="o-cut"></output></label><input type="range" id="cut" min="0" max="100" step="5"></div>
       <div><label for="weeks">Duration <output id="o-weeks"></output></label><input type="range" id="weeks" min="1" max="52" step="1"></div>
@@ -87,6 +103,11 @@
     <div class="cap">Green: spare pipeline capacity around the chokepoint. Blue: rerouted by sea, delivered late. Grey: offset by emergency stocks or spare capacity outside the area (set in the assumptions). Red: net loss to the market, the part that moves the price.</div>
   </div>
   <p id="txt-flow"></p>
+  <div class="fig" id="f-map">
+    <div class="title" id="f-map-title">Usual route and detour</div>
+    <div class="cap" id="f-map-cap"></div>
+    <div id="lane-map" role="img" aria-label="Map of the usual tanker routes and the detours"></div>
+  </div>
   <h3 id="exp-title">Who sends and who receives the crude</h3>
   <div class="tbl"><table id="t-exp"></table></div>
   <p class="note" id="exp-note"></p>
@@ -199,6 +220,13 @@ function buildControls() {
     if (!isFinite(v)) return;
     state.sc[k] = u === '%' ? Math.min(v, 100) / 100 : v; render(false);
   };
+  $('scens').innerHTML = (CFG.scenarios || []).map(x => `<button type="button" data-id="${x.id}">${x.label}</button>`).join('');
+  $('scens').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const x = CFG.scenarios.find(v => v.id === b.dataset.id);
+    state.base = x.baseline; state.sc = Object.assign(defaults(x.chokepoint, x.baseline), { cut: x.cut, weeks: x.weeks });
+    render();
+  };
   $('reset').onclick = () => { state.sc = defaults(state.sc.chokepoint, state.base); render(); };
   $('share').onclick = () => {
     writeHash();
@@ -241,6 +269,9 @@ function render(syncInputs = true) {
     $('h-' + k).textContent = H[k] || '';
   });
   writeHash();
+  const scen = (CFG.scenarios || []).find(x => x.chokepoint === cp && x.baseline === state.base && Math.abs(x.cut - sc.cut) < 1e-9 && x.weeks === sc.weeks);
+  document.querySelectorAll('#scens button').forEach(b => b.setAttribute('aria-pressed', !!scen && b.dataset.id === scen.id));
+  $('scen-note').innerHTML = scen ? scen.note + (scen.url ? ` <a href="${scen.url}">Source</a>.` : '') : '';
 
   const B = r.brent_delta, pw = D.portwatch_tankers_per_day[cp] || {};
   const tankers = pw[state.base] != null ? pw[state.base] * sc.cut : null;
@@ -258,7 +289,7 @@ function render(syncInputs = true) {
   const what = sc.cut >= 1 ? `A full closure of ${the}` : `A ${fmt(sc.cut * 100, 0)} % cut in traffic through ${the}`;
   let story;
   if (r.affected_mbd === 0) story = 'No traffic is cut: nothing happens.';
-  else if (r.net_loss_mbd < 0.05) story = `${what} for ${sc.weeks} weeks affects ${fmt(r.affected_mbd)} mb/d, but every barrel still reaches the market: ${r.piped_mbd > 0 ? fmt(r.piped_mbd) + ' mb/d by pipeline, ' : ''}${r.rerouted_mbd > 0 ? fmt(r.rerouted_mbd) + ' mb/d by a longer sea route' : ''}${r.offset_mbd > 0 ? ', the rest from stocks' : ''}. The shock is a freight and timing shock, not a supply shock: about ${fmt(r.vlcc_equivalent, 0)} extra VLCCs at sea and ${fmt(r.freight_usd_bbl, 2)} USD a barrel more on the rerouted cargoes. That is what the Red Sea crisis looked like.`;
+  else if (r.net_loss_mbd < 0.05) story = `${what} for ${sc.weeks} weeks affects ${fmt(r.affected_mbd)} mb/d, but every barrel still reaches the market: ${r.piped_mbd > 0 ? fmt(r.piped_mbd) + ' mb/d by pipeline, ' : ''}${r.rerouted_mbd > 0 ? fmt(r.rerouted_mbd) + ' mb/d by a longer sea route' : ''}${r.offset_mbd > 0 ? ', the rest from stocks' : ''}. The shock is a freight and timing shock, not a supply shock: about ${fmt(r.vlcc_equivalent, 0)} extra VLCCs at sea and ${fmt(r.freight_usd_bbl, 2)} USD a barrel more on the rerouted cargoes.${cp === 'suez' || cp === 'bab_el_mandeb' ? ' That is what the Red Sea crisis looked like.' : ''}`;
   else story = `${what} for ${sc.weeks} weeks takes ${fmt(r.affected_mbd)} mb/d off the usual route. ${r.piped_mbd > 0 ? fmt(r.piped_mbd) + ' mb/d can be piped around it' : 'No pipeline can take the oil around it'}${r.rerouted_mbd > 0 ? ' and ' + fmt(r.rerouted_mbd) + ' mb/d can sail a longer way' : ''}, leaving <b>${fmt(r.net_loss_mbd)} mb/d</b> (${fmt(100 * r.net_loss_share, 1)} % of world supply) missing. With short-run elasticities from the literature, Brent rises by ${sgn(B.elastic, 0)} to ${sgn(B.inelastic, 0)} USD, central ${sgn(B.central, 0)} USD.`;
   $('takeaway').innerHTML = `<b>In one paragraph.</b> ${story}${shortNote}`;
 
@@ -269,6 +300,37 @@ function render(syncInputs = true) {
   tableAll();
   tableSources(cp);
   tableExposure(cp);
+  drawMap(cp, r);
+}
+
+let MAP = null, LAYER = null, CPS = {};
+function drawMap(cp, r) {
+  if (typeof L === 'undefined') return;
+  if (!MAP) {
+    MAP = L.map('lane-map', { worldCopyJump: false, zoomSnap: 0.25, scrollWheelZoom: false, attributionControl: true });
+    CT.basemap(MAP);
+  }
+  if (LAYER) LAYER.remove();
+  LAYER = L.layerGroup().addTo(MAP);
+  const lanes = CFG.lanes[cp] || [], col = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const pts = []; let wraps = null;
+  lanes.forEach(l => {
+    L.polyline(l.usual_path, { color: col('--text-3'), weight: 2.5, dashArray: '5 6', opacity: .9 }).bindTooltip(`${l.from} to ${l.to}, usual route: ${fmt(l.usual_nm, 0)} nm`, { sticky: true }).addTo(LAYER);
+    if (r.rerouted_mbd > 0 || state.sc.cut > 0) L.polyline(l.detour_path, { color: col('--rerouted'), weight: 3.5, opacity: .9 }).bindTooltip(`${l.from} to ${l.to}, without ${D.names[cp]}: ${fmt(l.detour_nm, 0)} nm (+${fmt(l.extra_nm, 0)})`, { sticky: true }).addTo(LAYER);
+    [l.usual_path[0], l.usual_path[l.usual_path.length - 1]].forEach((p, i) => L.circleMarker(p, { radius: 4, color: col('--surface'), weight: 1.5, fillColor: col('--text'), fillOpacity: 1 }).bindTooltip(i ? l.to : l.from).addTo(LAYER));
+    const ue = l.usual_path[l.usual_path.length - 1], de = l.detour_path[l.detour_path.length - 1];
+    if (Math.abs(ue[1] - de[1]) > 180) { wraps = l.to; L.circleMarker(de, { radius: 4, color: col('--surface'), weight: 1.5, fillColor: col('--text'), fillOpacity: 1 }).bindTooltip(l.to).addTo(LAYER); }
+    pts.push(...l.usual_path, ...l.detour_path);
+  });
+  const c = CPS[cp];
+  if (c) {
+    L.circleMarker(c.center, { radius: 8, color: col('--lost'), weight: 2.5, fillColor: col('--lost'), fillOpacity: .25 }).bindTooltip(D.names[cp]).addTo(LAYER);
+    pts.push(c.center);
+  }
+  if (!lanes.length && c) MAP.setView(c.center, 4.5); else if (pts.length) MAP.fitBounds(L.latLngBounds(pts), { padding: [18, 18] });
+  $('f-map-cap').textContent = lanes.length
+    ? `Dashed: the usual route of each representative lane; blue: the shortest route that avoids ${D.names[cp]}, on the MARNET network. Mean detour ${fmt(D.extra_nm[cp], 0)} nautical miles one way.${wraps ? ` The two routes leave in opposite directions round the globe, so ${wraps} appears at both ends of the map.` : ''}`
+    : `${CFG.chokepoints[cp].reroute_note} No detour to draw: only pipelines can move the oil around it.`;
 }
 
 function tableExposure(cp) {
@@ -385,8 +447,9 @@ function tableSources(cp) {
     rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="l note">${r[2]}</td></tr>`).join('') + '</tbody>';
 }
 
-fetch('data/simulator.json').then(r => r.json()).then(d => {
+Promise.all([fetch('data/simulator.json').then(r => r.json()), fetch('data/chokepoints.json').then(r => r.json()).catch(() => null)]).then(([d, cpj]) => {
   D = d; CFG = d.config;
+  if (cpj) cpj.chokepoints.forEach(c => { CPS[c.id] = c; });
   $('stamp').textContent = `Inputs updated on ${enDate(d.generated_at.slice(0, 10))}; EIA flows to the first half of 2025; Brent to ${enDate(d.brent_latest.date)}.`;
   buildControls();
   readHash();
@@ -394,6 +457,8 @@ fetch('data/simulator.json').then(r => r.json()).then(d => {
   render();
   addEventListener('hashchange', () => { readHash(); render(); });
   document.addEventListener('themechange', () => render());
+  // Leaflet is deferred: draw the map once it has loaded.
+  if (typeof L === 'undefined') addEventListener('load', () => drawMap(state.sc.chokepoint, SIM.simulate(state.sc)));
 });
 </script>
 </body>
