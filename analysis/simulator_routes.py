@@ -10,6 +10,7 @@ run time. Re-run by hand after changing a lane:
     python analysis/simulator_routes.py
 """
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,9 +40,22 @@ LANES = {
 }
 
 
-def route_nm(searoute, origin, destination, closed):
+def simplify(coords, step_deg=1.5):
+    """[lon, lat] line -> [lat, lon] points about step_deg apart, longitudes unwrapped across 180."""
+    out, last, shift = [], None, 0
+    for i, (lon, lat) in enumerate(coords):
+        if last is not None and abs(lon + shift - last[1]) > 180:
+            shift += 360 if last[1] > lon + shift else -360
+        pt = [round(lat, 2), round(lon + shift, 2)]
+        if last is None or i == len(coords) - 1 or abs(pt[0] - last[0]) + abs(pt[1] - last[1]) >= step_deg:
+            out.append(pt)
+            last = pt
+    return out
+
+
+def route(searoute, origin, destination, closed):
     r = searoute.searoute(PORTS[origin], PORTS[destination], units="naut", restrictions=["northwest", *closed])
-    return round(r.properties["length"])
+    return round(r.properties["length"]), simplify(r.geometry["coordinates"])
 
 
 def main():
@@ -52,11 +66,16 @@ def main():
     for cp, (closed, pairs) in LANES.items():
         lanes[cp] = []
         for o, d in pairs:
-            usual, detour = route_nm(searoute, o, d, []), route_nm(searoute, o, d, closed)
-            lanes[cp].append({"from": o, "to": d, "usual_nm": usual, "detour_nm": detour, "extra_nm": detour - usual})
+            (usual, usual_path), (detour, detour_path) = route(searoute, o, d, []), route(searoute, o, d, closed)
+            lanes[cp].append({"from": o, "to": d, "usual_nm": usual, "detour_nm": detour, "extra_nm": detour - usual,
+                              "usual_path": usual_path, "detour_path": detour_path})
             print(f"{cp:15s} {o} -> {d}: {usual} nm, closed {detour} nm, +{detour - usual}")
     cfg["lanes"] = lanes
-    CONFIG.write_text(json.dumps(cfg, indent=1, ensure_ascii=False) + "\n")
+    text = json.dumps(cfg, indent=1, ensure_ascii=False)
+    # Keep each path on one line so the config stays readable.
+    text = re.sub(r"\[\s*(-?[\d.]+),\s*(-?[\d.]+)\s*\]", r"[\1, \2]", text)
+    text = re.sub(r'("(?:usual|detour)_path": )\[\s*(.*?)\s*\](?=,?\s*\n\s*["}])', lambda m: m.group(1) + "[" + re.sub(r"\s*\n\s*", " ", m.group(2)) + "]", text, flags=re.S)
+    CONFIG.write_text(text + "\n")
 
 
 if __name__ == "__main__":

@@ -119,3 +119,16 @@ def test_crude_exposure_sums_routed_flows_by_country():
     assert h["exporters"][0]["name"] == "Saudi Arabia"
     assert e["by_chokepoint"]["malacca"]["total_kbd"] == 200
     assert sim.exposure(None) is None
+
+
+def test_scenarios_and_lane_paths_are_consistent():
+    for x in CFG["scenarios"]:
+        assert x["chokepoint"] in CFG["chokepoints"] and x["baseline"] in CFG["baselines"], x["id"]
+        assert 0 < x["cut"] <= 1 and 1 <= x["weeks"] <= 52 and x["note"]
+    for cp, lanes in CFG["lanes"].items():
+        for lane in lanes:
+            for key in ("usual_path", "detour_path"):
+                path = lane[key]
+                assert len(path) >= 2, (cp, key)
+                # Unwrapped longitudes: no jump across the map between consecutive points.
+                assert all(abs(a[1] - b[1]) < 60 for a, b in zip(path, path[1:])), (cp, key)
