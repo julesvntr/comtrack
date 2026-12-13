@@ -1,0 +1,32 @@
+name: Collecte hebdomadaire
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # lundi 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Collecte AIS
+        env:
+          OPENWATERS_TOKEN: ${{ secrets.OPENWATERS_TOKEN }}
+          LISTEN_SECONDS: "900"
+        run: python collectors/ais.py
+      - name: Commit des données (garde aussi le dépôt actif)
+        run: |
+          git config user.name "comtrack-bot"
+          git config user.email "comtrack-bot@users.noreply.github.com"
+          git add docs/data
+          git commit -m "data: collecte du $(date -u +%F)" || echo "rien à committer"
+          git push
