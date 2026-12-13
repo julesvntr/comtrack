@@ -1,6 +1,6 @@
 {
  "dataset": "radar_ship_counts",
- "version": "1.0.0",
+ "version": "1.1.0",
  "title": "Ships seen by satellite radar at Hormuz and Bab el-Mandeb",
  "first_observation": "2026-01-01",
  "last_observation": "2026-12-12",

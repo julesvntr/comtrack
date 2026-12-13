@@ -1,12 +1,12 @@
 {
  "profile": "data-package",
  "name": "comtrack-oil-chokepoints",
- "version": "1.0.0",
+ "version": "1.1.0",
  "title": "Comtrack open data: seaborne oil chokepoints, prices and risk",
  "description": "Free, weekly-updated datasets behind julesvntr.github.io/comtrack: tanker transits through seven oil chokepoints, oil prices and US fundamentals, a chokepoint stress index, a Brent risk premium, incidents, satellite radar counts. Aggregates only: no vessel position or identity.",
  "homepage": "https://julesvntr.github.io/comtrack/data.html",
  "repository": "https://github.com/julesvntr/comtrack",
- "created": "2026-12-13T21:45:42+00:00",
+ "created": "2026-12-13T22:37:21+00:00",
  "contributors": [
   {
    "title": "Jules Ventre",
@@ -224,6 +224,287 @@
    }
   },
   {
+   "name": "crude_flows_by_chokepoint_annual",
+   "title": "Crude oil through each chokepoint, annual (model)",
+   "description": "Comtrack's routing of the BACI trade matrix over sea lanes and pipelines: crude crossing each chokepoint per year, plus seaborne, pipeline and total traded volumes. Tonnes converted at 7.33 barrels per tonne (Energy Institute average); the share of Suez-bound crude that keeps the Red Sea route is scaled on PortWatch tanker transits at Bab el-Mandeb. Checked against EIA 2023 chokepoint volumes on flows.html. A model estimate, not a measurement.",
+   "path": "crude_flows_by_chokepoint_annual.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "crude_flows_by_chokepoint_annual.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/crude_flows_by_chokepoint_annual.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/crude_flows_by_chokepoint_annual.json",
+   "frequency": "annual",
+   "rows": 6,
+   "first_observation": "2019",
+   "last_observation": "2024",
+   "bytes_csv": 479,
+   "redistribution": "non_commercial",
+   "terms": "Non-commercial reuse only, with the credit line. Commercial use needs the consent of the source named in the credit.",
+   "credit": "Source: CEPII BACI (Gaulier and Zignago, 2010), built from UN Comtrade declarations; Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org); Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "cepii_baci",
+     "title": "CEPII BACI, International Trade Database at the Product-Level (HS17 revision)",
+     "path": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37"
+    },
+    {
+     "id": "portwatch",
+     "title": "IMF PortWatch, Daily Chokepoints Data",
+     "path": "https://portwatch.imf.org/"
+    }
+   ],
+   "model_inputs": [
+    "marnet"
+   ],
+   "licenses": [
+    {
+     "title": "Etalab Open Licence 2.0 (CEPII BACI, International Trade Database at the Product-Level (HS17 revision))",
+     "path": "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf"
+    },
+    {
+     "title": "IMF copyright and usage terms (IMF PortWatch, Daily Chokepoints Data)",
+     "path": "https://www.imf.org/en/About/copyright-and-terms"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "year",
+      "type": "integer",
+      "description": "Year"
+     },
+     {
+      "name": "hormuz_kbd",
+      "type": "number",
+      "description": "Crude through hormuz (model)",
+      "unit": "thousand barrels per day"
+     },
+     {
+      "name": "malacca_kbd",
+      "type": "number",
+      "description": "Crude through malacca (model)",
+      "unit": "thousand barrels per day"
+     },
+     {
+      "name": "bab_el_mandeb_kbd",
+      "type": "number",
+      "description": "Crude through bab_el_mandeb (model)",
+      "unit": "thousand barrels per day"
+     },
+     {
+      "name": "suez_kbd",
+      "type": "number",
+      "description": "Crude through suez (model)",
+      "unit": "thousand barrels per day"
+     },
+     {
+      "name": "bosporus_kbd",
+      "type": "number",
+      "description": "Crude through bosporus (model)",
+      "unit": "thousand barrels per day"
+     },
+     {
+      "name": "panama_kbd",
+      "type": "number",
+      "description": "Crude through panama (model)",
+      "unit": "thousand barrels per day"
+     },
+     {
+      "name": "cape_good_hope_kbd",
+      "type": "number",
+      "description": "Crude through cape_good_hope (model)",
+      "unit": "thousand barrels per day"
+     },
+     {
+      "name": "seaborne_kbd",
+      "type": "number",
+      "description": "Crude traded by sea",
+      "unit": "thousand barrels per day"
+     },
+     {
+      "name": "pipeline_kbd",
+      "type": "number",
+      "description": "Crude traded by pipeline",
+      "unit": "thousand barrels per day"
+     },
+     {
+      "name": "traded_kbd",
+      "type": "number",
+      "description": "All crude traded between countries",
+      "unit": "thousand barrels per day"
+     }
+    ],
+    "primaryKey": [
+     "year"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "crude_trade_annual",
+   "title": "Crude oil trade between countries, annual (CEPII BACI)",
+   "description": "Bilateral trade in crude petroleum oils (HS 2709) from CEPII BACI, which reconciles exporter and importer declarations of UN Comtrade. Rows republished unchanged from 2019. Countries are ISO 3166 alpha-3 codes.",
+   "path": "crude_trade_annual.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "crude_trade_annual.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/crude_trade_annual.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/crude_trade_annual.json",
+   "frequency": "annual, about 18 months behind",
+   "rows": 8609,
+   "first_observation": "2019",
+   "last_observation": "2024",
+   "bytes_csv": 239942,
+   "redistribution": "attribution",
+   "terms": "Reuse allowed with the credit line.",
+   "credit": "Source: CEPII BACI (Gaulier and Zignago, 2010), built from UN Comtrade declarations; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "cepii_baci",
+     "title": "CEPII BACI, International Trade Database at the Product-Level (HS17 revision)",
+     "path": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37"
+    }
+   ],
+   "model_inputs": [],
+   "licenses": [
+    {
+     "title": "Etalab Open Licence 2.0 (CEPII BACI, International Trade Database at the Product-Level (HS17 revision))",
+     "path": "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "year",
+      "type": "integer",
+      "description": "Year"
+     },
+     {
+      "name": "exporter",
+      "type": "string",
+      "description": "Exporting country, ISO alpha-3"
+     },
+     {
+      "name": "importer",
+      "type": "string",
+      "description": "Importing country, ISO alpha-3"
+     },
+     {
+      "name": "value_kusd",
+      "type": "number",
+      "description": "Trade value, FOB",
+      "unit": "thousand current USD"
+     },
+     {
+      "name": "tonnes",
+      "type": "number",
+      "description": "Quantity; empty where BACI has none",
+      "unit": "metric tons"
+     }
+    ],
+    "primaryKey": [
+     "year",
+     "exporter",
+     "importer"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "crude_imports_monthly",
+   "title": "Monthly crude oil imports by origin (UN Comtrade)",
+   "description": "Crude petroleum oils (HS 2709) imported each month, by importing and partner country, as reported by importers to UN Comtrade since 2023. Coverage varies by month: not every country reports, nor on time. Fewer than 100,000 original records, republished under UN Comtrade's small-data terms; a reuser redistributing them in bulk is bound by those terms.",
+   "path": "crude_imports_monthly.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "crude_imports_monthly.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/crude_imports_monthly.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/crude_imports_monthly.json",
+   "frequency": "monthly, reporters publish with a lag of 2 to 6 months",
+   "rows": 17728,
+   "first_observation": "2023-01",
+   "last_observation": "2026-10",
+   "bytes_csv": 580871,
+   "redistribution": "attribution",
+   "terms": "Reuse allowed with the credit line.",
+   "credit": "Source: UN Comtrade; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "un_comtrade",
+     "title": "UN Comtrade database, monthly merchandise trade by partner (HS 2709)",
+     "path": "https://comtrade.un.org/"
+    }
+   ],
+   "model_inputs": [],
+   "licenses": [
+    {
+     "title": "UN Comtrade terms of use (UN Comtrade database, monthly merchandise trade by partner (HS 2709))",
+     "path": "https://comtradewiki.azurewebsites.net/?p=893"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "month",
+      "type": "string",
+      "description": "Month, YYYY-MM"
+     },
+     {
+      "name": "importer",
+      "type": "string",
+      "description": "Reporting (importing) country, ISO alpha-3"
+     },
+     {
+      "name": "exporter",
+      "type": "string",
+      "description": "Partner (origin) country, ISO alpha-3"
+     },
+     {
+      "name": "kg",
+      "type": "number",
+      "description": "Net weight",
+      "unit": "kilograms"
+     },
+     {
+      "name": "value_usd",
+      "type": "number",
+      "description": "Import value, CIF",
+      "unit": "current USD"
+     }
+    ],
+    "primaryKey": [
+     "month",
+     "importer",
+     "exporter"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
    "name": "oil_prices_daily",
    "title": "Daily Brent and WTI spot prices",
    "description": "Daily spot closes: Brent (Europe, FOB) and WTI (Cushing, Oklahoma), as published by the EIA. Holidays are empty cells.",
@@ -375,6 +656,312 @@
       "type": "number",
       "description": "US crude exports (EIA WCREXUS2)",
       "unit": "thousand barrels per day"
+     }
+    ],
+    "primaryKey": [
+     "week_ending"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "refined_product_prices_daily",
+   "title": "Daily US refined product spot prices (EIA)",
+   "description": "Daily spot prices of gasoline, diesel, heating oil, jet fuel and propane at the main US hubs (New York Harbor, US Gulf Coast, Los Angeles, Mont Belvieu), as published by the EIA. Holidays and retired series are empty cells.",
+   "path": "refined_product_prices_daily.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "refined_product_prices_daily.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/refined_product_prices_daily.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/refined_product_prices_daily.json",
+   "frequency": "daily, collected weekly",
+   "rows": 2994,
+   "first_observation": "2015-01-02",
+   "last_observation": "2026-12-08",
+   "bytes_csv": 173338,
+   "redistribution": "open",
+   "terms": "Free reuse, including commercial, with the credit line.",
+   "credit": "Source: U.S. Energy Information Administration; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "eia",
+     "title": "U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints",
+     "path": "https://www.eia.gov/petroleum/"
+    }
+   ],
+   "model_inputs": [],
+   "licenses": [
+    {
+     "title": "Public domain (U.S. Government work) (U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints)",
+     "path": "https://www.eia.gov/about/copyrights_reuse.php"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "date",
+      "type": "date",
+      "description": "Trading day"
+     },
+     {
+      "name": "gasoline_nyh",
+      "type": "number",
+      "description": "Conventional regular gasoline, New York Harbor (EIA PET.EER_EPMRU_PF4_Y35NY_DPG.D)",
+      "unit": "USD per gallon"
+     },
+     {
+      "name": "gasoline_usgc",
+      "type": "number",
+      "description": "Conventional regular gasoline, US Gulf Coast (EIA PET.EER_EPMRU_PF4_RGC_DPG.D)",
+      "unit": "USD per gallon"
+     },
+     {
+      "name": "rbob_la",
+      "type": "number",
+      "description": "RBOB regular gasoline, Los Angeles (EIA PET.EER_EPMRR_PF4_Y05LA_DPG.D)",
+      "unit": "USD per gallon"
+     },
+     {
+      "name": "heating_oil_nyh",
+      "type": "number",
+      "description": "No. 2 heating oil, New York Harbor (EIA PET.EER_EPD2F_PF4_Y35NY_DPG.D)",
+      "unit": "USD per gallon"
+     },
+     {
+      "name": "ulsd_nyh",
+      "type": "number",
+      "description": "Ultra-low-sulfur diesel, New York Harbor (EIA PET.EER_EPD2DXL0_PF4_Y35NY_DPG.D)",
+      "unit": "USD per gallon"
+     },
+     {
+      "name": "ulsd_usgc",
+      "type": "number",
+      "description": "Ultra-low-sulfur diesel, US Gulf Coast (EIA PET.EER_EPD2DXL0_PF4_RGC_DPG.D)",
+      "unit": "USD per gallon"
+     },
+     {
+      "name": "jet_usgc",
+      "type": "number",
+      "description": "Kerosene-type jet fuel, US Gulf Coast (EIA PET.EER_EPJK_PF4_RGC_DPG.D)",
+      "unit": "USD per gallon"
+     },
+     {
+      "name": "propane_mb",
+      "type": "number",
+      "description": "Propane, Mont Belvieu (EIA PET.EER_EPLLPA_PF4_Y44MB_DPG.D)",
+      "unit": "USD per gallon"
+     }
+    ],
+    "primaryKey": [
+     "date"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "refined_products_weekly",
+   "title": "Weekly US refined product stocks, demand and refinery runs (EIA)",
+   "description": "Weekly Petroleum Status Report series: US gasoline, distillate and jet stocks, product supplied (implied demand), distillate exports, refinery utilization and crude runs.",
+   "path": "refined_products_weekly.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "refined_products_weekly.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/refined_products_weekly.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/refined_products_weekly.json",
+   "frequency": "weekly, weeks ending Friday",
+   "rows": 884,
+   "first_observation": "2010-01-01",
+   "last_observation": "2026-12-04",
+   "bytes_csv": 54423,
+   "redistribution": "open",
+   "terms": "Free reuse, including commercial, with the credit line.",
+   "credit": "Source: U.S. Energy Information Administration; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "eia",
+     "title": "U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints",
+     "path": "https://www.eia.gov/petroleum/"
+    }
+   ],
+   "model_inputs": [],
+   "licenses": [
+    {
+     "title": "Public domain (U.S. Government work) (U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints)",
+     "path": "https://www.eia.gov/about/copyrights_reuse.php"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "week_ending",
+      "type": "date",
+      "description": "Last day of the EIA week (Friday)"
+     },
+     {
+      "name": "gasoline_stocks",
+      "type": "number",
+      "description": "US total motor gasoline stocks (EIA PET.WGTSTUS1.W)",
+      "unit": "thousand barrels"
+     },
+     {
+      "name": "distillate_stocks",
+      "type": "number",
+      "description": "US distillate fuel oil stocks (EIA PET.WDISTUS1.W)",
+      "unit": "thousand barrels"
+     },
+     {
+      "name": "jet_stocks",
+      "type": "number",
+      "description": "US kerosene-type jet fuel stocks (EIA PET.WKJSTUS1.W)",
+      "unit": "thousand barrels"
+     },
+     {
+      "name": "gasoline_demand",
+      "type": "number",
+      "description": "US finished motor gasoline product supplied (EIA PET.WGFUPUS2.W)",
+      "unit": "thousand barrels per day"
+     },
+     {
+      "name": "distillate_demand",
+      "type": "number",
+      "description": "US distillate fuel oil product supplied (EIA PET.WDIUPUS2.W)",
+      "unit": "thousand barrels per day"
+     },
+     {
+      "name": "jet_demand",
+      "type": "number",
+      "description": "US kerosene-type jet fuel product supplied (EIA PET.WKJUPUS2.W)",
+      "unit": "thousand barrels per day"
+     },
+     {
+      "name": "distillate_exports",
+      "type": "number",
+      "description": "US distillate fuel oil exports (EIA PET.WDIEXUS2.W)",
+      "unit": "thousand barrels per day"
+     },
+     {
+      "name": "refinery_utilization",
+      "type": "number",
+      "description": "US refinery utilization, share of operable capacity (EIA PET.WPULEUS3.W)",
+      "unit": "percent"
+     },
+     {
+      "name": "crude_runs",
+      "type": "number",
+      "description": "US refiner net input of crude oil (EIA PET.WCRRIUS2.W)",
+      "unit": "thousand barrels per day"
+     }
+    ],
+    "primaryKey": [
+     "week_ending"
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "crack_spreads_weekly",
+   "title": "Refining margins: crack spreads, weekly",
+   "description": "Weekly averages of daily crack spreads computed from EIA spot prices (products converted at 42 gallons per barrel). The last week can be partial: see days. Method: refined.html.",
+   "path": "crack_spreads_weekly.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "json": "crack_spreads_weekly.json",
+   "url_csv": "https://julesvntr.github.io/comtrack/data/v1/crack_spreads_weekly.csv",
+   "url_json": "https://julesvntr.github.io/comtrack/data/v1/crack_spreads_weekly.json",
+   "frequency": "weekly, weeks ending Friday",
+   "rows": 415,
+   "first_observation": "2019-01-04",
+   "last_observation": "2026-12-11",
+   "bytes_csv": 19773,
+   "redistribution": "open",
+   "terms": "Free reuse, including commercial, with the credit line.",
+   "credit": "Source: U.S. Energy Information Administration; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+   "sources": [
+    {
+     "id": "eia",
+     "title": "U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints",
+     "path": "https://www.eia.gov/petroleum/"
+    }
+   ],
+   "model_inputs": [],
+   "licenses": [
+    {
+     "title": "Public domain (U.S. Government work) (U.S. Energy Information Administration, weekly petroleum data and World Oil Transit Chokepoints)",
+     "path": "https://www.eia.gov/about/copyrights_reuse.php"
+    },
+    {
+     "name": "CC-BY-4.0",
+     "title": "Creative Commons Attribution 4.0 (comtrack's own derived values)",
+     "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   ],
+   "schema": {
+    "fields": [
+     {
+      "name": "week_ending",
+      "type": "date",
+      "description": "Friday of the week"
+     },
+     {
+      "name": "days",
+      "type": "integer",
+      "description": "Trading days averaged",
+      "unit": "days"
+     },
+     {
+      "name": "c321_usgc",
+      "type": "number",
+      "description": "3-2-1 crack, US Gulf Coast: (2 x gasoline + 1 x ULSD) / 3 minus WTI",
+      "unit": "USD per barrel"
+     },
+     {
+      "name": "c321_nyh",
+      "type": "number",
+      "description": "3-2-1 crack, New York Harbor: (2 x gasoline + 1 x ULSD) / 3 minus Brent",
+      "unit": "USD per barrel"
+     },
+     {
+      "name": "diesel_nyh",
+      "type": "number",
+      "description": "Diesel crack: New York Harbor ULSD minus Brent",
+      "unit": "USD per barrel"
+     },
+     {
+      "name": "jet_usgc",
+      "type": "number",
+      "description": "Jet fuel crack: US Gulf Coast jet minus Brent",
+      "unit": "USD per barrel"
+     },
+     {
+      "name": "gasoline_nyh",
+      "type": "number",
+      "description": "Gasoline crack: New York Harbor conventional gasoline minus Brent",
+      "unit": "USD per barrel"
+     },
+     {
+      "name": "regrade_usgc",
+      "type": "number",
+      "description": "Regrade: US Gulf Coast jet minus ULSD",
+      "unit": "USD per barrel"
      }
     ],
     "primaryKey": [

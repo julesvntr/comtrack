@@ -1,6 +1,6 @@
 {
  "dataset": "radar_detections_without_ais_monthly",
- "version": "1.0.0",
+ "version": "1.1.0",
  "title": "Radar detections with and without AIS, monthly (Global Fishing Watch)",
  "first_observation": "2025-01",
  "last_observation": "2026-12",

@@ -1,0 +1,85 @@
+{
+ "dataset": "crude_flows_by_chokepoint_annual",
+ "version": "1.1.0",
+ "title": "Crude oil through each chokepoint, annual (model)",
+ "first_observation": "2019",
+ "last_observation": "2024",
+ "credit": "Source: CEPII BACI (Gaulier and Zignago, 2010), built from UN Comtrade declarations; Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org); Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
+ "terms": "Non-commercial reuse only, with the credit line. Commercial use needs the consent of the source named in the credit.",
+ "catalogue": "https://julesvntr.github.io/comtrack/data/v1/datapackage.json",
+ "fields": [
+  {
+   "name": "year",
+   "type": "integer",
+   "description": "Year"
+  },
+  {
+   "name": "hormuz_kbd",
+   "type": "number",
+   "description": "Crude through hormuz (model)",
+   "unit": "thousand barrels per day"
+  },
+  {
+   "name": "malacca_kbd",
+   "type": "number",
+   "description": "Crude through malacca (model)",
+   "unit": "thousand barrels per day"
+  },
+  {
+   "name": "bab_el_mandeb_kbd",
+   "type": "number",
+   "description": "Crude through bab_el_mandeb (model)",
+   "unit": "thousand barrels per day"
+  },
+  {
+   "name": "suez_kbd",
+   "type": "number",
+   "description": "Crude through suez (model)",
+   "unit": "thousand barrels per day"
+  },
+  {
+   "name": "bosporus_kbd",
+   "type": "number",
+   "description": "Crude through bosporus (model)",
+   "unit": "thousand barrels per day"
+  },
+  {
+   "name": "panama_kbd",
+   "type": "number",
+   "description": "Crude through panama (model)",
+   "unit": "thousand barrels per day"
+  },
+  {
+   "name": "cape_good_hope_kbd",
+   "type": "number",
+   "description": "Crude through cape_good_hope (model)",
+   "unit": "thousand barrels per day"
+  },
+  {
+   "name": "seaborne_kbd",
+   "type": "number",
+   "description": "Crude traded by sea",
+   "unit": "thousand barrels per day"
+  },
+  {
+   "name": "pipeline_kbd",
+   "type": "number",
+   "description": "Crude traded by pipeline",
+   "unit": "thousand barrels per day"
+  },
+  {
+   "name": "traded_kbd",
+   "type": "number",
+   "description": "All crude traded between countries",
+   "unit": "thousand barrels per day"
+  }
+ ],
+ "data": [
+{"year":2019,"hormuz_kbd":14598,"malacca_kbd":13870,"bab_el_mandeb_kbd":5101,"suez_kbd":4514,"bosporus_kbd":1987,"panama_kbd":96,"cape_good_hope_kbd":5521,"seaborne_kbd":40033,"pipeline_kbd":5048,"traded_kbd":45164},
+{"year":2020,"hormuz_kbd":13904,"malacca_kbd":13838,"bab_el_mandeb_kbd":4576,"suez_kbd":4067,"bosporus_kbd":1913,"panama_kbd":92,"cape_good_hope_kbd":5300,"seaborne_kbd":37867,"pipeline_kbd":5796,"traded_kbd":43743},
+{"year":2021,"hormuz_kbd":13471,"malacca_kbd":13878,"bab_el_mandeb_kbd":4653,"suez_kbd":4129,"bosporus_kbd":1790,"panama_kbd":97,"cape_good_hope_kbd":5006,"seaborne_kbd":38052,"pipeline_kbd":5789,"traded_kbd":43909},
+{"year":2022,"hormuz_kbd":15268,"malacca_kbd":14644,"bab_el_mandeb_kbd":5085,"suez_kbd":4623,"bosporus_kbd":1782,"panama_kbd":90,"cape_good_hope_kbd":4844,"seaborne_kbd":39652,"pipeline_kbd":5780,"traded_kbd":45486},
+{"year":2023,"hormuz_kbd":14395,"malacca_kbd":14467,"bab_el_mandeb_kbd":5556,"suez_kbd":5018,"bosporus_kbd":2034,"panama_kbd":100,"cape_good_hope_kbd":5000,"seaborne_kbd":40340,"pipeline_kbd":5380,"traded_kbd":45806},
+{"year":2024,"hormuz_kbd":13366,"malacca_kbd":13339,"bab_el_mandeb_kbd":3895,"suez_kbd":3436,"bosporus_kbd":2496,"panama_kbd":104,"cape_good_hope_kbd":6072,"seaborne_kbd":39714,"pipeline_kbd":5478,"traded_kbd":45251}
+ ]
+}

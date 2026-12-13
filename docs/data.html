@@ -30,14 +30,16 @@
   .ds .dl a { font-size: 13px; font-weight: 600; border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; text-decoration: none; background: var(--surface-2); }
   .ds details { margin-top: 8px; }
   .ds summary { cursor: pointer; font-size: 13px; color: var(--text-2); }
-  .terms { font-size: 11.5px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; border-radius: 4px; padding: 2px 7px; border: 1px solid currentColor; }
+  .terms { white-space: nowrap; font-size: 11.5px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; border-radius: 4px; padding: 2px 7px; border: 1px solid currentColor; }
   .terms.open { color: var(--pos); } .terms.attribution { color: var(--c1); } .terms.non_commercial { color: var(--neg); }
   pre { font-family: var(--mono); font-size: 13px; line-height: 1.55; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; overflow-x: auto; }
   pre code { background: none; border: 0; padding: 0; font-size: inherit; }
   .fields td:first-child { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
   .fields td:nth-child(2), .fields td:nth-child(3) { white-space: nowrap; }
   .fields td { text-align: left; vertical-align: top; }
-  .fields th, #t-terms td, #t-terms th { text-align: left; }
+  .fields th, #t-terms td, #t-terms th, #t-index td, #t-index th { text-align: left; }
+  #t-index td:nth-child(3), #t-index td:nth-child(5) { white-space: nowrap; }
+  .ds { scroll-margin-top: 80px; }
 </style>
 </head>
 <body>
@@ -49,6 +51,7 @@
 
   <h2>1. Datasets</h2>
   <p>Base URL: <code>https://julesvntr.github.io/comtrack/data/v1/</code>. Each dataset comes as <code>&lt;name&gt;.csv</code> (one header row, ISO dates, empty cell = no value) and <code>&lt;name&gt;.json</code> (metadata, field list, then one record per row). The full catalogue, machine-readable, is <a href="data/v1/datapackage.json">datapackage.json</a> (<a href="https://specs.frictionlessdata.io/data-package/">Frictionless Data Package</a>: field types, units, primary keys, sources, terms).</p>
+  <div class="tbl"><table id="t-index"></table></div>
   <div id="catalogue"></div>
 
   <h2>2. Quick start</h2>
@@ -111,7 +114,7 @@ https://julesvntr.github.io/comtrack/data.html, accessed YYYY-MM-DD.
 const $ = id => document.getElementById(id);
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const day = s => !s ? 'n/a' : s.length === 7 ? `${MON[+s.slice(5) - 1]} ${s.slice(0, 4)}` : `${+s.slice(8)} ${MON[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}`;
+const day = s => !s ? 'n/a' : s.length === 4 ? s : s.length === 7 ? `${MON[+s.slice(5) - 1]} ${s.slice(0, 4)}` : `${+s.slice(8)} ${MON[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}`;
 const kb = b => b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
 const TERMS = { open: 'open', attribution: 'attribution', non_commercial: 'non-commercial' };
 
@@ -126,6 +129,11 @@ fetch('data/v1/datapackage.json').then(r => r.json()).then(p => {
     ['Updated', 'Weekly'],
   ].map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
 
+  $('t-index').innerHTML = '<tr><th>Dataset</th><th>Frequency</th><th>Coverage</th><th>Terms</th><th>Files</th></tr>' + res.map(r =>
+    `<tr><td><a href="#${esc(r.name)}">${esc(r.title)}</a></td><td>${esc(r.frequency.split(',')[0])}</td>`
+    + `<td>${r.first_observation ? `${day(r.first_observation)} to ${day(r.last_observation)}` : 'reference'}</td>`
+    + `<td><span class="terms ${esc(r.redistribution)}">${TERMS[r.redistribution]}</span></td>`
+    + `<td><a href="data/v1/${esc(r.path)}" download>CSV</a> · <a href="data/v1/${esc(r.json)}">JSON</a></td></tr>`).join('');
   $('catalogue').innerHTML = res.map(r => `<div class="ds" id="${esc(r.name)}">
     <h3>${esc(r.title)}</h3>
     <div class="meta"><code>${esc(r.name)}</code><span class="terms ${esc(r.redistribution)}">${TERMS[r.redistribution]}</span>

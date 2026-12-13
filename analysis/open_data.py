@@ -32,7 +32,7 @@ from datetime import UTC, datetime
 from series import DATA
 
 OUT = DATA / "v1"
-VERSION = "1.0.0"
+VERSION = "1.1.0"  # minor: datasets or columns added; v2 only for a breaking change
 SITE = "https://julesvntr.github.io/comtrack/data/v1/"
 REPO = "https://github.com/julesvntr/comtrack"
 RANK = {"open": 0, "attribution": 1, "non_commercial": 2, "link_only": 3}
@@ -159,7 +159,72 @@ def rows_ais():
              "listen_seconds": num(r["listen_seconds"])} for r in last.values()]
 
 
+def refined_series():
+    return read_json("refined_series.json")
+
+
+def rows_product_prices():
+    ids = [x["id"] for x in refined_series()["daily"] if x["id"] not in ("brent", "wti")]
+    rows = [{"date": r["date"], **{k: num(r.get(k)) for k in ids}} for r in read_csv("refined_daily.csv")]
+    return [r for r in rows if any(r[k] is not None for k in ids)]
+
+
+def rows_product_weekly():
+    ids = [x["id"] for x in refined_series()["weekly"]]
+    return [{"week_ending": r["date"], **{k: num(r.get(k)) for k in ids}} for r in read_csv("refined_weekly.csv")]
+
+
+CRACK_IDS = ["c321_usgc", "c321_nyh", "diesel_nyh", "jet_usgc", "gasoline_nyh", "regrade_usgc"]
+
+
+def rows_cracks():
+    return [{"week_ending": r["w"], "days": r["days"], **{k: r.get(k) for k in CRACK_IDS}} for r in read_json("refined.json")["weekly"]]
+
+
+def rows_crude_trade():
+    return [{"year": num(r["year"]), "exporter": r["exporter"], "importer": r["importer"],
+             "value_kusd": num(r["value_kusd"]), "tonnes": num(r["tonnes"])} for r in read_csv("crude_trade.csv")]
+
+
+def rows_crude_imports_monthly():
+    return [{"month": r["period"], "importer": r["importer"], "exporter": r["exporter"], "kg": num(r["kg"]),
+             "value_usd": num(r["value_usd"])} for r in read_csv("crude_trade_monthly.csv")]
+
+
+FLOW_CP = ["hormuz", "malacca", "bab_el_mandeb", "suez", "bosporus", "panama", "cape_good_hope"]
+
+
+def rows_crude_flows():
+    f = read_json("crude_flows.json")
+    out = []
+    for y in f["years"]:
+        cp, t = f["chokepoints"].get(str(y), {}), f["totals"].get(str(y), {})
+        out.append({"year": y, **{f"{c}_kbd": cp.get(c) for c in FLOW_CP}, "seaborne_kbd": t.get("seaborne_kbd"),
+                    "pipeline_kbd": t.get("pipeline_kbd"), "traded_kbd": t.get("traded_kbd")})
+    return out
+
+
 # --- catalogue ---------------------------------------------------------------------------------
+
+
+def product_fields(kind):
+    try:
+        series = refined_series()[kind]
+    except OSError:
+        return []
+    sid = "PET.{}.D" if kind == "daily" else "PET.{}.W"
+    return [F(x["id"], "number", f"{x['label']} (EIA {sid.format(x['sid'])})", x["unit"].replace("/", " per "))
+            for x in series if x["id"] not in ("brent", "wti")]
+
+
+CRACK_TEXT = {
+    "c321_usgc": "3-2-1 crack, US Gulf Coast: (2 x gasoline + 1 x ULSD) / 3 minus WTI",
+    "c321_nyh": "3-2-1 crack, New York Harbor: (2 x gasoline + 1 x ULSD) / 3 minus Brent",
+    "diesel_nyh": "Diesel crack: New York Harbor ULSD minus Brent",
+    "jet_usgc": "Jet fuel crack: US Gulf Coast jet minus Brent",
+    "gasoline_nyh": "Gasoline crack: New York Harbor conventional gasoline minus Brent",
+    "regrade_usgc": "Regrade: US Gulf Coast jet minus ULSD",
+}
 
 DATASETS = [
     {"name": "chokepoints", "title": "Chokepoints: ids, boxes and oil volumes",
@@ -239,6 +304,46 @@ DATASETS = [
      "fields": [F("month", "string", "Month, YYYY-MM"), CP, F("detections_with_ais", "integer", "Detections matched to an AIS signal", "count"),
                 F("detections_without_ais", "integer", "Detections with no AIS match", "count"),
                 F("share_without_ais", "number", "detections_without_ais / all detections", "fraction")]},
+    {"name": "refined_product_prices_daily", "title": "Daily US refined product spot prices (EIA)",
+     "description": "Daily spot prices of gasoline, diesel, heating oil, jet fuel and propane at the main US hubs (New York Harbor, US Gulf Coast, Los Angeles, Mont Belvieu), as published by the EIA. Holidays and retired series are empty cells.",
+     "frequency": "daily, collected weekly", "date_field": "date", "key": ["date"],
+     "sources": ["eia"], "inputs": [], "read": rows_product_prices,
+     "fields": [F("date", "date", "Trading day")] + product_fields("daily")},
+    {"name": "refined_products_weekly", "title": "Weekly US refined product stocks, demand and refinery runs (EIA)",
+     "description": "Weekly Petroleum Status Report series: US gasoline, distillate and jet stocks, product supplied (implied demand), distillate exports, refinery utilization and crude runs.",
+     "frequency": "weekly, weeks ending Friday", "date_field": "week_ending", "key": ["week_ending"],
+     "sources": ["eia"], "inputs": [], "read": rows_product_weekly,
+     "fields": [F("week_ending", "date", "Last day of the EIA week (Friday)")] + product_fields("weekly")},
+    {"name": "crack_spreads_weekly", "title": "Refining margins: crack spreads, weekly",
+     "description": "Weekly averages of daily crack spreads computed from EIA spot prices (products converted at 42 gallons per barrel). The last week can be partial: see days. Method: refined.html.",
+     "frequency": "weekly, weeks ending Friday", "date_field": "week_ending", "key": ["week_ending"],
+     "sources": ["eia"], "inputs": [], "read": rows_cracks,
+     "fields": [F("week_ending", "date", "Friday of the week"), F("days", "integer", "Trading days averaged", "days")]
+     + [F(k, "number", CRACK_TEXT[k], "USD per barrel") for k in CRACK_IDS]},
+    {"name": "crude_trade_annual", "title": "Crude oil trade between countries, annual (CEPII BACI)",
+     "description": "Bilateral trade in crude petroleum oils (HS 2709) from CEPII BACI, which reconciles exporter and importer declarations of UN Comtrade. Rows republished unchanged from 2019. Countries are ISO 3166 alpha-3 codes.",
+     "frequency": "annual, about 18 months behind", "date_field": "year", "key": ["year", "exporter", "importer"],
+     "sources": ["cepii_baci"], "inputs": [], "read": rows_crude_trade,
+     "fields": [F("year", "integer", "Year"), F("exporter", "string", "Exporting country, ISO alpha-3"),
+                F("importer", "string", "Importing country, ISO alpha-3"),
+                F("value_kusd", "number", "Trade value, FOB", "thousand current USD"),
+                F("tonnes", "number", "Quantity; empty where BACI has none", "metric tons")]},
+    {"name": "crude_imports_monthly", "title": "Monthly crude oil imports by origin (UN Comtrade)",
+     "description": "Crude petroleum oils (HS 2709) imported each month, by importing and partner country, as reported by importers to UN Comtrade since 2023. Coverage varies by month: not every country reports, nor on time. Fewer than 100,000 original records, republished under UN Comtrade's small-data terms; a reuser redistributing them in bulk is bound by those terms.",
+     "frequency": "monthly, reporters publish with a lag of 2 to 6 months", "date_field": "month", "key": ["month", "importer", "exporter"],
+     "sources": ["un_comtrade"], "inputs": [], "read": rows_crude_imports_monthly,
+     "fields": [F("month", "string", "Month, YYYY-MM"), F("importer", "string", "Reporting (importing) country, ISO alpha-3"),
+                F("exporter", "string", "Partner (origin) country, ISO alpha-3"),
+                F("kg", "number", "Net weight", "kilograms"), F("value_usd", "number", "Import value, CIF", "current USD")]},
+    {"name": "crude_flows_by_chokepoint_annual", "title": "Crude oil through each chokepoint, annual (model)",
+     "description": "Comtrack's routing of the BACI trade matrix over sea lanes and pipelines: crude crossing each chokepoint per year, plus seaborne, pipeline and total traded volumes. Tonnes converted at 7.33 barrels per tonne (Energy Institute average); the share of Suez-bound crude that keeps the Red Sea route is scaled on PortWatch tanker transits at Bab el-Mandeb. Checked against EIA 2023 chokepoint volumes on flows.html. A model estimate, not a measurement.",
+     "frequency": "annual", "date_field": "year", "key": ["year"],
+     "sources": ["cepii_baci", "portwatch"], "inputs": ["marnet"], "read": rows_crude_flows,
+     "fields": [F("year", "integer", "Year")]
+     + [F(f"{c}_kbd", "number", f"Crude through {c} (model)", "thousand barrels per day") for c in FLOW_CP]
+     + [F("seaborne_kbd", "number", "Crude traded by sea", "thousand barrels per day"),
+        F("pipeline_kbd", "number", "Crude traded by pipeline", "thousand barrels per day"),
+        F("traded_kbd", "number", "All crude traded between countries", "thousand barrels per day")]},
     {"name": "ais_sample_counts", "title": "Terrestrial AIS sample counts (Open Waters)",
      "description": "Ships heard in each chokepoint box during a 15-minute listen to the free terrestrial AIS stream at each weekly run (the last run of the day if there were several). A sample, not a census: terrestrial receivers are blind at Hormuz, Bab el-Mandeb and Suez.",
      "frequency": "one snapshot per weekly run", "date_field": "date", "key": ["date", "chokepoint"],
@@ -247,6 +352,12 @@ DATASETS = [
                 F("other_ships", "integer", "Other ships heard", "count"), F("unknown_type", "integer", "Ships with no type reported", "count"),
                 F("listen_seconds", "integer", "Length of the listen", "seconds")]},
 ]
+
+ORDER = ["chokepoints", "chokepoint_transits_daily", "crude_flows_by_chokepoint_annual", "crude_trade_annual",
+         "crude_imports_monthly", "oil_prices_daily", "oil_fundamentals_weekly", "refined_product_prices_daily",
+         "refined_products_weekly", "crack_spreads_weekly", "chokepoint_stress_index_weekly", "risk_premium_weekly",
+         "chokepoint_incidents_weekly", "radar_ship_counts", "radar_detections_without_ais_monthly", "ais_sample_counts"]
+DATASETS.sort(key=lambda d: ORDER.index(d["name"]))  # catalogue order: flows, prices, models, monitoring
 
 NOT_PUBLISHED = [
     {"name": "us_dollar_index_weekly", "file": "fred.json", "sources": ["fred"],
@@ -295,7 +406,7 @@ def dump_records(doc):
 
 def coverage(ds, rows):
     f = ds["date_field"]
-    dates = sorted(r[f] for r in rows if f and r.get(f))
+    dates = sorted(str(r[f]) for r in rows if f and r.get(f) is not None)
     return (dates[0], dates[-1]) if dates else (None, None)
 
 

@@ -5,6 +5,7 @@ import pytest
 
 import open_data as od
 
+PRICES = next(d for d in od.DATASETS if d["name"] == "oil_prices_daily")
 FORBIDDEN = {"mmsi", "imo", "ship_name", "vessel_name", "callsign", "track"}
 
 
@@ -63,7 +64,7 @@ def test_every_source_id_is_in_the_register():
 
 def test_a_link_only_source_cannot_be_published(tmp_path, monkeypatch):
     sources = od.load_sources()
-    bad = {**od.DATASETS[2], "sources": ["fred"]}
+    bad = {**PRICES, "sources": ["fred"]}
     monkeypatch.setattr(od, "DATASETS", [bad])
     with pytest.raises(ValueError, match="link_only"):
         od.build(tmp_path / "v1", sources)
@@ -77,7 +78,7 @@ def test_a_failed_input_keeps_last_weeks_file(tmp_path, monkeypatch):
     def broken():
         raise OSError("missing file")
 
-    monkeypatch.setattr(od, "DATASETS", [{**od.DATASETS[2], "read": broken}])
+    monkeypatch.setattr(od, "DATASETS", [{**PRICES, "read": broken}])
     pkg = od.build(out)
     assert pkg["resources"] == []
     assert (out / "oil_prices_daily.csv").read_text().startswith("date,brent,wti\n2020-01-02")

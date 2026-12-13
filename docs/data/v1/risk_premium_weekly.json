@@ -1,6 +1,6 @@
 {
  "dataset": "risk_premium_weekly",
- "version": "1.0.0",
+ "version": "1.1.0",
  "title": "Brent geopolitical risk premium, weekly",
  "first_observation": "2019-01-04",
  "last_observation": "2026-12-04",
