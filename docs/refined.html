@@ -54,7 +54,7 @@
   </div>
   <p id="txt-321"></p>
   <div class="tbl"><table id="t-snap"></table></div>
-  <p class="note">Latest daily spot close. Percentile: share of trading days since January 2019 with a lower crack. Jet minus diesel (the "regrade") is positive when jet is the scarcer middle distillate.</p>
+  <p class="note">Latest daily spot close. Propane is a ratio to WTI, in percent, not a crack. Percentile: share of trading days since January 2019 with a lower crack. Jet minus diesel (the "regrade") is positive when jet is the scarcer middle distillate.</p>
 
   <h2>2. Why chokepoints move product margins more than crude</h2>
   <p id="txt-why"></p>
@@ -79,7 +79,23 @@
   </div>
   <p id="txt-model"></p>
 
-  <h2>5. Limits, to state before they are asked</h2>
+  <h2>5. Does the unexplained margin follow the chokepoints?</h2>
+  <div class="fig" id="f-scatter">
+    <div class="title" data-metric="diesel_chokepoint_link">Unexplained diesel crack against the year-on-year change in visible tanker transits at Hormuz</div>
+    <div class="cap">One dot per week since 2020, Covid weeks (March to December 2020) left out: residual of the inventory model (section 4), USD per barrel, against the 4-week average of PortWatch transits compared with the same weeks a year earlier. Orange: weeks since the closure.</div>
+  </div>
+  <div class="tbl"><table id="t-link"></table></div>
+  <p class="note">OLS of the unexplained diesel crack (USD per barrel) on transit gaps (percent), Newey-West standard errors with 8 lags. A coefficient of -0.3 means a 10 % drop in visible transits goes with 3 USD more of unexplained margin.</p>
+  <p id="txt-link"></p>
+
+  <h2>6. LPG: the Gulf product the US replaces</h2>
+  <div class="fig" id="f-lpg">
+    <div class="title" data-metric="propane_ratio">Propane at Mont Belvieu as a share of WTI, percent, weekly</div>
+    <div class="cap">Propane price per barrel divided by WTI. LPG is priced against crude this way because its value swings between fuel and petrochemical feedstock. Red shading: Hormuz closure.</div>
+  </div>
+  <p id="txt-lpg"></p>
+
+  <h2>7. Limits, to state before they are asked</h2>
   <ul>
     <li><b>US hubs only.</b> The benchmarks that matter most for the chokepoints are Northwest Europe (ICE low-sulfur gasoil, Platts jet CIF) and Singapore (gasoil, jet, naphtha). They are licensed and cannot be republished; the EIA stopped publishing free Rotterdam and Singapore spot prices. New York Harbor is the free proxy: it is the end of the transatlantic diesel arbitrage, so it moves with Europe, but it is not Europe, and the page has no free naphtha price, the product most exposed to Hormuz.</li>
     <li><b>Simple cracks, not refinery margins.</b> A crack is product minus crude. It ignores yields, operating costs, natural gas and hydrogen, credits for blending biofuels (RINs) and freight. The 3-2-1 is the usual shorthand for a US refinery; a European or Asian refinery with a different crude slate and yield earns something else.</li>
@@ -186,6 +202,38 @@ function timeChart(fig, rows, o) {
   CT.leave(hit, () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); dots.forEach(dd => dd.c.setAttribute('visibility', 'hidden')); });
 }
 
+function scatter(fig, pts, crisisStart) {
+  const W = CT.width(fig, 940), H = 300, ML = 46, MR = 14, MT = 10, MB = 34;
+  const leg = document.createElement('div'); leg.className = 'legend';
+  leg.innerHTML = `<span><i class="sq" style="background:var(--muted-bar)"></i>Before the closure</span><span><i class="sq" style="background:var(--c2)"></i>Since 1 March 2026</span>`;
+  fig.appendChild(leg);
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Unexplained diesel crack against Hormuz transit gap' }, fig);
+  const xs = pts.map(p => p.hormuz_gap), ys = pts.map(p => p.resid);
+  const xlo = -100, xhi = Math.ceil(Math.max(...xs) / 25) * 25;
+  const ys0 = niceStep((Math.max(...ys) - Math.min(...ys)) / 5);
+  const ylo = Math.floor(Math.min(...ys) / ys0) * ys0, yhi = Math.ceil(Math.max(...ys) / ys0) * ys0;
+  const x = v => ML + (v - xlo) / (xhi - xlo) * (W - ML - MR), y = v => MT + (yhi - v) / (yhi - ylo) * (H - MT - MB);
+  for (let v = ylo; v <= yhi + 1e-9; v += ys0) {
+    el('line', { x1: ML, x2: W - MR, y1: y(v), y2: y(v), stroke: Math.abs(v) < 1e-9 ? css('--text-2') : css('--grid') }, svg);
+    const t = el('text', { x: ML - 6, y: y(v) + 4, 'text-anchor': 'end' }, svg); t.textContent = fmt(v, 0);
+  }
+  for (let v = xlo; v <= xhi; v += 25) {
+    el('line', { x1: x(v), x2: x(v), y1: MT, y2: H - MB, stroke: v === 0 ? css('--text-2') : css('--grid') }, svg);
+    const t = el('text', { x: x(v), y: H - MB + 14, 'text-anchor': 'middle' }, svg); t.textContent = (v > 0 ? '+' : '') + v + '%';
+  }
+  const t = el('text', { x: W - MR, y: H - 2, 'text-anchor': 'end' }, svg); t.textContent = 'visible Hormuz transits, change on a year earlier';
+  const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
+  pts.slice().sort((a, b) => (a.w >= crisisStart) - (b.w >= crisisStart)).forEach(p => {
+    el('circle', { cx: x(p.hormuz_gap), cy: y(p.resid), r: 4, fill: p.w >= crisisStart ? css('--c2') : css('--muted-bar'), stroke: css('--surface'), 'stroke-width': 1.5 }, svg);
+    const hit = el('circle', { cx: x(p.hormuz_gap), cy: y(p.resid), r: 9, fill: 'transparent' }, svg);
+    CT.hover(hit, ev => {
+      tip.innerHTML = `Week to ${enDate(p.w)}<br>Hormuz transits: <b>${sgn(p.hormuz_gap, 0)} %</b><br>Bab el-Mandeb: ${sgn(p.redsea_gap, 0)} %<br>Unexplained crack: <b>${sgn(p.resid, 1)} USD</b>`;
+      placeTip(tip, fig, ev, 200);
+    });
+    CT.leave(hit, () => tip.style.display = 'none');
+  });
+}
+
 fetch('data/refined.json').then(r => r.json()).then(a => {
   const S = a.snapshot, rows = a.weekly, cs = a.crisis_start, M = a.model, ST = a.stocks;
   const last = rows[rows.length - 1];
@@ -218,9 +266,9 @@ fetch('data/refined.json').then(r => r.json()).then(a => {
     tip: r => `Week to ${enDate(r.w)}<br>3-2-1 Gulf Coast: <b>${fmt(r.c321_usgc, 1)}</b><br>3-2-1 New York: <b>${fmt(r.c321_nyh, 1)}</b><br>WTI ${fmt(r.wti, 2)}, Brent ${fmt(r.brent, 2)}`,
   });
 
-  const order = ['diesel_nyh', 'jet_usgc', 'gasoline_nyh', 'c321_usgc', 'c321_nyh', 'regrade_usgc'];
-  document.getElementById('t-snap').innerHTML = '<tr><th>Crack, USD/bbl</th><th class="num">Latest</th><th class="num">1 week</th><th class="num">1 year</th><th class="num">Percentile</th><th class="num">Avg 2019-25</th><th class="num">Avg since closure</th><th class="num">Peak since closure</th></tr>' +
-    order.filter(k => S[k]).map(k => { const s = S[k]; return `<tr><td>${s.label}</td><td class="num"><b>${fmt(s.last, 1)}</b></td><td class="num">${sgn(s.chg_1w, 1)}</td><td class="num">${sgn(s.chg_1y, 1)}</td><td class="num">${fmt(s.pctile, 0)}</td><td class="num">${fmt(s.avg_2019_2025, 1)}</td><td class="num">${fmt(s.crisis_mean, 1)}</td><td class="num">${fmt(s.crisis_peak, 1)}<br><span class="note">${s.crisis_peak_date ? enDate(s.crisis_peak_date) : ''}</span></td></tr>`; }).join('');
+  const order = ['diesel_nyh', 'jet_usgc', 'gasoline_nyh', 'c321_usgc', 'c321_nyh', 'regrade_usgc', 'propane_wti'];
+  document.getElementById('t-snap').innerHTML = '<tr><th>Spread, USD/bbl unless stated</th><th class="num">Latest</th><th class="num">1 week</th><th class="num">1 year</th><th class="num">Percentile</th><th class="num">Avg 2019-25</th><th class="num">Avg since closure</th><th class="num">Peak since closure</th></tr>' +
+    order.filter(k => S[k]).map(k => { const s = S[k]; return `<tr><td>${s.label}${s.unit === '%' ? ' (%)' : ''}</td><td class="num"><b>${fmt(s.last, 1)}</b></td><td class="num">${sgn(s.chg_1w, 1)}</td><td class="num">${sgn(s.chg_1y, 1)}</td><td class="num">${fmt(s.pctile, 0)}</td><td class="num">${fmt(s.avg_2019_2025, 1)}</td><td class="num">${fmt(s.crisis_mean, 1)}</td><td class="num">${fmt(s.crisis_peak, 1)}<br><span class="note">${s.crisis_peak_date ? enDate(s.crisis_peak_date) : ''}</span></td></tr>`; }).join('');
 
   const pre = rows.filter(r => r.w < '2022-01-01'), y22 = rows.filter(r => r.w >= '2022-01-01' && r.w < '2023-01-01');
   const mx = (rr, k) => rr.reduce((b, r) => r[k] != null && (b == null || r[k] > b[k]) ? r : b, null);
@@ -267,7 +315,27 @@ fetch('data/refined.json').then(r => r.json()).then(a => {
     document.getElementById('txt-model').innerHTML = `On ${M.n_calib} calm weeks (${enDate(M.calib_from)} to ${enDate(M.calib_to)}), ${sig ? `each point of distillate stocks below their five-year average adds ${fmt(-M.slope, 2)} USD a barrel to the diesel crack (t = ${fmt(-M.slope_t, 1)}, Newey-West), around a normal level of ${fmt(M.const, 1)} USD when stocks are at their average` : `the stock gap does not explain the diesel crack (slope ${fmt(M.slope, 2)}, t = ${fmt(M.slope_t, 1)}, Newey-West): the implied level is close to a constant ${fmt(M.const, 1)} USD`}; the fit has an R² of ${fmt(M.r2, 2)} and a residual standard deviation of ${fmt(M.resid_sd, 1)} USD. Since the closure the crack has run ${sgn(M.crisis_mean_resid, 1)} USD a barrel above what US inventories imply on average, with a peak of ${sgn(M.crisis_peak_resid, 1)} USD in the week to ${enDate(M.crisis_peak_week)}; in the latest week the gap is ${sgn(L.resid, 1)} USD (crack ${fmt(L.crack, 1)}, implied ${fmt(L.fit, 1)}). ${Math.abs(L.resid) > 2 * M.resid_sd ? 'That is more than twice the normal noise: the market is still paying for something US stocks do not show, the closed strait and the export curbs elsewhere.' : 'That is within twice the normal noise: the diesel margin is again roughly what inventories justify, and what is left of the shock is in the stock level itself.'} This is the product-market twin of the <a href="premium.html">crude risk premium</a>: a fundamentals anchor, and a residual read as geopolitics.`;
   }
 
-  document.getElementById('method').innerHTML = `Daily spot prices from the EIA (series RBRTE, RWTC and the EER_ product series at New York Harbor, the US Gulf Coast, Los Angeles and Mont Belvieu), weekly stocks and product supplied from the EIA Weekly Petroleum Status Report; collected every Monday by <code>collectors/refined.py</code>, computed by <code>analysis/refined_margins.py</code>. Product prices in USD per gallon are multiplied by 42 to get USD per barrel. Cracks are computed per day where every leg trades, then averaged into weeks ending Friday. Five-year range: the same week in each of the five previous years (closest report within three days). Inventory model: OLS of the weekly New York Harbor diesel crack on the US distillate stock gap to its five-year average, in percent, with a constant, on weeks from 2015 outside the shock windows (Abqaiq, Covid, Ukraine, Red Sea, the 12-day war, Hurricane Harvey, Winter Storm Uri, Hormuz). Data in the repository: <a href="data/refined_daily.csv">refined_daily.csv</a>, <a href="data/refined_weekly.csv">refined_weekly.csv</a>, <a href="data/refined.json">refined.json</a>. Sources cited in the text: EIA, <a href="https://www.eia.gov/todayinenergy/detail.php?id=61363">Red Sea attacks increase shipping times</a> (1 February 2024), <a href="https://www.eia.gov/todayinenergy/detail.php?id=67865">second quarter 2026</a> and <a href="https://www.eia.gov/todayinenergy/detail.php?id=68245">third quarter 2026</a> market reviews; S&P Global, <a href="https://www.spglobal.com/energy/en/news-research/latest-news/crude-oil/010726-middle-east-diesel-exports-to-europe-hit-record-high-in-2025">Middle East diesel exports to Europe</a> (7 January 2026); OPIS, <a href="https://www.opis.com/resources/energy-market-news-from-opis/hormuz-closure-poses-direct-threat-to-europes-jet-fuel-supply-security/">Hormuz closure and Europe's jet fuel</a> (6 March 2026); Reuters via Hydrocarbon Processing, <a href="https://www.hydrocarbonprocessing.com/news/2026/03/asia-refining-margins-rocket-to-highest-in-nearly-4-years-on-hormuz-supply-disruption/">Asia refining margins</a> (5 March 2026).`;
+  const CL = a.chokepoints;
+  if (CL && M) {
+    scatter(document.getElementById('f-scatter'), CL.points, cs);
+    const specs = [['All weeks since 2020 (Covid out): Hormuz', CL.hormuz], ['Same, Hormuz and Bab el-Mandeb', CL.hormuz_redsea], ['Before the closure: Hormuz and Bab el-Mandeb', CL.pre_crisis_hormuz_redsea]];
+    const cell = (m, n) => { const c = m && m.coefs.find(c => c.name === n); return c ? `${fmt(c.coef, 2)} <span class="note">(t ${fmt(c.t, 1)})</span>` : '·'; };
+    document.getElementById('t-link').innerHTML = '<tr><th>Sample</th><th class="num">Hormuz transits</th><th class="num">Bab el-Mandeb transits</th><th class="num">R²</th><th class="num">Weeks</th></tr>' +
+      specs.map(([n, m]) => m ? `<tr><td>${n}</td><td class="num">${cell(m, 'hormuz_gap')}</td><td class="num">${cell(m, 'redsea_gap')}</td><td class="num">${fmt(m.r2, 2)}</td><td class="num">${m.n}</td></tr>` : '').join('');
+    const h = CL.hormuz.coefs[1], pre = CL.pre_crisis_hormuz_redsea, ph = pre && pre.coefs[1], pr = pre && pre.coefs[2];
+    document.getElementById('txt-link').innerHTML = `Across all weeks, a 10 % drop in visible Hormuz transits goes with ${fmt(-h.coef * 10, 1)} USD a barrel more of diesel margin than US stocks justify (t = ${fmt(h.t, 1)}). As for the crude premium, this is a step between two regimes, not a slope: before the closure the Hormuz coefficient is ${fmt(ph.coef, 2)} (t = ${fmt(ph.t, 1)}), indistinguishable from zero, and the orange cloud sits apart from the grey one. Bab el-Mandeb has the wrong sign for a scarcity story: before the closure, fewer Red Sea transits went with a <i>smaller</i> unexplained margin (${fmt(pr.coef, 2)}, t = ${fmt(pr.t, 1)}). Transits collapsed in 2024 as tankers went round the Cape, while diesel margins fell back from their 2022-23 highs; the cargoes still arrived, later and at a higher freight cost, which a New York price does not register. The chokepoint that removes barrels shows in the margin, the one that reroutes them does not.`;
+  }
+  const P = S.propane_wti, pev = Object.fromEntries(a.events.map(e => [e.id, e.cracks.propane_wti]));
+  if (P) {
+    timeChart(document.getElementById('f-lpg'), rows, {
+      keys: ['propane_wti'], zero: true, ph: 200, windows: [crisisWin], marks, aria: 'Propane as a share of WTI since 2019',
+      lines: [{ key: 'propane_wti', color: css('--c3') }],
+      tip: r => `Week to ${enDate(r.w)}<br>Propane / WTI: <b>${fmt(r.propane_wti, 1)} %</b>`,
+    });
+    document.getElementById('txt-lpg').innerHTML = `The Gulf exported about 1.5 million barrels a day of LPG through Hormuz in 2025, mostly to Asia; by April 2026 only about 270,000 were getting out, and US loadings rose 20 % to 2.7 million barrels a day, 69 % of seaborne LPG supply (IEA and Kpler data reported by Oil & Gas Journal, 18 May 2026; S&P Global counted a record 3.3 million in April). One would expect US propane to rise against crude. It fell: from ${fmt(pev.hormuz.before, 0)} % of WTI in the four weeks before the closure to ${fmt(pev.hormuz.after, 0)} % in the eight weeks after, against ${fmt(P.avg_2019_2025, 0)} % on average over 2019-2025. The bottleneck was not propane but the route to Asia: export docks were full and very large gas carrier freight from Houston to Japan rose about 55 % in a month to near 290 USD a tonne (OPIS, 13 May 2026). The Asian shortage was paid to shipowners and to the arbitrage between Mont Belvieu and Asian prices, not to US producers. Propane is now back at ${fmt(P.last, 0)} % of WTI.`;
+  }
+
+  document.getElementById('method').innerHTML = `Daily spot prices from the EIA (series RBRTE, RWTC and the EER_ product series at New York Harbor, the US Gulf Coast, Los Angeles and Mont Belvieu), weekly stocks and product supplied from the EIA Weekly Petroleum Status Report; collected every Monday by <code>collectors/refined.py</code>, computed by <code>analysis/refined_margins.py</code>. Product prices in USD per gallon are multiplied by 42 to get USD per barrel. Cracks are computed per day where every leg trades, then averaged into weeks ending Friday. Five-year range: the same week in each of the five previous years (closest report within three days). Inventory model: OLS of the weekly New York Harbor diesel crack on the US distillate stock gap to its five-year average, in percent, with a constant, on weeks from 2015 outside the shock windows (Abqaiq, Covid, Ukraine, Red Sea, the 12-day war, Hurricane Harvey, Winter Storm Uri, Hormuz). Chokepoint link: residual of that model on the year-on-year gap of the 4-week average of IMF PortWatch tanker transits at Hormuz and Bab el-Mandeb, Newey-West errors with 8 lags, Covid weeks out. Propane ratio: Mont Belvieu propane x 42 / WTI. Data in the repository: <a href="data/refined_daily.csv">refined_daily.csv</a>, <a href="data/refined_weekly.csv">refined_weekly.csv</a>, <a href="data/refined.json">refined.json</a>. Sources cited in the text: EIA, <a href="https://www.eia.gov/todayinenergy/detail.php?id=61363">Red Sea attacks increase shipping times</a> (1 February 2024), <a href="https://www.eia.gov/todayinenergy/detail.php?id=67865">second quarter 2026</a> and <a href="https://www.eia.gov/todayinenergy/detail.php?id=68245">third quarter 2026</a> market reviews; S&P Global, <a href="https://www.spglobal.com/energy/en/news-research/latest-news/crude-oil/010726-middle-east-diesel-exports-to-europe-hit-record-high-in-2025">Middle East diesel exports to Europe</a> (7 January 2026); OPIS, <a href="https://www.opis.com/resources/energy-market-news-from-opis/hormuz-closure-poses-direct-threat-to-europes-jet-fuel-supply-security/">Hormuz closure and Europe's jet fuel</a> (6 March 2026); Oil & Gas Journal, <a href="https://www.ogj.com/general-interest/economics-markets/news/55378423/iea-global-lpg-markets-struggle-to-replace-lost-hormuz-supply">IEA: global LPG markets struggle to replace lost Hormuz supply</a> (18 May 2026); S&P Global, <a href="https://www.spglobal.com/energy/en/news-research/latest-news/crude-oil/050526-us-lpg-exports-hit-record-high-in-april-on-curtailed-hormuz-strait-traffic-cas">US LPG exports hit record high in April</a> (5 May 2026); OPIS, <a href="https://www.opis.com/blog/the-freight-squeeze-why-record-us-lpg-exports-arent-telling-the-whole-story/">The freight squeeze</a> (13 May 2026); Reuters via Hydrocarbon Processing, <a href="https://www.hydrocarbonprocessing.com/news/2026/03/asia-refining-margins-rocket-to-highest-in-nearly-4-years-on-hormuz-supply-disruption/">Asia refining margins</a> (5 March 2026).`;
 }).catch(e => { document.getElementById('stamp').textContent = 'Data could not be loaded: ' + e.message; });
 </script>
 </body>

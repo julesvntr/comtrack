@@ -1374,6 +1374,71 @@
         "docs/data/crude_trade_monthly_meta.json",
         "docs/data/crude_flows_monthly.json"
       ]
+    },
+    {
+      "id": "diesel_chokepoint_link",
+      "group": "Refining",
+      "name": "Unexplained diesel margin against chokepoint transits",
+      "unit": "USD per barrel per percent",
+      "pages": [
+        "refined.html"
+      ],
+      "definition": "How the part of the diesel crack that US inventories do not explain moves with the year-on-year change in visible tanker transits at Hormuz and Bab el-Mandeb.",
+      "sources": [
+        "eia",
+        "portwatch"
+      ],
+      "source_detail": "Residual of the diesel inventory model (EIA prices and stocks); IMF PortWatch daily tanker transits.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Weekly.",
+      "as_of": {
+        "file": "refined.json",
+        "path": "chokepoints.hormuz.to"
+      },
+      "method": "OLS of the weekly residual on the % gap of the 4-week average of transits against the same weeks a year earlier, Hormuz alone, then with Bab el-Mandeb, then before the closure only; Covid weeks out. Hormuz coefficient on all weeks: {{refined.json:chokepoints.hormuz.coefs.1.coef|2}} USD per percent.",
+      "uncertainty": "Newey-West standard errors with 8 lags; t-statistic {{refined.json:chokepoints.hormuz.coefs.1.t|1}} for Hormuz on all weeks. Before the closure the Hormuz coefficient is {{refined.json:chokepoints.pre_crisis_hormuz_redsea.coefs.1.coef|2}}.",
+      "limitations": [
+        "The full-sample slope comes from one regime switch, open against closed.",
+        "Visible AIS transits are not barrels: most Hormuz tankers cross dark since March 2026.",
+        "Association, not causation: the same strikes cut transits and lift margins."
+      ],
+      "code": [
+        "analysis/refined_margins.py"
+      ],
+      "data": [
+        "docs/data/refined.json"
+      ]
+    },
+    {
+      "id": "propane_ratio",
+      "group": "Refining",
+      "name": "Propane as a share of WTI",
+      "unit": "percent",
+      "pages": [
+        "refined.html"
+      ],
+      "definition": "Mont Belvieu propane price per barrel divided by WTI: the usual way to read LPG against crude.",
+      "sources": [
+        "eia"
+      ],
+      "source_detail": "EIA daily spot prices EER_EPLLPA_PF4_Y44MB_DPG (USD per gallon) and RWTC.",
+      "frequency": "Collected every Monday at 06:00 UTC by the weekly GitHub Actions run. Daily spot prices, weekly averages on the chart.",
+      "as_of": {
+        "file": "refined.json",
+        "path": "snapshot.propane_wti.date"
+      },
+      "method": "100 x propane x 42 / WTI per trading day. 2019-2025 average {{refined.json:snapshot.propane_wti.avg_2019_2025|1}} %.",
+      "uncertainty": "Exact arithmetic on published assessments.",
+      "limitations": [
+        "A US inland price: Asian LPG prices (CFR Japan, Saudi contract price) are licensed and not shown."
+      ],
+      "code": [
+        "collectors/refined.py",
+        "analysis/refined_margins.py"
+      ],
+      "data": [
+        "docs/data/refined_daily.csv",
+        "docs/data/refined.json"
+      ]
     }
   ]
 }
