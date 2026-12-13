@@ -185,7 +185,9 @@ fetch('data/dark_traffic.json').then(r => r.json()).then(j => {
     ['Implied crossings, range', fmt(s.implied_min, 0) + ' to ' + fmt(s.implied_max, 0) + '/day', s.n_recent + ' estimates in the 60 days to ' + dlabel(s.window_end)],
     ['Invisible to AIS', pct(s.dark_share_min) + ' to ' + pct(s.dark_share_max), 'share of estimated traffic PortWatch does not see', 'dark_share'],
   ].map(([k, v, t, m]) => `<div class="tile"${m ? ` data-metric="${m}"` : ''}><div class="k">${k}</div><div class="v">${v}</div><div class="s">${t}</div></div>`).join('');
-  $('takeaway').innerHTML = `<b>Reading.</b> Since March 2026 PortWatch sees less than one tanker a day at Hormuz, against ${fmt(h.baseline_per_day, 0)} before the war. Every published estimate puts real traffic far higher: around ${fmt(tr.value, 0)} tanker crossings a day and about half of pre-war oil volumes in mid-November. Between ${pct(s.dark_share_min)} and ${pct(s.dark_share_max)} of the traffic is invisible to the AIS count, so the 99% drop measures insured, declared traffic, not barrels.`;
+  const crisis = h.monthly_visible.filter(m => m[0] >= '2026-03'), crisisDays = crisis.reduce((a, m) => a + m[2], 0);
+  const crisisMean = crisisDays ? crisis.reduce((a, m) => a + m[1] * m[2], 0) / crisisDays : null;
+  $('takeaway').innerHTML = `<b>Reading.</b> PortWatch sees ${fmt(h.visible_last7, 1)} tanker a day at Hormuz in the latest week and ${fmt(crisisMean, 1)} a day on average since March 2026, against ${fmt(h.baseline_per_day, 0)} before the war. Every published estimate puts real traffic far higher: around ${fmt(tr.value, 0)} tanker crossings a day and about half of pre-war oil volumes in mid-November. Between ${pct(s.dark_share_min)} and ${pct(s.dark_share_max)} of the traffic is invisible to the AIS count, so the collapse of the visible count measures insured, declared traffic, not barrels.`;
   mainChart($('f-main'), h);
   table($('t-est'), h);
   const rs = b.estimates[0];

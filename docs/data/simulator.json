@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-13T22:45:14Z",
+ "generated_at": "2026-12-13T22:49:36Z",
  "brent_latest": {
   "date": "2026-12-08",
   "usd": 101.36,
@@ -108,7 +108,7 @@
    "observed": {
     "brent_before": 86.77,
     "brent_after": 83.79,
-    "brent_change": -3.0,
+    "brent_change": -2.98,
     "windows": [
      [
       "2023-10-01",
@@ -160,7 +160,7 @@
    "observed": {
     "brent_before": 68.69,
     "brent_after": 107.14,
-    "brent_change": 38.5,
+    "brent_change": 38.45,
     "windows": [
      [
       "2026-01-01",
