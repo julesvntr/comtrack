@@ -100,13 +100,17 @@ jobs:
         id: dark
         continue-on-error: true
         run: python analysis/dark_traffic.py
+      - name: Weekly brief (rules-based desk note, archive and RSS)
+        id: brief
+        continue-on-error: true
+        run: python analysis/weekly_brief.py
       - name: Commit data (also keeps the repository active)
         env:
           BRANCH: ${{ github.ref_name }}
         run: |
           git config user.name "comtrack-bot"
           git config user.email "comtrack-bot@users.noreply.github.com"
-          git add docs/data
+          git add docs/data docs/brief
           git commit -m "data: weekly collection $(date -u +%F)" || { echo "nothing to commit"; exit 0; }
           # Other commits can land on the branch during the 15-minute AIS capture, often touching the same
           # data files. Rebase onto the latest branch and let this run's fresh data win on any conflict
@@ -120,7 +124,7 @@ jobs:
           echo "could not push the data commit after 3 attempts"
           exit 1
       - name: Report a failed collector
-        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure' || steps.analysis.outcome == 'failure' || steps.gfw.outcome == 'failure' || steps.sar.outcome == 'failure' || steps.dark.outcome == 'failure' || steps.fred.outcome == 'failure' || steps.premium.outcome == 'failure' || steps.gdelt_daily.outcome == 'failure' || steps.stress.outcome == 'failure' || steps.prices.outcome == 'failure' || steps.backtest.outcome == 'failure' || steps.lng.outcome == 'failure'
+        if: steps.eia.outcome == 'failure' || steps.portwatch.outcome == 'failure' || steps.gdelt.outcome == 'failure' || steps.ais.outcome == 'failure' || steps.analysis.outcome == 'failure' || steps.gfw.outcome == 'failure' || steps.sar.outcome == 'failure' || steps.dark.outcome == 'failure' || steps.fred.outcome == 'failure' || steps.premium.outcome == 'failure' || steps.gdelt_daily.outcome == 'failure' || steps.stress.outcome == 'failure' || steps.prices.outcome == 'failure' || steps.backtest.outcome == 'failure' || steps.lng.outcome == 'failure' || steps.brief.outcome == 'failure'
         run: |
-          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }} / Analysis: ${{ steps.analysis.outcome }} / GFW: ${{ steps.gfw.outcome }} / Radar: ${{ steps.sar.outcome }} / Dark: ${{ steps.dark.outcome }} / FRED: ${{ steps.fred.outcome }} / Premium: ${{ steps.premium.outcome }} / GDELT daily: ${{ steps.gdelt_daily.outcome }} / Stress index: ${{ steps.stress.outcome }} / Daily prices: ${{ steps.prices.outcome }} / Backtest: ${{ steps.backtest.outcome }} / LNG: ${{ steps.lng.outcome }}"
+          echo "EIA: ${{ steps.eia.outcome }} / PortWatch: ${{ steps.portwatch.outcome }} / GDELT: ${{ steps.gdelt.outcome }} / AIS: ${{ steps.ais.outcome }} / Analysis: ${{ steps.analysis.outcome }} / GFW: ${{ steps.gfw.outcome }} / Radar: ${{ steps.sar.outcome }} / Dark: ${{ steps.dark.outcome }} / FRED: ${{ steps.fred.outcome }} / Premium: ${{ steps.premium.outcome }} / GDELT daily: ${{ steps.gdelt_daily.outcome }} / Stress index: ${{ steps.stress.outcome }} / Daily prices: ${{ steps.prices.outcome }} / Backtest: ${{ steps.backtest.outcome }} / LNG: ${{ steps.lng.outcome }} / Brief: ${{ steps.brief.outcome }}"
           exit 1
