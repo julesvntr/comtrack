@@ -2,10 +2,10 @@
  "workflow": "weekly",
  "schedule": "Mondays 06:00 UTC",
  "overdue_days": 8,
- "generated_at": "2026-12-14T12:00:10+00:00",
+ "generated_at": "2026-12-14T12:27:52+00:00",
  "last_run": {
-  "at": "2026-12-14T12:00:10+00:00",
-  "url": "https://github.com/julesvntr/comtrack/actions/runs/49277796910",
+  "at": "2026-12-14T12:27:52+00:00",
+  "url": "https://github.com/julesvntr/comtrack/actions/runs/49281586328",
   "event": "workflow_dispatch",
   "failed": [
    "portwatch",
@@ -34,10 +34,11 @@
    "observed": "2026-12-04",
    "observed_end": "2026-12-04",
    "age_days": 10,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -58,11 +59,12 @@
    "observed": "2026-12-04",
    "observed_end": "2026-12-04",
    "age_days": 10,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
     "failure",
+    "success",
     "success",
     "success"
    ],
@@ -82,10 +84,11 @@
    "observed": "2026-12-08",
    "observed_end": "2026-12-08",
    "age_days": 6,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -106,10 +109,11 @@
    "observed": "2026-12-08",
    "observed_end": "2026-12-08",
    "age_days": 6,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -130,12 +134,13 @@
    "observed": "2026-12-06",
    "observed_end": "2026-12-06",
    "age_days": 8,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "failure",
    "last_success": "2026-12-14T00:00:45+00:00",
    "history": [
     "success",
     "success",
+    "failure",
     "failure"
    ],
    "status": "failed"
@@ -154,12 +159,13 @@
    "observed": "2026-12-04",
    "observed_end": "2026-12-04",
    "age_days": 10,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "failure",
    "last_success": "2026-12-14T00:00:45+00:00",
    "history": [
     "success",
     "success",
+    "failure",
     "failure"
    ],
    "status": "failed"
@@ -178,10 +184,11 @@
    "observed": "2026-12-13",
    "observed_end": "2026-12-13",
    "age_days": 1,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -202,10 +209,11 @@
    "observed": "2026-12-13",
    "observed_end": "2026-12-13",
    "age_days": 1,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -226,10 +234,11 @@
    "observed": "2026-12-14",
    "observed_end": "2026-12-14",
    "age_days": 0,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -250,10 +259,11 @@
    "observed": "2026-12-14",
    "observed_end": "2026-12-14",
    "age_days": 0,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -274,10 +284,11 @@
    "observed": "2026-12",
    "observed_end": "2026-12-14",
    "age_days": 0,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -296,10 +307,11 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -318,10 +330,11 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -340,10 +353,11 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -362,10 +376,11 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -384,10 +399,11 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -406,10 +422,11 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -428,10 +445,11 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -450,10 +468,11 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -472,10 +491,11 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -494,10 +514,11 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -516,10 +537,11 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": "2026-12-14T12:00:10+00:00",
+   "last_run": "2026-12-14T12:27:52+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T12:00:10+00:00",
+   "last_success": "2026-12-14T12:27:52+00:00",
    "history": [
+    "success",
     "success",
     "success",
     "success"
@@ -547,6 +569,16 @@
   {
    "at": "2026-12-14T12:00:10+00:00",
    "url": "https://github.com/julesvntr/comtrack/actions/runs/49277796910",
+   "event": "workflow_dispatch",
+   "failed": [
+    "portwatch",
+    "lng"
+   ],
+   "steps": 22
+  },
+  {
+   "at": "2026-12-14T12:27:52+00:00",
+   "url": "https://github.com/julesvntr/comtrack/actions/runs/49281586328",
    "event": "workflow_dispatch",
    "failed": [
     "portwatch",
