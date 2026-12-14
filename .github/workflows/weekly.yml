@@ -56,12 +56,8 @@ jobs:
         id: portwatch
         continue-on-error: true
         run: python collectors/portwatch.py
-      - name: LNG (Gulf export ports, EU gas storage)
-        id: lng
-        continue-on-error: true
-        env:
-          AGSI_API_KEY: ${{ secrets.AGSI_API_KEY }}
-        run: python collectors/lng.py
+      # LNG (collectors/lng.py) is paused with the gas module: no page reads its files yet. Put the step
+      # back, and its entry in analysis/data_status.py, when gas work resumes.
       - name: Chokepoint incidents and news (GDELT)
         id: gdelt
         continue-on-error: true

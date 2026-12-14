@@ -2,7 +2,7 @@
  "workflow": "weekly",
  "schedule": "Mondays 06:00 UTC",
  "overdue_days": 8,
- "generated_at": "2026-12-14T13:44:23+00:00",
+ "generated_at": "2026-12-14T13:45:45+00:00",
  "last_run": {
   "at": "2026-12-14T13:44:23+00:00",
   "url": "https://github.com/julesvntr/comtrack/actions/runs/49294321268",
@@ -15,7 +15,7 @@
  "summary": {
   "ok": 21,
   "late": 0,
-  "failed": 1,
+  "failed": 0,
   "unknown": 0
  },
  "steps": [
@@ -153,33 +153,6 @@
     "success"
    ],
    "status": "ok"
-  },
-  {
-   "id": "lng",
-   "kind": "collector",
-   "label": "LNG export ports and EU gas storage",
-   "script": "collectors/lng.py",
-   "sources": [
-    "portwatch"
-   ],
-   "output": "lng_ports.csv",
-   "cadence": "daily, published weekly",
-   "max_age_days": 21,
-   "observed": "2026-12-04",
-   "observed_end": "2026-12-04",
-   "age_days": 10,
-   "last_run": "2026-12-14T13:44:23+00:00",
-   "last_outcome": "failure",
-   "last_success": "2026-12-14T00:00:45+00:00",
-   "history": [
-    "success",
-    "success",
-    "failure",
-    "failure",
-    "failure",
-    "failure"
-   ],
-   "status": "failed"
   },
   {
    "id": "gdelt",

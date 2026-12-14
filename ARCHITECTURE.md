@@ -59,8 +59,8 @@ matters only where a model reads another model's output.
 | 2 | `collectors/fed_h10.py` | Federal Reserve Board, H.10 daily indexes (release XML, `FRB_h10_xml.zip`) | `usd_broad.json` |
 | 3 | `collectors/prices_daily.py` | EIA daily Brent and WTI spot files | `prices_daily.csv` |
 | 3b | `collectors/refined.py` | EIA daily product spot prices, weekly product stocks, demand and refinery runs (series in `refined_series.json`) | `refined_daily.csv`, `refined_weekly.csv` |
-| 4 | `collectors/portwatch.py` | PortWatch ArcGIS API, full history every run | `portwatch.csv` |
-| 5 | `collectors/lng.py` | PortWatch ports, GIE AGSI+ | `lng_ports.csv`, `eu_gas_storage.csv` |
+| 4 | `collectors/portwatch.py` | PortWatch ArcGIS API, last 90 days every run (Hub CSV export if the query quota is spent) | `portwatch.csv` |
+| 5 | `collectors/lng.py` | PortWatch ports, GIE AGSI+ (paused with the gas module, not run weekly) | `lng_ports.csv`, `eu_gas_storage.csv` |
 | 6 | `collectors/gdelt.py` | GDELT 2.0, 672 files for the last week | `gdelt.json`, `gdelt_history.csv` |
 | 7 | `collectors/gdelt_daily.py` | GDELT 1.0 daily files, last 3 weeks | `gdelt_daily_history.csv` |
 | 8 | `collectors/ais.py` | Open Waters stream, 15 minutes | `ais_latest.json`, `history.csv` |
