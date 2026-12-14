@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-14T13:06:23+00:00",
+ "generated_at": "2026-12-14T13:40:51+00:00",
  "listen_seconds": 900,
  "coverage_note": "Terrestrial AIS aggregated by Open Waters (AISHub, volunteer stations, Nordic feeds): a sample, not a census.",
  "sources": "Data: AISHub contributors, via Open Waters (openwaters.io). Aggregate counts only.",
@@ -88,9 +88,9 @@
     ]
    ],
    "why": "Main route for Gulf oil to East Asia.",
-   "tanker_count": 473,
-   "other_count": 929,
-   "unknown_type_count": 19
+   "tanker_count": 477,
+   "other_count": 917,
+   "unknown_type_count": 15
   },
   {
    "id": "bosporus",
@@ -112,7 +112,7 @@
    "why": "Exit of the Black Sea, for Russian and Kazakh exports.",
    "tanker_count": 4,
    "other_count": 46,
-   "unknown_type_count": 4
+   "unknown_type_count": 2
   },
   {
    "id": "panama",
@@ -132,9 +132,9 @@
     ]
    ],
    "why": "Link between the Atlantic and the Pacific, constrained by water levels.",
-   "tanker_count": 62,
-   "other_count": 299,
-   "unknown_type_count": 2
+   "tanker_count": 59,
+   "other_count": 295,
+   "unknown_type_count": 0
   },
   {
    "id": "cape_good_hope",
@@ -155,7 +155,7 @@
    ],
    "why": "Detour route when ships avoid the Red Sea.",
    "tanker_count": 15,
-   "other_count": 141,
+   "other_count": 144,
    "unknown_type_count": 3
   }
  ]
