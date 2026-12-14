@@ -13,12 +13,10 @@ Writes docs/data/portwatch.csv: date, chokepoint, n_tanker, capacity_tanker, n_t
 The full history is re-read on every run, which picks up PortWatch revisions.
 """
 import csv
-import json
 import sys
-import urllib.parse
 from datetime import UTC, datetime
 
-from common import DATA, http_get, load_chokepoints
+from common import DATA, arcgis_query, load_chokepoints
 
 URL = ("https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/"
        "Daily_Chokepoints_Data/FeatureServer/0/query")
@@ -27,10 +25,7 @@ PAGE = 2000
 
 
 def fetch_json(params):
-    data = json.loads(http_get(URL + "?" + urllib.parse.urlencode(params)))
-    if "error" in data:
-        raise RuntimeError(f"ArcGIS: {data['error']}")
-    return data
+    return arcgis_query(URL, params)
 
 
 def fetch_all(portids, fetch=fetch_json):

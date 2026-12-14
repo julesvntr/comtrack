@@ -1,5 +1,8 @@
 
+import pytest
+
 import portwatch
+from common import arcgis_query
 
 
 def test_every_chokepoint_mapped():
@@ -29,7 +32,6 @@ def test_pagination_and_records():
 def test_partial_answer_keeps_the_history(tmp_path, monkeypatch):
     import shutil
 
-    import pytest
     shutil.copy(portwatch.DATA / "chokepoints.json", tmp_path / "chokepoints.json")
     (tmp_path / "portwatch.csv").write_text("date,chokepoint,n_tanker,capacity_tanker,n_total\n" + "2026-01-01,hormuz,1,1,1\n" * 100)
     monkeypatch.setattr(portwatch, "DATA", tmp_path)
@@ -38,3 +40,19 @@ def test_partial_answer_keeps_the_history(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         portwatch.main()
     assert len((tmp_path / "portwatch.csv").read_text().splitlines()) == 101
+
+
+def test_arcgis_query_waits_out_the_quota():
+    answers = ['{"error": {"code": 429, "message": "Too many requests."}}', '{"features": []}']
+    urls, waits = [], []
+
+    def get(url):
+        urls.append(url)
+        return answers[len(urls) - 1]
+    assert arcgis_query("https://x/query", {"f": "json"}, get=get, sleep=waits.append) == {"features": []}
+    assert urls == ["https://x/query?f=json"] * 2 and waits == [65]
+
+
+def test_arcgis_query_raises_other_errors_at_once():
+    with pytest.raises(RuntimeError, match="400"):
+        arcgis_query("https://x/query", {}, get=lambda u: '{"error": {"code": 400}}', sleep=lambda s: None)

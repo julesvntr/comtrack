@@ -29,6 +29,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import arcgis_query  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
@@ -60,15 +61,19 @@ def write_csv(path, header, rows):
 
 # ---------- 1. PortWatch ports ----------
 
-def fetch_ports(fetch=get_json):
+def fetch_ports(fetch=None):
+    """fetch(url) -> JSON is for tests; by default arcgis_query, which waits out the ArcGIS quota."""
     where = "portid IN (" + ",".join("'" + p + "'" for p in PORTS) + ")"
     rows, offset = [], 0
     while True:
         params = {"where": where, "outFields": ",".join(PORT_FIELDS), "orderByFields": "date ASC,portid ASC",
                   "resultOffset": offset, "resultRecordCount": 2000, "returnGeometry": "false", "f": "json"}
-        data = fetch(PORTS_URL + "?" + urllib.parse.urlencode(params))
-        if "error" in data:
-            raise RuntimeError(f"ArcGIS: {data['error']}")
+        if fetch is None:
+            data = arcgis_query(PORTS_URL, params)
+        else:
+            data = fetch(PORTS_URL + "?" + urllib.parse.urlencode(params))
+            if "error" in data:
+                raise RuntimeError(f"ArcGIS: {data['error']}")
         feats = data.get("features", [])
         rows.extend(f["attributes"] for f in feats)
         if not feats or not data.get("exceededTransferLimit"):
