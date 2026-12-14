@@ -36,10 +36,36 @@ def test_partial_answer_keeps_the_history(tmp_path, monkeypatch):
     (tmp_path / "portwatch.csv").write_text("date,chokepoint,n_tanker,capacity_tanker,n_total\n" + "2026-01-01,hormuz,1,1,1\n" * 100)
     monkeypatch.setattr(portwatch, "DATA", tmp_path)
     one = [{"date": "2026-12-05", "portid": "chokepoint6", "n_tanker": 2, "capacity_tanker": 1, "n_total": 3}]
-    monkeypatch.setattr(portwatch, "fetch_all", lambda ids: one)
+    monkeypatch.setattr(portwatch, "fetch_all", lambda ids, since=None: one)
     with pytest.raises(SystemExit):
         portwatch.main()
     assert len((tmp_path / "portwatch.csv").read_text().splitlines()) == 101
+
+
+def test_refresh_keeps_older_rows(tmp_path, monkeypatch):
+    import shutil
+
+    shutil.copy(portwatch.DATA / "chokepoints.json", tmp_path / "chokepoints.json")
+    header = "date,chokepoint,n_tanker,capacity_tanker,n_total\n"
+    (tmp_path / "portwatch.csv").write_text(header + "2019-01-01,hormuz,30,9,60\n2026-12-01,hormuz,1,1,1\n")
+    monkeypatch.setattr(portwatch, "DATA", tmp_path)
+    asked = []
+
+    def fake(ids, since=None):
+        asked.append(since)
+        return [{"date": "2026-12-01", "portid": "chokepoint6", "n_tanker": 2, "capacity_tanker": 5, "n_total": 4},
+                {"date": "2026-12-02", "portid": "chokepoint6", "n_tanker": 3, "capacity_tanker": 6, "n_total": 5}]
+    monkeypatch.setattr(portwatch, "fetch_all", fake)
+    portwatch.main()
+    assert asked == ["2026-09-02"]
+    assert (tmp_path / "portwatch.csv").read_text().splitlines()[1:] == [
+        "2019-01-01,hormuz,30,9,60", "2026-12-01,hormuz,2,5,4", "2026-12-02,hormuz,3,6,5"]
+
+
+def test_since_filters_on_the_date_field():
+    seen = []
+    portwatch.fetch_all(["chokepoint6"], "2026-09-02", fetch=lambda p: seen.append(p["where"]) or {"features": []})
+    assert seen == ["portid IN ('chokepoint6') AND date >= DATE '2026-09-02'"]
 
 
 def test_arcgis_query_waits_out_the_quota():
@@ -50,7 +76,7 @@ def test_arcgis_query_waits_out_the_quota():
         urls.append(url)
         return answers[len(urls) - 1]
     assert arcgis_query("https://x/query", {"f": "json"}, get=get, sleep=waits.append) == {"features": []}
-    assert urls == ["https://x/query?f=json"] * 2 and waits == [65]
+    assert urls == ["https://x/query?f=json&cacheHint=true"] * 2 and waits == [60]
 
 
 def test_arcgis_query_raises_other_errors_at_once():
