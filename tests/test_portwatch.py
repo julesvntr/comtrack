@@ -68,6 +68,35 @@ def test_since_filters_on_the_date_field():
     assert seen == ["portid IN ('chokepoint6') AND date >= DATE '2026-09-02'"]
 
 
+def test_iso_date_formats():
+    assert portwatch.iso_date("2026-12-05") == portwatch.iso_date("2026/12/05") == "2026-12-05"
+    assert portwatch.iso_date("12/5/2026 12:00:00 AM") == portwatch.iso_date("2026-12-05T00:00:00Z") == "2026-12-05"
+
+
+def test_export_fallback_filters_chokepoints_and_dates():
+    body = (b"ObjectId,date,year,portid,portname,n_tanker,capacity_tanker,n_total\n"
+            b"1,2026/08/01,2026,chokepoint6,Strait of Hormuz,9,90,20\n"
+            b"2,2026/12/01,2026,chokepoint6,Strait of Hormuz,1,10.0,4\n"
+            b"3,2026/12/01,2026,chokepoint99,Elsewhere,5,5,5\n")
+    rows = portwatch.fetch_export(["chokepoint6"], "2026-09-02", get=lambda url, timeout: body)
+    assert rows == [{"date": "2026-12-01", "portid": "chokepoint6", "n_tanker": 1, "capacity_tanker": 10, "n_total": 4}]
+
+
+def test_quota_error_switches_to_the_export(tmp_path, monkeypatch):
+    import shutil
+
+    shutil.copy(portwatch.DATA / "chokepoints.json", tmp_path / "chokepoints.json")
+    monkeypatch.setattr(portwatch, "DATA", tmp_path)
+
+    def spent(ids, since=None):
+        raise RuntimeError("ArcGIS: {'code': 429}")
+    monkeypatch.setattr(portwatch, "fetch_all", spent)
+    monkeypatch.setattr(portwatch, "fetch_export", lambda ids, since=None: [
+        {"date": "2026-12-01", "portid": "chokepoint6", "n_tanker": 1, "capacity_tanker": 10, "n_total": 4}])
+    portwatch.main()
+    assert (tmp_path / "portwatch.csv").read_text().splitlines()[1] == "2026-12-01,hormuz,1,10,4"
+
+
 def test_arcgis_query_waits_out_the_quota():
     answers = ['{"error": {"code": 429, "message": "Too many requests."}}', '{"features": []}']
     urls, waits = [], []

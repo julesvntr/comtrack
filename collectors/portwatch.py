@@ -15,20 +15,53 @@ revisions, and keeps the older rows: one request instead of a dozen against an A
 PortWatch organisation shares with every other user. Without a stored file, the full history is read.
 """
 import csv
+import io
 import sys
 from datetime import UTC, date, datetime, timedelta
 
-from common import DATA, arcgis_query, load_chokepoints
+from common import DATA, arcgis_query, http_get, load_chokepoints
 
 URL = ("https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/"
        "Daily_Chokepoints_Data/FeatureServer/0/query")
 FIELDS = ["date", "portid", "n_tanker", "capacity_tanker", "n_total"]
+# Same table as a CSV file prepared by ArcGIS Hub (all 28 chokepoints, a few MB). The download is a
+# cached export, outside the per-minute query quota: the fallback when the quota stays spent.
+EXPORT_URL = "https://hub.arcgis.com/api/download/v1/items/3da2b9ca97684916b75c4013f95d18ab/csv?layers=0"
 PAGE = 2000
 REFRESH_DAYS = 90
 
 
 def fetch_json(params):
-    return arcgis_query(URL, params)
+    return arcgis_query(URL, params, tries=3)
+
+
+def iso_date(v):
+    """'2026-12-05', '2026/12/05' or '12/5/2026 12:00:00 AM' -> '2026-12-05'."""
+    v = str(v).strip().split(" ")[0].split("T")[0]
+    if "/" in v and len(v.split("/")[0]) <= 2:
+        m, d, y = v.split("/")
+        v = f"{y}-{int(m):02d}-{int(d):02d}"
+    v = v.replace("/", "-")
+    return date.fromisoformat(v).isoformat()
+
+
+def fetch_export(portids, since=None, get=http_get):
+    """Rows of the Hub CSV export for the requested chokepoints, from date since if given."""
+    text = get(EXPORT_URL, timeout=300).decode("utf-8-sig")
+    rows = []
+    for r in csv.DictReader(io.StringIO(text)):
+        if r.get("portid") not in portids:
+            continue
+        r = {k: r.get(k) for k in FIELDS}
+        r["date"] = iso_date(r["date"])
+        if since and r["date"] < since:
+            continue
+        for k in FIELDS[2:]:
+            r[k] = int(float(r[k])) if r[k] not in (None, "") else None
+        rows.append(r)
+    if not rows:
+        raise RuntimeError("Hub CSV export: no rows for the requested chokepoints")
+    return rows
 
 
 def fetch_all(portids, since=None, fetch=fetch_json):
@@ -76,7 +109,14 @@ def main():
     since = None
     if stored:
         since = (date.fromisoformat(max(r[0] for r in stored)) - timedelta(days=REFRESH_DAYS)).isoformat()
-    fresh = to_records(fetch_all(list(id_map), since), id_map)
+    try:
+        rows = fetch_all(list(id_map), since)
+    except RuntimeError as e:
+        if "429" not in str(e):
+            raise
+        print("[portwatch] ArcGIS query quota spent, reading the Hub CSV export instead")
+        rows = fetch_export(list(id_map), since)
+    fresh = to_records(rows, id_map)
     records = [r for r in stored if r[0] < since] + fresh if since else fresh
     if len(records) < 0.95 * len(stored) or not fresh:  # partial answer: never shrink the history
         print(f"[portwatch] {len(records)} rows against {len(stored)} stored, file kept", file=sys.stderr)
