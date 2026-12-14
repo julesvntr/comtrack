@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-13T23:35:00Z",
+ "generated_at": "2026-12-14T00:00:44Z",
  "question": "Do the Chokepoint Stress Index and the geopolitical risk premium anticipate Brent, the Brent-WTI spread or Brent volatility, with only the information available at the time?",
  "timing": {
   "decision": "Friday close, daily EIA spot closes (RBRTE, RWTC)",
@@ -320,7 +320,7 @@
    "n": 411,
    "beta": -0.0726,
    "t": -1.71,
-   "p": 0.088,
+   "p": 0.087,
    "r2": 0.045
   },
   {
@@ -1008,7 +1008,7 @@
     "first": "2023-01-06",
     "r2_oos": 0.26,
     "cw_t": 0.59,
-    "cw_p": 0.279
+    "cw_p": 0.278
    },
    "pre": {
     "n": 165,
@@ -1202,7 +1202,7 @@
    "crisis": {
     "n": 39,
     "first": "2026-03-06",
-    "r2_oos": 1.93,
+    "r2_oos": 1.94,
     "cw_t": 1.02,
     "cw_p": 0.154
    }
@@ -1287,8 +1287,8 @@
     "n": 39,
     "first": "2026-03-06",
     "r2_oos": -0.35,
-    "cw_t": -1.59,
-    "cw_p": 0.944
+    "cw_t": -1.58,
+    "cw_p": 0.943
    }
   },
   {
@@ -1302,7 +1302,7 @@
     "first": "2021-01-15",
     "r2_oos": -0.31,
     "cw_t": -0.68,
-    "cw_p": 0.753
+    "cw_p": 0.752
    },
    "pre": {
     "n": 268,
@@ -1315,7 +1315,7 @@
     "n": 38,
     "first": "2026-03-06",
     "r2_oos": -0.21,
-    "cw_t": -0.36,
+    "cw_t": -0.35,
     "cw_p": 0.639
    }
   },
