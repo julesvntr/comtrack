@@ -44,12 +44,12 @@
   }
  ],
  "data": [
-{"date":"2026-12-13","chokepoint":"hormuz","tankers":0,"other_ships":2,"unknown_type":0,"listen_seconds":900},
+{"date":"2026-12-13","chokepoint":"hormuz","tankers":0,"other_ships":1,"unknown_type":0,"listen_seconds":900},
 {"date":"2026-12-13","chokepoint":"bab_el_mandeb","tankers":0,"other_ships":0,"unknown_type":0,"listen_seconds":900},
 {"date":"2026-12-13","chokepoint":"suez","tankers":0,"other_ships":0,"unknown_type":0,"listen_seconds":900},
-{"date":"2026-12-13","chokepoint":"malacca","tankers":496,"other_ships":936,"unknown_type":18,"listen_seconds":900},
-{"date":"2026-12-13","chokepoint":"bosporus","tankers":8,"other_ships":40,"unknown_type":0,"listen_seconds":900},
-{"date":"2026-12-13","chokepoint":"panama","tankers":66,"other_ships":295,"unknown_type":2,"listen_seconds":900},
-{"date":"2026-12-13","chokepoint":"cape_good_hope","tankers":11,"other_ships":119,"unknown_type":2,"listen_seconds":900}
+{"date":"2026-12-13","chokepoint":"malacca","tankers":489,"other_ships":954,"unknown_type":23,"listen_seconds":900},
+{"date":"2026-12-13","chokepoint":"bosporus","tankers":10,"other_ships":39,"unknown_type":0,"listen_seconds":900},
+{"date":"2026-12-13","chokepoint":"panama","tankers":63,"other_ships":290,"unknown_type":0,"listen_seconds":900},
+{"date":"2026-12-13","chokepoint":"cape_good_hope","tankers":10,"other_ships":123,"unknown_type":1,"listen_seconds":900}
  ]
 }
