@@ -6,7 +6,7 @@
  "description": "Free, weekly-updated datasets behind julesvntr.github.io/comtrack: tanker transits through seven oil chokepoints, oil prices and US fundamentals, a chokepoint stress index, a Brent risk premium, incidents, satellite radar counts. Aggregates only: no vessel position or identity.",
  "homepage": "https://julesvntr.github.io/comtrack/data.html",
  "repository": "https://github.com/julesvntr/comtrack",
- "created": "2026-12-14T12:27:52+00:00",
+ "created": "2026-12-14T13:10:30+00:00",
  "contributors": [
   {
    "title": "Jules Ventre",
