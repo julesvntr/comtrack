@@ -3,7 +3,7 @@
  "version": "1.2.0",
  "title": "Maritime incidents near chokepoints, weekly (GDELT)",
  "first_observation": "2019-01-07",
- "last_observation": "2026-11-30",
+ "last_observation": "2026-12-07",
  "credit": "Source: The GDELT Project (gdeltproject.org); Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
  "terms": "Free reuse, including commercial, with the credit line.",
  "catalogue": "https://julesvntr.github.io/comtrack/data/v1/datapackage.json",
@@ -2956,6 +2956,13 @@
 {"week_start":"2026-11-30","chokepoint":"hormuz","days":7,"articles":72,"incidents":58,"attack":35,"seizure":1,"coercion":0,"disruption":15,"military":7,"protest":1,"sanctions":1},
 {"week_start":"2026-11-30","chokepoint":"malacca","days":7,"articles":5,"incidents":0,"attack":0,"seizure":0,"coercion":0,"disruption":0,"military":0,"protest":0,"sanctions":0},
 {"week_start":"2026-11-30","chokepoint":"panama","days":7,"articles":1,"incidents":1,"attack":0,"seizure":0,"coercion":1,"disruption":0,"military":0,"protest":0,"sanctions":0},
-{"week_start":"2026-11-30","chokepoint":"suez","days":7,"articles":6,"incidents":4,"attack":3,"seizure":0,"coercion":0,"disruption":1,"military":0,"protest":0,"sanctions":0}
+{"week_start":"2026-11-30","chokepoint":"suez","days":7,"articles":6,"incidents":4,"attack":3,"seizure":0,"coercion":0,"disruption":1,"military":0,"protest":0,"sanctions":0},
+{"week_start":"2026-12-07","chokepoint":"bab_el_mandeb","days":7,"articles":10,"incidents":8,"attack":6,"seizure":0,"coercion":0,"disruption":0,"military":2,"protest":0,"sanctions":0},
+{"week_start":"2026-12-07","chokepoint":"bosporus","days":7,"articles":4,"incidents":2,"attack":0,"seizure":0,"coercion":1,"disruption":1,"military":0,"protest":0,"sanctions":0},
+{"week_start":"2026-12-07","chokepoint":"cape_good_hope","days":7,"articles":6,"incidents":4,"attack":2,"seizure":0,"coercion":0,"disruption":0,"military":2,"protest":0,"sanctions":0},
+{"week_start":"2026-12-07","chokepoint":"hormuz","days":7,"articles":75,"incidents":46,"attack":30,"seizure":0,"coercion":2,"disruption":5,"military":9,"protest":0,"sanctions":3},
+{"week_start":"2026-12-07","chokepoint":"malacca","days":7,"articles":5,"incidents":4,"attack":2,"seizure":0,"coercion":0,"disruption":1,"military":1,"protest":0,"sanctions":0},
+{"week_start":"2026-12-07","chokepoint":"panama","days":7,"articles":5,"incidents":0,"attack":0,"seizure":0,"coercion":0,"disruption":0,"military":0,"protest":0,"sanctions":0},
+{"week_start":"2026-12-07","chokepoint":"suez","days":7,"articles":3,"incidents":1,"attack":1,"seizure":0,"coercion":0,"disruption":0,"military":0,"protest":0,"sanctions":0}
  ]
 }

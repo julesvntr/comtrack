@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-14T00:00:21Z",
+ "updated": "2026-12-14T11:59:45Z",
  "window": [
-  "2026-11-01",
-  "2026-12-13"
+  "2026-11-02",
+  "2026-12-14"
  ],
  "method": {
   "pixel_deg": 0.0004,
@@ -38,9 +38,9 @@
      "scene": "S1D_IW_GRDH_1SDV_20261102T021405",
      "orbit": "descending",
      "sea_km2": 12061,
-     "vessels": 135,
+     "vessels": 133,
      "large_vessels": 67,
-     "fixed_objects": 15
+     "fixed_objects": 17
     },
     {
      "date": "2026-11-03",
@@ -59,7 +59,7 @@
      "orbit": "ascending",
      "sea_km2": 5016,
      "vessels": 54,
-     "large_vessels": 27,
+     "large_vessels": 28,
      "fixed_objects": 13
     },
     {
@@ -68,9 +68,9 @@
      "scene": "S1D_IW_GRDH_1SDV_20261106T141604",
      "orbit": "ascending",
      "sea_km2": 16285,
-     "vessels": 140,
+     "vessels": 141,
      "large_vessels": 76,
-     "fixed_objects": 18
+     "fixed_objects": 17
     },
     {
      "date": "2026-11-08",
@@ -78,9 +78,9 @@
      "scene": "S1C_IW_GRDH_1SDV_20261108T021410",
      "orbit": "descending",
      "sea_km2": 12076,
-     "vessels": 122,
+     "vessels": 121,
      "large_vessels": 63,
-     "fixed_objects": 14
+     "fixed_objects": 15
     },
     {
      "date": "2026-11-09",
@@ -98,9 +98,9 @@
      "scene": "S1D_IW_GRDH_1SDV_20261111T142415",
      "orbit": "ascending",
      "sea_km2": 5017,
-     "vessels": 54,
+     "vessels": 55,
      "large_vessels": 25,
-     "fixed_objects": 3
+     "fixed_objects": 2
     },
     {
      "date": "2026-11-12",
@@ -108,9 +108,9 @@
      "scene": "S1C_IW_GRDH_1SDV_20261112T141550",
      "orbit": "ascending",
      "sea_km2": 16281,
-     "vessels": 131,
+     "vessels": 132,
      "large_vessels": 62,
-     "fixed_objects": 10
+     "fixed_objects": 9
     },
     {
      "date": "2026-11-14",
@@ -139,7 +139,7 @@
      "orbit": "ascending",
      "sea_km2": 5012,
      "vessels": 66,
-     "large_vessels": 26,
+     "large_vessels": 27,
      "fixed_objects": 13
     },
     {
@@ -158,9 +158,9 @@
      "scene": "S1C_IW_GRDH_1SDV_20261120T021410",
      "orbit": "descending",
      "sea_km2": 12071,
-     "vessels": 133,
+     "vessels": 131,
      "large_vessels": 77,
-     "fixed_objects": 15
+     "fixed_objects": 17
     },
     {
      "date": "2026-11-21",
@@ -178,9 +178,9 @@
      "scene": "S1D_IW_GRDH_1SDV_20261123T142415",
      "orbit": "ascending",
      "sea_km2": 5016,
-     "vessels": 67,
+     "vessels": 68,
      "large_vessels": 26,
-     "fixed_objects": 3
+     "fixed_objects": 2
     },
     {
      "date": "2026-11-24",
@@ -188,9 +188,9 @@
      "scene": "S1C_IW_GRDH_1SDV_20261124T141550",
      "orbit": "ascending",
      "sea_km2": 16280,
-     "vessels": 153,
+     "vessels": 154,
      "large_vessels": 89,
-     "fixed_objects": 19
+     "fixed_objects": 18
     },
     {
      "date": "2026-11-26",
@@ -198,9 +198,9 @@
      "scene": "S1D_IW_GRDH_1SDV_20261126T021404",
      "orbit": "descending",
      "sea_km2": 12049,
-     "vessels": 127,
+     "vessels": 125,
      "large_vessels": 67,
-     "fixed_objects": 14
+     "fixed_objects": 16
     },
     {
      "date": "2026-11-27",
@@ -228,9 +228,9 @@
      "scene": "S1D_IW_GRDH_1SDV_20261130T141603",
      "orbit": "ascending",
      "sea_km2": 16292,
-     "vessels": 135,
-     "large_vessels": 80,
-     "fixed_objects": 22
+     "vessels": 138,
+     "large_vessels": 82,
+     "fixed_objects": 19
     },
     {
      "date": "2026-12-02",
@@ -238,9 +238,9 @@
      "scene": "S1C_IW_GRDH_1SDV_20261202T021409",
      "orbit": "descending",
      "sea_km2": 12075,
-     "vessels": 125,
-     "large_vessels": 75,
-     "fixed_objects": 14
+     "vessels": 122,
+     "large_vessels": 74,
+     "fixed_objects": 17
     },
     {
      "date": "2026-12-03",
@@ -258,9 +258,9 @@
      "scene": "S1D_IW_GRDH_1SDV_20261205T142414",
      "orbit": "ascending",
      "sea_km2": 5014,
-     "vessels": 72,
+     "vessels": 73,
      "large_vessels": 21,
-     "fixed_objects": 3
+     "fixed_objects": 2
     },
     {
      "date": "2026-12-06",
@@ -268,9 +268,9 @@
      "scene": "S1C_IW_GRDH_1SDV_20261206T141549",
      "orbit": "ascending",
      "sea_km2": 16277,
-     "vessels": 142,
-     "large_vessels": 73,
-     "fixed_objects": 19
+     "vessels": 144,
+     "large_vessels": 74,
+     "fixed_objects": 17
     },
     {
      "date": "2026-12-08",
@@ -278,9 +278,9 @@
      "scene": "S1D_IW_GRDH_1SDV_20261208T021403",
      "orbit": "descending",
      "sea_km2": 12053,
-     "vessels": 112,
+     "vessels": 111,
      "large_vessels": 69,
-     "fixed_objects": 15
+     "fixed_objects": 16
     },
     {
      "date": "2026-12-09",
@@ -311,38 +311,48 @@
      "vessels": 156,
      "large_vessels": 79,
      "fixed_objects": 19
+    },
+    {
+     "date": "2026-12-14",
+     "time_utc": "02:14",
+     "scene": "S1C_IW_GRDH_1SDV_20261214T021409",
+     "orbit": "descending",
+     "sea_km2": 12065,
+     "vessels": 129,
+     "large_vessels": 70,
+     "fixed_objects": 17
     }
    ],
    "grid": [
     {
      "lat": 25.6,
      "lon": 55.6,
-     "detections": 4
+     "detections": 5
     },
     {
      "lat": 25.6,
      "lon": 55.7,
-     "detections": 29
+     "detections": 31
     },
     {
      "lat": 25.6,
      "lon": 56.3,
-     "detections": 29
+     "detections": 31
     },
     {
      "lat": 25.6,
      "lon": 56.4,
-     "detections": 45
+     "detections": 46
     },
     {
      "lat": 25.6,
      "lon": 56.5,
-     "detections": 81
+     "detections": 87
     },
     {
      "lat": 25.6,
      "lon": 56.6,
-     "detections": 180
+     "detections": 182
     },
     {
      "lat": 25.6,
@@ -377,7 +387,7 @@
     {
      "lat": 25.7,
      "lon": 55.7,
-     "detections": 41
+     "detections": 50
     },
     {
      "lat": 25.7,
@@ -397,7 +407,7 @@
     {
      "lat": 25.7,
      "lon": 56.5,
-     "detections": 20
+     "detections": 21
     },
     {
      "lat": 25.7,
@@ -432,12 +442,12 @@
     {
      "lat": 25.8,
      "lon": 55.6,
-     "detections": 29
+     "detections": 31
     },
     {
      "lat": 25.8,
      "lon": 55.7,
-     "detections": 61
+     "detections": 65
     },
     {
      "lat": 25.8,
@@ -457,12 +467,12 @@
     {
      "lat": 25.8,
      "lon": 56.5,
-     "detections": 26
+     "detections": 27
     },
     {
      "lat": 25.8,
      "lon": 56.6,
-     "detections": 7
+     "detections": 9
     },
     {
      "lat": 25.8,
@@ -507,27 +517,27 @@
     {
      "lat": 25.9,
      "lon": 55.9,
-     "detections": 32
+     "detections": 33
     },
     {
      "lat": 25.9,
      "lon": 56.0,
-     "detections": 23
+     "detections": 24
     },
     {
      "lat": 25.9,
      "lon": 56.4,
-     "detections": 26
+     "detections": 27
     },
     {
      "lat": 25.9,
      "lon": 56.5,
-     "detections": 18
+     "detections": 19
     },
     {
      "lat": 25.9,
      "lon": 56.6,
-     "detections": 3
+     "detections": 4
     },
     {
      "lat": 25.9,
@@ -562,22 +572,22 @@
     {
      "lat": 26.0,
      "lon": 55.7,
-     "detections": 17
+     "detections": 20
     },
     {
      "lat": 26.0,
      "lon": 55.8,
-     "detections": 77
+     "detections": 81
     },
     {
      "lat": 26.0,
      "lon": 55.9,
-     "detections": 163
+     "detections": 171
     },
     {
      "lat": 26.0,
      "lon": 56.0,
-     "detections": 32
+     "detections": 22
     },
     {
      "lat": 26.0,
@@ -587,7 +597,7 @@
     {
      "lat": 26.0,
      "lon": 56.5,
-     "detections": 14
+     "detections": 17
     },
     {
      "lat": 26.0,
@@ -617,7 +627,7 @@
     {
      "lat": 26.1,
      "lon": 55.7,
-     "detections": 36
+     "detections": 34
     },
     {
      "lat": 26.1,
@@ -627,17 +637,17 @@
     {
      "lat": 26.1,
      "lon": 55.9,
-     "detections": 28
+     "detections": 29
     },
     {
      "lat": 26.1,
      "lon": 56.0,
-     "detections": 17
+     "detections": 18
     },
     {
      "lat": 26.1,
      "lon": 56.1,
-     "detections": 5
+     "detections": 6
     },
     {
      "lat": 26.1,
@@ -677,7 +687,7 @@
     {
      "lat": 26.2,
      "lon": 55.8,
-     "detections": 10
+     "detections": 12
     },
     {
      "lat": 26.2,
@@ -697,7 +707,7 @@
     {
      "lat": 26.2,
      "lon": 56.2,
-     "detections": 120
+     "detections": 123
     },
     {
      "lat": 26.2,
@@ -712,7 +722,7 @@
     {
      "lat": 26.2,
      "lon": 56.7,
-     "detections": 1
+     "detections": 2
     },
     {
      "lat": 26.2,
@@ -742,7 +752,7 @@
     {
      "lat": 26.3,
      "lon": 55.8,
-     "detections": 4
+     "detections": 6
     },
     {
      "lat": 26.3,
@@ -772,7 +782,7 @@
     {
      "lat": 26.3,
      "lon": 56.5,
-     "detections": 6
+     "detections": 7
     },
     {
      "lat": 26.3,
@@ -797,7 +807,7 @@
     {
      "lat": 26.4,
      "lon": 55.6,
-     "detections": 2
+     "detections": 3
     },
     {
      "lat": 26.4,
@@ -807,7 +817,7 @@
     {
      "lat": 26.4,
      "lon": 55.8,
-     "detections": 11
+     "detections": 13
     },
     {
      "lat": 26.4,
@@ -832,7 +842,7 @@
     {
      "lat": 26.4,
      "lon": 56.4,
-     "detections": 9
+     "detections": 10
     },
     {
      "lat": 26.4,
@@ -862,7 +872,7 @@
     {
      "lat": 26.5,
      "lon": 55.7,
-     "detections": 4
+     "detections": 5
     },
     {
      "lat": 26.5,
@@ -872,12 +882,12 @@
     {
      "lat": 26.5,
      "lon": 55.9,
-     "detections": 9
+     "detections": 11
     },
     {
      "lat": 26.5,
      "lon": 56.0,
-     "detections": 11
+     "detections": 15
     },
     {
      "lat": 26.5,
@@ -892,7 +902,7 @@
     {
      "lat": 26.5,
      "lon": 56.5,
-     "detections": 11
+     "detections": 12
     },
     {
      "lat": 26.5,
@@ -922,7 +932,7 @@
     {
      "lat": 26.6,
      "lon": 55.8,
-     "detections": 9
+     "detections": 10
     },
     {
      "lat": 26.6,
@@ -932,12 +942,12 @@
     {
      "lat": 26.6,
      "lon": 56.0,
-     "detections": 9
+     "detections": 10
     },
     {
      "lat": 26.6,
      "lon": 56.1,
-     "detections": 4
+     "detections": 7
     },
     {
      "lat": 26.6,
@@ -982,22 +992,27 @@
     {
      "lat": 26.7,
      "lon": 56.2,
-     "detections": 15
+     "detections": 16
     },
     {
      "lat": 26.7,
      "lon": 56.4,
-     "detections": 2
+     "detections": 3
     },
     {
      "lat": 26.7,
      "lon": 56.5,
+     "detections": 2
+    },
+    {
+     "lat": 26.7,
+     "lon": 56.6,
      "detections": 1
     },
     {
      "lat": 26.7,
      "lon": 56.7,
-     "detections": 6
+     "detections": 7
     },
     {
      "lat": 26.7,
@@ -1012,7 +1027,7 @@
     {
      "lat": 26.8,
      "lon": 56.2,
-     "detections": 92
+     "detections": 106
     },
     {
      "lat": 26.8,
@@ -1022,7 +1037,7 @@
     {
      "lat": 26.8,
      "lon": 56.4,
-     "detections": 37
+     "detections": 39
     },
     {
      "lat": 26.8,
@@ -1072,17 +1087,17 @@
     {
      "lat": 26.9,
      "lon": 56.3,
-     "detections": 209
+     "detections": 229
     },
     {
      "lat": 26.9,
      "lon": 56.4,
-     "detections": 224
+     "detections": 233
     },
     {
      "lat": 26.9,
      "lon": 56.5,
-     "detections": 113
+     "detections": 118
     },
     {
      "lat": 26.9,
@@ -1097,7 +1112,7 @@
     {
      "lat": 26.9,
      "lon": 56.8,
-     "detections": 22
+     "detections": 23
     },
     {
      "lat": 26.9,
