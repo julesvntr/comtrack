@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-14T14:04:21+00:00",
+ "generated_at": "2026-12-14T14:28:41+00:00",
  "listen_seconds": 900,
  "coverage_note": "Terrestrial AIS aggregated by Open Waters (AISHub, volunteer stations, Nordic feeds): a sample, not a census.",
  "sources": "Data: AISHub contributors, via Open Waters (openwaters.io). Aggregate counts only.",
@@ -89,8 +89,8 @@
    ],
    "why": "Main route for Gulf oil to East Asia.",
    "tanker_count": 485,
-   "other_count": 933,
-   "unknown_type_count": 3
+   "other_count": 932,
+   "unknown_type_count": 9
   },
   {
    "id": "bosporus",
@@ -132,9 +132,9 @@
     ]
    ],
    "why": "Link between the Atlantic and the Pacific, constrained by water levels.",
-   "tanker_count": 64,
-   "other_count": 288,
-   "unknown_type_count": 0
+   "tanker_count": 66,
+   "other_count": 303,
+   "unknown_type_count": 3
   },
   {
    "id": "cape_good_hope",
@@ -154,9 +154,9 @@
     ]
    ],
    "why": "Detour route when ships avoid the Red Sea.",
-   "tanker_count": 16,
-   "other_count": 148,
-   "unknown_type_count": 1
+   "tanker_count": 14,
+   "other_count": 150,
+   "unknown_type_count": 3
   }
  ]
 }
