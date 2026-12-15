@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <style>
-  .st { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  .st { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; border-radius: 4px; padding: 2px 9px; white-space: nowrap; }
   .st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .st.ok { color: var(--pos); background: color-mix(in srgb, var(--pos) 12%, transparent); }
   .st.late { color: var(--warn); background: var(--warn-soft); }
@@ -38,9 +38,9 @@
   #t-src td:nth-child(4), #t-src td:nth-child(5), #t-src td:nth-child(6), #t-mod td:nth-child(4), #t-runs td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
   td .sub { display: block; font-size: 12px; color: var(--text-3); margin-top: 2px; }
   td code { font-size: 12px; }
-  .warnbox { border-left-color: var(--neg); }
+  .warnbox { background: var(--neg-soft); }
   .warnbox b:first-child { color: var(--neg); }
-  .tile.bad::before { background: var(--neg); } .tile.late::before { background: var(--warn); } .tile.good::before { background: var(--pos); }
+  .tile.bad { border-top-color: var(--neg); } .tile.late { border-top-color: var(--warn); } .tile.good { border-top-color: var(--pos); }
 </style>
 </head>
 <body>
@@ -104,7 +104,7 @@ Promise.all([
   const S = src.sources || {};
   const srcLink = id => S[id] ? `<a href="${esc(S[id].url)}">${esc(S[id].short || S[id].name)}</a>` : esc(id);
 
-  $('stamp').textContent = docs.map(d => d.last_run ? `${WF[d.workflow]}: last run ${when(d.last_run.at)}` : `${WF[d.workflow]}: no run recorded yet`).join(' · ');
+  $('stamp').textContent = docs.map(d => d.last_run ? `${WF[d.workflow]}: last run ${when(d.last_run.at)}` : `${WF[d.workflow]}: no run recorded yet`).join('; ');
   const late = docs.filter(d => daysSince(d.last_run?.at) > d.overdue_days && d.last_run);
   $('overdue').innerHTML = late.length ? `<div class="callout warnbox"><b>Collection overdue.</b> ${late.map(d => `${WF[d.workflow]} last ran ${when(d.last_run.at)} (scheduled ${esc(d.schedule)})`).join('; ')}. The figures on the site are those of that run.</div>` : '';
 
@@ -122,7 +122,7 @@ Promise.all([
   $('t-src').innerHTML = '<tr><th>Status</th><th>Data</th><th>Source</th><th>Latest observation</th><th>Lag allowed</th><th>Last worked</th><th>Last runs</th></tr>' +
     sort(cols).map(s => {
       const age = ageOf(s.observed_end);
-      return `<tr><td>${pill(s.st)}</td><td>${esc(s.label)}<span class="sub"><a href="https://github.com/julesvntr/comtrack/blob/main/${esc(s.script)}"><code>${esc(s.script)}</code></a> · ${esc(s.cadence)}</span></td>`
+      return `<tr><td>${pill(s.st)}</td><td>${esc(s.label)}<span class="sub"><a href="https://github.com/julesvntr/comtrack/blob/main/${esc(s.script)}"><code>${esc(s.script)}</code></a>, ${esc(s.cadence)}</span></td>`
         + `<td>${s.sources.map(srcLink).join(', ')}</td>`
         + `<td>${day(s.observed)}<span class="sub">${age == null ? '' : age === 0 ? 'today' : `${age} day${age === 1 ? '' : 's'} ago`}</span></td>`
         + `<td>${s.max_age_days} days</td><td>${when(s.last_success)}</td><td>${dots(s.history)}</td></tr>`;

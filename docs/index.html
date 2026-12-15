@@ -25,10 +25,8 @@
 <script src="assets/site.js"></script>
 <style>
   .hero { background: var(--bg); color: var(--text); position: relative; overflow: hidden; border-bottom: 1px solid var(--border); }
-  .hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(1000px 420px at 62% 62%, rgba(255, 122, 61, .10), transparent 70%), radial-gradient(700px 380px at 12% 0%, rgba(96, 165, 250, .10), transparent 70%); pointer-events: none; }
   .hero-copy { position: relative; padding-top: 56px; }
   .hero h1 { font-family: var(--serif); font-weight: 620; font-size: clamp(32px, 5.2vw, 56px); line-height: 1.04; letter-spacing: -.02em; margin: 0 0 18px; max-width: 920px; }
-  .hero h1 em { font-style: normal; color: var(--accent); }
   .hero .lead { max-width: 760px; }
   .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
   .hero .btn:not(.primary) { background: transparent; }
@@ -46,15 +44,14 @@
   .worldmap .cp:hover circle.core, .worldmap .cp.on circle.core { stroke: var(--text); }
   .worldmap .cp text { font: 650 14px var(--font); fill: var(--text); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
   .worldmap .cp text.sub { font-weight: 500; font-size: 12px; fill: var(--text-2); }
-  .worldmap .ring { fill: none; stroke: var(--neg); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ring 2.2s ease-out infinite; }
-  @keyframes ring { from { transform: scale(.6); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .worldmap .route.flow, .worldmap .ring { animation: none; } }
+  .worldmap .ring { fill: none; stroke: var(--neg); stroke-width: 2; transform-box: fill-box; transform-origin: center; opacity: .7; }
+  @media (prefers-reduced-motion: reduce) { .worldmap .route.flow { animation: none; } }
   .worldmap .tip { min-width: 220px; max-width: 280px; white-space: normal; }
   .maplegend { position: absolute; left: 24px; bottom: 4px; font-size: 12px; color: var(--text-3); display: flex; gap: 16px; flex-wrap: wrap; }
   .maplegend i { display: inline-block; width: 18px; height: 0; border-top: 3px dotted; vertical-align: 3px; margin-right: 6px; }
   .board { position: relative; max-width: 1240px; margin: 0 auto; padding: 16px 22px 34px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
-  .chip { background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; color: var(--text); transition: border-color .15s, transform .15s; cursor: pointer; }
-  .chip:hover, .chip.on { border-color: var(--border-2); transform: translateY(-2px); }
+  .chip { border-top: 2px solid var(--border-2); padding: 8px 2px 4px; color: var(--text); transition: border-color .15s; cursor: pointer; }
+  .chip:hover, .chip.on { border-top-color: var(--text); }
   .chip .nm { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 640; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chip .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
   .chip .vv { font-size: 20px; font-weight: 680; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 4px; line-height: 1.1; }
@@ -66,43 +63,37 @@
   .sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 18px; border-top: 1px solid var(--border); padding-top: 22px; }
   .sec-h h2 { font-family: var(--serif); font-size: clamp(23px, 2.8vw, 30px); font-weight: 600; letter-spacing: -.01em; margin: 0; padding: 0; border: 0; }
   .sec-h p { margin: 0; color: var(--text-2); font-size: 14.5px; max-width: 560px; }
-  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .kpi { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 20px 18px; display: flex; flex-direction: column; box-shadow: var(--shadow); overflow: hidden; }
-  .kpi::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--accent), transparent); }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 32px; }
+  .kpi { position: relative; border-top: 1px solid var(--border-2); padding: 14px 2px 4px; display: flex; flex-direction: column; }
   .kpi .k { font-size: 13px; font-weight: 600; color: var(--text-2); }
   .kpi .v { font-size: clamp(38px, 5vw, 50px); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.03em; margin: 10px 0 8px; line-height: 1; }
   .kpi .v small { font-size: .42em; font-weight: 600; color: var(--text-3); letter-spacing: 0; }
   .kpi .s { font-size: 13px; line-height: 1.55; color: var(--text-2); flex: 1; }
   .kpi .more { margin-top: 14px; font-size: 13.5px; font-weight: 600; }
   .kpi .more a { text-decoration: none; }
-  .kpi .more a::after, ol.story .go::after { content: " \2192"; }
-  .csi { display: grid; grid-template-columns: 300px 1fr; gap: 26px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; box-shadow: var(--shadow); text-decoration: none; color: inherit; transition: border-color .15s; }
-  .csi:hover { border-color: var(--border-2); }
+  .csi { display: grid; grid-template-columns: 300px 1fr; gap: 26px; align-items: center; border-top: 1px solid var(--border-2); padding: 16px 2px 4px; text-decoration: none; color: inherit; transition: border-color .15s; }
+  .csi:hover { border-top-color: var(--text); }
   .csi .k { font-size: 13px; font-weight: 600; color: var(--text-2); }
   .csi .v { font-size: 58px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; margin: 10px 0; display: flex; align-items: center; gap: 12px; }
   .csi .s { font-size: 13px; line-height: 1.55; color: var(--text-2); }
-  ol.story { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; max-width: none; }
-  ol.story li { counter-increment: s; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; font-size: 14.5px; line-height: 1.6; color: var(--text-2); box-shadow: var(--shadow); }
-  ol.story li::before { content: "0" counter(s); display: block; font-family: var(--serif); font-size: 30px; font-weight: 600; color: var(--accent); line-height: 1; margin-bottom: 10px; }
+  ol.story { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 32px; max-width: none; }
+  ol.story li { border-top: 1px solid var(--border-2); padding: 14px 2px 4px; font-size: 14.5px; line-height: 1.6; color: var(--text-2); }
   ol.story b { display: block; font-size: 17px; color: var(--text); margin-bottom: 4px; }
-  ol.story .go { font-size: 13.5px; font-weight: 600; text-decoration: none; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; transition: border-color .15s, transform .15s; box-shadow: var(--shadow); }
-  .card:hover { border-color: var(--border-2); transform: translateY(-2px); }
+  ol.story .go { font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; }
+  .card { border-top: 1px solid var(--border); padding: 14px 2px 18px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; }
+  .card:hover .t { color: var(--accent); }
   .card .t { font-size: 16px; font-weight: 650; margin-bottom: 6px; line-height: 1.3; }
   .card .d { font-size: 13.5px; line-height: 1.55; color: var(--text-2); flex: 1; }
-  .card .tag { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
-  .card.feature { grid-column: span 3; flex-direction: row; gap: 28px; align-items: center; padding: 24px 26px; background: linear-gradient(120deg, var(--accent-soft), var(--surface) 60%); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
-  .card.feature .t { font-family: var(--serif); font-size: 25px; font-weight: 600; letter-spacing: -.01em; }
+  .card.feature { grid-column: span 3; flex-direction: row; gap: 28px; align-items: center; padding: 18px 2px 22px; border-top: 1px solid var(--border-2); }
+  .card.feature .t { font-family: var(--serif); font-size: 25px; margin-bottom: 6px; font-weight: 600; letter-spacing: -.01em; }
   .card.feature .body { flex: 1; }
   .card.feature .nums { display: flex; gap: 28px; flex-wrap: wrap; }
   .card.feature .nums div { font-size: 12.5px; color: var(--text-2); max-width: 150px; }
   .card.feature .nums b { display: block; font-size: 34px; font-weight: 700; letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; }
-  .pipe { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
-  .pipe > div { padding: 18px 20px; border-right: 1px solid var(--border); position: relative; }
-  .pipe > div:last-child { border-right: 0; }
-  .pipe > div:not(:last-child)::after { content: ""; position: absolute; right: -7px; top: 50%; width: 12px; height: 12px; background: var(--surface); border-top: 1px solid var(--border); border-right: 1px solid var(--border); transform: translateY(-50%) rotate(45deg); z-index: 1; }
-  .pipe .n { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
+  .pipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 32px; }
+  .pipe > div { padding: 14px 2px 4px; border-top: 1px solid var(--border-2); }
+  .pipe .n { font-size: 13px; font-weight: 600; color: var(--text-3); }
   .pipe b { display: block; font-size: 15px; margin: 6px 0 4px; }
   .pipe p { font-size: 13px; line-height: 1.55; color: var(--text-2); margin: 0; }
   @media (max-width: 980px) {
@@ -110,14 +101,10 @@
     .kpis, .grid { grid-template-columns: 1fr 1fr; }
     .card.feature { grid-column: span 2; }
     .pipe { grid-template-columns: 1fr 1fr; }
-    .pipe > div:nth-child(2) { border-right: 0; }
-    .pipe > div:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
-    .pipe > div::after { display: none; }
   }
   @media (max-width: 680px) {
     .hero-copy { padding-top: 30px; }
     .hero .lead { font-size: 16px; }
-    .hero .eyebrow .opt { display: none; }
     .worldmap { margin-top: 8px; padding: 0; overflow: hidden; }
     .worldmap .frame { width: 165%; margin-left: -50%; }
     .worldmap .cp text.sub, .maplegend { display: none; }
@@ -125,10 +112,8 @@
     .chip { flex: 0 0 140px; scroll-snap-align: start; }
     .kpis, .grid, ol.story, .pipe { grid-template-columns: 1fr; }
     .card.feature { grid-column: auto; flex-direction: column; align-items: flex-start; gap: 16px; }
-    .csi { grid-template-columns: 1fr; padding: 18px; gap: 12px; }
+    .csi { grid-template-columns: 1fr; padding: 14px 2px 4px; gap: 12px; }
     .csi .v { font-size: 46px; }
-    .pipe > div { border-right: 0; border-bottom: 1px solid var(--border); }
-    .pipe > div:last-child { border-bottom: 0; }
     section.blk { padding-top: 34px; }
   }
 </style>
@@ -136,8 +121,7 @@
 <body class="home">
 <section class="hero theme-dark">
   <div class="wrap hero-copy">
-    <p class="eyebrow">World oil flow monitor<span class="opt">&nbsp;· free public data · updated weekly</span></p>
-    <h1>Seven straits carry the world's seaborne oil. <em>One of them has gone dark.</em></h1>
+    <h1>Seven straits carry the world's seaborne oil, and one of them has gone dark.</h1>
     <p class="lead">Comtrack follows oil tankers through the seven maritime chokepoints, from Malacca to Panama, every week: transits, radar satellites, incidents, prices and stocks. The case in point is Hormuz: since the strikes of 28 February 2026 its visible tanker traffic has all but vanished, radar still sees ships, and Brent trades above what fundamentals justify.</p>
     <div class="cta">
       <a class="btn primary" href="map.html">Open the flow map</a>
@@ -153,7 +137,7 @@
 </section>
 
 <main class="wrap">
-  <section class="blk rv">
+  <section class="blk">
     <div class="sec-h"><h2>Focus: the Strait of Hormuz</h2><p>A fifth of world oil consumption, with no sea route around it. Three numbers on what changed in 2026.</p></div>
     <div class="kpis">
       <div class="kpi" data-metric="crisis_transits_yoy">
@@ -177,7 +161,7 @@
     </div>
   </section>
 
-  <section class="blk rv">
+  <section class="blk">
     <div class="sec-h"><h2>Chokepoint Stress Index</h2><p>All six oil chokepoints in one weekly number, since 2019.</p></div>
     <a class="csi" href="stress.html">
       <div>
@@ -189,49 +173,48 @@
     </a>
   </section>
 
-  <section class="blk rv">
-    <div class="sec-h"><h2>The argument in four steps</h2><p>From counting ships to a price call.</p></div>
+  <section class="blk">
+    <div class="sec-h"><h2>From counting ships to a price call</h2><p>How the argument is built, page by page.</p></div>
     <ol class="story">
-      <li><b>Count the ships.</b><span id="st1">Daily tanker transits through seven chokepoints since 2019, from IMF PortWatch. At Hormuz the count collapsed in March 2026; in the Red Sea in 2024 traffic was rerouted round the Cape instead.</span> <a class="go" href="map.html">Map</a> · <a class="go" href="flows.html">Trade flows</a> · <a class="go" href="analyse.html">Hormuz vs Brent</a></li>
-      <li><b data-metric="radar_ships">Question the count.</b><span id="st2">An AIS count is not a volume. Published estimates (Kpler, Vortexa, IEA) and two independent radar sources show far more traffic than the AIS count: tankers keep crossing with transponders off, though far fewer than before the war.</span> <a class="go" href="dark.html">Dark tankers</a> · <a class="go" href="radar.html">Radar view</a></li>
-      <li><b>Price the risk.</b><span id="st3">A fundamentals fair value for Brent isolates the geopolitical premium: what the market pays above inventories, supply and the dollar.</span> <a class="go" href="premium.html">Risk premium</a></li>
-      <li><b>Monitor and make a call.</b><span id="st4">A weekly stress index tracks the six oil chokepoints at once; the research note turns it into reopening scenarios to end Q1 2027 with a probability-weighted Brent against the futures.</span> <a class="go" href="stress.html">Stress index</a> · <a class="go" href="research/hormuz-note.html">Research note</a></li>
+      <li><b>Count the ships.</b><span id="st1">Daily tanker transits through seven chokepoints since 2019, from IMF PortWatch. At Hormuz the count collapsed in March 2026; in the Red Sea in 2024 traffic was rerouted round the Cape instead.</span> See the <a class="go" href="map.html">flow map</a>, <a class="go" href="flows.html">trade flows</a> and <a class="go" href="analyse.html">Hormuz vs Brent</a>.</li>
+      <li><b data-metric="radar_ships">Question the count.</b><span id="st2">An AIS count is not a volume. Published estimates (Kpler, Vortexa, IEA) and two independent radar sources show far more traffic than the AIS count: tankers keep crossing with transponders off, though far fewer than before the war.</span> See <a class="go" href="dark.html">dark tankers</a> and the <a class="go" href="radar.html">radar view</a>.</li>
+      <li><b>Price the risk.</b><span id="st3">A fundamentals fair value for Brent isolates the geopolitical premium: what the market pays above inventories, supply and the dollar.</span> See the <a class="go" href="premium.html">risk premium</a>.</li>
+      <li><b>Monitor and make a call.</b><span id="st4">A weekly stress index tracks the six oil chokepoints at once; the research note turns it into reopening scenarios to end Q1 2027 with a probability-weighted Brent against the futures.</span> See the <a class="go" href="stress.html">stress index</a> and the <a class="go" href="research/hormuz-note.html">research note</a>.</li>
     </ol>
   </section>
 
-  <section class="blk rv" id="models">
+  <section class="blk" id="models">
     <div class="sec-h"><h2>Research and models</h2><p>Every page recomputes from the latest collected data.</p></div>
     <div class="grid">
       <a class="card feature" href="research/hormuz-note.html">
         <div class="body">
-          <div class="tag">Research note · 13 December 2026</div>
           <div class="t">Hormuz: the market has priced the reopening before the ships</div>
-          <div class="d">Commodities-desk style note: residual premium in Brent, reopening, status quo and escalation with probabilities and price ranges, impact on the Brent-WTI spread, indicators to watch. HTML and PDF.</div>
+          <div class="d">Commodities-desk style note of 13 December 2026: residual premium in Brent, reopening, status quo and escalation with probabilities and price ranges, impact on the Brent-WTI spread, indicators to watch. HTML and PDF.</div>
         </div>
         <div class="nums">
           <div data-metric="scenario_brent"><b>88.4</b>Probability-weighted Brent, USD</div>
           <div><b>84.8</b>Brent February futures, 11 Dec</div>
         </div>
       </a>
-      <a class="card" href="brief/"><div class="tag">Weekly</div><div class="t">Weekly brief</div><div class="d">A short desk note every Monday after the collection: transits against normal, stress index, incidents, Brent and WTI, US stocks, risk premium. Written from the data by fixed rules, with an archive and an RSS feed.</div></a>
-      <a class="card" href="premium.html"><div class="tag">Model</div><div class="t">Geopolitical risk premium</div><div class="d">Log Brent on US stocks, SPR, production and the broad dollar, fitted on calm weeks only. Event study from Abqaiq to Hormuz, robustness across specifications, out-of-sample check.</div></a>
-      <a class="card" href="stress.html"><div class="tag">Indicator</div><div class="t">Chokepoint Stress Index</div><div class="d">Transit gaps against a baseline that does not reset in a crisis, GDELT incidents by severity, weighted by EIA oil flows. Validated on seven episodes since 2019.</div></a>
-      <a class="card" href="backtest.html"><div class="tag">Backtest</div><div class="t">Do the signals anticipate Brent?</div><div class="d">Stress index and risk premium against Brent, the Brent-WTI spread and volatility: out-of-sample forecasts, Granger tests, long/flat strategies with costs and placebos. An honest null result.</div></a>
-      <a class="card" href="dark.html"><div class="tag">Model</div><div class="t">Dark tankers</div><div class="d">Every published estimate of real traffic converted to one unit and set against what AIS sees. Cross-checked with Global Fishing Watch radar detections.</div></a>
-      <a class="card" href="radar.html"><div class="tag">Satellite</div><div class="t">Radar view of Hormuz and Bab el-Mandeb</div><div class="d">Ships counted on raw Copernicus Sentinel-1 images with an in-house detector, AIS on or off. No key, no account.</div></a>
-      <a class="card" href="analyse.html"><div class="tag">Analysis</div><div class="t">Hormuz transits against Brent</div><div class="d">Lagged correlations since 2019, four disruption episodes compared, Brent-WTI spread, redistribution of traffic across routes.</div></a>
-      <a class="card" href="flows.html"><div class="tag">Trade</div><div class="t">World crude trade flows</div><div class="d">Every country-to-country crude flow since 2019 (CEPII BACI, UN Comtrade monthly), routed over sea lanes and pipelines and animated year by year or month by month. Russia's turn to Asia, the Red Sea detour, Hormuz in 2026.</div></a>
-      <a class="card" href="map.html"><div class="tag">Live</div><div class="t">World oil flow map</div><div class="d">Seven chokepoints with tankers per day, one-year trend, incidents and EIA fundamentals on one screen.</div></a>
+      <a class="card" href="brief/"><div class="t">Weekly brief</div><div class="d">A short desk note every Monday after the collection: transits against normal, stress index, incidents, Brent and WTI, US stocks, risk premium. Written from the data by fixed rules, with an archive and an RSS feed.</div></a>
+      <a class="card" href="premium.html"><div class="t">Geopolitical risk premium</div><div class="d">Log Brent on US stocks, SPR, production and the broad dollar, fitted on calm weeks only. Event study from Abqaiq to Hormuz, robustness across specifications, out-of-sample check.</div></a>
+      <a class="card" href="stress.html"><div class="t">Chokepoint Stress Index</div><div class="d">Transit gaps against a baseline that does not reset in a crisis, GDELT incidents by severity, weighted by EIA oil flows. Validated on seven episodes since 2019.</div></a>
+      <a class="card" href="backtest.html"><div class="t">Do the signals anticipate Brent?</div><div class="d">Stress index and risk premium against Brent, the Brent-WTI spread and volatility: out-of-sample forecasts, Granger tests, long/flat strategies with costs and placebos. An honest null result.</div></a>
+      <a class="card" href="dark.html"><div class="t">Dark tankers</div><div class="d">Every published estimate of actual traffic converted to one unit and set against what AIS sees. Cross-checked with Global Fishing Watch radar detections.</div></a>
+      <a class="card" href="radar.html"><div class="t">Radar view of Hormuz and Bab el-Mandeb</div><div class="d">Ships counted on raw Copernicus Sentinel-1 images with an in-house detector, AIS on or off. No key, no account.</div></a>
+      <a class="card" href="analyse.html"><div class="t">Hormuz transits against Brent</div><div class="d">Lagged correlations since 2019, four disruption episodes compared, Brent-WTI spread, redistribution of traffic across routes.</div></a>
+      <a class="card" href="flows.html"><div class="t">World crude trade flows</div><div class="d">Every country-to-country crude flow since 2019 (CEPII BACI, UN Comtrade monthly), routed over sea lanes and pipelines and animated year by year or month by month. Russia's turn to Asia, the Red Sea detour, Hormuz in 2026.</div></a>
+      <a class="card" href="map.html"><div class="t">World oil flow map</div><div class="d">Seven chokepoints with tankers per day, one-year trend, incidents and EIA fundamentals on one screen.</div></a>
     </div>
   </section>
 
-  <section class="blk rv">
+  <section class="blk">
     <div class="sec-h"><h2>How it is built</h2><p>Zero running cost, every number read from the latest data.</p></div>
     <div class="pipe">
-      <div><span class="n">01 · Collect</span><b>Python collectors</b><p>IMF PortWatch, EIA, the Federal Reserve Board, GDELT, Global Fishing Watch, Sentinel-1 radar scenes. Each source is independent, so one failure never stops the rest.</p></div>
-      <div><span class="n">02 · Schedule</span><b>GitHub Actions</b><p>Runs every Monday, tests the code, recomputes the models and commits the results to the repository.</p></div>
-      <div><span class="n">03 · Model</span><b>Open methods</b><p>Stress index, Brent fair value, dark-traffic estimates and backtests, each with its code and its limits stated.</p></div>
-      <div><span class="n">04 · Publish</span><b>A static site</b><p>GitHub Pages reads the data files. Aggregate counts only: no individual ship position is published.</p></div>
+      <div><span class="n">Collect</span><b>Python collectors</b><p>IMF PortWatch, EIA, the Federal Reserve Board, GDELT, Global Fishing Watch, Sentinel-1 radar scenes. Each source is independent, so one failure never stops the rest.</p></div>
+      <div><span class="n">Schedule</span><b>GitHub Actions</b><p>Runs every Monday, tests the code, recomputes the models and commits the results to the repository.</p></div>
+      <div><span class="n">Model</span><b>Open methods</b><p>Stress index, Brent fair value, dark-traffic estimates and backtests, each with its code and its limits stated.</p></div>
+      <div><span class="n">Publish</span><b>A static site</b><p>GitHub Pages reads the data files. Aggregate counts only: no individual ship position is published.</p></div>
     </div>
   </section>
 </main>
@@ -281,7 +264,7 @@ function heroMap(si) {
     const [x, y] = PX(CENTER[id]), st = FLOWS.status(id, L), mbd = FLOWS.mbd[id], r = mbd ? 5 + Math.sqrt(mbd) * 2.2 : 7;
     const c = byId[id], [dx, dy, anchor] = LABEL[id];
     const sub = id === 'cape_good_hope' ? (L ? signed(L.cape_diversion_pct, 0) + '% transits vs normal' : '') : c ? signed(c.transits_vs_normal_pct, 0) + '% vs normal' : '';
-    s += `<g class="cp" data-id="${id}" tabindex="0">${st === 'disrupted' ? `<circle class="ring" cx="${x}" cy="${y}" r="${r}"/>` : ''}`
+    s += `<g class="cp" data-id="${id}" tabindex="0">${st === 'disrupted' ? `<circle class="ring" cx="${x}" cy="${y}" r="${r + 5}"/>` : ''}`
       + `<circle class="core" cx="${x}" cy="${y}" r="${r}" fill="${st === 'normal' ? 'var(--pos)' : STC[st]}"/>`
       + `<text x="${x + dx}" y="${y + dy}" text-anchor="${anchor}">${SHORT[id]}</text>`
       + `<text class="sub" x="${x + dx}" y="${y + dy + 15}" text-anchor="${anchor}">${sub}</text></g>`;
@@ -316,7 +299,7 @@ function heroMap(si) {
     const cls = st === 'disrupted' ? 'neg' : st === 'diversion' || st === 'strained' ? 'warn' : '';
     const dot = st === 'disrupted' ? 'var(--neg)' : cls ? 'var(--warn)' : 'var(--pos)';
     return `<div class="chip" data-id="${id}"${id === 'cape_good_hope' ? ' data-metric="cape_diversion"' : ''}><div class="nm"><span class="dot" style="background:${dot}"></span>${SHORT[id]}</div>`
-      + `<div class="vv ${cls}">${v == null ? 'n/a' : signed(v, 0) + '%'}</div><div class="ss">tankers vs normal${mbd ? ' · ' + fmt(mbd, 1) + ' mb/d' : ' · bypass'}</div></div>`;
+      + `<div class="vv ${cls}">${v == null ? 'n/a' : signed(v, 0) + '%'}</div><div class="ss">tankers vs normal${mbd ? ', ' + fmt(mbd, 1) + ' mb/d' : ', bypass'}</div></div>`;
   }).join('');
   document.querySelectorAll('.chip').forEach(n => n.addEventListener('click', e => show(n.dataset.id, e)));
 }
@@ -416,7 +399,7 @@ Promise.all([
   if (rc != null && ss) $('st2').textContent = `An AIS count is not a volume. Our own Sentinel-1 detector counts ${fmt(Math.abs(rc), 0)}% ${rc < 0 ? 'fewer' : 'more'} ships in the strait per radar pass than in January-February 2026, where AIS shows ${fmt(Math.abs(yoy), 0)}% fewer, and Global Fishing Watch's matched detections show the share without AIS rising to ${pctOf(ss.recent_dark_share)}. Tankers keep crossing with transponders off: far fewer than before the war, but far more than the AIS count shows.`;
   if (sm) $('st3').textContent = `A fundamentals fair value for Brent isolates the geopolitical premium: ${signed(sm.premium_usd, 0)} USD a barrel today, ${signed(sm.crisis_peak_usd, 0)} at the April peak, above the Ukraine shock of 2022. Its link with transits is a regime switch, not a slope.`;
 
-  $('asof').textContent = stamps.length ? 'Latest data: ' + stamps.join(' · ') + '. Refreshed every Monday.' : 'Data unavailable for now.';
+  $('asof').textContent = stamps.length ? 'Latest data: ' + stamps.join(', ') + '. Refreshed every Monday.' : 'Data unavailable for now.';
 });
 </script>
 </body>

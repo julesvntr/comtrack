@@ -120,7 +120,7 @@ function chart(el, cp, passes, transits, dark) {
 Promise.all([getJson('data/sar.json'), getCsv('data/sar_history.csv'), getCsv('data/portwatch_recent.csv')]).then(([sar, hist, pw]) => {
   const stamp = document.getElementById('stamp');
   if (!sar || !hist.length) { stamp.textContent = 'The first radar run has not completed yet: this page fills in after the next weekly collection.'; return; }
-  stamp.textContent = `Updated ${sar.updated.slice(0, 10)} · radar window ${fmtDate(sar.window[0])} to ${fmtDate(sar.window[1])}`;
+  stamp.textContent = `Updated ${sar.updated.slice(0, 10)}, radar window ${fmtDate(sar.window[0])} to ${fmtDate(sar.window[1])}`;
   if (sar.credit) document.getElementById('credits').textContent = sar.credit + ' Transits: UN Global Platform; IMF PortWatch.';
   const tiles = document.getElementById('tiles'), charts = document.getElementById('charts'), maps = document.getElementById('maps');
   const take = [], baselineRows = [];
@@ -144,7 +144,7 @@ Promise.all([getJson('data/sar.json'), getCsv('data/sar_history.csv'), getCsv('d
     const last = passes[passes.length - 1];
     if (last) {
       const sameDay = transits.find(t => t.date === last.date);
-      tiles.insertAdjacentHTML('beforeend', `<div class="tile" data-metric="radar_ships"><div class="k">${NAMES[cp]}, last radar pass</div><div class="v">${last.vessels} ships</div><div class="s">${last.large_vessels} tanker-sized · ${fmtDate(last.date)} ${last.time_utc} UTC${sameDay ? ` · AIS tanker transits that day: ${sameDay.n_tanker}` : ''}</div></div>`);
+      tiles.insertAdjacentHTML('beforeend', `<div class="tile" data-metric="radar_ships"><div class="k">${NAMES[cp]}, last radar pass</div><div class="v">${last.vessels} ships</div><div class="s">${last.large_vessels} tanker-sized, ${fmtDate(last.date)} ${last.time_utc} UTC${sameDay ? `, AIS tanker transits that day: ${sameDay.n_tanker}` : ''}</div></div>`);
       const main = tracks(passes)[0], recent = main.passes.slice(-4);
       const avg = recent.reduce((a, p) => a + +p.vessels, 0) / recent.length, avgL = recent.reduce((a, p) => a + +p.large_vessels, 0) / recent.length;
       const lastPw = transits.slice(-28), pwAvg = lastPw.length ? lastPw.reduce((a, t) => a + +t.n_tanker, 0) / lastPw.length : null;

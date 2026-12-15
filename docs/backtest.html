@@ -32,13 +32,13 @@
 <body>
 <main>
   <h1>Do the stress index and the risk premium anticipate oil prices?</h1>
-  <p class="lead">A deliberately simple, honest backtest. With only the information available at the time, does the Chokepoint Stress Index or the geopolitical risk premium help forecast Brent returns, the Brent-WTI spread or Brent volatility over 1 to 4 weeks, better than naive benchmarks? A null result is a result.</p>
+  <p class="lead">A deliberately minimal backtest. With only the information available at the time, does the Chokepoint Stress Index or the geopolitical risk premium help forecast Brent returns, the Brent-WTI spread or Brent volatility over 1 to 4 weeks, better than naive benchmarks? A null result is a result.</p>
   <div class="stamp" id="stamp">Loading...</div>
 
   <div class="tiles" id="tiles"></div>
   <div class="callout" id="verdict"></div>
 
-  <h2>1. Trading on the signals</h2>
+  <h2>Trading on the signals</h2>
   <p>Each rule is written before looking at the outcome and never tuned: long Brent or flat, decided at the Friday close, held one week, <span id="cost"></span> of cost per switch. Benchmarks: buy-and-hold and 12-week momentum. The <i>placebo p</i> shifts the timing of the positions at random (2,000 times, same exposure and persistence) and counts how often luck does as well.</p>
   <div class="fig" id="f-eq">
     <div class="title">Growth of 100 invested, weekly, after costs</div>
@@ -48,20 +48,20 @@
   <div class="tbl"><table id="t-strat"></table></div>
   <p class="note">Sharpe ratios with a zero risk-free rate, from weekly log returns on spot Brent. Pre-crisis: decisions before 1 March 2026. Crisis: from 1 March 2026 (Hormuz closure). The look-ahead row applies the same rule to the published premium, fitted on the whole sample: it is shown to measure how much a leak of future information flatters a backtest, not as a strategy.</p>
 
-  <h2>2. Out-of-sample forecasts</h2>
+  <h2>Out-of-sample forecasts</h2>
   <p>For every week, a regression is estimated on the past only (expanding window, at least two years of history, only outcomes already known at the forecast date), then used to forecast the next 1, 2 or 4 weeks. The benchmark is the same model without the signal: the historical mean for returns and spread changes, the volatility of the past 4 weeks for volatility. <b>OOS R2</b> above zero means the signal reduced forecast errors; the <b>Clark-West p</b> says whether the gain could be chance. Green cells pass both (OOS R2 &gt; 0 and p &lt; 5 %).</p>
   <div class="tbl"><table id="t-oos"></table></div>
   <p class="note" id="mt-note"></p>
 
-  <h2>3. In-sample predictive regressions</h2>
+  <h2>In-sample predictive regressions</h2>
   <p>The full-sample view, for reference only: it uses the whole history to fit the coefficient, so it says whether a link exists, not whether it could have been exploited. Newey-West standard errors for overlapping horizons. Volatility regressions include the past 4-week volatility, so the coefficient is the signal's extra contribution and the R2 is mostly persistence.</p>
   <div class="tbl"><table id="t-reg"></table></div>
 
-  <h2>4. Granger causality</h2>
+  <h2>Granger causality</h2>
   <p>Weekly Brent returns against weekly changes in the stress index, each regressed on its own lags and the other's lags (heteroskedasticity-robust Wald test). The reverse direction checks whether prices lead the index rather than the other way round. This test ignores publication delays: it is a statistical lead-lag check, not a tradable signal.</p>
   <div class="tbl"><table id="t-granger"></table></div>
 
-  <h2>5. Timing and method</h2>
+  <h2>Timing and method</h2>
   <ul id="timing"></ul>
   <h3>Why these choices</h3>
   <ul>
@@ -141,7 +141,7 @@ function equity(fig, curves, ids, crisis) {
 
 fetch('data/backtest.json').then(r => r.json()).then(d => {
   const T = d.timing, C = d.coverage;
-  document.getElementById('stamp').textContent = 'Updated ' + dt(d.generated_at.slice(0, 10)) + ' · decisions from ' + dt(C.first_decision) + ' to ' + dt(C.last_decision) + ' · prices to ' + dt(C.prices_last);
+  document.getElementById('stamp').textContent = 'Updated ' + dt(d.generated_at.slice(0, 10)) + ', decisions from ' + dt(C.first_decision) + ' to ' + dt(C.last_decision) + ', prices to ' + dt(C.prices_last);
   document.getElementById('cost').textContent = T.cost_bp + ' basis points';
 
   const real = d.oos.filter(o => o.predictor !== 'prem_pub' && o.all);
@@ -153,7 +153,7 @@ fetch('data/backtest.json').then(r => r.json()).then(d => {
   const tiles = [
     { m: 'backtest_oos', k: 'Out-of-sample tests passed', v: wins.length + ' / ' + real.length, s: 'about ' + fmt(d.multiple_testing.expected_false_positives_5pct) + ' expected by chance' },
     { k: 'Passed before the crisis and one week late', v: robust.length, s: 'the robustness bar' },
-    { m: 'backtest_sharpe', k: 'Best signal strategy, Sharpe', v: bestSig ? fmt(bestSig.all.sharpe, 2) : 'n.a.', s: bestSig ? SHORT[bestSig.id] + ' · placebo p ' + pv(bestSig.placebo_p) : '' },
+    { m: 'backtest_sharpe', k: 'Best signal strategy, Sharpe', v: bestSig ? fmt(bestSig.all.sharpe, 2) : 'n.a.', s: bestSig ? SHORT[bestSig.id] + ', placebo p ' + pv(bestSig.placebo_p) : '' },
     { k: 'Buy and hold, Sharpe', v: S.buy_hold && S.buy_hold.all ? fmt(S.buy_hold.all.sharpe, 2) : 'n.a.', s: 'same period, from ' + dt(C.strategy_start) },
     { k: 'Look-ahead premium, Sharpe', v: S.premium_pub && S.premium_pub.all ? fmt(S.premium_pub.all.sharpe, 2) : 'n.a.', s: 'what a leak of future data adds' },
   ];

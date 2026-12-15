@@ -611,14 +611,13 @@ def build_brief(inp, w):
 # Brief-specific rules; the shared look comes from docs/assets/comtrack.css and the header from docs/assets/site.js.
 CSS = """
   main { max-width: 860px; }
-  .brief { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 4px 12px 12px 4px;
-           padding: 8px 24px; box-shadow: var(--shadow); margin: 20px 0; }
+  .brief { background: var(--surface-2); border-radius: var(--radius); padding: 8px 24px; margin: 20px 0; }
   .brief li { margin: 12px 0; }
   .archive { list-style: none; padding: 0; max-width: none; }
   .archive li { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); margin: 0; }
   .archive .d { color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; min-width: 150px; }
   .sparks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0 0 8px; }
-  .spark { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px 6px; }
+  .spark { margin: 0; border-top: 1px solid var(--border-2); padding: 10px 2px 6px; }
   .spark figcaption { font-size: 12px; color: var(--text-2); }
   .spark svg { display: block; width: 100%; height: auto; overflow: visible; }
   .spark text { font-size: 10px; fill: var(--text-3); font-family: var(--font); }
@@ -708,9 +707,8 @@ def spark_svg(points, key, label, unit_fmt, color):
 
 def brief_body(b):
     w = date.fromisoformat(b["week"])
-    out = [f'  <p class="eyebrow">Weekly brief · week of {E(fmt_span(w))}</p>',
-           f"  <h1>{E(b['title'])}</h1>",
-           f'  <div class="stamp">Published {E(fmt_day(date.fromisoformat(b["published"])))}. Data to {E(fmt_day(date.fromisoformat(b["week_end"])))}.</div>',
+    out = [f"  <h1>{E(b['title'])}</h1>",
+           f'  <div class="stamp">Weekly brief for the week of {E(fmt_span(w))}. Published {E(fmt_day(date.fromisoformat(b["published"])))}. Data to {E(fmt_day(date.fromisoformat(b["week_end"])))}.</div>',
            '  <div class="brief"><ul>']
     out += [f"    <li>{E(x['text'])}</li>" for x in b["bullets"]]
     out.append("  </ul></div>")
@@ -809,9 +807,9 @@ def render_all():
         newer = briefs[i - 1] if i > 0 else None
         older = briefs[i + 1] if i + 1 < len(briefs) else None
         pager = ['  <div class="pager">',
-                 f'    <span>{f"<a href=\"{older["week"]}.html\">&larr; Week of {E(fmt_day(date.fromisoformat(older["week"])))}</a>" if older else ""}</span>',
+                 f'    <span>{f"<a href=\"{older["week"]}.html\">Previous: week of {E(fmt_day(date.fromisoformat(older["week"])))}</a>" if older else ""}</span>',
                  '    <a href="./">All briefs</a>',
-                 f'    <span>{f"<a href=\"{newer["week"]}.html\">Week of {E(fmt_day(date.fromisoformat(newer["week"])))} &rarr;</a>" if newer else ""}</span>',
+                 f'    <span>{f"<a href=\"{newer["week"]}.html\">Next: week of {E(fmt_day(date.fromisoformat(newer["week"])))}</a>" if newer else ""}</span>',
                  "  </div>"]
         body = brief_body(b) + "\n" + "\n".join(pager)
         desc = " ".join(x["text"] for x in b["bullets"])[:300]
@@ -823,8 +821,8 @@ def render_all():
     arch += [f'    <li><span class="d">{E(fmt_span(date.fromisoformat(b["week"])))}</span><a href="{b["week"]}.html">{E(b["title"])}</a></li>'
              for b in briefs]
     arch.append("  </ul>")
-    body = (brief_body(latest) + f'\n  <p><a href="{latest["week"]}.html">Permalink to this brief</a> · '
-            '<a href="feed.xml">Subscribe by RSS</a></p>\n' + "\n".join(arch))
+    body = (brief_body(latest) + f'\n  <p><a href="{latest["week"]}.html">Permalink to this brief</a>. '
+            '<a href="feed.xml">Subscribe by RSS</a>.</p>\n' + "\n".join(arch))
     (OUT_HTML / "index.html").write_text(
         page("Comtrack weekly brief: seaborne oil, week by week",
              "A short weekly desk note on oil chokepoints, written from the data every Monday: transits, stress index, incidents, Brent, WTI, US stocks, risk premium.",

@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <style>
-  .ds { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 20px; margin: 14px 0; }
+  .ds { border-top: 1px solid var(--border-2); padding: 14px 2px 8px; margin: 14px 0; }
   .ds h3 { margin: 0 0 4px; font-size: 17px; }
   .ds .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-2); margin: 8px 0; font-variant-numeric: tabular-nums; }
   .ds .dl { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
@@ -49,12 +49,12 @@
   <div class="stamp" id="stamp">Loading...</div>
   <div class="tiles" id="tiles"></div>
 
-  <h2>1. Datasets</h2>
+  <h2>Datasets</h2>
   <p>Base URL: <code>https://julesvntr.github.io/comtrack/data/v1/</code>. Each dataset comes as <code>&lt;name&gt;.csv</code> (one header row, ISO dates, empty cell = no value) and <code>&lt;name&gt;.json</code> (metadata, field list, then one record per row). The full catalogue, machine-readable, is <a href="data/v1/datapackage.json">datapackage.json</a> (<a href="https://specs.frictionlessdata.io/data-package/">Frictionless Data Package</a>: field types, units, primary keys, sources, terms).</p>
   <div class="tbl"><table id="t-index"></table></div>
   <div id="catalogue"></div>
 
-  <h2>2. Quick start</h2>
+  <h2>Quick start</h2>
   <p><b>Shell.</b></p>
   <pre><code>curl -sO https://julesvntr.github.io/comtrack/data/v1/chokepoint_transits_daily.csv
 head -3 chokepoint_transits_daily.csv</code></pre>
@@ -85,7 +85,7 @@ for r in pkg["resources"]:
 const { data, credit } = await r.json();
 console.log(data.at(-1), credit);</code></pre>
 
-  <h2>3. Versions and snapshots</h2>
+  <h2>Versions and snapshots</h2>
   <ul>
     <li><b>Stable layout.</b> Files under <code>/data/v1/</code> never lose a column and never change a unit or a meaning. New columns may be appended at the end, so read columns by name. A breaking change would go to <code>/data/v2/</code>, with v1 kept alongside.</li>
     <li><b>Revisions.</b> Rows can change when a source revises its history: PortWatch and the EIA both do, and the collectors re-read the full history every week.</li>
@@ -93,7 +93,7 @@ console.log(data.at(-1), credit);</code></pre>
     <li><b>Built by code.</b> <a href="https://github.com/julesvntr/comtrack/blob/main/analysis/open_data.py">analysis/open_data.py</a> writes the folder at the end of each weekly run from the working files of the site; <code>tests/test_open_data.py</code> checks schemas, unique keys and that no vessel identity or position slips in.</li>
   </ul>
 
-  <h2>4. Terms of reuse</h2>
+  <h2>Terms of reuse</h2>
   <p>A dataset keeps the terms of the strictest source whose values it contains, listed in <a href="https://github.com/julesvntr/comtrack/blob/main/docs/data/sources.json">sources.json</a>. Comtrack's own derived values (indices, model outputs, counts from its radar detector) are offered under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> within those terms. Always keep the credit line given with each dataset.</p>
   <div class="tbl"><table id="t-terms"><tr><th>Label</th><th>What you may do</th></tr>
     <tr><td><span class="terms open">open</span></td><td>Any reuse, including commercial, with the credit line.</td></tr>
@@ -104,7 +104,7 @@ console.log(data.at(-1), credit);</code></pre>
   <h3>Not published, and why</h3>
   <div id="notpub"></div>
 
-  <h2>5. How to cite</h2>
+  <h2>How to cite</h2>
   <pre><code>Ventre, J. (2026). Comtrack open data: seaborne oil chokepoints, prices and risk (v1).
 https://julesvntr.github.io/comtrack/data.html, accessed YYYY-MM-DD.
 + the credit line of each dataset used.</code></pre>
@@ -133,7 +133,7 @@ fetch('data/v1/datapackage.json').then(r => r.json()).then(p => {
     `<tr><td><a href="#${esc(r.name)}">${esc(r.title)}</a></td><td>${esc(r.frequency.split(',')[0])}</td>`
     + `<td>${r.first_observation ? `${day(r.first_observation)} to ${day(r.last_observation)}` : 'reference'}</td>`
     + `<td><span class="terms ${esc(r.redistribution)}">${TERMS[r.redistribution]}</span></td>`
-    + `<td><a href="data/v1/${esc(r.path)}" download>CSV</a> · <a href="data/v1/${esc(r.json)}">JSON</a></td></tr>`).join('');
+    + `<td><a href="data/v1/${esc(r.path)}" download>CSV</a>, <a href="data/v1/${esc(r.json)}">JSON</a></td></tr>`).join('');
   $('catalogue').innerHTML = res.map(r => `<div class="ds" id="${esc(r.name)}">
     <h3>${esc(r.title)}</h3>
     <div class="meta"><code>${esc(r.name)}</code><span class="terms ${esc(r.redistribution)}">${TERMS[r.redistribution]}</span>

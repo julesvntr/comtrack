@@ -940,7 +940,7 @@
         "path": "brent_fair.week"
       },
       "method": "delta Brent / Brent = (net loss / world supply) / (supply elasticity + |demand elasticity|). Central: supply 0.10, demand -0.14; inelastic: 0.08 and -0.08; elastic: 0.15 and -0.35.",
-      "uncertainty": "The range between the elastic and inelastic cases is wide (a factor of about three on the move), and is the honest uncertainty: published estimates of short-run oil elasticities disagree that much. Under four weeks, inventories absorb much of the shock and the range is an upper bound. The historical check (section 4) compares the model with the Red Sea 2024 and Hormuz 2026 episodes.",
+      "uncertainty": "The range between the elastic and inelastic cases is wide (a factor of about three on the move), and is the honest uncertainty: published estimates of short-run oil elasticities disagree that much. Under four weeks, inventories absorb much of the shock and the range is an upper bound. The historical check on the simulator page compares the model with the Red Sea 2024 and Hormuz 2026 episodes.",
       "limitations": [
         "An order of magnitude, not a forecast: no expectations, no futures curve, no OPEC+ reaction.",
         "Linear in the loss: very large losses would trigger demand destruction that the elasticities do not capture."

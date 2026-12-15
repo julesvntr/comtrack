@@ -32,10 +32,10 @@
   #side h2 { font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .09em; color: var(--text-3); margin: 26px 0 10px; }
   .sub { font-size: 12.5px; color: var(--text-3); margin-bottom: 8px; line-height: 1.5; }
   .intro { font-size: 14px; color: var(--text-2); line-height: 1.55; margin: 6px 0 12px; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; transition: border-color .15s, transform .15s; }
+  .card { border-top: 1px solid var(--border); padding: 12px 2px; transition: border-color .15s; }
   .card.click { cursor: pointer; }
-  .card.click:hover { border-color: var(--border-2); transform: translateY(-1px); }
-  .card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .card.click:hover { border-top-color: var(--text-3); }
+  .card.on { border-top: 2px solid var(--accent); background: var(--accent-soft); }
   .card b { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 640; }
   .card .row > div { min-width: 0; }
   .card .share { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
@@ -71,9 +71,8 @@
   .cp-label::before { display: none; }
   .lane { animation: lane 2.6s linear infinite; }
   @keyframes lane { to { stroke-dashoffset: -26; } }
-  .pulse { width: 16px; height: 16px; border-radius: 50%; background: var(--neg); opacity: .8; animation: pulse 2s ease-out infinite; }
-  @keyframes pulse { from { transform: scale(.6); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .lane, .pulse { animation: none; } }
+  .pulse { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--neg); opacity: .7; }
+  @media (prefers-reduced-motion: reduce) { .lane { animation: none; } }
   @media (max-width: 860px) {
     body { height: auto; overflow: visible; display: block; }
     #wrap { display: block; }
@@ -156,7 +155,7 @@ Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch_recent.csv
   const latest = si && si.latest;
   const lastPw = pw.length ? pw[pw.length - 1].date : null;
   document.getElementById('stamp').innerHTML = 'Transits: IMF PortWatch, latest data ' + esc(lastPw || 'n/a')
-    + (ais ? ' · <span data-metric="ais_sample">AIS sample: ' + esc(ais.generated_at.slice(0, 10)) + '</span>' : '');
+    + (ais ? ', <span data-metric="ais_sample">AIS sample: ' + esc(ais.generated_at.slice(0, 10)) + '</span>' : '');
 
   // Sea lanes, coloured by the state of the chokepoints they cross.
   const laneColor = st => st === 'disrupted' ? ink('--neg') : st === 'diversion' ? ink('--warn') : ink('--c1');
@@ -164,7 +163,7 @@ Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch_recent.csv
     const st = FLOWS.routeStatus(r, latest);
     const peak = Math.max(...r.via.map(cp => FLOWS.mbd[cp] || 6));
     const line = L.polyline(r.pts, { weight: 1.5 + peak / 5, opacity: st === 'disrupted' ? 0.75 : 0.6, dashArray: st === 'disrupted' ? '4 9' : '10 3',
-      lineCap: 'round', className: 'lane', interactive: true }).addTo(map).bindTooltip(r.label + (st === 'normal' ? '' : ' · ' + st), { sticky: true });
+      lineCap: 'round', className: 'lane', interactive: true }).addTo(map).bindTooltip(r.label + (st === 'normal' ? '' : ', ' + st), { sticky: true });
     return { line, st };
   });
   const recolor = () => lanes.forEach(o => o.line.setStyle({ color: laneColor(o.st) }));
@@ -190,7 +189,7 @@ Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch_recent.csv
       + esc(tr.source) + ', ' + new Date(tr.period_end + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) + ')' : '';
     const popup = '<b>' + esc(c.name) + '</b><br>' + esc(c.why)
       + '<br>Tankers per day (7-day average): <b>' + fmt(avg, 1) + '</b>' + (yoy != null ? ' (' + (yoy > 0 ? '+' : '') + fmt(yoy, 0) + '% on a year)' : '')
-      + (darkLine ? '<br>' + darkLine + ' · <a href="dark.html">method</a>' : '')
+      + (darkLine ? '<br>' + darkLine + ', <a href="dark.html">method</a>' : '')
       + (s ? '<br>Terrestrial AIS sample: ' + s.tanker_count + ' tankers' : '');
     if (st === 'disrupted') L.marker(c.center, { icon: L.divIcon({ className: '', html: '<div class="pulse"></div>', iconSize: [16, 16] }), interactive: false }).addTo(map);
     const mk = L.circleMarker(c.center, { radius: mbd ? 5 + Math.sqrt(mbd) * 2.4 : 7, weight: 2, fillOpacity: 0.85 }).addTo(map)
@@ -201,7 +200,7 @@ Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch_recent.csv
     const dot = st === 'disrupted' ? 'var(--neg)' : st === 'diversion' || st === 'strained' ? 'var(--warn)' : 'var(--pos)';
     el.innerHTML = '<b><span class="dot" style="background:' + dot + '"></span>' + esc(c.name) + (mbd ? '<span class="share">' + fmt(mbd, 1) + ' mb/d</span>' : '<span class="share">bypass</span>') + '</b>'
       + '<div class="row"><div><span class="n">' + fmt(avg, 1) + '</span> <span class="meta">tankers/day (7 d)'
-      + (yoy != null ? ' · 1 yr ' + chg(yoy, '%', 0) + '%' : '') + '</span><br><span class="meta">'
+      + (yoy != null ? ', 1 yr ' + chg(yoy, '%', 0) + '%' : '') + '</span><br><span class="meta">'
       + (darkLine ? '<span class="dk" data-metric="dark_estimates">' + darkLine + '</span><br>' : '')
       + (s ? 'AIS sample: ' + s.tanker_count + ' tankers' : 'No AIS sample') + '</span></div>'
       + spark(weekly(daily).slice(-52), 90, 26, st === 'disrupted' ? 'var(--neg)' : 'var(--c2)') + '</div>';
@@ -235,8 +234,8 @@ fetch('data/eia.json').then(r => r.json()).then(d => {
     const el = document.createElement('div');
     el.className = 'card';
     el.innerHTML = '<b' + (s.id === 'brent' ? ' data-metric="brent_spot"' : '') + '>' + esc(s.label) + '</b><div class="row"><div><span class="v">' + fmt(sm.last, dec) + '</span> <span class="meta">' + esc(s.unit) + '</span><br>'
-      + '<span class="meta">week of ' + esc(sm.last_date || 'n/a') + ' · 1 wk ' + chg(sm.chg_1w, s.unit, dec)
-      + (sm.chg_52w_pct != null ? ' · 1 yr ' + chg(sm.chg_52w_pct, '%', 1) + '%' : '') + '</span></div>'
+      + '<span class="meta">week of ' + esc(sm.last_date || 'n/a') + ', 1 wk ' + chg(sm.chg_1w, s.unit, dec)
+      + (sm.chg_52w_pct != null ? ', 1 yr ' + chg(sm.chg_52w_pct, '%', 1) + '%' : '') + '</span></div>'
       + spark((s.points || []).slice(-52).map(p => p[1])) + '</div>'
       + (s.error ? '<div class="err">Latest update failed, previous values shown.</div>' : '');
     box.appendChild(el);
@@ -247,7 +246,7 @@ getJson('data/stress_index.json').then(d => {
   if (!d) { document.getElementById('csi-v').textContent = 'n/a'; return; }
   const L = d.latest;
   document.getElementById('csi-v').textContent = fmt(L.csi, 1);
-  document.getElementById('csi-m').innerHTML = esc(L.regime) + ' · week of ' + esc(L.week) + ' · 4 wk ' + chg(L.chg_4w, '', 1);
+  document.getElementById('csi-m').innerHTML = esc(L.regime) + ', week of ' + esc(L.week) + ', 4 wk ' + chg(L.chg_4w, '', 1);
   document.getElementById('csi-spark').innerHTML = spark(d.series.slice(-52).map(r => r.csi), 90, 26, 'var(--accent)');
 });
 // GDELT incidents: map points, one card per chokepoint with level, trend and headlines.
@@ -277,7 +276,7 @@ const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
 const gdeltHistory = fetch('data/gdelt_history.csv').then(r => r.ok ? r.text() : '').then(t => t ? parseCsv(t) : []).catch(() => []);
 
 Promise.all([fetch('data/gdelt.json').then(r => r.json()), gdeltHistory]).then(([d, hist]) => {
-  document.getElementById('gdelt-stamp').textContent = 'Week of ' + day(d.period.start) + ' to ' + day(d.period.end) + ', ' + d.period.end.slice(0, 4) + ' · collected ' + d.generated_at.slice(0, 10);
+  document.getElementById('gdelt-stamp').textContent = 'Week of ' + day(d.period.start) + ' to ' + day(d.period.end) + ', ' + d.period.end.slice(0, 4) + ', collected ' + d.generated_at.slice(0, 10);
   document.getElementById('gdelt-legend').innerHTML = ['attack', 'seizure', 'coercion', 'disruption', 'military', 'sanctions', 'news']
     .map(k => '<span><span class="dot" style="background:' + CAT[k][1] + '"></span>' + CAT[k][0] + '</span>').join('');
   const box = document.getElementById('incidents');
@@ -288,8 +287,8 @@ Promise.all([fetch('data/gdelt.json').then(r => r.json()), gdeltHistory]).then((
       const [dy, dx] = jitter(it.url);
       L.circleMarker([it.lat + dy, it.lon + dx], { radius: it.incident ? 5 : 3.5, color: color, weight: 1, fillColor: color, fillOpacity: it.incident ? 0.85 : 0.45 })
         .addTo(incidentLayer)
-        .bindPopup('<b>' + esc(it.title || it.domain) + '</b><br>' + esc(cat) + ' · ' + esc(it.place) + ' · ' + day(it.date)
-          + '<br><a href="' + esc(safeUrl(it.url)) + '" target="_blank" rel="noopener">' + esc(it.domain) + '</a>' + (it.articles > 1 ? ' · ' + it.articles + ' articles' : ''));
+        .bindPopup('<b>' + esc(it.title || it.domain) + '</b><br>' + esc(cat) + ', ' + esc(it.place) + ', ' + day(it.date)
+          + '<br><a href="' + esc(safeUrl(it.url)) + '" target="_blank" rel="noopener">' + esc(it.domain) + '</a>' + (it.articles > 1 ? ', ' + it.articles + ' articles' : ''));
     });
     const series = hist.filter(r => r.chokepoint === c.id).map(r => Number(r.incidents));
     const parts = Object.entries(c.counts).filter(([k]) => k !== 'news').sort((a, b) => b[1] - a[1])
@@ -300,7 +299,7 @@ Promise.all([fetch('data/gdelt.json').then(r => r.json()), gdeltHistory]).then((
     const el = document.createElement('div');
     el.className = 'card click';
     el.innerHTML = '<b>' + esc(c.name) + ' <span class="pill ' + (LEVEL_CLASS[c.level] || '') + '">' + esc(LEVEL_LABEL[c.level] || c.level) + '</span></b>'
-      + '<div class="row"><div><span class="n">' + c.incidents + '</span> <span class="meta">' + (c.incidents === 1 ? 'incident' : 'incidents') + ' · ' + c.articles + (c.articles === 1 ? ' article' : ' articles') + '</span><br><span class="meta">' + esc(parts || 'no classified incident') + '</span></div>'
+      + '<div class="row"><div><span class="n">' + c.incidents + '</span> <span class="meta">' + (c.incidents === 1 ? 'incident' : 'incidents') + ', ' + c.articles + (c.articles === 1 ? ' article' : ' articles') + '</span><br><span class="meta">' + esc(parts || 'no classified incident') + '</span></div>'
       + spark(series, 90, 26, 'var(--neg)') + '</div>' + top;
     el.onclick = e => { if (e.target.tagName !== 'A') map.flyToBounds(zone.getBounds(), { duration: 0.8 }); };
     box.appendChild(el);

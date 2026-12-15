@@ -24,10 +24,10 @@
 <script src="assets/site.js"></script>
 <style>
   .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 6px; }
-  .toc a { font-size: 13px; font-weight: 600; text-decoration: none; padding: 6px 11px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-2); }
+  .toc a { font-size: 13px; font-weight: 600; text-decoration: none; padding: 6px 11px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--text-2); }
   .toc a:hover { color: var(--text); border-color: var(--border-2); }
   .filter { width: 100%; max-width: 420px; font: inherit; font-size: 14.5px; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); margin: 10px 0 0; }
-  .metric { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 22px 16px; margin: 14px 0; scroll-margin-top: 76px; }
+  .metric { border-top: 1px solid var(--border-2); padding: 16px 2px 10px; margin: 14px 0; scroll-margin-top: 76px; }
   .metric:target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
   .metric h3 { margin: 0; font-size: 17px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .metric h3 a.anchor { color: var(--text-3); text-decoration: none; font-weight: 500; font-size: 14px; }
@@ -39,7 +39,7 @@
   .metric dd ul { margin: 0; padding-left: 18px; }
   .metric dd li { font-size: 14px; }
   .metric .on { font-size: 13px; color: var(--text-3); margin-top: 12px; }
-  .red { display: inline-block; font-size: 11px; font-weight: 650; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); white-space: nowrap; }
+  .red { display: inline-block; font-size: 11px; font-weight: 650; padding: 1px 8px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); white-space: nowrap; }
   .red.open { color: var(--pos); } .red.non_commercial, .red.link_only { color: var(--warn); }
   @media (max-width: 640px) { .metric { padding: 15px 15px 13px; } .metric dl { grid-template-columns: 1fr; gap: 2px; } .metric dd { margin-bottom: 8px; } }
 </style>
@@ -91,7 +91,7 @@ fetch('data/metrics.json').then(r => r.json()).then(async reg => {
         <h3>${esc(m.name)} <span class="unit">${esc(m.unit)}</span> <a class="anchor" href="#${m.id}" aria-label="Link to this entry">#</a></h3>
         <p class="def">${esc(m.definition)}</p>
         <dl><dt>Sources</dt><dd>${src}<br><span class="note">${esc(m.source_detail)}</span></dd>
-        <dt>Latest data</dt><dd><b>${when}</b> · ${esc(m.frequency)}</dd>
+        <dt>Latest data</dt><dd><b>${when}</b>, ${esc(m.frequency)}</dd>
         <dt>Method</dt><dd>${method}</dd>
         <dt>Uncertainty</dt><dd>${unc}</dd>
         <dt>Limits</dt><dd><ul>${lims.map(l => '<li>' + l + '</li>').join('')}</ul></dd>

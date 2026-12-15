@@ -32,7 +32,7 @@
   #side h1 { font-family: var(--serif); font-size: 26px; font-weight: 620; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 6px; }
   #side h2 { font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .09em; color: var(--text-3); margin: 26px 0 10px; }
   .intro { font-size: 14px; color: var(--text-2); line-height: 1.55; margin: 6px 0 12px; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+  .card { border-top: 1px solid var(--border); padding: 12px 2px; }
   .meta { font-size: 12px; color: var(--text-2); line-height: 1.45; }
   .n { font-size: 24px; font-weight: 680; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -48,7 +48,7 @@
   .event { font-size: 13.5px; line-height: 1.5; color: var(--text-2); min-height: 60px; }
   .event b { color: var(--text); }
   .sel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-  .sel-head button { font: inherit; font-size: 12px; color: var(--text-2); background: none; border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
+  .sel-head button { font: inherit; font-size: 12px; color: var(--text-2); background: none; border: 1px solid var(--border); border-radius: 4px; padding: 2px 10px; cursor: pointer; }
   .via { font-size: 11px; color: var(--text-3); }
   svg.mini { display: block; width: 100%; height: auto; overflow: visible; }
   svg.mini text { font-size: 10px; fill: var(--text-3); font-family: var(--font); }
@@ -328,7 +328,7 @@ function selectedCard() {
   }).join('');
   const big = sum(exp) >= sum(imp);
   box.innerHTML = `<h2>Selected</h2><div class="card"><div class="sel-head"><b style="font-size:15px">${esc(c.name)}, ${S.label(y)}</b><button type="button" id="unsel">Show all</button></div>
-    <div class="meta">Exports ${fmt(sum(exp))} kb/d · imports ${fmt(sum(imp))} kb/d</div>
+    <div class="meta">Exports ${fmt(sum(exp))} kb/d, imports ${fmt(sum(imp))} kb/d</div>
     <table class="t" style="margin-top:8px"><tr><th>${big ? 'Buyers' : 'Suppliers'}</th><th class="r">kb/d</th><th class="r">share</th></tr>${big ? list(exp, 1) : list(imp, 0)}</table></div>`;
   document.getElementById('unsel').onclick = () => select(null);
 }
@@ -434,8 +434,8 @@ Promise.all([fetch('data/crude_flows.json').then(r => r.json()), fetch('data/cho
   setSlider();
   document.querySelectorAll('#mode button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
   if (!D.monthly_periods) document.getElementById('mode').style.display = 'none';
-  document.getElementById('stamp').textContent = 'CEPII BACI ' + (D.source.version || '') + ' · ' + D.years[0] + ' to ' + year + ' · ' + fmt(D.totals[year].drawn_kbd / D.totals[year].traded_kbd * 100, 1) + '% of the volume drawn'
-    + (D.monthly_periods ? ' · monthly UN Comtrade to ' + MON(D.monthly_periods[D.monthly_periods.length - 1]) : '');
+  document.getElementById('stamp').textContent = 'CEPII BACI ' + (D.source.version || '') + ', ' + D.years[0] + ' to ' + year + ', ' + fmt(D.totals[year].drawn_kbd / D.totals[year].traded_kbd * 100, 1) + '% of the volume drawn'
+    + (D.monthly_periods ? ', monthly UN Comtrade to ' + MON(D.monthly_periods[D.monthly_periods.length - 1]) : '');
   drawLanes();
   drawChokepoints(cfg);
   // Model check against the EIA

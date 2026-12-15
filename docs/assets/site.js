@@ -1,4 +1,4 @@
-/* Comtrack shared shell: theme, header, footer, chart helpers, reveal animations.
+/* Comtrack shared shell: theme, header, footer, chart helpers.
    Loaded in <head> without defer so the theme is set before first paint. */
 (function () {
   const root = document.documentElement;
@@ -21,7 +21,6 @@
   const here = location.pathname.replace(/^.*\/docs\//, '').replace(/^\/comtrack\//, '').replace(/^\//, '');
   const page = (here.match(/((research|brief)\/)?[^/]*$/) || [''])[0] || 'index.html';
   const isHere = h => h === page || (h.endsWith('/') && page.startsWith(h));
-  const group = (NAV.find(g => g[1].some(l => isHere(l[0]))) || [''])[0];
 
   const LOGO = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="var(--text)" stroke-width="1.6"/><path d="M3.5 14.5c3-1 4.5-4 8.5-4s5.5 2.6 8.5 2.2" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="10.5" r="2.2" fill="var(--accent)"/></svg>';
   const ICON = {
@@ -56,17 +55,12 @@
     mb.onclick = () => { const o = root.classList.toggle('nav-open'); mb.setAttribute('aria-expanded', o); };
     header.querySelectorAll('.site-nav a').forEach(a => a.addEventListener('click', () => root.classList.remove('nav-open')));
 
-    // Section label above the page title.
-    const h1 = document.querySelector('main h1');
-    if (h1 && group && !h1.closest('.paper') && !h1.previousElementSibling?.classList.contains('eyebrow')) {
-      const e = document.createElement('p'); e.className = 'eyebrow'; e.textContent = group; h1.before(e);
-    }
 
     if (!document.body.dataset.nofooter) {
       const f = document.createElement('footer');
       f.className = 'site-footer';
       f.innerHTML = `<div class="in"><div><a class="brand" href="${base}">${LOGO}comtrack</a><div>World oil flows through the seven maritime chokepoints, rebuilt every week from free public data. Research project by Jules Ventre, not investment advice.</div>
-        <div style="margin-top:8px"><a href="${base}methodology.html">How every figure is built</a> · <a href="${base}data.html">Open data (CSV, JSON)</a> · <a href="${base}status.html">Data status</a> · <a href="${base}changelog.html">Changelog</a> · <a href="https://github.com/julesvntr/comtrack">Code on GitHub</a></div></div>
+        <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 18px"><a href="${base}methodology.html">How every figure is built</a><a href="${base}data.html">Open data (CSV, JSON)</a><a href="${base}status.html">Data status</a><a href="${base}changelog.html">Changelog</a><a href="https://github.com/julesvntr/comtrack">Code on GitHub</a></div></div>
         <div class="src">Sources: UN Global Platform and IMF PortWatch; U.S. Energy Information Administration; Board of Governors of the Federal Reserve System (H.10); GDELT Project; Global Fishing Watch; contains modified Copernicus Sentinel data, scenes via Microsoft Planetary Computer; traffic estimates from Kpler, Vortexa and IEA as cited on each page. Map tiles © Esri, HERE, Garmin, OpenStreetMap contributors.</div></div>`;
       document.body.append(f);
     }
@@ -76,12 +70,6 @@
       if (t.closest('.tbl, .tbl-x')) return;
       const w = document.createElement('div'); w.className = 'tbl-x'; t.before(w); w.append(t);
     });
-
-    // Reveal on scroll.
-    const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    }), { rootMargin: '0px 0px -8% 0px' }) : null;
-    document.querySelectorAll('.fig, .rv').forEach(n => io ? io.observe(n) : n.classList.add('in'));
   }
   // SVG presentation attributes do not resolve var() in every browser: move them to inline style.
   const fix = n => ['fill', 'stroke', 'stop-color'].forEach(a => {
@@ -147,7 +135,7 @@
       if (owner !== btn) return;
       pop.setAttribute('aria-label', m.name);
       pop.innerHTML = `<div class="mi-h">${esc(m.name)}</div><p>${esc(m.definition)}</p>
-        <dl><dt>Source</dt><dd>${src}</dd><dt>Latest data</dt><dd>${when} · ${esc(m.frequency.split('. ')[0].replace(/\.$/, ''))}</dd>
+        <dl><dt>Source</dt><dd>${src}</dd><dt>Latest data</dt><dd>${when}, ${esc(m.frequency.split('. ')[0].replace(/\.$/, '').replace(/^./, c => c.toLowerCase()))}</dd>
         <dt>Uncertainty</dt><dd>${unc}</dd></dl>
         <a class="mi-more" href="${base}methodology.html#${esc(id)}">Full method, limits and code</a>`;
       place(btn);

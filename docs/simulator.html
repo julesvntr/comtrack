@@ -28,9 +28,9 @@
 <style>
   @media (min-width: 900px) { #tiles { grid-template-columns: repeat(3, 1fr); } }
   :root { --piped: var(--c3); --rerouted: var(--c1); --offset: var(--c4); --lost: var(--neg); }
-  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin: 22px 0 8px; box-shadow: var(--shadow); }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin: 22px 0 8px; }
   .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 16px; }
-  .seg button { font: inherit; font-size: 13.5px; font-weight: 560; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); cursor: pointer; }
+  .seg button { font: inherit; font-size: 13.5px; font-weight: 560; padding: 7px 12px; border-radius: 4px; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); cursor: pointer; }
   .seg button:hover { border-color: var(--text-3); }
   .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
   :root[data-theme="dark"] .seg button[aria-pressed="true"] { color: #1a0b03; }
@@ -97,7 +97,7 @@
   <div class="tiles" id="tiles"></div>
   <div class="callout" id="takeaway"></div>
 
-  <h2>1. Where the affected barrels go</h2>
+  <h2>Where the affected barrels go</h2>
   <div class="fig" id="f-flow">
     <div class="title" id="f-flow-title">Affected oil flow, million barrels per day</div>
     <div class="cap">Green: spare pipeline capacity around the chokepoint. Blue: rerouted by sea, delivered late. Grey: offset by emergency stocks or spare capacity outside the area (set in the assumptions). Red: net loss to the market, the part that moves the price.</div>
@@ -112,30 +112,30 @@
   <div class="tbl"><table id="t-exp"></table></div>
   <p class="note" id="exp-note"></p>
 
-  <h2>2. How far Brent could move</h2>
+  <h2>How far Brent could move</h2>
   <div class="fig" id="f-brent">
     <div class="title">Brent during the disruption, USD per barrel, under three sets of elasticities</div>
     <div class="cap">The net loss as a share of world supply, divided by the sum of the short-run supply and demand elasticities, gives the percentage move. The marks are the price before the shock and the three estimates; the band is the range.</div>
   </div>
   <p id="txt-brent"></p>
 
-  <h2>3. The seven chokepoints side by side</h2>
+  <h2>The seven chokepoints side by side</h2>
   <p>The same cut and duration applied to each chokepoint with its own sourced defaults. Click a row to load it above.</p>
   <div class="tbl"><table id="t-all"></table></div>
   <p class="note">Brent: central estimate, with the elastic and inelastic cases in brackets. Extra days: one-way detour of a laden tanker at the assumed speed. Changes made in the assumptions panel apply to the selected chokepoint only.</p>
 
-  <h2 data-metric="sim_episodes">4. Does the model match what happened?</h2>
+  <h2 data-metric="sim_episodes">Does the model match what happened?</h2>
   <p>Two episodes, run with the defaults above and the observed fall in flows. Prices are monthly averages of daily Brent closes (EIA) over the windows shown.</p>
   <div class="tbl"><table id="t-ep"></table></div>
   <p id="txt-ep"></p>
 
-  <h2>5. Assumptions and sources</h2>
+  <h2>Assumptions and sources</h2>
   <div class="tbl"><table id="t-src"></table></div>
 
-  <h2>6. Limits, to state before they are asked</h2>
+  <h2>Limits, to state before they are asked</h2>
   <ul>
     <li><b>Static, first-order.</b> The model takes one average cut over the whole period. It ignores the ramp-up of pipelines and detours, the backlog of ships already at sea, and the way traders anticipate a reopening.</li>
-    <li><b>Linear price response.</b> Elasticities are local measures: a loss of 10 % of world supply is far outside the range they were estimated on. Real markets ration through price spikes and demand destruction that a constant elasticity misses. The Hormuz check in section 4 shows the central case undershooting May 2026.</li>
+    <li><b>Linear price response.</b> Elasticities are local measures: a loss of 10 % of world supply is far outside the range they were estimated on. Markets ration through price spikes and demand destruction that a constant elasticity misses. The Hormuz check above shows the central case undershooting May 2026.</li>
     <li><b>Duration and inventories.</b> Short-run elasticities describe roughly a month to a year. For closures of a few weeks commercial inventories absorb much of the shock and the price move should be smaller; the simulator flags durations under four weeks.</li>
     <li><b>Freight is a floor.</b> The cost per barrel uses a fixed daily tanker cost. When a detour absorbs several percent of the fleet, spot rates jump (VLCC earnings passed 100,000 USD a day in the 2025-26 crises), so the true cost is higher. The fleet share is shown so the reader can judge how tight the market gets.</li>
     <li><b>Representative lanes.</b> Detours come from a few typical voyages routed on the open MARNET network, not from the full matrix of trades. A Suez closure costs Gulf-to-Europe cargoes about 4,800 nautical miles but costs Mediterranean-to-Atlantic cargoes nothing.</li>
@@ -376,7 +376,7 @@ function drawBrent(r, sc) {
   const B = r.brent_delta, p0 = sc.brent0;
   if (B.inelastic < 0.5) {
     const e = document.createElement('p'); e.className = 'note empty';
-    e.textContent = `No barrels are lost, so the supply model leaves Brent at ${fmt(p0, 0)} USD. The cost of the shock is in freight and delivery times (section 1), and in regional spreads that this flat-price model does not cover.`;
+    e.textContent = `No barrels are lost, so the supply model leaves Brent at ${fmt(p0, 0)} USD. The cost of the shock is in freight and delivery times (see where the affected barrels go, above), and in regional spreads that this flat-price model does not cover.`;
     fig.appendChild(e); return;
   }
   const pts = [['before', p0], ['elastic', p0 + B.elastic], ['central', p0 + B.central], ['inelastic', p0 + B.inelastic]];

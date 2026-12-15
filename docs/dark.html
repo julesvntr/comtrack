@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Comtrack: dark tankers at Hormuz</title>
-<meta name="description" content="How much Hormuz tanker traffic does AIS miss? Visible transits set against every published Kpler, Vortexa, IEA and EIA estimate of real crossings.">
+<meta name="description" content="How much Hormuz tanker traffic does AIS miss? Visible transits set against every published Kpler, Vortexa, IEA and EIA estimate of actual crossings.">
 <link rel="canonical" href="https://julesvntr.github.io/comtrack/dark.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Comtrack">
 <meta property="og:title" content="Comtrack: dark tankers at Hormuz">
-<meta property="og:description" content="How much Hormuz tanker traffic does AIS miss? Visible transits set against every published Kpler, Vortexa, IEA and EIA estimate of real crossings.">
+<meta property="og:description" content="How much Hormuz tanker traffic does AIS miss? Visible transits set against every published Kpler, Vortexa, IEA and EIA estimate of actual crossings.">
 <meta property="og:url" content="https://julesvntr.github.io/comtrack/dark.html">
 <meta property="og:image" content="https://julesvntr.github.io/comtrack/og.png">
 <meta property="og:image:width" content="1200">
@@ -35,7 +35,7 @@
   <div class="tiles" id="tiles"></div>
   <div class="callout" id="takeaway"></div>
 
-  <h2>1. Visible transits against published estimates</h2>
+  <h2>Visible transits against published estimates</h2>
   <div class="fig" id="f-main">
     <div class="title">Strait of Hormuz, tanker transits per day</div>
     <div class="cap">Line: monthly mean of tankers seen on AIS (PortWatch). Markers: each published estimate converted into PortWatch transits per day (share of pre-war traffic x PortWatch pre-war mean), drawn over the period it covers. Dashed line: pre-war mean.</div>
@@ -47,21 +47,21 @@
     </div>
   </div>
 
-  <h2>2. Every estimate, side by side</h2>
+  <h2>Every estimate, side by side</h2>
   <div class="tbl"><table id="t-est"></table></div>
   <p class="note">Implied = published share of pre-war traffic x PortWatch pre-war mean. Visible = PortWatch mean over the same days. Dark share = 1 - visible / implied. A blank visible cell means PortWatch has not yet published those days.</p>
 
-  <h2>3. Why the estimates disagree by a factor of four</h2>
+  <h2>Why the estimates disagree by a factor of four</h2>
   <ul>
     <li><b>Volume and transits are different things.</b> Kpler counted about 9 tanker crossings a day in mid-November (18% of pre-war) but about 8.6 mb/d of oil (50% of pre-war). Fewer, fuller ships, and ship-to-ship transfers in the Gulf of Oman (2.6 mb/d of the 8.3 mb/d in the week to 11 November), move more oil per crossing. Converting volumes into transits therefore overstates the number of ships: read the volume markers as an upper bound on transits, the transit estimate as the best count.</li>
     <li><b>Scopes differ.</b> Crude only or crude and products, Iran included or not, transfers in the Gulf of Oman counted or not. The table keeps each source's own scope and pre-war level, so each share is internally consistent.</li>
     <li><b>Not all of the gap is dark ships.</b> Another AIS tracker (hormuz.now) counted 6 tankers a day in early December against PortWatch's 0.4: counting lines and satellite AIS coverage differ. PortWatch is a floor, not a census.</li>
   </ul>
 
-  <h2>4. Red Sea: diverted, not hidden</h2>
+  <h2>Red Sea: diverted, not hidden</h2>
   <div id="redsea"></div>
 
-  <h2>5. Independent check: satellite radar</h2>
+  <h2>Independent check: satellite radar</h2>
   <div id="sar"></div>
 
   <h2>Method and limits</h2>
@@ -126,7 +126,7 @@ function mainChart(fig, h) {
     else mk = el('circle', { cx, cy, r: 5.5, fill: c, stroke: 'var(--surface)', 'stroke-width': 2 }, svg);
     const hit = el('circle', { cx, cy, r: 14, fill: 'transparent', style: 'cursor:pointer' }, svg);
     CT.hover(hit, ev => {
-      tip.innerHTML = `<b>${esc(e.source)}</b>, ${esc(period(e))}<br>${esc(figure(e))} (${esc(e.scope)})<br>Implied <b>${fmt(e.implied_per_day)}</b>/day · visible <b>${fmt(e.visible_per_day)}</b>/day`
+      tip.innerHTML = `<b>${esc(e.source)}</b>, ${esc(period(e))}<br>${esc(figure(e))} (${esc(e.scope)})<br>Implied <b>${fmt(e.implied_per_day)}</b>/day, visible <b>${fmt(e.visible_per_day)}</b>/day`
         + (e.dark_share != null ? `<br>Dark share <b>${pct(e.dark_share)}</b>` : '');
       const fb = fig.getBoundingClientRect(); tip.style.display = 'block';
       tip.style.left = Math.min(ev.clientX - fb.left + 12, fb.width - 300) + 'px'; tip.style.top = (ev.clientY - fb.top - 10) + 'px';
@@ -159,7 +159,7 @@ function sarChart(fig, months) {
     const bb = svg.getBoundingClientRect(), px = (ev.clientX - bb.left) * W / bb.width;
     const i = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / ((W - m.l - m.r) / (n - 1))))), r = months[i];
     cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
-    tip.innerHTML = `${MON[+r.month.slice(5) - 1]} ${r.month.slice(0, 4)}<br>Not matched <b>${r.unmatched}</b> · matched <b>${r.matched}</b><br>Dark share <b>${pct(r.dark_share)}</b>`;
+    tip.innerHTML = `${MON[+r.month.slice(5) - 1]} ${r.month.slice(0, 4)}<br>Not matched <b>${r.unmatched}</b>, matched <b>${r.matched}</b><br>Dark share <b>${pct(r.dark_share)}</b>`;
     const fb = fig.getBoundingClientRect(); tip.style.display = 'block';
     tip.style.left = Math.min(ev.clientX - fb.left + 12, fb.width - 200) + 'px'; tip.style.top = (ev.clientY - fb.top - 10) + 'px';
   });
@@ -177,7 +177,7 @@ function table(t, h) {
 
 fetch('data/dark_traffic.json').then(r => r.json()).then(j => {
   const h = j.chokepoints.hormuz, s = h.summary, b = j.chokepoints.bab_el_mandeb;
-  $('stamp').textContent = 'Computed ' + j.generated_at.slice(0, 10) + ' · PortWatch data to ' + h.last_date + ' · ' + h.estimates.length + ' published estimates';
+  $('stamp').textContent = 'Computed ' + j.generated_at.slice(0, 10) + ', PortWatch data to ' + h.last_date + ', ' + h.estimates.length + ' published estimates';
   const tr = s.latest['transit estimate'];
   $('tiles').innerHTML = [
     ['Visible on AIS', fmt(h.visible_last7, 1) + '/day', 'PortWatch, 7 days to ' + dlabel(h.last_date) + ', pre-war ' + fmt(h.baseline_per_day, 0), 'transits_per_day'],

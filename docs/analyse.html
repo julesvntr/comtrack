@@ -36,26 +36,26 @@
 
   <div class="callout" id="takeaway"></div>
 
-  <h2>1. Seven years of transits and prices</h2>
+  <h2>Seven years of transits and prices</h2>
   <div class="fig" id="f-long">
     <div class="title" data-metric="brent_spot">Tankers per day through Hormuz and Brent, weekly averages</div>
     <div class="cap">Two panels, one axis each, same time scale. Shaded area: strait closed since 1 March 2026.</div>
   </div>
   <p id="txt-long"></p>
 
-  <h2>2. No link in normal times</h2>
+  <h2>No link in normal times</h2>
   <div class="fig" id="f-xcorr">
     <div class="title" data-metric="transit_brent_xcorr">Correlation between weekly changes in Hormuz transits and changes in Brent, by lag</div>
     <div class="cap">Pre-crisis only. Positive lag: transits lead price. Dashed lines: 95% significance threshold (±1.96/√n).</div>
   </div>
   <p id="txt-xcorr"></p>
 
-  <h2>3. A non-linear link: it all depends on whether a fallback route exists</h2>
+  <h2>A non-linear link: it all depends on whether a fallback route exists</h2>
   <div class="tbl"><table id="t-events"></table></div>
   <p class="note">Averages over the 6 weeks before and after the disruption date; peak: highest weekly Brent in the following 6 weeks, relative to the prior average.</p>
   <p id="txt-events"></p>
 
-  <h2>4. Since the closure: the counter is at zero, the price has a life of its own</h2>
+  <h2>Since the closure: the counter is at zero, the price has a life of its own</h2>
   <div class="fig" id="f-zoom">
     <div class="title">Hormuz and Brent since July 2025, with the main events</div>
     <div class="cap">Markers: 28 Feb 2026, strikes on Iran; 8 Apr, ceasefire; 17 Jun, Islamabad memorandum; 12 Jul, new closure. Not marked: October, record number of attacks; November, Qatar mediation and Iran's two-day reopening offer.</div>
@@ -68,11 +68,11 @@
   </div>
   <p id="txt-spread"></p>
 
-  <h2 data-metric="crisis_transits_yoy">5. Where did the tankers go</h2>
+  <h2 data-metric="crisis_transits_yoy">Where did the tankers go</h2>
   <div class="tbl"><table id="t-yoy"></table></div>
   <p id="txt-yoy"></p>
 
-  <h2>6. Limitations, stated before anyone asks</h2>
+  <h2>Limitations, stated before anyone asks</h2>
   <ul id="limits">
     <li><b>An AIS count is not a volume.</b> PortWatch counts ships whose AIS transponder is visible. In wartime, many cross with the transponder off. In mid-November 2026, Kpler estimated about 9 tanker crossings per day and 8.6 million barrels per day through Hormuz (half the pre-war level), Vortexa 10.2 million, while PortWatch saw less than one tanker per day. The 96% drop measures the collapse of <i>visible</i> traffic, that is insured and declared, not of barrels. Sources: <a href="https://www.marketcalls.in/commodities/strait-of-hormuz-november-2026.html">Kpler and Vortexa summary</a>, <a href="https://globalmaritimeinsider.substack.com/p/satellite-imagery-shows-hormuz-oil">AIS vs satellite gap</a>.</li>
     <li><b>Ships, not barrels.</b> A VLCC carries 2 million barrels, a small product tanker 300,000; the count does not distinguish size, direction or ships in ballast.</li>
@@ -255,7 +255,7 @@ fetch('data/analysis.json').then(r => r.json()).then(a => {
 
   const tE = document.getElementById('t-events');
   tE.innerHTML = '<tr><th>Episode</th><th>Chokepoint</th><th>Transits before</th><th>after</th><th>change</th><th>Brent, change</th><th>Brent, peak</th></tr>' +
-    a.events.map(e => `<tr><td>${e.label}<br><span class="note">${fmtDate(e.date)} · ${e.kind}</span></td><td>${CP[e.chokepoint]}</td><td>${fmt(e.flows_before)}</td><td>${fmt(e.flows_after)}</td><td>${sgn(e.flows_chg_pct)}</td><td>${sgn(e.brent_chg_pct)}</td><td>${sgn(e.brent_peak_pct)}</td></tr>`).join('');
+    a.events.map(e => `<tr><td>${e.label}<br><span class="note">${fmtDate(e.date)}, ${e.kind}</span></td><td>${CP[e.chokepoint]}</td><td>${fmt(e.flows_before)}</td><td>${fmt(e.flows_after)}</td><td>${sgn(e.flows_chg_pct)}</td><td>${sgn(e.brent_chg_pct)}</td><td>${sgn(e.brent_peak_pct)}</td></tr>`).join('');
   const RS = ev.redsea, W12 = ev.war12, AB = ev.abqaiq;
   document.getElementById('txt-events').innerHTML = `This table carries the core of the argument. <b>Red Sea, late 2023</b>: transits through Bab el-Mandeb fall ${fmt(-RS.flows_chg_pct, 0)}% in six weeks (then by more than half), yet Brent moves ${sgn(RS.brent_chg_pct)} (peak at ${sgn(RS.brent_peak_pct)}). Ships go around the Cape of Good Hope: the shock costs time and freight (one to two extra weeks to Europe), not barrels. <b>12-day war, June 2025</b>: no drop in transits (${sgn(W12.flows_chg_pct)}), and yet Brent gains ${sgn(W12.brent_peak_pct)} at the peak before deflating: a pure risk premium, with no physical loss. ${AB.brent_peak_pct != null ? '<b>Abqaiq, September 2019</b>: half of Saudi output knocked out, transits stable, Brent ' + sgn(AB.brent_peak_pct) + ' at the peak and ' + sgn(AB.brent_chg_pct) + ' over six weeks, as production was restored within weeks. ' : ''}<b>Hormuz, March 2026</b>: about 20 million barrels per day, a fifth of world oil consumption and a quarter of seaborne oil trade, have no maritime alternative; the bypass pipelines (Saudi East-West to Yanbu, the Emirati ADCOP to Fujairah, Kirkuk-Ceyhan) have about 9 million of capacity on paper, of which the EIA estimates about 4.7 million could actually be diverted (March 2026, the figure used by the <a href="simulator.html">simulator</a>). Barrels are physically missing, so price has to destroy demand: ${sgn(H.brent_chg_pct)} in six weeks. What matters is not the size of the drop in transits but whether the route can be substituted.`;
 

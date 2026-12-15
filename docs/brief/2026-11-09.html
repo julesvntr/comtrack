@@ -25,14 +25,13 @@
 <script src="../assets/site.js"></script>
 <style>
   main { max-width: 860px; }
-  .brief { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 4px 12px 12px 4px;
-           padding: 8px 24px; box-shadow: var(--shadow); margin: 20px 0; }
+  .brief { background: var(--surface-2); border-radius: var(--radius); padding: 8px 24px; margin: 20px 0; }
   .brief li { margin: 12px 0; }
   .archive { list-style: none; padding: 0; max-width: none; }
   .archive li { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); margin: 0; }
   .archive .d { color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; min-width: 150px; }
   .sparks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0 0 8px; }
-  .spark { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px 6px; }
+  .spark { margin: 0; border-top: 1px solid var(--border-2); padding: 10px 2px 6px; }
   .spark figcaption { font-size: 12px; color: var(--text-2); }
   .spark svg { display: block; width: 100%; height: auto; overflow: visible; }
   .spark text { font-size: 10px; fill: var(--text-3); font-family: var(--font); }
@@ -43,9 +42,8 @@
 </head>
 <body>
 <main>
-  <p class="eyebrow">Weekly brief · week of 9 November to 15 November 2026</p>
   <h1>Hormuz still shut, Brent -2.7% at $95.17</h1>
-  <div class="stamp">Published 16 November 2026. Data to 15 November 2026.</div>
+  <div class="stamp">Weekly brief for the week of 9 November to 15 November 2026. Published 16 November 2026. Data to 15 November 2026.</div>
   <div class="brief"><ul>
     <li>The Chokepoint Stress Index held at 40.9 (severe), higher than 96% of weeks since 2019; Hormuz accounts for 76% of the reading.</li>
     <li>Brent fell $2.66 (-2.7%) to close the week at $95.17; WTI $91.96 (-2.6%), so the Brent-WTI spread is $3.21. On the weekly average Brent of $92.78, the fundamentals model puts fair value at $80.69: a geopolitical premium of +12.1 USD, which narrowed on the week (-8.1).</li>
@@ -79,9 +77,9 @@
   </table></div>
   <p class="note">Normal: rolling median of calm weeks, frozen during a disruption (see the <a href="../stress.html">stress index</a> method). Stress score from 0 (normal) to 100 (closed and under attack).</p>
   <div class="pager">
-    <span><a href="2026-11-02.html">&larr; Week of 2 November 2026</a></span>
+    <span><a href="2026-11-02.html">Previous: week of 2 November 2026</a></span>
     <a href="./">All briefs</a>
-    <span><a href="2026-11-16.html">Week of 16 November 2026 &rarr;</a></span>
+    <span><a href="2026-11-16.html">Next: week of 16 November 2026</a></span>
   </div>
   <p class="note">Written automatically from the data every Monday after the weekly collection: each sentence is a fixed
   template filled with that week's numbers, and the rules that choose the sentences are in

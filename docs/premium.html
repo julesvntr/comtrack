@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Comtrack: a simple geopolitical risk premium for Brent</title>
+<title>Comtrack: a transparent geopolitical risk premium for Brent</title>
 <meta name="description" content="A transparent geopolitical risk premium for Brent: market price against a fundamentals fair value (US inventories, SPR, production, dollar), recomputed weekly.">
 <link rel="canonical" href="https://julesvntr.github.io/comtrack/premium.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Comtrack">
-<meta property="og:title" content="Comtrack: a simple geopolitical risk premium for Brent">
+<meta property="og:title" content="Comtrack: a transparent geopolitical risk premium for Brent">
 <meta property="og:description" content="A transparent geopolitical risk premium for Brent: market price against a fundamentals fair value (US inventories, SPR, production, dollar), recomputed weekly.">
 <meta property="og:url" content="https://julesvntr.github.io/comtrack/premium.html">
 <meta property="og:image" content="https://julesvntr.github.io/comtrack/og.png">
@@ -29,21 +29,21 @@
 </head>
 <body>
 <main>
-  <h1>How much of the Brent price is geopolitics? A simple, transparent estimate</h1>
+  <h1>How much of the Brent price is geopolitics? A transparent estimate</h1>
   <p class="lead">A fair value for Brent built from fundamentals (US inventories, the Strategic Petroleum Reserve, US production, the dollar), calibrated on calm weeks only. The gap between the market price and that fair value is read as the geopolitical risk premium, then confronted with tanker transits at the chokepoints. Recomputed every week from free data.</p>
   <div class="stamp" id="stamp">Loading...</div>
 
   <div class="tiles" id="tiles"></div>
   <div class="callout" id="takeaway"></div>
 
-  <h2>1. Market price against fundamentals fair value</h2>
+  <h2>Market price against fundamentals fair value</h2>
   <div class="fig" id="f-fair">
     <div class="title" data-metric="brent_spot">Brent spot and fundamentals fair value, USD per barrel, weekly</div>
     <div class="cap">Grey band: fair value ±1.96 standard deviations of the calibration residual, the range of normal noise. Grey shading: weeks left out of the calibration (Covid, known geopolitical shocks). Red shading: Hormuz closure since 1 March 2026.</div>
   </div>
   <p id="txt-fair"></p>
 
-  <h2>2. The estimated premium over time</h2>
+  <h2>The estimated premium over time</h2>
   <div class="fig" id="f-prem">
     <div class="title">Geopolitical risk premium: Brent minus fair value, USD per barrel</div>
     <div class="cap">Positive: the market pays more than inventories, production and the dollar justify. Dashed lines mark the shocks studied below.</div>
@@ -52,7 +52,7 @@
   <p class="note">Mean premium over the 4 weeks before the shock and the 8 weeks after; peak: highest weekly premium in the 8 weeks after.</p>
   <p id="txt-events"></p>
 
-  <h2>3. Does the premium follow the chokepoints?</h2>
+  <h2>Does the premium follow the chokepoints?</h2>
   <div class="fig" id="f-scatter">
     <div class="title">Premium against the year-on-year change in visible tanker transits at Hormuz</div>
     <div class="cap">One dot per week since 2020, Covid weeks (March to December 2020) left out; 4-week average of transits against the same weeks a year earlier (IMF PortWatch). Orange: weeks since the closure.</div>
@@ -61,23 +61,23 @@
   <p class="note">OLS of the premium (percent) on transit gaps (percent), Newey-West standard errors with 8 lags. A coefficient of -0.3 means a 10 % drop in visible transits goes with 3 more points of premium.</p>
   <p id="txt-link"></p>
 
-  <h2 data-metric="eia_fundamentals">4. The fair value model</h2>
+  <h2 data-metric="eia_fundamentals">The fair value model</h2>
   <div class="tbl"><table id="t-coefs"></table></div>
   <p id="txt-coefs"></p>
   <div class="tbl"><table id="t-robust"></table></div>
   <p id="txt-robust"></p>
 
-  <h2>5. Limits, to state before they are asked</h2>
+  <h2>Limits, to state before they are asked</h2>
   <ul>
     <li><b>The premium is a residual.</b> Anything the fundamentals miss lands in it: global demand (China, the business cycle), OPEC+ decisions, positioning, non-US inventories. Calling it "geopolitical" is a reading, checked against the event windows, not a measurement.</li>
     <li><b>US data for a global price.</b> US weekly inventories are the best free high-frequency series, but they are a proxy for global balances. The out-of-sample test shows the cost: from 2024 the model is biased, it expects a higher Brent than observed, consistent with a global surplus that US data does not see.</li>
     <li><b>Endogeneity.</b> The SPR was drawn in 2022 because prices were high, and US production responds to price with a lag. Their coefficients mix fundamentals and reaction functions; they are kept because they carry most of the fit, and the robustness table shows what happens without each one.</li>
     <li><b>Dollar sign.</b> The dollar enters with a positive sign over 2019 to 2026, against the textbook negative one. Since the United States became a net oil exporter the oil-dollar correlation has often been positive; the coefficient describes the sample, it is not a structural elasticity.</li>
-    <li><b>Levels, not changes.</b> The model is in levels, so it only makes sense if Brent and the fundamentals share a common trend. The Engle-Granger test does not reject the absence of cointegration at 5 % (statistic in section 4): read the fair value as a slow anchor, and the premium as an order of magnitude, not to the dollar.</li>
+    <li><b>Levels, not changes.</b> The model is in levels, so it only makes sense if Brent and the fundamentals share a common trend. The Engle-Granger test does not reject the absence of cointegration at 5 % (statistic under the fair value model, above): read the fair value as a slow anchor, and the premium as an order of magnitude, not to the dollar.</li>
     <li><b>Small sample, few shocks.</b> 8 years of weekly data, about 260 calm weeks, five shocks. The chokepoint regression rests on one regime switch (the Hormuz closure); it says that the switch matters, not by how much each lost tanker moves the price.</li>
     <li><b>Transits are not barrels.</b> PortWatch counts tankers with a visible AIS transponder. During the crisis many cross dark: the collapse of visible transits overstates the loss of barrels (see <a href="analyse.html">Hormuz vs Brent</a>).</li>
     <li><b>Spot, not futures, and a week behind.</b> The model uses the EIA weekly average of Brent spot. During the crisis spot has traded well above front-month futures (about 5 USD on 4 December: 96.9 against 91.6 for the February future), because prompt barrels are scarce, and EIA prices arrive with a lag. The <a href="research/hormuz-note.html">research note</a> uses a different, cruder split (a supply-loss sensitivity calibrated on May 2026, applied to futures on 11 December) and finds about 5 USD of premium left. The two are consistent once the spot-futures gap and the 7.5 % fall of the week to 11 December are taken into account; they answer slightly different questions.</li>
-    <li><b>Incidents.</b> GDELT incidents are counted automatically from press reports, with false positives; their weekly link with the premium is close to zero (section 3) and is shown for monitoring, not as a result.</li>
+    <li><b>Incidents.</b> GDELT incidents are counted automatically from press reports, with false positives; their weekly link with the premium is close to zero (see the chokepoint section above) and is shown for monitoring, not as a result.</li>
   </ul>
 
   <h2>Method</h2>
@@ -253,7 +253,7 @@ fetch('data/risk_premium.json').then(r => r.json()).then(a => {
   const pts = rows.filter(r => r.hormuz_gap != null && r.prem_pct != null && !r.covid);
   scatter(document.getElementById('f-scatter'), pts, cs);
   const L = a.link, specs = [['All weeks since 2020 (Covid out): Hormuz', L.hormuz_only], ['Same, Hormuz and Bab el-Mandeb', L.hormuz_redsea], ['Before the closure only', L.pre_crisis], ['Since the closure only', L.crisis_only]];
-  const cell = (m, n) => { const c = m && m.coefs.find(c => c.name === n); return c ? `${fmt(c.coef, 2)} <span class="note">(t ${fmt(c.t, 1)})</span>` : '·'; };
+  const cell = (m, n) => { const c = m && m.coefs.find(c => c.name === n); return c ? `${fmt(c.coef, 2)} <span class="note">(t ${fmt(c.t, 1)})</span>` : 'n/a'; };
   document.getElementById('t-link').innerHTML = '<tr><th>Sample</th><th>Hormuz transits</th><th>Bab el-Mandeb transits</th><th>R²</th><th>Weeks</th></tr>' +
     specs.map(([name, m]) => m ? `<tr><td>${name}</td><td>${cell(m, 'hormuz_gap')}</td><td>${cell(m, 'redsea_gap')}</td><td>${fmt(m.r2, 2)}</td><td>${m.n}</td></tr>` : '').join('');
   const hz = L.hormuz_only.coefs[1], pc = L.pre_crisis.coefs[1], cc = L.crisis_only && L.crisis_only.coefs[1];
