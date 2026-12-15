@@ -3,7 +3,7 @@
  "version": "1.2.0",
  "title": "Broad US dollar index, weekly (Federal Reserve Board H.10)",
  "first_observation": "2019-01-04",
- "last_observation": "2026-12-04",
+ "last_observation": "2026-12-11",
  "credit": "Source: Board of Governors of the Federal Reserve System, H.10; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
  "terms": "Free reuse, including commercial, with the credit line.",
  "catalogue": "https://julesvntr.github.io/comtrack/data/v1/datapackage.json",
@@ -434,6 +434,7 @@
 {"week_ending":"2026-11-13","usd_broad":122.2425},
 {"week_ending":"2026-11-20","usd_broad":123.1464},
 {"week_ending":"2026-11-27","usd_broad":124.0329},
-{"week_ending":"2026-12-04","usd_broad":124.4505}
+{"week_ending":"2026-12-04","usd_broad":124.4505},
+{"week_ending":"2026-12-11","usd_broad":124.8481}
  ]
 }
