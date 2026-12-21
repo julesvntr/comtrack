@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T11:29:33+00:00",
+ "generated_at": "2026-12-21T14:27:59+00:00",
  "common_prewar_mbd": 20.9,
  "chokepoints": {
   "hormuz": {
@@ -712,7 +712,7 @@
   }
  },
  "sar": {
-  "generated_at": "2026-12-21T11:29:08+00:00",
+  "generated_at": "2026-12-21T14:27:30+00:00",
   "dataset": "public-global-sar-presence:latest",
   "source": "Global Fishing Watch (globalfishingwatch.org), Copernicus Sentinel-1, CC BY-NC 4.0",
   "areas": {
