@@ -28,10 +28,13 @@ def test_urls_match_the_canonical_links():
         assert canon.group(1) == sitemap.url(rel), rel
 
 
-def test_committed_sitemap_lists_the_same_pages():
+def test_committed_sitemap_points_to_existing_pages():
+    """The committed copy is a fallback: the Pages build regenerates it, so a brief added by the
+    weekly collection may be missing here, but every URL it lists must still exist."""
     text = (sitemap.DOCS / "sitemap.xml").read_text(encoding="utf-8")
     locs = re.findall(r"<loc>([^<]+)</loc>", text)
-    assert sorted(locs) == sorted(sitemap.url(r) for r in sitemap.pages())
+    assert len(locs) == len(set(locs))
+    assert set(locs) <= {sitemap.url(r) for r in sitemap.pages()}
 
 
 def test_render_leaves_out_missing_dates():
