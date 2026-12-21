@@ -1,0 +1,5 @@
+# Runtime dependencies plus test and lint tools (lock: requirements-dev.txt, see requirements.in).
+-r requirements.in
+pytest
+pytest-cov
+ruff

@@ -27,15 +27,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
+          persist-credentials: false  # read-only job: no token left in .git/config
           ref: main
           fetch-depth: 0  # full history and tags for the changelog page
       - name: Commit log and data snapshots for the changelog page
         continue-on-error: true
         run: python3 analysis/changelog.py --git
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: Sitemap with the latest briefs and last-modified dates from the git log
+        continue-on-error: true
+        run: python3 analysis/sitemap.py
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3
         with:
           path: docs
 
@@ -50,13 +54,13 @@ jobs:
     steps:
       - id: deployment
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e  # v4
         with:
           timeout: 1200000
       - if: steps.deployment.outcome == 'failure'
         run: sleep 60
       - id: retry
         if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e  # v4
         with:
           timeout: 1200000

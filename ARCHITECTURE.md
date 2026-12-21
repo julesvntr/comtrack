@@ -162,7 +162,7 @@ All optional: the pipeline runs without any of them.
 ## Running locally
 
 ```bash
-pip install -r requirements.txt pytest ruff
+pip install --require-hashes -r requirements-dev.txt   # pinned, hash-checked lock (source: requirements.in)
 ruff check . && pytest -q
 python collectors/portwatch.py && python collectors/eia.py   # any collector, in any order
 python analysis/stress_index.py                               # models read docs/data only
