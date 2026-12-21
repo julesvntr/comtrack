@@ -1,0 +1,353 @@
+{
+ "week": "2026-12-07",
+ "week_end": "2026-12-13",
+ "published": "2026-12-14",
+ "generated_at": "2026-12-21T11:29:33+00:00",
+ "title": "Brent slides 12.9% to $84.37 with Hormuz still shut",
+ "bullets": [
+  {
+   "kind": "csi",
+   "text": "The Chokepoint Stress Index rose 0.8 points to 41.8 (severe), higher than 96% of weeks since 2019; Hormuz accounts for 73% of the reading."
+  },
+  {
+   "kind": "prices",
+   "text": "Brent fell $12.52 (-12.9%) to close the week at $84.37; WTI $79.00 (-7.2%), so the Brent-WTI spread is $5.37 (-6.37 on the week). On the weekly average Brent of $93.49, the fundamentals model puts fair value at $82.89: a geopolitical premium of +10.6 USD, which narrowed on the week (-6.7)."
+  },
+  {
+   "kind": "margins",
+   "id": "margins",
+   "text": "Refining margins: the New York Harbor diesel crack fell $9.10 to $47.90 a barrel over Brent on the week's average, 1.8 times its 2019-2025 average, and the Gulf Coast jet crack fell to $27.70 (EIA spot prices)."
+  },
+  {
+   "kind": "flow",
+   "id": "flow:hormuz",
+   "text": "Hormuz: 12 tanker transits (1.7 a day) against a normal of 381, -97%: the strait is still shut to visible traffic."
+  },
+  {
+   "kind": "stocks",
+   "id": "stocks",
+   "text": "US commercial crude stocks drew 2.1 mb to 422.5 mb (-1.9 mb on a year); the SPR released 4.0 mb and holds 263 mb (EIA)."
+  }
+ ],
+ "csi": {
+  "value": 41.8,
+  "chg_1w": 0.8,
+  "regime": "severe",
+  "percentile": 96.0,
+  "top": [
+   "hormuz",
+   "bab_el_mandeb",
+   "suez"
+  ],
+  "top_share": 73.0
+ },
+ "chokepoints": [
+  {
+   "id": "malacca",
+   "name": "Strait of Malacca / Singapore",
+   "transits": 552,
+   "normal": 515.0,
+   "vs_normal_pct": 7.0,
+   "prev_vs_normal_pct": -3.0,
+   "per_day": 78.9,
+   "S": 0.0,
+   "S_prev": 1.9
+  },
+  {
+   "id": "hormuz",
+   "name": "Strait of Hormuz",
+   "transits": 12,
+   "normal": 381.0,
+   "vs_normal_pct": -97.0,
+   "prev_vs_normal_pct": -99.0,
+   "per_day": 1.7,
+   "S": 97.9,
+   "S_prev": 99.5
+  },
+  {
+   "id": "bab_el_mandeb",
+   "name": "Bab el-Mandeb",
+   "transits": 47,
+   "normal": 150.0,
+   "vs_normal_pct": -69.0,
+   "prev_vs_normal_pct": -54.0,
+   "per_day": 6.7,
+   "S": 57.4,
+   "S_prev": 48.7
+  },
+  {
+   "id": "suez",
+   "name": "Suez Canal",
+   "transits": 88,
+   "normal": 111.0,
+   "vs_normal_pct": -21.0,
+   "prev_vs_normal_pct": -8.0,
+   "per_day": 12.6,
+   "S": 13.8,
+   "S_prev": 5.4
+  },
+  {
+   "id": "bosporus",
+   "name": "Bosporus",
+   "transits": 83,
+   "normal": 156.0,
+   "vs_normal_pct": -47.0,
+   "prev_vs_normal_pct": -55.0,
+   "per_day": 11.9,
+   "S": 31.3,
+   "S_prev": 36.8
+  },
+  {
+   "id": "panama",
+   "name": "Panama Canal",
+   "transits": 88,
+   "normal": 94.0,
+   "vs_normal_pct": -7.0,
+   "prev_vs_normal_pct": -6.0,
+   "per_day": 12.6,
+   "S": 4.6,
+   "S_prev": 3.9
+  }
+ ],
+ "cape_vs_normal_pct": 67.0,
+ "prices": {
+  "date": "2026-12-11",
+  "brent": 84.37,
+  "wti": 79.0,
+  "spread": 5.37,
+  "brent_prev": 96.89,
+  "wti_prev": 85.15,
+  "spread_prev": 11.74,
+  "brent_chg": -12.52,
+  "brent_chg_pct": -12.9,
+  "wti_chg": -6.15,
+  "wti_chg_pct": -7.2,
+  "brent_hi": 101.36,
+  "brent_lo": 84.37,
+  "brent_52w_hi": 138.21,
+  "brent_52w_lo": 59.93,
+  "spread_52w_max": 37.62
+ },
+ "eia": {
+  "stocks": {
+   "level_mb": 422.5,
+   "chg_mb": -2.1,
+   "yoy_mb": -1.9
+  },
+  "spr": {
+   "level_mb": 263.1,
+   "chg_mb": -4.0,
+   "yoy_mb": -149.1
+  }
+ },
+ "premium": {
+  "premium_usd": 10.6,
+  "premium_pct": 12.0,
+  "fair": 82.89,
+  "brent": 93.49,
+  "chg_usd": -6.7,
+  "inside_band": true
+ },
+ "incidents": [
+  {
+   "id": "hormuz",
+   "incidents": 46,
+   "articles": 75,
+   "normal_12w": 49.0,
+   "ratio": 0.94,
+   "top": [
+    [
+     "attacks",
+     30
+    ],
+    [
+     "military activity",
+     9
+    ]
+   ]
+  },
+  {
+   "id": "bab_el_mandeb",
+   "incidents": 8,
+   "articles": 10,
+   "normal_12w": 18.0,
+   "ratio": 0.47,
+   "top": [
+    [
+     "attacks",
+     6
+    ],
+    [
+     "military activity",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "cape_good_hope",
+   "incidents": 4,
+   "articles": 6,
+   "normal_12w": 0.5,
+   "ratio": 3.33,
+   "top": [
+    [
+     "attacks",
+     2
+    ],
+    [
+     "military activity",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "malacca",
+   "incidents": 4,
+   "articles": 5,
+   "normal_12w": 3.0,
+   "ratio": 1.25,
+   "top": [
+    [
+     "attacks",
+     2
+    ],
+    [
+     "disruptions",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "bosporus",
+   "incidents": 2,
+   "articles": 4,
+   "normal_12w": 1.0,
+   "ratio": 1.5,
+   "top": [
+    [
+     "coercion",
+     1
+    ],
+    [
+     "disruptions",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "suez",
+   "incidents": 1,
+   "articles": 3,
+   "normal_12w": 2.0,
+   "ratio": 0.67,
+   "top": [
+    [
+     "attacks",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "panama",
+   "incidents": 0,
+   "articles": 5,
+   "normal_12w": 1.0,
+   "ratio": 0.5,
+   "top": []
+  }
+ ],
+ "headlines": [],
+ "radar": {
+  "bab_el_mandeb": {
+   "passes": 2,
+   "vessels_mean": 30.0,
+   "vs_prewar_pct": 136.0
+  },
+  "hormuz": {
+   "passes": 4,
+   "vessels_mean": 105.0,
+   "vs_prewar_pct": -34.0
+  }
+ },
+ "dark": {
+  "month": "2026-11",
+  "dark_share_pct": 73.0,
+  "prev_pct": 65.0,
+  "unmatched": 1600,
+  "new": false
+ },
+ "margins": {
+  "diesel": {
+   "crack": 47.9,
+   "chg": -9.1,
+   "avg_2019_2025": 26.4
+  },
+  "jet": {
+   "crack": 27.7,
+   "chg": -7.9,
+   "avg_2019_2025": 19.2
+  }
+ },
+ "spark": [
+  {
+   "w": "2026-09-21",
+   "csi": 44.6,
+   "brent": 116.01
+  },
+  {
+   "w": "2026-09-28",
+   "csi": 39.6,
+   "brent": 135.51
+  },
+  {
+   "w": "2026-10-05",
+   "csi": 43.0,
+   "brent": 130.03
+  },
+  {
+   "w": "2026-10-12",
+   "csi": 42.8,
+   "brent": 119.33
+  },
+  {
+   "w": "2026-10-19",
+   "csi": 40.5,
+   "brent": 128.3
+  },
+  {
+   "w": "2026-10-26",
+   "csi": 40.0,
+   "brent": 120.15
+  },
+  {
+   "w": "2026-11-02",
+   "csi": 41.0,
+   "brent": 97.83
+  },
+  {
+   "w": "2026-11-09",
+   "csi": 40.9,
+   "brent": 95.17
+  },
+  {
+   "w": "2026-11-16",
+   "csi": 41.1,
+   "brent": 92.76
+  },
+  {
+   "w": "2026-11-23",
+   "csi": 45.1,
+   "brent": 99.91
+  },
+  {
+   "w": "2026-11-30",
+   "csi": 41.0,
+   "brent": 96.89
+  },
+  {
+   "w": "2026-12-07",
+   "csi": 41.8,
+   "brent": 84.37
+  }
+ ]
+}

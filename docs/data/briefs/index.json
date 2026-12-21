@@ -1,5 +1,19 @@
 [
  {
+  "week": "2026-12-07",
+  "week_end": "2026-12-13",
+  "published": "2026-12-14",
+  "title": "Brent slides 12.9% to $84.37 with Hormuz still shut",
+  "bullets": [
+   "The Chokepoint Stress Index rose 0.8 points to 41.8 (severe), higher than 96% of weeks since 2019; Hormuz accounts for 73% of the reading.",
+   "Brent fell $12.52 (-12.9%) to close the week at $84.37; WTI $79.00 (-7.2%), so the Brent-WTI spread is $5.37 (-6.37 on the week). On the weekly average Brent of $93.49, the fundamentals model puts fair value at $82.89: a geopolitical premium of +10.6 USD, which narrowed on the week (-6.7).",
+   "Refining margins: the New York Harbor diesel crack fell $9.10 to $47.90 a barrel over Brent on the week's average, 1.8 times its 2019-2025 average, and the Gulf Coast jet crack fell to $27.70 (EIA spot prices).",
+   "Hormuz: 12 tanker transits (1.7 a day) against a normal of 381, -97%: the strait is still shut to visible traffic.",
+   "US commercial crude stocks drew 2.1 mb to 422.5 mb (-1.9 mb on a year); the SPR released 4.0 mb and holds 263 mb (EIA)."
+  ],
+  "url": "brief/2026-12-07.html"
+ },
+ {
   "week": "2026-11-30",
   "week_end": "2026-12-06",
   "published": "2026-12-07",

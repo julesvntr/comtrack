@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-15T00:42:46+00:00",
+ "generated_at": "2026-12-21T11:29:08+00:00",
  "dataset": "public-global-sar-presence:latest",
  "source": "Global Fishing Watch (globalfishingwatch.org), Copernicus Sentinel-1, CC BY-NC 4.0",
  "areas": {
@@ -156,9 +156,9 @@
     },
     {
      "month": "2026-12",
-     "matched": 151,
-     "unmatched": 487,
-     "dark_share": 0.763
+     "matched": 258,
+     "unmatched": 904,
+     "dark_share": 0.778
     }
    ]
   },
@@ -315,9 +315,9 @@
     },
     {
      "month": "2026-12",
-     "matched": 36,
-     "unmatched": 30,
-     "dark_share": 0.455
+     "matched": 68,
+     "unmatched": 42,
+     "dark_share": 0.382
     }
    ]
   }

@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-15T00:43:15+00:00",
+ "generated_at": "2026-12-21T11:29:33+00:00",
  "common_prewar_mbd": 20.9,
  "chokepoints": {
   "hormuz": {
@@ -11,8 +11,8 @@
    "baseline_label": "12 months before the strikes of 28 February 2026",
    "baseline_per_day": 47.64,
    "baseline_days": 364,
-   "last_date": "2026-12-06",
-   "visible_last7": 0.43,
+   "last_date": "2026-12-13",
+   "visible_last7": 1.71,
    "monthly_visible": [
     [
      "2025-03",
@@ -121,8 +121,8 @@
     ],
     [
      "2026-12",
-     0.33,
-     6
+     1.08,
+     13
     ]
    ],
    "estimates": [
@@ -372,9 +372,9 @@
      "note": "Another AIS count, not a dark estimate: it shows how much of the gap comes from the counting method rather than from dark ships.",
      "estimated_share": 0.126,
      "implied_per_day": 6.0,
-     "visible_per_day": null,
-     "visible_days": 1,
-     "visible_share": null,
+     "visible_per_day": 1.86,
+     "visible_days": 7,
+     "visible_share": 0.039,
      "dark_per_day": null,
      "dark_share": null
     }
@@ -441,8 +441,8 @@
    "baseline_label": "January to November 2023, before the Houthi attacks",
    "baseline_per_day": 26.17,
    "baseline_days": 334,
-   "last_date": "2026-12-06",
-   "visible_last7": 9.86,
+   "last_date": "2026-12-13",
+   "visible_last7": 6.71,
    "monthly_visible": [
     [
      "2023-01",
@@ -681,8 +681,8 @@
     ],
     [
      "2026-12",
-     9.67,
-     6
+     8.08,
+     13
     ]
    ],
    "estimates": [
@@ -712,7 +712,7 @@
   }
  },
  "sar": {
-  "generated_at": "2026-12-15T00:42:46+00:00",
+  "generated_at": "2026-12-21T11:29:08+00:00",
   "dataset": "public-global-sar-presence:latest",
   "source": "Global Fishing Watch (globalfishingwatch.org), Copernicus Sentinel-1, CC BY-NC 4.0",
   "areas": {
@@ -869,9 +869,9 @@
      },
      {
       "month": "2026-12",
-      "matched": 151,
-      "unmatched": 487,
-      "dark_share": 0.763
+      "matched": 258,
+      "unmatched": 904,
+      "dark_share": 0.778
      }
     ]
    },
@@ -1028,9 +1028,9 @@
      },
      {
       "month": "2026-12",
-      "matched": 36,
-      "unmatched": 30,
-      "dark_share": 0.455
+      "matched": 68,
+      "unmatched": 42,
+      "dark_share": 0.382
      }
     ]
    }

@@ -3,7 +3,7 @@
  "version": "1.2.0",
  "title": "Brent geopolitical risk premium, weekly",
  "first_observation": "2019-01-04",
- "last_observation": "2026-12-04",
+ "last_observation": "2026-12-11",
  "credit": "Source: U.S. Energy Information Administration; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
  "terms": "Free reuse, including commercial, with the credit line.",
  "catalogue": "https://julesvntr.github.io/comtrack/data/v1/datapackage.json",
@@ -469,6 +469,7 @@
 {"week_ending":"2026-11-13","brent":92.78,"fair_value":80.69,"band_low":66.92,"band_high":97.29,"premium_usd":12.09,"premium_pct":13.96,"calibration_week":false},
 {"week_ending":"2026-11-20","brent":93.33,"fair_value":81.51,"band_low":67.6,"band_high":98.27,"premium_usd":11.82,"premium_pct":13.54,"calibration_week":false},
 {"week_ending":"2026-11-27","brent":95.43,"fair_value":82.2,"band_low":68.18,"band_high":99.11,"premium_usd":13.23,"premium_pct":14.92,"calibration_week":false},
-{"week_ending":"2026-12-04","brent":99.13,"fair_value":81.8,"band_low":67.84,"band_high":98.62,"premium_usd":17.33,"premium_pct":19.22,"calibration_week":false}
+{"week_ending":"2026-12-04","brent":99.13,"fair_value":81.8,"band_low":67.84,"band_high":98.62,"premium_usd":17.33,"premium_pct":19.22,"calibration_week":false},
+{"week_ending":"2026-12-11","brent":93.49,"fair_value":82.89,"band_low":68.75,"band_high":99.94,"premium_usd":10.6,"premium_pct":12.03,"calibration_week":false}
  ]
 }

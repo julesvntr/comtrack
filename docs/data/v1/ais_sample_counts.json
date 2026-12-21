@@ -3,7 +3,7 @@
  "version": "1.2.0",
  "title": "Terrestrial AIS sample counts (Open Waters)",
  "first_observation": "2026-12-13",
- "last_observation": "2026-12-15",
+ "last_observation": "2026-12-21",
  "credit": "Data: AISHub contributors, via Open Waters (openwaters.io); Fintraffic / digitraffic.fi, CC BY 4.0; Kystverket and BarentsWatch, NLOD 2.0; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
  "terms": "Reuse allowed with the credit line.",
  "catalogue": "https://julesvntr.github.io/comtrack/data/v1/datapackage.json",
@@ -64,6 +64,13 @@
 {"date":"2026-12-15","chokepoint":"malacca","tankers":494,"other_ships":1034,"unknown_type":16,"listen_seconds":900},
 {"date":"2026-12-15","chokepoint":"bosporus","tankers":6,"other_ships":45,"unknown_type":4,"listen_seconds":900},
 {"date":"2026-12-15","chokepoint":"panama","tankers":72,"other_ships":282,"unknown_type":4,"listen_seconds":900},
-{"date":"2026-12-15","chokepoint":"cape_good_hope","tankers":17,"other_ships":153,"unknown_type":1,"listen_seconds":900}
+{"date":"2026-12-15","chokepoint":"cape_good_hope","tankers":17,"other_ships":153,"unknown_type":1,"listen_seconds":900},
+{"date":"2026-12-21","chokepoint":"hormuz","tankers":0,"other_ships":0,"unknown_type":0,"listen_seconds":900},
+{"date":"2026-12-21","chokepoint":"bab_el_mandeb","tankers":0,"other_ships":0,"unknown_type":0,"listen_seconds":900},
+{"date":"2026-12-21","chokepoint":"suez","tankers":0,"other_ships":0,"unknown_type":0,"listen_seconds":900},
+{"date":"2026-12-21","chokepoint":"malacca","tankers":459,"other_ships":878,"unknown_type":18,"listen_seconds":900},
+{"date":"2026-12-21","chokepoint":"bosporus","tankers":6,"other_ships":171,"unknown_type":3,"listen_seconds":900},
+{"date":"2026-12-21","chokepoint":"panama","tankers":80,"other_ships":308,"unknown_type":1,"listen_seconds":900},
+{"date":"2026-12-21","chokepoint":"cape_good_hope","tankers":13,"other_ships":131,"unknown_type":1,"listen_seconds":900}
  ]
 }

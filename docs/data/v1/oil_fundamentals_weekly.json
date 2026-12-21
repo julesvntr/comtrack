@@ -3,7 +3,7 @@
  "version": "1.2.0",
  "title": "Weekly US oil fundamentals and spot prices (EIA)",
  "first_observation": "2019-01-04",
- "last_observation": "2026-12-04",
+ "last_observation": "2026-12-11",
  "credit": "Source: U.S. Energy Information Administration; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
  "terms": "Free reuse, including commercial, with the credit line.",
  "catalogue": "https://julesvntr.github.io/comtrack/data/v1/datapackage.json",
@@ -470,6 +470,7 @@
 {"week_ending":"2026-11-13","brent":92.78,"wti":90.78,"us_crude_stocks":417797.0,"us_spr":276361.0,"us_production":14032.0,"us_imports":5576.0,"us_exports":4488.0},
 {"week_ending":"2026-11-20","brent":93.33,"wti":87.99,"us_crude_stocks":418906.0,"us_spr":273465.0,"us_production":14065.0,"us_imports":6250.0,"us_exports":3269.0},
 {"week_ending":"2026-11-27","brent":95.43,"wti":82.78,"us_crude_stocks":422194.0,"us_spr":270458.0,"us_production":14088.0,"us_imports":5704.0,"us_exports":3722.0},
-{"week_ending":"2026-12-04","brent":99.13,"wti":85.35,"us_crude_stocks":424555.0,"us_spr":267072.0,"us_production":14215.0,"us_imports":6444.0,"us_exports":3538.0}
+{"week_ending":"2026-12-04","brent":99.13,"wti":85.35,"us_crude_stocks":424555.0,"us_spr":267072.0,"us_production":14215.0,"us_imports":6444.0,"us_exports":3538.0},
+{"week_ending":"2026-12-11","brent":93.49,"wti":82.89,"us_crude_stocks":422481.0,"us_spr":263108.0,"us_production":14202.0,"us_imports":5500.0,"us_exports":4284.0}
  ]
 }

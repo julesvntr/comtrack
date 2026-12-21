@@ -3,7 +3,7 @@
  "version": "1.2.0",
  "title": "Daily Brent and WTI spot prices",
  "first_observation": "2019-01-02",
- "last_observation": "2026-12-08",
+ "last_observation": "2026-12-15",
  "credit": "Source: U.S. Energy Information Administration; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
  "terms": "Free reuse, including commercial, with the credit line.",
  "catalogue": "https://julesvntr.github.io/comtrack/data/v1/datapackage.json",
@@ -2069,6 +2069,11 @@
 {"date":"2026-12-03","brent":99.52,"wti":84.71},
 {"date":"2026-12-04","brent":96.89,"wti":85.15},
 {"date":"2026-12-07","brent":95.19,"wti":83.58},
-{"date":"2026-12-08","brent":101.36,"wti":84.21}
+{"date":"2026-12-08","brent":101.36,"wti":84.21},
+{"date":"2026-12-09","brent":95.7,"wti":83.93},
+{"date":"2026-12-10","brent":90.83,"wti":83.75},
+{"date":"2026-12-11","brent":84.37,"wti":79},
+{"date":"2026-12-14","brent":84.28,"wti":79.19},
+{"date":"2026-12-15","brent":83.33,"wti":77.73}
  ]
 }

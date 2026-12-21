@@ -3,7 +3,7 @@
  "version": "1.2.0",
  "title": "Chokepoint Stress Index, weekly",
  "first_observation": "2019-04-01",
- "last_observation": "2026-11-30",
+ "last_observation": "2026-12-07",
  "credit": "Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org); Source: The GDELT Project (gdeltproject.org); Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
  "terms": "Non-commercial reuse only, with the credit line. Commercial use needs the consent of the source named in the credit.",
  "catalogue": "https://julesvntr.github.io/comtrack/data/v1/datapackage.json",
@@ -463,6 +463,7 @@
 {"week_start":"2026-11-09","csi":40.9,"stress_hormuz":99.5,"stress_malacca":4.6,"stress_bab_el_mandeb":48.7,"stress_suez":3.6,"stress_bosporus":21.9,"stress_panama":1.4,"cape_traffic_vs_normal_pct":87.6},
 {"week_start":"2026-11-16","csi":41.1,"stress_hormuz":99.7,"stress_malacca":0.0,"stress_bab_el_mandeb":61.3,"stress_suez":3.6,"stress_bosporus":21.5,"stress_panama":4.2,"cape_traffic_vs_normal_pct":96.9},
 {"week_start":"2026-11-23","csi":45.1,"stress_hormuz":99.5,"stress_malacca":3.1,"stress_bab_el_mandeb":76.1,"stress_suez":7.8,"stress_bosporus":26.6,"stress_panama":10.9,"cape_traffic_vs_normal_pct":61.2},
-{"week_start":"2026-11-30","csi":41.0,"stress_hormuz":99.5,"stress_malacca":1.9,"stress_bab_el_mandeb":48.7,"stress_suez":5.4,"stress_bosporus":36.8,"stress_panama":3.9,"cape_traffic_vs_normal_pct":79.8}
+{"week_start":"2026-11-30","csi":41.0,"stress_hormuz":99.5,"stress_malacca":1.9,"stress_bab_el_mandeb":48.7,"stress_suez":5.4,"stress_bosporus":36.8,"stress_panama":3.9,"cape_traffic_vs_normal_pct":79.8},
+{"week_start":"2026-12-07","csi":41.8,"stress_hormuz":97.9,"stress_malacca":0.0,"stress_bab_el_mandeb":57.4,"stress_suez":13.8,"stress_bosporus":31.3,"stress_panama":4.6,"cape_traffic_vs_normal_pct":67.4}
  ]
 }

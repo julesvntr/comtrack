@@ -3,7 +3,7 @@
  "version": "1.2.0",
  "title": "Refining margins: crack spreads, weekly",
  "first_observation": "2019-01-04",
- "last_observation": "2026-12-11",
+ "last_observation": "2026-12-18",
  "credit": "Source: U.S. Energy Information Administration; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
  "terms": "Free reuse, including commercial, with the credit line.",
  "catalogue": "https://julesvntr.github.io/comtrack/data/v1/datapackage.json",
@@ -471,6 +471,7 @@
 {"week_ending":"2026-11-20","days":5,"c321_usgc":36.03,"c321_nyh":28.26,"diesel_nyh":77.16,"jet_usgc":62.41,"gasoline_nyh":3.81,"regrade_usgc":-9.76},
 {"week_ending":"2026-11-27","days":4,"c321_usgc":36.02,"c321_nyh":20.87,"diesel_nyh":65.13,"jet_usgc":48.28,"gasoline_nyh":-1.25,"regrade_usgc":-9.89},
 {"week_ending":"2026-12-04","days":5,"c321_usgc":33.85,"c321_nyh":17.33,"diesel_nyh":57.0,"jet_usgc":35.62,"gasoline_nyh":-2.51,"regrade_usgc":-13.4},
-{"week_ending":"2026-12-11","days":2,"c321_usgc":29.62,"c321_nyh":12.9,"diesel_nyh":45.41,"jet_usgc":25.08,"gasoline_nyh":-3.35,"regrade_usgc":-11.61}
+{"week_ending":"2026-12-11","days":5,"c321_usgc":29.84,"c321_nyh":16.5,"diesel_nyh":47.92,"jet_usgc":27.71,"gasoline_nyh":0.79,"regrade_usgc":-12.38},
+{"week_ending":"2026-12-18","days":2,"c321_usgc":28.57,"c321_nyh":20.36,"diesel_nyh":49.54,"jet_usgc":30.69,"gasoline_nyh":5.76,"regrade_usgc":-10.67}
  ]
 }

@@ -3,7 +3,7 @@
  "version": "1.2.0",
  "title": "Weekly US refined product stocks, demand and refinery runs (EIA)",
  "first_observation": "2010-01-01",
- "last_observation": "2026-12-04",
+ "last_observation": "2026-12-11",
  "credit": "Source: U.S. Energy Information Administration; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
  "terms": "Free reuse, including commercial, with the credit line.",
  "catalogue": "https://julesvntr.github.io/comtrack/data/v1/datapackage.json",
@@ -952,6 +952,7 @@
 {"week_ending":"2026-11-13","gasoline_stocks":215949,"distillate_stocks":104901,"jet_stocks":44143,"gasoline_demand":8790,"distillate_demand":3785,"jet_demand":1657,"distillate_exports":1354,"refinery_utilization":95.7,"crude_runs":16918},
 {"week_ending":"2026-11-20","gasoline_stocks":217682,"distillate_stocks":105616,"jet_stocks":43204,"gasoline_demand":8714,"distillate_demand":3917,"jet_demand":1756,"distillate_exports":1302,"refinery_utilization":97.5,"crude_runs":17346},
 {"week_ending":"2026-11-27","gasoline_stocks":218820,"distillate_stocks":106809,"jet_stocks":45431,"gasoline_demand":8655,"distillate_demand":4151,"jet_demand":1454,"distillate_exports":1299,"refinery_utilization":97.8,"crude_runs":17405},
-{"week_ending":"2026-12-04","gasoline_stocks":223235,"distillate_stocks":112703,"jet_stocks":43620,"gasoline_demand":8559,"distillate_demand":3152,"jet_demand":1993,"distillate_exports":1591,"refinery_utilization":97.7,"crude_runs":17442}
+{"week_ending":"2026-12-04","gasoline_stocks":223235,"distillate_stocks":112703,"jet_stocks":43620,"gasoline_demand":8559,"distillate_demand":3152,"jet_demand":1993,"distillate_exports":1591,"refinery_utilization":97.7,"crude_runs":17442},
+{"week_ending":"2026-12-11","gasoline_stocks":226344,"distillate_stocks":113340,"jet_stocks":44258,"gasoline_demand":8457,"distillate_demand":3809,"jet_demand":1575,"distillate_exports":1751,"refinery_utilization":96.9,"crude_runs":17170}
  ]
 }
