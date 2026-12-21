@@ -79,8 +79,11 @@ matters only where a model reads another model's output.
 | 19 | `analysis/open_data.py` | the files above, `sources.json` | `v1/` (open data catalogue: CSV, JSON, `datapackage.json`) |
 | 20 | `analysis/data_status.py` | outcome of every step above (`toJSON(steps)`), the data files | `status/weekly.json` (runs even if earlier steps failed) |
 
-The job then commits `docs/data`, `docs/brief` and `docs/og.png` as `comtrack-bot`, rebasing on the
-latest `main` (this run's data wins a conflict) with three retries. A final step fails the run and
+The collection job has read-only access to the repository: it packs its changes to `docs/data`,
+`docs/brief` and `docs/og.png` into a binary patch and hands it over as an artifact. A second job,
+the only one with write access, runs no third-party code: it applies the patch to the same commit,
+commits as `comtrack-bot`, rebases on the latest `main` (this run's data wins a conflict) with three
+retries, and pushes. Trade flows works the same way. A final step of the collection fails the run and
 lists the failed steps if any step failed, so a broken source shows up as a red run and an email.
 When the data commit lands on `main`, a GitHub release tagged `data-YYYY-MM-DD` stores a zip of
 `docs/data/v1/`: the dated snapshots of the open data.

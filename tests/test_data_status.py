@@ -18,7 +18,7 @@ def test_every_workflow_step_is_registered():
     """A step added to a workflow without a status entry would fail silently on the status page."""
     for wf, steps in ds.STEPS.items():
         ids = {s["id"] for s in steps}
-        in_file = set(workflow_ids(wf)) - {"status", "commit", "release"}
+        in_file = set(workflow_ids(wf)) - {"status", "pack", "commit", "release"}
         assert ids == in_file, wf
 
 

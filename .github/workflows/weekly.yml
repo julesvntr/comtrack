@@ -14,8 +14,9 @@ on:
         required: false
         default: ""
 
+# Read-only by default; only the publish job below can push.
 permissions:
-  contents: write
+  contents: read
 
 # Runs queue instead of overlapping: two runs would race to commit the same data files.
 concurrency:
@@ -26,8 +27,12 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    outputs:
+      changed: ${{ steps.pack.outputs.changed }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: "3.12"
@@ -147,16 +152,54 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           RUN_EVENT: ${{ github.event_name }}
         run: python analysis/data_status.py
+      # The collection job cannot write to the repository: it hands its data changes to the publish job
+      # as a binary patch, so the job holding a write token runs no third-party code (no pip install).
+      - name: Package the data changes for the publish job
+        id: pack
+        if: always()
+        run: |
+          git add docs/data docs/brief docs/og.png
+          git diff --cached --binary > data.patch
+          if [ -s data.patch ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "no data change"; fi
+      - if: always() && steps.pack.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: data-patch
+          path: data.patch
+          retention-days: 7
+      - name: Report a failed collector
+        if: contains(steps.*.outcome, 'failure')
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: |
+          echo "Failed steps:"
+          echo "$STEPS" | jq -r 'to_entries[] | select(.value.outcome == "failure") | "  " + .key'
+          exit 1
+
+  # Only job with write access: applies the patch to the same commit, rebases onto the branch and pushes.
+  publish:
+    needs: collect
+    if: ${{ !cancelled() && needs.collect.outputs.changed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
+        with:
+          name: data-patch
       - name: Commit data (also keeps the repository active)
         id: commit
         env:
           BRANCH: ${{ github.ref_name }}
         run: |
+          git apply --index --binary data.patch
+          rm data.patch
           git config user.name "comtrack-bot"
           git config user.email "comtrack-bot@users.noreply.github.com"
-          git add docs/data docs/brief docs/og.png
           git commit -m "data: weekly collection $(date -u +%F)" || { echo "nothing to commit"; exit 0; }
-          # Other commits can land on the branch during the 15-minute AIS capture: rebase and push
+          # Other commits can land on the branch during the run: rebase and push
           .github/scripts/push-data.sh
       - name: Dated snapshot of the open data (GitHub release)
         id: release
@@ -169,7 +212,7 @@ jobs:
           gh release view "$TAG" >/dev/null 2>&1 && TAG="$TAG-$(date -u +%H%M)"
           ZIP="comtrack-data-v1-${TAG#data-}.zip"
           (cd docs/data && zip -qr "../../$ZIP" v1)
-          python - "$TAG" > notes.md <<'PY'
+          python3 - "$TAG" > notes.md <<'PY'
           import json, sys
           p = json.load(open("docs/data/v1/datapackage.json"))
           print(f"Weekly snapshot of the open data catalogue (v{p['version']}), {sys.argv[1][5:]}. "
@@ -181,11 +224,3 @@ jobs:
           PY
           gh release create "$TAG" "$ZIP" docs/data/v1/datapackage.json --target "$(git rev-parse HEAD)" \
             --title "Data ${TAG#data-}" --notes-file notes.md --latest=false
-      - name: Report a failed collector
-        if: contains(steps.*.outcome, 'failure')
-        env:
-          STEPS: ${{ toJSON(steps) }}
-        run: |
-          echo "Failed steps:"
-          echo "$STEPS" | jq -r 'to_entries[] | select(.value.outcome == "failure") | "  " + .key'
-          exit 1

@@ -1,0 +1,14 @@
+# Keeps the SHA-pinned GitHub Actions current: at most one grouped pull request a month.
+# Python dependencies are locked with hashes (requirements.in -> requirements.txt) and updated by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
+    open-pull-requests-limit: 1
