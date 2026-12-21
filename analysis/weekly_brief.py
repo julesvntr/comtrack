@@ -825,7 +825,7 @@ def render_all():
     body = (brief_body(latest) + f'\n  <p><a href="{latest["week"]}.html">Permalink to this brief</a>. '
             '<a href="feed.xml">Subscribe by RSS</a>.</p>\n' + "\n".join(arch))
     (OUT_HTML / "index.html").write_text(
-        page("Comtrack weekly brief: seaborne oil, week by week",
+        page("Weekly oil chokepoint brief | Comtrack",
              "A short weekly desk note on oil chokepoints, written from the data every Monday: transits, stress index, incidents, Brent, WTI, US stocks, risk premium.",
              body, f"{SITE}/brief/", brief_link=False), encoding="utf-8")
     (OUT_HTML / "feed.xml").write_text(rss(briefs), encoding="utf-8")
