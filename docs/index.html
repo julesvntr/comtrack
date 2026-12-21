@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://server.arcgisonline.com; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="alternate" type="application/rss+xml" title="Comtrack weekly brief" href="https://julesvntr.github.io/comtrack/brief/feed.xml">
 <title>Comtrack: the Strait of Hormuz went dark, and Brent priced it</title>
 <meta name="description" content="Weekly monitor of oil flows through the world&#x27;s chokepoints from free public data: AIS transits, radar satellites, a Brent fair value and a stress index.">
@@ -36,7 +37,11 @@
   .worldmap .land { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; pointer-events: none; }
   .worldmap svg.ov { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .worldmap .route { fill: none; stroke-linecap: round; }
-  .worldmap .route.flow { stroke-dasharray: 1.5 7; animation: lane 1.4s linear infinite; }
+  /* Three cycles (4.2 s) to show the direction of flow, then still: nothing moves for more than 5 s (WCAG 2.2.2). */
+  .worldmap .route.flow { stroke-dasharray: 1.5 7; animation: lane 1.4s linear 3 forwards; }
+  /* Each lane state has its own pattern, so colour is never the only cue (WCAG 1.4.1); periods divide 17 so the stop is seamless. */
+  .worldmap .route.flow.disrupted { stroke-dasharray: 5 3.5; animation-duration: 4.2s; animation-iteration-count: 1; }
+  .worldmap .route.flow.diversion { stroke-dasharray: none; }
   .worldmap .route.base { opacity: .2; }
   @keyframes lane { to { stroke-dashoffset: -17; } }
   .worldmap .cp { cursor: pointer; }
@@ -49,6 +54,7 @@
   .worldmap .tip { min-width: 220px; max-width: 280px; white-space: normal; }
   .maplegend { position: absolute; left: 24px; bottom: 4px; font-size: 12px; color: var(--text-3); display: flex; gap: 16px; flex-wrap: wrap; }
   .maplegend i { display: inline-block; width: 18px; height: 0; border-top: 3px dotted; vertical-align: 3px; margin-right: 6px; }
+  .maplegend i.dash { border-top-style: dashed; } .maplegend i.solid { border-top-style: solid; }
   .board { position: relative; max-width: 1240px; margin: 0 auto; padding: 16px 22px 34px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
   .chip { border-top: 2px solid var(--border-2); padding: 8px 2px 4px; color: var(--text); transition: border-color .15s; cursor: pointer; }
   .chip:hover, .chip.on { border-top-color: var(--text); }
@@ -93,7 +99,6 @@
   .card.feature .nums b { display: block; font-size: 34px; font-weight: 700; letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; }
   .pipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 32px; }
   .pipe > div { padding: 14px 2px 4px; border-top: 1px solid var(--border-2); }
-  .pipe .n { font-size: 13px; font-weight: 600; color: var(--text-3); }
   .pipe b { display: block; font-size: 15px; margin: 6px 0 4px; }
   .pipe p { font-size: 13px; line-height: 1.55; color: var(--text-2); margin: 0; }
   @media (max-width: 980px) {
@@ -131,7 +136,7 @@
   </div>
   <div class="worldmap" id="worldmap" aria-label="Map of the main tanker lanes and the seven oil chokepoints">
     <div class="frame"><img class="land" src="assets/world.svg" alt=""><svg class="ov" id="ov" viewBox="0 0 1200 550" role="img" aria-label="Tanker lanes and chokepoints"></svg></div>
-    <div class="maplegend"><span><i style="border-color:var(--c1)"></i>tanker lane</span><span><i style="border-color:var(--neg)"></i>through a disrupted strait</span><span><i style="border-color:var(--warn)"></i>diversion route</span><span data-metric="oil_flow_2023">circle size: oil carried, 2023 (EIA)</span><span data-metric="transits_vs_normal">figures: tankers last week vs normal</span></div>
+    <div class="maplegend"><span><i style="border-color:var(--c1)"></i>tanker lane</span><span><i class="dash" style="border-color:var(--neg)"></i>through a disrupted strait</span><span><i class="solid" style="border-color:var(--warn)"></i>diversion route</span><span data-metric="oil_flow_2023">circle size: oil carried, 2023 (EIA)</span><span data-metric="transits_vs_normal">figures: tankers last week vs normal</span></div>
   </div>
   <div class="board" id="board"></div>
 </section>
@@ -198,10 +203,10 @@
       </a>
       <a class="card" href="brief/"><div class="t">Weekly brief</div><div class="d">A short desk note every Monday after the collection: transits against normal, stress index, incidents, Brent and WTI, US stocks, risk premium. Written from the data by fixed rules, with an archive and an RSS feed.</div></a>
       <a class="card" href="premium.html"><div class="t">Geopolitical risk premium</div><div class="d">Log Brent on US stocks, SPR, production and the broad dollar, fitted on calm weeks only. Event study from Abqaiq to Hormuz, robustness across specifications, out-of-sample check.</div></a>
-      <a class="card" href="stress.html"><div class="t">Chokepoint Stress Index</div><div class="d">Transit gaps against a baseline that does not reset in a crisis, GDELT incidents by severity, weighted by EIA oil flows. Validated on seven episodes since 2019.</div></a>
-      <a class="card" href="backtest.html"><div class="t">Do the signals anticipate Brent?</div><div class="d">Stress index and risk premium against Brent, the Brent-WTI spread and volatility: out-of-sample forecasts, Granger tests, long/flat strategies with costs and placebos. An honest null result.</div></a>
-      <a class="card" href="dark.html"><div class="t">Dark tankers</div><div class="d">Every published estimate of actual traffic converted to one unit and set against what AIS sees. Cross-checked with Global Fishing Watch radar detections.</div></a>
-      <a class="card" href="radar.html"><div class="t">Radar view of Hormuz and Bab el-Mandeb</div><div class="d">Ships counted on raw Copernicus Sentinel-1 images with an in-house detector, AIS on or off. No key, no account.</div></a>
+      <a class="card" href="stress.html"><div class="t">Chokepoint Stress Index</div><div class="d">Transit gaps against a baseline that does not reset in a crisis, GDELT incidents by severity, weighted by EIA oil flows. It has been checked against seven disruption episodes since 2019.</div></a>
+      <a class="card" href="backtest.html"><div class="t">Do the signals anticipate Brent?</div><div class="d">Stress index and risk premium against Brent, the Brent-WTI spread and volatility: out-of-sample forecasts, Granger tests, long/flat strategies with costs and placebos. The result is null, and the page says so.</div></a>
+      <a class="card" href="dark.html"><div class="t">Dark tankers</div><div class="d">Every published estimate of the traffic that crosses, converted to one unit and set against what AIS sees. Cross-checked with Global Fishing Watch radar detections.</div></a>
+      <a class="card" href="radar.html"><div class="t">Radar view of Hormuz and Bab el-Mandeb</div><div class="d">Ships counted on raw Copernicus Sentinel-1 images with an in-house detector, AIS on or off, using open data that needs no key or account.</div></a>
       <a class="card" href="analyse.html"><div class="t">Hormuz transits against Brent</div><div class="d">Lagged correlations since 2019, four disruption episodes compared, Brent-WTI spread, redistribution of traffic across routes.</div></a>
       <a class="card" href="flows.html"><div class="t">World crude trade flows</div><div class="d">Every country-to-country crude flow since 2019 (CEPII BACI, UN Comtrade monthly), routed over sea lanes and pipelines and animated year by year or month by month. Russia's turn to Asia, the Red Sea detour, Hormuz in 2026.</div></a>
       <a class="card" href="map.html"><div class="t">World oil flow map</div><div class="d">Seven chokepoints with tankers per day, one-year trend, incidents and EIA fundamentals on one screen.</div></a>
@@ -209,12 +214,12 @@
   </section>
 
   <section class="blk">
-    <div class="sec-h"><h2>How it is built</h2><p>Zero running cost, every number read from the latest data.</p></div>
+    <div class="sec-h"><h2>How it is built</h2><p>The whole pipeline runs on free services, and every number on the site is read from the latest data.</p></div>
     <div class="pipe">
-      <div><span class="n">Collect</span><b>Python collectors</b><p>IMF PortWatch, EIA, the Federal Reserve Board, GDELT, Global Fishing Watch, Sentinel-1 radar scenes. Each source is independent, so one failure never stops the rest.</p></div>
-      <div><span class="n">Schedule</span><b>GitHub Actions</b><p>Runs every Monday, tests the code, recomputes the models and commits the results to the repository.</p></div>
-      <div><span class="n">Model</span><b>Open methods</b><p>Stress index, Brent fair value, dark-traffic estimates and backtests, each with its code and its limits stated.</p></div>
-      <div><span class="n">Publish</span><b>A static site</b><p>GitHub Pages reads the data files. Aggregate counts only: no individual ship position is published.</p></div>
+      <div><b>Collect with Python</b><p>IMF PortWatch, EIA, the Federal Reserve Board, GDELT, Global Fishing Watch, Sentinel-1 radar scenes. Each source is independent, so one failure never stops the rest.</p></div>
+      <div><b>Schedule on GitHub Actions</b><p>Runs every Monday, tests the code, recomputes the models and commits the results to the repository.</p></div>
+      <div><b>Model with open methods</b><p>Stress index, Brent fair value, dark-traffic estimates and backtests, each with its code and its limits stated.</p></div>
+      <div><b>Publish a static site</b><p>GitHub Pages reads the data files. Aggregate counts only: no individual ship position is published.</p></div>
     </div>
   </section>
 </main>
@@ -258,7 +263,7 @@ function heroMap(si) {
   let s = '';
   FLOWS.routes.forEach(r => {
     const st = FLOWS.routeStatus(r, L), d = smooth(r.pts), w = 1.6 + Math.max(...r.via.map(cp => FLOWS.mbd[cp] || 6)) / 7;
-    s += `<path class="route base" d="${d}" stroke="${STC[st]}" stroke-width="${w + 2}"/><path class="route flow" d="${d}" stroke="${STC[st]}" stroke-width="${w}"${st === 'disrupted' ? ' style="animation-duration:6s"' : ''}/>`;
+    s += `<path class="route base" d="${d}" stroke="${STC[st]}" stroke-width="${w + 2}"/><path class="route flow ${st}" d="${d}" stroke="${STC[st]}" stroke-width="${w}"/>`;
   });
   Object.keys(CENTER).forEach(id => {
     const [x, y] = PX(CENTER[id]), st = FLOWS.status(id, L), mbd = FLOWS.mbd[id], r = mbd ? 5 + Math.sqrt(mbd) * 2.2 : 7;
@@ -298,10 +303,13 @@ function heroMap(si) {
     const v = id === 'cape_good_hope' ? (L ? L.cape_diversion_pct : null) : c ? c.transits_vs_normal_pct : null;
     const cls = st === 'disrupted' ? 'neg' : st === 'diversion' || st === 'strained' ? 'warn' : '';
     const dot = st === 'disrupted' ? 'var(--neg)' : cls ? 'var(--warn)' : 'var(--pos)';
-    return `<div class="chip" data-id="${id}"${id === 'cape_good_hope' ? ' data-metric="cape_diversion"' : ''}><div class="nm"><span class="dot" style="background:${dot}"></span>${SHORT[id]}</div>`
+    return `<div class="chip" tabindex="0" role="button" data-id="${id}"${id === 'cape_good_hope' ? ' data-metric="cape_diversion"' : ''}><div class="nm"><span class="dot" style="background:${dot}"></span>${SHORT[id]}</div>`
       + `<div class="vv ${cls}">${v == null ? 'n/a' : signed(v, 0) + '%'}</div><div class="ss">tankers vs normal${mbd ? ', ' + fmt(mbd, 1) + ' mb/d' : ', bypass'}</div></div>`;
   }).join('');
-  document.querySelectorAll('.chip').forEach(n => n.addEventListener('click', e => show(n.dataset.id, e)));
+  document.querySelectorAll('.chip').forEach(n => {
+    n.addEventListener('click', e => show(n.dataset.id, e));
+    n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(n.dataset.id, { target: n, clientX: n.getBoundingClientRect().left, clientY: n.getBoundingClientRect().top }); } });
+  });
 }
 
 
@@ -399,7 +407,7 @@ Promise.all([
   if (rc != null && ss) $('st2').textContent = `An AIS count is not a volume. Our own Sentinel-1 detector counts ${fmt(Math.abs(rc), 0)}% ${rc < 0 ? 'fewer' : 'more'} ships in the strait per radar pass than in January-February 2026, where AIS shows ${fmt(Math.abs(yoy), 0)}% fewer, and Global Fishing Watch's matched detections show the share without AIS rising to ${pctOf(ss.recent_dark_share)}. Tankers keep crossing with transponders off: far fewer than before the war, but far more than the AIS count shows.`;
   if (sm) $('st3').textContent = `A fundamentals fair value for Brent isolates the geopolitical premium: ${signed(sm.premium_usd, 0)} USD a barrel today, ${signed(sm.crisis_peak_usd, 0)} at the April peak, above the Ukraine shock of 2022. Its link with transits is a regime switch, not a slope.`;
 
-  $('asof').textContent = stamps.length ? 'Latest data: ' + stamps.join(', ') + '. Refreshed every Monday.' : 'Data unavailable for now.';
+  $('asof').textContent = stamps.length ? 'Latest data: ' + stamps.join(', ') + ', refreshed every Monday.' : 'Data unavailable for now.';
 });
 </script>
 </body>

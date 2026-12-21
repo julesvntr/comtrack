@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://server.arcgisonline.com; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Comtrack: data status</title>
 <meta name="description" content="Is every source of comtrack up to date? Outcome of the last run, date of the latest observation and last successful update for each collector and model, recorded by the weekly GitHub Actions job.">
 <link rel="canonical" href="https://julesvntr.github.io/comtrack/status.html">
@@ -27,13 +28,15 @@
   .st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .st.ok { color: var(--pos); background: color-mix(in srgb, var(--pos) 12%, transparent); }
   .st.late { color: var(--warn); background: var(--warn-soft); }
+  :root:not([data-theme="dark"]) .st.ok { color: #166534; }
+  :root:not([data-theme="dark"]) .st.late { color: #92400e; }
   .st.failed { color: var(--neg); background: var(--neg-soft); }
   .st.unknown { color: var(--text-3); background: var(--surface-2); }
-  .runs { display: inline-flex; gap: 3px; vertical-align: middle; }
-  .runs i { width: 9px; height: 15px; border-radius: 2px; background: var(--surface-2); border: 1px solid var(--border); }
+  .runs { display: inline-flex; gap: 3px; vertical-align: middle; align-items: flex-end; }
+  .runs i { width: 9px; height: 8px; border-radius: 2px; background: var(--surface-2); border: 1px solid var(--border); }
   .runs i.success { background: var(--pos); border-color: transparent; opacity: .8; }
-  .runs i.failure { background: var(--neg); border-color: transparent; }
-  .runs i.skipped, .runs i.cancelled { background: var(--text-3); border-color: transparent; opacity: .45; }
+  .runs i.failure { background: var(--neg); border-color: transparent; height: 18px; }
+  .runs i.skipped, .runs i.cancelled { background: var(--text-3); border-color: transparent; opacity: .45; height: 4px; }
   #t-src td, #t-src th, #t-mod td, #t-mod th, #t-runs td, #t-runs th { text-align: left; vertical-align: top; }
   #t-src td:nth-child(4), #t-src td:nth-child(5), #t-src td:nth-child(6), #t-mod td:nth-child(4), #t-runs td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
   td .sub { display: block; font-size: 12px; color: var(--text-3); margin-top: 2px; }
@@ -91,7 +94,11 @@ function status(s) {
   return 'ok';
 }
 const pill = st => `<span class="st ${st}">${LABEL[st]}</span>`;
-const dots = h => `<span class="runs" title="Last runs, oldest to newest">${(h || []).map(o => `<i class="${esc(o)}" title="${esc(o)}"></i>`).join('') || '<span class="note">none yet</span>'}</span>`;
+const dots = h => { h = h || [];
+  const bad = h.filter(o => o === 'failure').length;
+  const sum = bad ? `${bad} failure${bad === 1 ? '' : 's'} in the last ${h.length} run${h.length === 1 ? '' : 's'}` : `No failure in the last ${h.length} run${h.length === 1 ? '' : 's'}`;
+  return `<span class="runs" title="Last runs, oldest to newest (tall bar: failure)">${h.map((o, i) => `<i class="${esc(o)}" role="img" aria-label="run ${i + 1} of ${h.length}: ${esc(o)}" title="${esc(o)}"></i>`).join('') || '<span class="note">none yet</span>'}</span>`
+    + (h.length ? `<span class="sub">${sum}</span>` : ''); };
 
 Promise.all([
   ...['weekly', 'trade'].map(w => fetch(`data/status/${w}.json`).then(r => r.ok ? r.json() : null).catch(() => null)),
@@ -106,7 +113,7 @@ Promise.all([
 
   $('stamp').textContent = docs.map(d => d.last_run ? `${WF[d.workflow]}: last run ${when(d.last_run.at)}` : `${WF[d.workflow]}: no run recorded yet`).join('; ');
   const late = docs.filter(d => daysSince(d.last_run?.at) > d.overdue_days && d.last_run);
-  $('overdue').innerHTML = late.length ? `<div class="callout warnbox"><b>Collection overdue.</b> ${late.map(d => `${WF[d.workflow]} last ran ${when(d.last_run.at)} (scheduled ${esc(d.schedule)})`).join('; ')}. The figures on the site are those of that run.</div>` : '';
+  $('overdue').innerHTML = late.length ? `<div class="callout warnbox"><b>The collection is overdue.</b> ${late.map(d => `${WF[d.workflow]} last ran ${when(d.last_run.at)} (scheduled ${esc(d.schedule)})`).join('; ')}. The figures on the site are those of that run.</div>` : '';
 
   const n = k => cols.filter(s => s.st === k).length;
   const lastWeekly = weekly?.last_run;

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://server.arcgisonline.com; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Comtrack: a transparent geopolitical risk premium for Brent</title>
 <meta name="description" content="A transparent geopolitical risk premium for Brent: market price against a fundamentals fair value (US inventories, SPR, production, dollar), recomputed weekly.">
 <link rel="canonical" href="https://julesvntr.github.io/comtrack/premium.html">
@@ -23,7 +24,7 @@
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <style>
-  :root { --brent: var(--c1); --fair: var(--text-2); --band-fair: color-mix(in srgb, var(--text-3) 18%, transparent); --prem: var(--c2); --flows: var(--c2);
+  :root { --bar-2: #7d8795; --brent: var(--c1); --fair: var(--text-2); --band-fair: color-mix(in srgb, var(--text-3) 18%, transparent); --prem: var(--c2); --flows: var(--c2);
          --crisis: var(--band); --excl: color-mix(in srgb, var(--text-3) 9%, transparent); }
 </style>
 </head>
@@ -110,7 +111,7 @@ function placeTip(tip, fig, ev, wide = 210) {
 function timeChart(fig, rows, o) {
   const W = CT.width(fig, 940), ML = 46, MR = 14, MT = 10, PH = o.ph || 260, H = MT + PH + 24;
   const leg = document.createElement('div'); leg.className = 'legend';
-  leg.innerHTML = o.legend.map(l => `<span><i class="${l.sq ? 'sq' : ''}" style="background:${l.color}"></i>${l.name}</span>`).join('');
+  leg.innerHTML = o.legend.map(l => l.dash || l.line ? `<span>${CT.swatch(l.color, l.dash)}${l.name}</span>` : `<span><i class="${l.sq ? 'sq' : ''}" style="background:${l.color}"></i>${l.name}</span>`).join('');
   fig.appendChild(leg);
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.aria }, fig);
   const t0 = Date.parse(rows[0].w), t1 = Date.parse(rows[rows.length - 1].w);
@@ -183,7 +184,7 @@ function timeChart(fig, rows, o) {
 function scatter(fig, pts, crisisStart) {
   const W = CT.width(fig, 940), H = 300, ML = 46, MR = 14, MT = 10, MB = 34;
   const leg = document.createElement('div'); leg.className = 'legend';
-  leg.innerHTML = `<span><i class="sq" style="background:var(--muted-bar)"></i>Before the closure</span><span><i class="sq" style="background:${css('--prem')}"></i>Since 1 March 2026</span>`;
+  leg.innerHTML = `<span><i class="sq" style="background:var(--bar-2)"></i>Before the closure</span><span><i class="sq" style="background:${css('--prem')}"></i>Since 1 March 2026</span>`;
   fig.appendChild(leg);
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Premium against Hormuz transit gap' }, fig);
   const xs = pts.map(p => p.hormuz_gap), ys = pts.map(p => p.prem_pct);
@@ -202,7 +203,7 @@ function scatter(fig, pts, crisisStart) {
   const t = el('text', { x: W - MR, y: H - 2, 'text-anchor': 'end' }, svg); t.textContent = 'visible Hormuz transits, change on a year earlier';
   const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
   pts.slice().sort((a, b) => (a.w >= crisisStart) - (b.w >= crisisStart)).forEach(p => {
-    const c = el('circle', { cx: x(p.hormuz_gap), cy: y(p.prem_pct), r: 4, fill: p.w >= crisisStart ? css('--prem') : css('--muted-bar'), stroke: css('--surface'), 'stroke-width': 1.5 }, svg);
+    const c = el('circle', { cx: x(p.hormuz_gap), cy: y(p.prem_pct), r: 4, fill: p.w >= crisisStart ? css('--prem') : css('--bar-2'), stroke: css('--surface'), 'stroke-width': 1.5 }, svg);
     const hit = el('circle', { cx: x(p.hormuz_gap), cy: y(p.prem_pct), r: 9, fill: 'transparent' }, svg);
     CT.hover(hit, ev => {
       tip.innerHTML = `Week to ${enDate(p.w)}<br>Transits: <b>${sgnUsd(p.hormuz_gap, 0)} %</b><br>Premium: <b>${sgnUsd(p.prem_pct, 1)} %</b> (${sgnUsd(p.prem_usd, 1)} USD)`;
@@ -232,7 +233,7 @@ fetch('data/risk_premium.json').then(r => r.json()).then(a => {
   const windows = [...excl, { from: cs, to: S.latest_week, fill: css('--crisis') }];
   timeChart(document.getElementById('f-fair'), rows, {
     keys: ['brent', 'fair', 'lo', 'hi'], band: ['lo', 'hi'], windows, aria: 'Brent and fundamentals fair value since 2019',
-    legend: [{ name: 'Brent spot', color: css('--brent') }, { name: 'Fair value', color: css('--fair') }, { name: 'Noise band (95 %)', color: css('--band-fair'), sq: true }],
+    legend: [{ name: 'Brent spot', color: css('--brent') }, { name: 'Fair value', color: css('--fair'), dash: '5 3' }, { name: 'Noise band (95 %)', color: css('--band-fair'), sq: true }],
     lines: [{ key: 'fair', color: css('--fair'), dash: '5 3' }, { key: 'brent', color: css('--brent') }],
     tip: r => `Week to ${enDate(r.w)}<br>Brent: <b>${fmt(r.brent, 2)}</b><br>Fair value: <b>${fmt(r.fair, 2)}</b> (${fmt(r.lo, 0)} to ${fmt(r.hi, 0)})<br>Premium: <b>${sgnUsd(r.prem_usd)} USD</b>${r.calib ? '' : '<br><span class="note">not in calibration</span>'}`,
   });

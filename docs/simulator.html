@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://server.arcgisonline.com; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Comtrack: what if a chokepoint closes? Oil flow simulator</title>
 <meta name="description" content="Close one of the seven oil chokepoints, or cut its traffic, and see the barrels affected, pipeline and sea detours, extra tankers and freight, emergency stock cover and a Brent range calibrated on the literature and on 2024 and 2026.">
 <link rel="canonical" href="https://julesvntr.github.io/comtrack/simulator.html">
@@ -43,7 +44,7 @@
   details.adv { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
   details.adv summary { cursor: pointer; font-size: 13.5px; font-weight: 620; }
   .adv .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 20px; margin-top: 12px; }
-  .adv input, .adv select { width: 100%; font: inherit; font-size: 14px; padding: 7px 9px; margin-top: 5px; border-radius: 8px; border: 1px solid var(--border-2); background: var(--surface-2); color: var(--text); font-variant-numeric: tabular-nums; }
+  .adv input, .adv select { width: 100%; font: inherit; font-size: 14px; padding: 7px 9px; margin-top: 5px; border-radius: 8px; border: 1px solid var(--border-ui); background: var(--surface-2); color: var(--text); font-variant-numeric: tabular-nums; }
   .adv .hint { font-size: 11.5px; color: var(--text-3); font-weight: 400; line-height: 1.4; margin-top: 3px; }
   .adv input.changed { border-color: var(--accent); }
   .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
@@ -137,7 +138,7 @@
     <li><b>Static, first-order.</b> The model takes one average cut over the whole period. It ignores the ramp-up of pipelines and detours, the backlog of ships already at sea, and the way traders anticipate a reopening.</li>
     <li><b>Linear price response.</b> Elasticities are local measures: a loss of 10 % of world supply is far outside the range they were estimated on. Markets ration through price spikes and demand destruction that a constant elasticity misses. The Hormuz check above shows the central case undershooting May 2026.</li>
     <li><b>Duration and inventories.</b> Short-run elasticities describe roughly a month to a year. For closures of a few weeks commercial inventories absorb much of the shock and the price move should be smaller; the simulator flags durations under four weeks.</li>
-    <li><b>Freight is a floor.</b> The cost per barrel uses a fixed daily tanker cost. When a detour absorbs several percent of the fleet, spot rates jump (VLCC earnings passed 100,000 USD a day in the 2025-26 crises), so the true cost is higher. The fleet share is shown so the reader can judge how tight the market gets.</li>
+    <li><b>Freight is a floor.</b> The cost per barrel uses a fixed daily tanker cost. When a detour absorbs several percent of the fleet, spot rates jump (VLCC earnings passed 100,000 USD a day in the 2025-26 crises), so the cost is higher. The fleet share is shown so the reader can judge how tight the market gets.</li>
     <li><b>Representative lanes.</b> Detours come from a few typical voyages routed on the open MARNET network, not from the full matrix of trades. A Suez closure costs Gulf-to-Europe cargoes about 4,800 nautical miles but costs Mediterranean-to-Atlantic cargoes nothing.</li>
     <li><b>Price, not spread.</b> The output is the Brent flat price. Regional spreads (Dubai against Brent, freight-driven arbitrage), product cracks and the time spreads (backwardation) react differently and often more.</li>
     <li><b>EIA flows are annual averages</b> of crude and products; a closure in a given month hits that month's flows, which can differ. Bab el-Mandeb and Suez flows in 2025 are already halved by the Red Sea attacks: use the 2023 baseline to simulate a closure from normal conditions.</li>
@@ -159,6 +160,9 @@ function el(tag, attrs, parent) {
   return e;
 }
 const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Links from the config: same-site relative paths or https only.
+const safeUrl = u => /^(https:\/\/|[\w.-]+\.html(#[\w-]*)?$)/.test(String(u || '')) ? esc(u) : '';
 const bn = v => v >= 1e9 ? fmt(v / 1e9, 1) + ' bn' : fmt(v / 1e6, 0) + ' m';
 
 // Assumptions the reader can change: key, label, unit, step, hint.
@@ -220,7 +224,7 @@ function buildControls() {
     if (!isFinite(v)) return;
     state.sc[k] = u === '%' ? Math.min(v, 100) / 100 : v; render(false);
   };
-  $('scens').innerHTML = (CFG.scenarios || []).map(x => `<button type="button" data-id="${x.id}">${x.label}</button>`).join('');
+  $('scens').innerHTML = (CFG.scenarios || []).map(x => `<button type="button" data-id="${esc(x.id)}">${esc(x.label)}</button>`).join('');
   $('scens').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     const x = CFG.scenarios.find(v => v.id === b.dataset.id);
@@ -247,7 +251,7 @@ function hints(cp) {
     flow_mbd: `EIA, ${state.base === '1H25' ? 'first half of 2025' : '2023'}. ${c.flow_note || ''}`,
     bypass_mbd: c.bypass_note,
     reroute_share: c.reroute_note,
-    extra_nm: lanes.length ? 'Mean of ' + lanes.map(l => `${l.from}-${l.to} +${fmt(l.extra_nm, 0)}`).join(', ') + ' (MARNET network).' : 'No sea alternative.',
+    extra_nm: lanes.length ? 'Mean of ' + lanes.map(l => `${l.from}-${l.to} +${fmt(l.extra_nm, 0)}`).join(', ') + ' (MARNET network).' : 'There is no sea alternative.',
     speed_kn: s.speed_kn.source, day_cost_usd: 'Baltic VLCC TCE of about 39,400 USD/day plus fuel; spot rates have been far higher in 2026.',
     cargo_bbl: s.cargo_bbl.source, offsets_mbd: (c.spare_note ? c.spare_note + ' ' : '') + 'The IEA released 400 m barrels in March 2026.',
     brent0: (D.brent_fair ? `Default: fundamentals fair value, ${fmt(D.brent_fair.usd, 1)} in the week to ${enDate(D.brent_fair.week)} (risk premium model), so the current crisis premium is not counted twice. ` : '') + `Market close: ${fmt(D.brent_latest.usd, 2)} on ${enDate(D.brent_latest.date)}.`,
@@ -271,7 +275,7 @@ function render(syncInputs = true) {
   writeHash();
   const scen = (CFG.scenarios || []).find(x => x.chokepoint === cp && x.baseline === state.base && Math.abs(x.cut - sc.cut) < 1e-9 && x.weeks === sc.weeks);
   document.querySelectorAll('#scens button').forEach(b => b.setAttribute('aria-pressed', !!scen && b.dataset.id === scen.id));
-  $('scen-note').innerHTML = scen ? scen.note + (scen.url ? ` <a href="${scen.url}">Source</a>.` : '') : '';
+  $('scen-note').innerHTML = scen ? esc(scen.note) + (safeUrl(scen.url) ? ` <a href="${safeUrl(scen.url)}">Source</a>.` : '') : '';
 
   const B = r.brent_delta, pw = D.portwatch_tankers_per_day[cp] || {};
   const tankers = pw[state.base] != null ? pw[state.base] * sc.cut : null;
@@ -406,8 +410,10 @@ function tableAll() {
     return [cp, s, SIM.simulate(s)];
   });
   $('t-all').innerHTML = `<thead><tr><th>Chokepoint</th><th>Flow, mb/d</th><th>Piped</th><th>Rerouted</th><th>Net loss</th><th>Extra days</th><th>Extra VLCCs</th><th>Brent, USD</th></tr></thead><tbody>` +
-    rows.map(([cp, s, r]) => `<tr data-cp="${cp}" class="${cp === sc.chokepoint ? 'sel' : ''}"><td>${D.names[cp]}</td><td>${fmt(s.flow_mbd)}</td><td>${fmt(r.piped_mbd)}</td><td>${fmt(r.rerouted_mbd)}</td><td><b>${fmt(r.net_loss_mbd)}</b></td><td>${r.rerouted_mbd > 0 ? '+' + fmt(r.extra_days_one_way, 1) : 'n/a'}</td><td>${fmt(r.vlcc_equivalent, 0)}</td><td>${sgn(r.brent_delta.central, 0)} <span class="note">(${sgn(r.brent_delta.elastic, 0)} to ${sgn(r.brent_delta.inelastic, 0)})</span></td></tr>`).join('') + '</tbody>';
-  $('t-all').onclick = e => { const tr = e.target.closest('tr[data-cp]'); if (tr) { select(tr.dataset.cp); $('panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+    rows.map(([cp, s, r]) => `<tr data-cp="${cp}" tabindex="0" class="${cp === sc.chokepoint ? 'sel' : ''}"><td>${D.names[cp]}</td><td>${fmt(s.flow_mbd)}</td><td>${fmt(r.piped_mbd)}</td><td>${fmt(r.rerouted_mbd)}</td><td><b>${fmt(r.net_loss_mbd)}</b></td><td>${r.rerouted_mbd > 0 ? '+' + fmt(r.extra_days_one_way, 1) : 'n/a'}</td><td>${fmt(r.vlcc_equivalent, 0)}</td><td>${sgn(r.brent_delta.central, 0)} <span class="note">(${sgn(r.brent_delta.elastic, 0)} to ${sgn(r.brent_delta.inelastic, 0)})</span></td></tr>`).join('') + '</tbody>';
+  $('t-all').onclick = e => { const tr = e.target.closest('tr[data-cp]'); if (tr) { select(tr.dataset.cp); $('panel').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } };
+  // Rows open the same panel from the keyboard.
+  $('t-all').onkeydown = e => { const tr = e.target.closest('tr[data-cp]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tr.click(); } };
 }
 
 function tableEpisodes() {

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://server.arcgisonline.com; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Comtrack research note: Hormuz, the market has priced the reopening before the ships</title>
 <meta name="description" content="Research note: Brent has given back most of the war premium while every physical indicator still describes a closed Strait of Hormuz. Scenarios to end-Q1 2027.">
 <link rel="canonical" href="https://julesvntr.github.io/comtrack/research/hormuz-note.html">
@@ -25,13 +26,13 @@
 <style>
   main { max-width: 860px; }
   .paper { background: var(--surface); border: 1px solid var(--border); padding: 34px 44px 40px; }
-  .masthead { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; align-items: baseline; border-bottom: 3px solid var(--accent); padding-bottom: 8px; font-size: 11px; color: var(--text-2); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+  .masthead { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; align-items: baseline; border-bottom: 3px solid var(--accent); padding-bottom: 8px; font-size: 12.5px; color: var(--text-2); font-weight: 500; }
   .masthead b { color: var(--text); }
   main h1 { font-size: clamp(28px, 4.2vw, 38px); margin: 20px 0 10px; }
   .sub { font-family: var(--serif); font-size: 19px; line-height: 1.5; color: var(--text-2); margin: 0 0 16px; }
   .meta { font-size: 12.5px; color: var(--text-3); border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; }
-  main h2 { font-family: var(--font); font-size: 13px; font-weight: 700; margin: 30px 0 8px; padding-top: 0; border-top: 0; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; }
-  p, li { font-size: 15.5px; line-height: 1.65; }
+  main h2 { font-family: var(--serif); font-size: 20px; font-weight: 620; margin: 30px 0 8px; padding-top: 0; border-top: 0; color: var(--text); }
+  p, li { font-size: 15.5px; line-height: 1.65; max-width: 70ch; }
   p { margin: 8px 0; }
   ul { margin: 8px 0; padding-left: 22px; }
   li { margin: 4px 0; }
@@ -97,7 +98,7 @@
   <tr><td>Middle East shut-in supply, mb/d</td><td>0</td><td>10.9 (May)</td><td>3.2 (Nov)</td><td class="l">EIA STEO, Dec</td></tr>
   <tr><td>Brent annualised volatility</td><td>28%</td><td></td><td>60% (crisis avg)</td><td class="l">Comtrack, weekly</td></tr>
 </table>
-<p>The strait has been closed to unauthorised traffic since the truce broke down on 12 July. Iran's position is unchanged: it would reopen within two days if Washington meets its seven conditions first (Araghchi, 6 December), and Mohsen Rezaei, secretary of its Supreme National Security Council, insists on "no exceptions, no discounts" (4 December). Washington has not answered publicly. Meanwhile Gulf barrels move by other means: overland pipelines (about 9 mb/d of capacity on paper via Yanbu, Fujairah and Ceyhan, of which the EIA puts about 4.7 mb/d as usable to bypass the strait), ship-to-ship transfers in the Gulf of Oman and dark transits. Published estimates of oil actually clearing the strait (compiled on our <a href="../dark.html">dark tankers page</a>) rose from 1.8 mb/d in March to 4.9 mb/d in 2Q26 and 11 to 14 mb/d in September-October, then fell back to 8.6 to 10.2 mb/d in mid-November (Kpler, Vortexa), against 17 to 21 mb/d before the war. Kpler counted about 9 tanker crossings a day in mid-November, dark ones included, when PortWatch saw 0.4: the visible counter now captures roughly one ship in twenty.</p>
+<p>The strait has been closed to unauthorised traffic since the truce broke down on 12 July. Iran's position is unchanged: it would reopen within two days if Washington meets its seven conditions first (Araghchi, 6 December), and Mohsen Rezaei, secretary of its Supreme National Security Council, insists on "no exceptions, no discounts" (4 December). Washington has not answered publicly. Meanwhile Gulf barrels move by other means: overland pipelines (about 9 mb/d of capacity on paper via Yanbu, Fujairah and Ceyhan, of which the EIA puts about 4.7 mb/d as usable to bypass the strait), ship-to-ship transfers in the Gulf of Oman and dark transits. Published estimates of the oil clearing the strait (compiled on our <a href="../dark.html">dark tankers page</a>) rose from 1.8 mb/d in March to 4.9 mb/d in 2Q26 and 11 to 14 mb/d in September-October, then fell back to 8.6 to 10.2 mb/d in mid-November (Kpler, Vortexa), against 17 to 21 mb/d before the war. Kpler counted about 9 tanker crossings a day in mid-November, dark ones included, when PortWatch saw 0.4: the visible counter now captures roughly one ship in twenty.</p>
 
 <figure>
   <div class="fig-title">Figure 1. Visible transits collapsed in March and never recovered; Brent and the Brent-WTI spread trade on headlines</div>
@@ -114,7 +115,7 @@
   <tr><td>Twelve-day war, Jun 2025</td><td>-5%</td><td>+11%</td><td>+21%</td><td class="l">pure risk premium, no physical loss</td></tr>
   <tr class="hl"><td>Hormuz closure, Mar 2026</td><td>-96%</td><td>+62%</td><td>+78%</td><td class="l">no seaborne alternative for 20 mb/d</td></tr>
 </table>
-<p>Third, once the strait is shut the counter stops being informative: a series stuck near zero cannot explain a price that has moved between $70 and $127. The -96% is the collapse of <i>visible, insured, declared</i> traffic, not of barrels; satellite-based estimates put actual volumes at roughly half of pre-war. The one period when visible transits did recover, late June to early July (12 to 14 per day after the Islamabad memorandum), coincided with the crisis low in Brent near $70. That is our anchor for the reopening scenario.</p>
+<p>Third, once the strait is shut the counter stops being informative: a series stuck near zero cannot explain a price that has moved between $70 and $127. The -96% is the collapse of <i>visible, insured, declared</i> traffic, not of barrels; satellite-based estimates put volumes at roughly half of pre-war. The one period when visible transits did recover, late June to early July (12 to 14 per day after the Islamabad memorandum), coincided with the crisis low in Brent near $70. That is our anchor for the reopening scenario.</p>
 
 <h2>How much risk premium is left</h2>
 <p>We split Brent into a fundamental component driven by lost Gulf supply and a residual premium. The sensitivity is calibrated on May 2026, when shut-ins peaked at 10.9 mb/d and Brent averaged $108.7 against $68.4 before the war: <b>about $3.7 per mb/d</b> of lost supply. Treating May as premium-free makes this an upper bound on the sensitivity, so the premiums below are lower bounds.</p>

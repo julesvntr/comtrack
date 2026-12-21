@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://server.arcgisonline.com; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Comtrack: changelog</title>
 <meta name="description" content="What changed in comtrack: modules added, method changes and corrections that move a published figure, then the full commit log and the dated open data snapshots.">
 <link rel="canonical" href="https://julesvntr.github.io/comtrack/changelog.html">
@@ -27,7 +28,7 @@
   .entry { display: grid; grid-template-columns: 92px 1fr; gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--border); }
   .entry:first-of-type { border-top: 0; }
   .entry h3 { margin: 0; font-size: 16px; }
-  .entry p { margin: 4px 0 0; color: var(--text-2); max-width: 820px; }
+  .entry p { margin: 4px 0 0; color: var(--text-2); max-width: 72ch; }
   .ty { align-self: start; justify-self: start; font-size: 11.5px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; border-radius: 4px; padding: 2px 7px; border: 1px solid currentColor; margin-top: 2px; }
   .ty.new { color: var(--pos); } .ty.improved { color: var(--c1); } .ty.fixed { color: var(--warn); }
   .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 4px; }
@@ -71,7 +72,7 @@ function draw() {
   const list = entries.filter(e => type === 'all' || e.type === type);
   const days = [...new Set(list.map(e => e.date))];
   $('entries').innerHTML = days.map(d => `<h2 class="day">${day(d)}</h2>` + list.filter(e => e.date === d).map(e =>
-    `<div class="entry"><span class="ty ${esc(e.type)}">${TYPES[e.type]}</span><div><h3><a href="${esc(e.link)}">${esc(e.title)}</a></h3><p>${esc(e.text)}</p></div></div>`).join('')).join('');
+    `<div class="entry"><span class="ty ${esc(e.type)}">${TYPES[e.type]}</span><div><h3>${/^(https:\/\/|[\w./-]+(#[\w-]*)?$)/.test(e.link || '') ? `<a href="${esc(e.link)}">${esc(e.title)}</a>` : esc(e.title)}</h3><p>${esc(e.text)}</p></div></div>`).join('')).join('');
 }
 fetch('data/changelog.json').then(r => r.json()).then(j => {
   entries = j.entries;

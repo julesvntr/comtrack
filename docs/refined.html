@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://server.arcgisonline.com; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Comtrack: refined products, crack spreads and the chokepoints</title>
 <meta name="description" content="Diesel, jet fuel and gasoline crack spreads against Brent and WTI, US product stocks against their five-year range, and what the Red Sea and Hormuz crises did to refining margins. Free EIA data, recomputed weekly.">
 <link rel="canonical" href="https://julesvntr.github.io/comtrack/refined.html">
@@ -23,7 +24,7 @@
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <style>
-  :root { --diesel: var(--c1); --jet: var(--c2); --gasoline: var(--c3); --nyh: var(--c5); --fit: var(--text-2);
+  :root { --bar-2: #7d8795; --diesel: var(--c1); --jet: var(--c2); --gasoline: var(--c3); --nyh: var(--c5); --fit: var(--text-2);
          --band-fair: color-mix(in srgb, var(--text-3) 18%, transparent); --crisis: var(--band);
          --excl: color-mix(in srgb, var(--text-3) 9%, transparent); }
   .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -75,7 +76,7 @@
   <h2>How much of the diesel margin do inventories explain?</h2>
   <div class="fig" id="f-model">
     <div class="title" data-metric="diesel_inventory_model">Diesel crack against its inventory-implied level, USD per barrel</div>
-    <div class="cap">Inventory-implied level: regression of the weekly diesel crack on the gap between US distillate stocks and their five-year average, calibrated on calm weeks from 2015 (grey shading: weeks left out). Red shading: Hormuz closure.</div>
+    <div class="cap">Inventory-implied level: regression of the weekly diesel crack on the gap between US distillate stocks and their five-year average, calibrated on calm weeks from 2015 (grey shading: weeks left out). The red shading marks the Hormuz closure.</div>
   </div>
   <p id="txt-model"></p>
 
@@ -91,7 +92,7 @@
   <h2>LPG: the Gulf product the US replaces</h2>
   <div class="fig" id="f-lpg">
     <div class="title" data-metric="propane_ratio">Propane at Mont Belvieu as a share of WTI, percent, weekly</div>
-    <div class="cap">Propane price per barrel divided by WTI. LPG is priced against crude this way because its value swings between fuel and petrochemical feedstock. Red shading: Hormuz closure.</div>
+    <div class="cap">Propane price per barrel divided by WTI. LPG is priced against crude this way because its value swings between fuel and petrochemical feedstock. The red shading marks the Hormuz closure.</div>
   </div>
   <p id="txt-lpg"></p>
 
@@ -132,10 +133,10 @@ function placeTip(tip, fig, ev, wide = 210) {
 
 // Time-series chart: one y-axis, optional band, shaded windows, event marks, crosshair tooltip.
 function timeChart(fig, rows, o) {
-  const W = o.small ? CT.width(fig, 320) : CT.width(fig, 940), ML = 40, MR = 10, MT = 10, PH = o.ph || 260, H = MT + PH + 24;
+  const W = o.small ? CT.width(fig, 320) : CT.width(fig, 940), ML = 40, MR = o.lines.some(s => s.label) ? 74 : 10, MT = 10, PH = o.ph || 260, H = MT + PH + 24;
   if (o.legend) {
     const leg = document.createElement('div'); leg.className = 'legend';
-    leg.innerHTML = o.legend.map(l => `<span><i class="${l.sq ? 'sq' : ''}" style="background:${l.color}"></i>${l.name}</span>`).join('');
+    leg.innerHTML = o.legend.map(l => l.dash || l.line ? `<span>${CT.swatch(l.color, l.dash)}${l.name}</span>` : `<span><i class="${l.sq ? 'sq' : ''}" style="background:${l.color}"></i>${l.name}</span>`).join('');
     fig.appendChild(leg);
   }
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.aria }, fig);
@@ -172,6 +173,9 @@ function timeChart(fig, rows, o) {
     });
     el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': s.width || 2, 'stroke-linejoin': 'round', 'stroke-dasharray': s.dash || '' }, svg);
   });
+  const ends = o.lines.filter(s => s.label).map(s => { const r = rows.slice().reverse().find(q => q[s.key] != null); return r ? { s, y: y(r[s.key]), x: x(r.w) } : null; }).filter(Boolean).sort((a, b) => a.y - b.y);
+  ends.forEach((e, i) => { if (i && e.y < ends[i - 1].y + 12) e.y = ends[i - 1].y + 12; });
+  ends.forEach(e => { const t = el('text', { x: e.x + 5, y: e.y + 4, fill: e.s.color }, svg); t.style.fill = e.s.color; t.style.fontWeight = '600'; t.textContent = e.s.label; });
   (o.marks || []).forEach((m, i) => {
     const mx = x(m.d);
     el('line', { x1: mx, x2: mx, y1: MT, y2: MT + PH, stroke: css('--text-2'), 'stroke-dasharray': '2 3', 'stroke-width': 1 }, svg);
@@ -205,7 +209,7 @@ function timeChart(fig, rows, o) {
 function scatter(fig, pts, crisisStart) {
   const W = CT.width(fig, 940), H = 300, ML = 46, MR = 14, MT = 10, MB = 34;
   const leg = document.createElement('div'); leg.className = 'legend';
-  leg.innerHTML = `<span><i class="sq" style="background:var(--muted-bar)"></i>Before the closure</span><span><i class="sq" style="background:var(--c2)"></i>Since 1 March 2026</span>`;
+  leg.innerHTML = `<span><i class="sq" style="background:var(--bar-2)"></i>Before the closure</span><span><i class="sq" style="background:var(--c2)"></i>Since 1 March 2026</span>`;
   fig.appendChild(leg);
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Unexplained diesel crack against Hormuz transit gap' }, fig);
   const xs = pts.map(p => p.hormuz_gap), ys = pts.map(p => p.resid);
@@ -224,7 +228,7 @@ function scatter(fig, pts, crisisStart) {
   const t = el('text', { x: W - MR, y: H - 2, 'text-anchor': 'end' }, svg); t.textContent = 'visible Hormuz transits, change on a year earlier';
   const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
   pts.slice().sort((a, b) => (a.w >= crisisStart) - (b.w >= crisisStart)).forEach(p => {
-    el('circle', { cx: x(p.hormuz_gap), cy: y(p.resid), r: 4, fill: p.w >= crisisStart ? css('--c2') : css('--muted-bar'), stroke: css('--surface'), 'stroke-width': 1.5 }, svg);
+    el('circle', { cx: x(p.hormuz_gap), cy: y(p.resid), r: 4, fill: p.w >= crisisStart ? css('--c2') : css('--bar-2'), stroke: css('--surface'), 'stroke-width': 1.5 }, svg);
     const hit = el('circle', { cx: x(p.hormuz_gap), cy: y(p.resid), r: 9, fill: 'transparent' }, svg);
     CT.hover(hit, ev => {
       tip.innerHTML = `Week to ${enDate(p.w)}<br>Hormuz transits: <b>${sgn(p.hormuz_gap, 0)} %</b><br>Bab el-Mandeb: ${sgn(p.redsea_gap, 0)} %<br>Unexplained crack: <b>${sgn(p.resid, 1)} USD</b>`;
@@ -255,14 +259,14 @@ fetch('data/refined.json').then(r => r.json()).then(a => {
   const marks = a.events.map(e => ({ d: e.date, t: { ukraine: 'Ukraine', redsea: 'Red Sea', hormuz: 'Hormuz' }[e.id] }));
   timeChart(document.getElementById('f-cracks'), rows, {
     keys: ['diesel_nyh', 'jet_usgc', 'gasoline_nyh'], zero: true, windows: [crisisWin], marks, aria: 'Diesel, jet and gasoline cracks against Brent since 2019',
-    legend: [{ name: 'Diesel', color: css('--diesel') }, { name: 'Jet', color: css('--jet') }, { name: 'Gasoline', color: css('--gasoline') }],
-    lines: [{ key: 'gasoline_nyh', color: css('--gasoline') }, { key: 'jet_usgc', color: css('--jet') }, { key: 'diesel_nyh', color: css('--diesel') }],
+    legend: [{ name: 'Diesel', color: css('--diesel') }, { name: 'Jet', color: css('--jet'), dash: '6 3' }, { name: 'Gasoline', color: css('--gasoline'), dash: '2 3' }],
+    lines: [{ key: 'gasoline_nyh', color: css('--gasoline'), dash: '2 3', label: 'Gasoline' }, { key: 'jet_usgc', color: css('--jet'), dash: '6 3', label: 'Jet' }, { key: 'diesel_nyh', color: css('--diesel'), label: 'Diesel' }],
     tip: r => `Week to ${enDate(r.w)}${r.days < 5 ? ' (' + r.days + ' days)' : ''}<br>Diesel: <b>${fmt(r.diesel_nyh, 1)}</b><br>Jet: <b>${fmt(r.jet_usgc, 1)}</b><br>Gasoline: <b>${fmt(r.gasoline_nyh, 1)}</b><br>Brent: ${fmt(r.brent, 2)}`,
   });
   timeChart(document.getElementById('f-321'), rows, {
     keys: ['c321_usgc', 'c321_nyh'], zero: true, ph: 220, windows: [crisisWin], marks, aria: '3-2-1 crack spreads since 2019',
-    legend: [{ name: 'US Gulf Coast vs WTI', color: css('--diesel') }, { name: 'New York Harbor vs Brent', color: css('--nyh') }],
-    lines: [{ key: 'c321_nyh', color: css('--nyh') }, { key: 'c321_usgc', color: css('--diesel') }],
+    legend: [{ name: 'US Gulf Coast vs WTI', color: css('--diesel') }, { name: 'New York Harbor vs Brent', color: css('--nyh'), dash: '6 3' }],
+    lines: [{ key: 'c321_nyh', color: css('--nyh'), dash: '6 3', label: 'New York' }, { key: 'c321_usgc', color: css('--diesel'), label: 'Gulf Coast' }],
     tip: r => `Week to ${enDate(r.w)}<br>3-2-1 Gulf Coast: <b>${fmt(r.c321_usgc, 1)}</b><br>3-2-1 New York: <b>${fmt(r.c321_nyh, 1)}</b><br>WTI ${fmt(r.wti, 2)}, Brent ${fmt(r.brent, 2)}`,
   });
 
@@ -306,7 +310,7 @@ fetch('data/refined.json').then(r => r.json()).then(a => {
     timeChart(document.getElementById('f-model'), M.rows, {
       keys: ['crack', 'fit'], zero: true, windows: [...a.excluded.filter(e => e.id !== 'hormuz').map(e => ({ from: e.from, to: e.to, fill: css('--excl') })), crisisWin],
       aria: 'Diesel crack against its inventory-implied level',
-      legend: [{ name: 'Diesel crack', color: css('--diesel') }, { name: 'Inventory-implied', color: css('--fit') }],
+      legend: [{ name: 'Diesel crack', color: css('--diesel') }, { name: 'Inventory-implied', color: css('--fit'), dash: '5 3' }],
       lines: [{ key: 'fit', color: css('--fit'), dash: '5 3' }, { key: 'crack', color: css('--diesel') }],
       tip: r => `Week to ${enDate(r.w)}<br>Crack: <b>${fmt(r.crack, 1)}</b><br>Implied: <b>${fmt(r.fit, 1)}</b><br>Stocks ${sgn(r.gap_pct, 0)} % vs 5-yr avg<br>Unexplained: <b>${sgn(r.resid, 1)}</b>`,
     });

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://server.arcgisonline.com; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Comtrack: radar view of Hormuz and Bab el-Mandeb</title>
 <meta name="description" content="Ships counted by Sentinel-1 radar satellites at Hormuz and Bab el-Mandeb, whatever their transponders broadcast, set against AIS tanker transits.">
 <link rel="canonical" href="https://julesvntr.github.io/comtrack/radar.html">
@@ -72,13 +73,23 @@ const getCsv = url => fetch(url).then(r => r.ok ? r.text() : '').then(t => t ? p
 const getJson = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
 const NAMES = { hormuz: 'Strait of Hormuz', bab_el_mandeb: 'Bab el-Mandeb' };
 const TRACK_COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c5)'];
+// one marker shape per track so the tracks do not rely on colour alone
+const SHAPES = ['circle', 'square', 'triangle', 'cross'];
+function marker(shape, cx, cy, r, color, extra = '') {
+  const f = `fill="${color}" ${extra}`;
+  if (shape === 'square') return `<rect x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" ${f}/>`;
+  if (shape === 'triangle') return `<polygon points="${cx},${cy - r * 1.2} ${cx + r * 1.15},${cy + r * .9} ${cx - r * 1.15},${cy + r * .9}" ${f}/>`;
+  if (shape === 'cross') return `<path d="M${cx - r},${cy - r}L${cx + r},${cy + r}M${cx - r},${cy + r}L${cx + r},${cy - r}" fill="none" stroke="${color}" stroke-width="3" ${extra}/>`;
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" ${f}/>`;
+}
+const swatch = (shape, color) => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="vertical-align:-2px;margin-right:4px">${marker(shape, 7, 7, 5, color)}</svg>`;
 // passes from the same orbit track share a time of day and image the same part of the box
 const trackOf = p => { const [h, m] = p.time_utc.split(':').map(Number); return Math.round((h * 60 + m) / 15); };
 function tracks(passes) {
   const by = {};
   passes.forEach(p => (by[trackOf(p)] = by[trackOf(p)] || []).push(p));
   return Object.values(by).map(ps => ({ passes: ps, time: ps[0].time_utc, sea: Math.round(ps.reduce((a, p) => a + +p.sea_km2, 0) / ps.length) }))
-    .sort((a, b) => b.sea - a.sea).map((t, i) => ({ ...t, color: TRACK_COLORS[i % TRACK_COLORS.length] }));
+    .sort((a, b) => b.sea - a.sea).map((t, i) => ({ ...t, color: TRACK_COLORS[i % TRACK_COLORS.length], shape: SHAPES[i % SHAPES.length] }));
 }
 const WAR = '2026-02-28';  // JMIC advisory 001: start of the Hormuz crisis
 const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
@@ -104,7 +115,7 @@ function chart(el, cp, passes, transits, dark) {
   tracks(passes).forEach(t => {
     s += `<polyline fill="none" stroke="${t.color}" stroke-width="1" opacity=".5" points="${t.passes.map(p => `${x(p.date)},${y(+p.vessels)}`).join(' ')}"/>`;
     t.passes.forEach(p => {
-    s += `<circle cx="${x(p.date)}" cy="${y(+p.vessels)}" r="5" fill="${t.color}" data-tip="${fmtDate(p.date)} ${p.time_utc} UTC: <b>${p.vessels}</b> ships, ${p.large_vessels} tanker-sized (${Number(p.sea_km2).toLocaleString('en-GB')} km² of sea imaged)"/>`;
+    s += marker(t.shape, x(p.date), y(+p.vessels), 5, t.color, `data-tip="${fmtDate(p.date)} ${p.time_utc} UTC: <b>${p.vessels}</b> ships, ${p.large_vessels} tanker-sized (${Number(p.sea_km2).toLocaleString('en-GB')} km² of sea imaged)"`);
     s += `<circle cx="${x(p.date)}" cy="${y(+p.large_vessels)}" r="3.5" fill="none" stroke="${t.color}" stroke-width="1.5"/>`;
     });
   });
@@ -151,8 +162,8 @@ Promise.all([getJson('data/sar.json'), getCsv('data/sar_history.csv'), getCsv('d
       take.push(`${NAMES[cp]}: ${Math.round(avg)} ships (${Math.round(avgL)} tanker-sized) on average at the last ${recent.length} passes of the widest track (${main.time} UTC, ${main.sea.toLocaleString('en-GB')} km² of sea)` + (pwAvg !== null ? `, against ${pwAvg.toFixed(1)} AIS tanker transits per day on PortWatch over its last four weeks.` : '.'));
     }
     const fig = document.createElement('div'); fig.className = 'fig';
-    const trk = tracks(passes).map(t => `<span><i style="background:${t.color}"></i>ships detected, ${t.time} UTC passes (${t.sea.toLocaleString('en-GB')} km² of sea)</span>`).join('');
-    fig.innerHTML = `<div class="title">${NAMES[cp]}</div><div class="cap">Each colour is one orbit track: same time of day, same part of the box. Compare points of one colour with each other.</div><div class="legend">${trk}<span><i style="border:1.5px solid var(--sar)"></i>of which tanker-sized (rough size estimate)</span><span><i class="line" style="background:var(--ais)"></i>AIS tanker transits per day (PortWatch)</span></div>`;
+    const trk = tracks(passes).map(t => `<span>${swatch(t.shape, t.color)}ships detected, ${t.time} UTC passes (${t.sea.toLocaleString('en-GB')} km² of sea)</span>`).join('');
+    fig.innerHTML = `<div class="title">${NAMES[cp]}</div><div class="cap">Each colour and marker shape is one orbit track: same time of day, same part of the box. Compare points of one shape with each other.</div><div class="legend">${trk}<span><i style="border:1.5px solid var(--sar)"></i>of which tanker-sized (rough size estimate)</span><span><i class="line" style="background:var(--ais)"></i>AIS tanker transits per day (PortWatch)</span></div>`;
     charts.appendChild(fig);
     chart(fig, cp, passes, transits, dark);
     const c = sar.chokepoints[cp];

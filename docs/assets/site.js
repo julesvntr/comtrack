@@ -46,6 +46,14 @@
         <button class="icon-btn menu-btn" type="button" id="menu-btn" aria-label="Menu" aria-expanded="false">${ICON.menu}</button>
       </div></div>`;
     document.body.prepend(header);
+    // Skip link: the first keyboard stop jumps over the navigation to the page content.
+    const main = document.querySelector('main');
+    if (main) {
+      if (!main.id) main.id = 'main';
+      const skip = document.createElement('a');
+      skip.className = 'skip'; skip.href = '#' + main.id; skip.textContent = 'Skip to content';
+      document.body.prepend(skip);
+    }
     header.querySelector('#theme-btn').onclick = () => {
       const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
       try { localStorage.setItem('theme', t); } catch (e) {}
@@ -118,7 +126,7 @@
   const register = () => Promise.all([load('metrics.json'), load('sources.json')]).then(([m, s]) =>
     ({ metrics: Object.fromEntries(m.metrics.map(x => [x.id, x])), sources: s.sources }));
   const pop = document.createElement('div');
-  pop.className = 'mi-pop'; pop.setAttribute('role', 'dialog'); pop.hidden = true;
+  pop.className = 'mi-pop'; pop.setAttribute('role', 'dialog'); pop.tabIndex = -1; pop.hidden = true;
   let owner = null;
   function close() { if (owner) owner.setAttribute('aria-expanded', 'false'); owner = null; pop.hidden = true; }
   async function open(btn, id) {
@@ -139,6 +147,8 @@
         <dt>Uncertainty</dt><dd>${unc}</dd></dl>
         <a class="mi-more" href="${base}methodology.html#${esc(id)}">Full method, limits and code</a>`;
       place(btn);
+      // Keyboard users land in the popover; Escape brings them back to the button.
+      if (document.activeElement === btn) pop.focus({ preventScroll: true });
     } catch (e) { pop.innerHTML = '<p class="note">Methodology unavailable for now. See <a href="' + base + 'methodology.html">the methodology page</a>.</p>'; }
   }
   function place(btn) {
@@ -170,6 +180,10 @@
   window.CT = {
     // Methodology register and helpers, shared with methodology.html.
     register, fill, asOf, day,
+    // Legend swatch that reproduces a line's exact dash pattern and width (CSS borders cannot).
+    swatch(color, dash, w = 2) {
+      return `<svg class="sw" width="24" height="10" viewBox="0 0 24 10" aria-hidden="true"><line x1="1" y1="5" x2="23" y2="5" style="stroke:${color}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''}/></svg>`;
+    },
     // Drawing width for an SVG chart: the design width on desktop, the real width on a phone so text stays legible.
     width(node, design) {
       const w = (node && node.clientWidth) || design;

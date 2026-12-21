@@ -6,6 +6,12 @@ Also on the site: [https://julesvntr.github.io/comtrack/changelog.html](https://
 
 <!-- Generated from docs/data/changelog.json by analysis/changelog.py --md. Edit the JSON, not this file. -->
 
+## 21 December 2026
+
+### Improved
+
+- **[Charts and maps readable without colour, and by keyboard](https://julesvntr.github.io/comtrack/map.html)**. Every multi-series chart and map now tells its series apart by line pattern, marker shape or a direct label as well as by colour: incident categories on the flow map, lane states, crack spreads, backtest curves, radar passes, exporters and importers. Secondary text and form outlines are darker to meet WCAG contrast ratios, running text is kept to a readable line length, looping map animations stop after a few seconds, and a skip link, focusable rows and cards and a focus move into the method popovers make the site usable from the keyboard. No published figure changes.
+
 ## 13 December 2026
 
 ### New

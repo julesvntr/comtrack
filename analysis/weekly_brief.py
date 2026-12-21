@@ -612,7 +612,7 @@ def build_brief(inp, w):
 CSS = """
   main { max-width: 860px; }
   .brief { background: var(--surface-2); border-radius: var(--radius); padding: 8px 24px; margin: 20px 0; }
-  .brief li { margin: 12px 0; }
+  .brief li { margin: 12px 0; max-width: 70ch; }
   .archive { list-style: none; padding: 0; max-width: none; }
   .archive li { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); margin: 0; }
   .archive .d { color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; min-width: 150px; }
@@ -637,6 +637,7 @@ def page(title, desc, body, canonical, brief_link=True):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://server.arcgisonline.com; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{canonical}">

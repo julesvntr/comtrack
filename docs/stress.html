@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://server.arcgisonline.com; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Comtrack: Chokepoint Stress Index</title>
 <meta name="description" content="Chokepoint Stress Index: one weekly 0-100 number for how strained seaborne oil supply is, from tanker transits, incident pressure and oil weight, since 2019.">
 <link rel="canonical" href="https://julesvntr.github.io/comtrack/stress.html">
@@ -25,6 +26,8 @@
 <style>
   :root { --csi: var(--c1); --brent: var(--text-2); --episode: color-mix(in srgb, var(--c1) 8%, transparent); }
   .scale { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); margin: 4px 0; }
+  :root:not([data-theme="dark"]) { --ramp-0: #c4d5ee; --ramp-1: #a9c3ea; --ramp-2: #8bacE4; --ramp-3: #6c93dc; --ramp-4: #4d86e3; --ramp-5: #2b66cf; --ramp-6: #1b4ea6; --ramp-7: #10357a; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .scale span.sw { width: 22px; height: 10px; border-radius: 2px; display: inline-block; }
 </style>
 </head>
@@ -57,7 +60,7 @@
   <div class="tbl"><table id="t-brent"></table></div>
 
   <h2>Validation on known episodes</h2>
-  <p>Does the index light up when it should, and stay quiet when nothing physical happens? Seven episodes, chosen before looking at the index.</p>
+  <p>Does the index light up when it should, and stay quiet when nothing physical happens? The seven episodes were chosen before looking at the index.</p>
   <div class="tbl"><table id="t-episodes"></table></div>
 
   <h2>Robustness</h2>
@@ -164,6 +167,10 @@ function heat(fig, rows, keys) {
     const t = el('text', { x: xx, y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = y;
   }
   const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
+  const tb = document.createElement('table'); tb.className = 'sr-only';
+  tb.innerHTML = '<caption>Stress score by chokepoint and week (Cape of Good Hope: transits vs normal, %)</caption><tr><th>Week</th>' + keys.map(k => '<th>' + esc(NAME[k]) + '</th>').join('') + '</tr>'
+    + rows.map(r => '<tr><th>' + dt(r.w) + '</th>' + keys.map(k => '<td>' + (r[k] == null ? 'n.a.' : fmt(r[k])) + '</td>').join('') + '</tr>').join('');
+  fig.appendChild(tb);
   CT.hover(svg, ev => {
     const b = svg.getBoundingClientRect(), sx = (ev.clientX - b.left) / b.width * W, sy = (ev.clientY - b.top) / b.height * H;
     const j = Math.floor((sx - ML) / cw), i = Math.floor((sy - MT) / (RH + 2));

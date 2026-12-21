@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://server.arcgisonline.com; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Comtrack: world crude oil trade flows since 2019</title>
 <meta name="description" content="Animated map of country-to-country crude oil trade since 2019 (CEPII BACI), routed over the sea lanes: how Russian crude turned to Asia and how the Red Sea crisis pushed tankers around the Cape.">
 <link rel="canonical" href="https://julesvntr.github.io/comtrack/flows.html">
@@ -30,7 +31,7 @@
   #map { height: 100%; background: var(--bg); }
   #side { overflow-y: auto; border-left: 1px solid var(--border); background: var(--bg); padding: 22px 20px 30px; }
   #side h1 { font-family: var(--serif); font-size: 26px; font-weight: 620; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 6px; }
-  #side h2 { font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .09em; color: var(--text-3); margin: 26px 0 10px; }
+  #side h2 { font-size: 14.5px; font-weight: 650; color: var(--text-2); margin: 26px 0 10px; }
   .intro { font-size: 14px; color: var(--text-2); line-height: 1.55; margin: 6px 0 12px; }
   .card { border-top: 1px solid var(--border); padding: 12px 2px; }
   .meta { font-size: 12px; color: var(--text-2); line-height: 1.45; }
@@ -42,19 +43,20 @@
   table.t th { text-align: left; font-weight: 600; color: var(--text-3); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 0 4px 6px; }
   table.t td { padding: 5px 4px; border-top: 1px solid var(--border); vertical-align: middle; }
   table.t td.r, table.t th.r { text-align: right; }
-  table.t tr.click { cursor: pointer; } table.t tr.click:hover td { background: var(--surface-2); }
+  table.t tr.click { cursor: pointer; } table.t tr.click:focus-visible { outline-offset: -2px; } table.t tr.click:hover td { background: var(--surface-2); }
   table.t tr.on td { background: var(--accent-soft); }
   .hbar { display: block; height: 5px; border-radius: 3px; background: var(--c1); opacity: .75; }
   .event { font-size: 13.5px; line-height: 1.5; color: var(--text-2); min-height: 60px; }
   .event b { color: var(--text); }
   .sel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-  .sel-head button { font: inherit; font-size: 12px; color: var(--text-2); background: none; border: 1px solid var(--border); border-radius: 4px; padding: 2px 10px; cursor: pointer; }
+  .sel-head button { font: inherit; font-size: 12px; color: var(--text-2); background: none; border: 1px solid var(--border); border-radius: 4px; padding: 5px 10px; cursor: pointer; }
   .via { font-size: 11px; color: var(--text-3); }
   svg.mini { display: block; width: 100%; height: auto; overflow: visible; }
   svg.mini text { font-size: 10px; fill: var(--text-3); font-family: var(--font); }
   #note { font-size: 11.5px; color: var(--text-3); margin-top: 18px; line-height: 1.55; }
   #note a, .meta a { color: var(--text-2); }
-  .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+  .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; box-sizing: border-box; }
+  .legend-dot.ring { background: transparent !important; border: 2px solid var(--c1); }
   /* Timeline on the map */
   .timeline { position: absolute; left: 50%; transform: translateX(-50%); bottom: 22px; z-index: 600; display: flex; align-items: center; gap: 12px;
     background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 12px;
@@ -97,7 +99,7 @@
   <div id="mapwrap">
   <div id="map">
     <div class="map-legend"><b>Crude oil trade, kb/d</b><span><i style="border-color:var(--c1)"></i>sea lane (width: volume)</span><br><span><i class="dash" style="border-color:var(--c3)"></i>pipeline or overland</span><br>
-      <span><span class="legend-dot" style="background:var(--c2)"></span>net exporter</span> <span><span class="legend-dot" style="background:var(--c1)"></span>net importer</span><br><span style="color:var(--text-3)">Click a country to see its partners.</span></div>
+      <span><span class="legend-dot" style="background:var(--c2)"></span>net exporter (filled dot)</span> <span><span class="legend-dot ring"></span>net importer (hollow ring)</span><br><span style="color:var(--text-3)">Click a country to see its partners.</span></div>
   </div>
     <div class="timeline" id="timeline">
       <button type="button" id="play" aria-label="Play the years"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path id="play-icon" d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg></button>
@@ -232,6 +234,7 @@ function drawCountries(y) {
     }
     m.setRadius(r);
     m.setStyle({ color: iso === selected ? ink('--text') : bg, weight: iso === selected ? 2.5 : 1.2, fillColor: v.exp >= v.imp ? c2 : c1, opacity: r ? 1 : 0, fillOpacity: r ? 0.85 : 0 });
+    if (r && v.exp < v.imp) m.setStyle({ color: iso === selected ? ink('--text') : c1, weight: 2.5, fillOpacity: 0.12 });  // importer: hollow ring
     const miss = S.missing ? S.missing(y).has(iso) : false;
     if (miss) m.setStyle({ fillColor: ink('--c4'), fillOpacity: 0.35, opacity: 1, color: ink('--c4') }), m.setRadius(Math.max(r, 5));
     m.unbindTooltip().bindTooltip('<b>' + esc(c.name) + '</b> in ' + S.label(y) + (miss ? '<br>No monthly report for this month: its imports are missing from the map.'
@@ -305,11 +308,12 @@ function panel() {
     const rows = Object.entries(tot).sort((a, b) => b[1][key] - a[1][key]).slice(0, 10);
     const hi = rows[0][1][key];
     return `<tr><th>${label}</th><th class="r">kb/d</th><th class="r">${ref != null ? 'vs ' + S.label(ref) : ''}</th><th style="width:70px"></th></tr>` + rows.map(([iso, v]) =>
-      `<tr class="click${iso === selected ? ' on' : ''}" data-iso="${iso}"><td>${esc(D.countries[iso].name)}</td><td class="r">${fmt(v[key])}</td><td class="r">${ref != null ? chg(pct(v[key], (tot0[iso] || {})[key])) : ''}</td><td><span class="hbar" style="width:${(100 * v[key] / hi).toFixed(0)}%;background:${key === 'exp' ? 'var(--c2)' : 'var(--c1)'}"></span></td></tr>`).join('');
+      `<tr class="click${iso === selected ? ' on' : ''}" data-iso="${iso}" tabindex="0"><td>${esc(D.countries[iso].name)}</td><td class="r">${fmt(v[key])}</td><td class="r">${ref != null ? chg(pct(v[key], (tot0[iso] || {})[key])) : ''}</td><td><span class="hbar" style="width:${(100 * v[key] / hi).toFixed(0)}%;background:${key === 'exp' ? 'var(--c2)' : 'var(--c1)'}"></span></td></tr>`).join('');
   };
   document.getElementById('top-exp').innerHTML = top('exp', 'Exporters');
   document.getElementById('top-imp').innerHTML = top('imp', 'Importers');
-  document.querySelectorAll('tr[data-iso]').forEach(tr => tr.onclick = () => select(tr.dataset.iso, true));
+  document.querySelectorAll('tr[data-iso]').forEach(tr => { tr.onclick = () => select(tr.dataset.iso, true);
+    tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(tr.dataset.iso, true); const n = document.querySelector(`tr[data-iso="${tr.dataset.iso}"]`); if (n) n.focus(); } }; });
   selectedCard();
 }
 
@@ -336,8 +340,9 @@ function selectedCard() {
 function select(iso, fly) {
   selected = iso;
   render(false);
-  if (iso && fly) map.flyTo(D.countries[iso].pt, Math.max(map.getZoom(), 2.5), { duration: 0.8 });
-  if (iso && innerWidth < 860 && fly) document.getElementById('map').scrollIntoView({ behavior: 'smooth' });
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (iso && fly) map.flyTo(D.countries[iso].pt, Math.max(map.getZoom(), 2.5), { duration: 0.8, animate: !still });
+  if (iso && innerWidth < 860 && fly) document.getElementById('map').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
 }
 
 // Animate the line widths from the shown state to the year's loads.

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://server.arcgisonline.com; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Comtrack: Hormuz vs Brent</title>
 <meta name="description" content="Do tanker transits through Hormuz explain Brent? Weekly data since 2019: no link in normal times, a regime switch once the strait closed in March 2026.">
 <link rel="canonical" href="https://julesvntr.github.io/comtrack/analyse.html">
@@ -46,7 +47,7 @@
   <h2>No link in normal times</h2>
   <div class="fig" id="f-xcorr">
     <div class="title" data-metric="transit_brent_xcorr">Correlation between weekly changes in Hormuz transits and changes in Brent, by lag</div>
-    <div class="cap">Pre-crisis only. Positive lag: transits lead price. Dashed lines: 95% significance threshold (±1.96/√n).</div>
+    <div class="cap">Correlations use pre-crisis weeks only. Positive lag: transits lead price. Dashed lines: 95% significance threshold (±1.96/√n).</div>
   </div>
   <p id="txt-xcorr"></p>
 
@@ -257,7 +258,7 @@ fetch('data/analysis.json').then(r => r.json()).then(a => {
   tE.innerHTML = '<tr><th>Episode</th><th>Chokepoint</th><th>Transits before</th><th>after</th><th>change</th><th>Brent, change</th><th>Brent, peak</th></tr>' +
     a.events.map(e => `<tr><td>${e.label}<br><span class="note">${fmtDate(e.date)}, ${e.kind}</span></td><td>${CP[e.chokepoint]}</td><td>${fmt(e.flows_before)}</td><td>${fmt(e.flows_after)}</td><td>${sgn(e.flows_chg_pct)}</td><td>${sgn(e.brent_chg_pct)}</td><td>${sgn(e.brent_peak_pct)}</td></tr>`).join('');
   const RS = ev.redsea, W12 = ev.war12, AB = ev.abqaiq;
-  document.getElementById('txt-events').innerHTML = `This table carries the core of the argument. <b>Red Sea, late 2023</b>: transits through Bab el-Mandeb fall ${fmt(-RS.flows_chg_pct, 0)}% in six weeks (then by more than half), yet Brent moves ${sgn(RS.brent_chg_pct)} (peak at ${sgn(RS.brent_peak_pct)}). Ships go around the Cape of Good Hope: the shock costs time and freight (one to two extra weeks to Europe), not barrels. <b>12-day war, June 2025</b>: no drop in transits (${sgn(W12.flows_chg_pct)}), and yet Brent gains ${sgn(W12.brent_peak_pct)} at the peak before deflating: a pure risk premium, with no physical loss. ${AB.brent_peak_pct != null ? '<b>Abqaiq, September 2019</b>: half of Saudi output knocked out, transits stable, Brent ' + sgn(AB.brent_peak_pct) + ' at the peak and ' + sgn(AB.brent_chg_pct) + ' over six weeks, as production was restored within weeks. ' : ''}<b>Hormuz, March 2026</b>: about 20 million barrels per day, a fifth of world oil consumption and a quarter of seaborne oil trade, have no maritime alternative; the bypass pipelines (Saudi East-West to Yanbu, the Emirati ADCOP to Fujairah, Kirkuk-Ceyhan) have about 9 million of capacity on paper, of which the EIA estimates about 4.7 million could actually be diverted (March 2026, the figure used by the <a href="simulator.html">simulator</a>). Barrels are physically missing, so price has to destroy demand: ${sgn(H.brent_chg_pct)} in six weeks. What matters is not the size of the drop in transits but whether the route can be substituted.`;
+  document.getElementById('txt-events').innerHTML = `This table carries the core of the argument. <b>Red Sea, late 2023</b>: transits through Bab el-Mandeb fall ${fmt(-RS.flows_chg_pct, 0)}% in six weeks (then by more than half), yet Brent moves ${sgn(RS.brent_chg_pct)} (peak at ${sgn(RS.brent_peak_pct)}). Ships go around the Cape of Good Hope: the shock costs time and freight (one to two extra weeks to Europe), not barrels. <b>12-day war, June 2025</b>: no drop in transits (${sgn(W12.flows_chg_pct)}), and yet Brent gains ${sgn(W12.brent_peak_pct)} at the peak before deflating: a pure risk premium, with no physical loss. ${AB.brent_peak_pct != null ? '<b>Abqaiq, September 2019</b>: half of Saudi output knocked out, transits stable, Brent ' + sgn(AB.brent_peak_pct) + ' at the peak and ' + sgn(AB.brent_chg_pct) + ' over six weeks, as production was restored within weeks. ' : ''}<b>Hormuz, March 2026</b>: about 20 million barrels per day, a fifth of world oil consumption and a quarter of seaborne oil trade, have no maritime alternative; the bypass pipelines (Saudi East-West to Yanbu, the Emirati ADCOP to Fujairah, Kirkuk-Ceyhan) have about 9 million of capacity on paper, of which the EIA estimates about 4.7 million could be diverted (March 2026, the figure used by the <a href="simulator.html">simulator</a>). Barrels are physically missing, so price has to destroy demand: ${sgn(H.brent_chg_pct)} in six weeks. What matters is not the size of the drop in transits but whether the route can be substituted.`;
 
   const zoom = rows.filter(r => r.w >= '2025-07-01');
   stacked(document.getElementById('f-zoom'), zoom, [
