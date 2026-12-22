@@ -86,3 +86,11 @@ def test_adf_on_consecutive_weeks_ignores_gaps():
     assert abs(rp.adf_t_consecutive(WEEKS, e) - rp.adf_t(e)) < 1e-9
     gapped = [w for i, w in enumerate(WEEKS) if not 100 <= i < 130]
     assert rp.adf_t_consecutive(gapped, np.r_[e[:100], e[130:]]) < -5
+
+
+def test_spr_held_removes_the_effect_of_the_draw():
+    raw = {"spr": {w: 400_000.0 if w < WEEKS[200] else 260_000.0 for w in WEEKS}}
+    brent = {w: math.exp(10 - 0.5 * math.log(raw["spr"][w])) for w in WEEKS}
+    m = {"weeks": WEEKS, "names": ["spr"], "beta": np.array([10.0, -0.5]), "fit": np.array([math.log(brent[w]) for w in WEEKS])}
+    held = rp.spr_held(m, raw, WEEKS[-1], WEEKS[200])
+    assert held["spr_mb"] == 400.0 and held["fair"] == round(brent[WEEKS[0]], 2) and held["week"] == WEEKS[199].isoformat()

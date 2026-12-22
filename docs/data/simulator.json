@@ -1,13 +1,14 @@
 {
- "generated_at": "2026-12-22T10:37:31Z",
+ "generated_at": "2026-12-22T10:38:49Z",
  "brent_latest": {
   "date": "2026-12-15",
   "usd": 83.33,
   "source": "EIA, Europe Brent spot price FOB (RBRTE, daily)"
  },
  "brent_fair": {
-  "usd": 82.89,
+  "usd": 70.84,
   "week": "2026-12-11",
+  "spr_held": true,
   "source": "comtrack risk premium model (premium.html)"
  },
  "names": {

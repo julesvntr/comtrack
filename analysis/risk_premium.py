@@ -185,6 +185,28 @@ def fit_fair_value(weeks, brent, raw, names, calib_filter):
             "r2": r2(y[mask], resid_c), "names": names}
 
 
+def spr_held(m, raw, w, cs):
+    """Fair value of week w with the SPR kept at its last level before the closure.
+
+    The reserve was drawn because of the closure: its fall lifts the fair value and hides part of the premium."""
+    if "spr" not in m["names"] or w not in m["weeks"]:
+        return None
+    before = max(x for x in m["weeks"] if x < cs)
+    k = 1 + m["names"].index("spr")
+    fit = m["fit"][m["weeks"].index(w)] + m["beta"][k] * math.log(raw["spr"][before] / raw["spr"][w])
+    return {"week": before.isoformat(), "spr_mb": rnd(raw["spr"][before] / 1000, 1), "fair": rnd(math.exp(fit), 2)}
+
+
+def last_close():
+    """Latest daily Brent close (prices_daily.csv), or None."""
+    p = DATA / "prices_daily.csv"
+    if not p.exists():
+        return None
+    with open(p, newline="", encoding="utf-8") as f:
+        rows = [(r["date"], float(r["brent"])) for r in csv.DictReader(f) if r["brent"]]
+    return max(rows) if rows else None
+
+
 def premium_at(m, w):
     if w not in m["weeks"]:
         return None
@@ -338,6 +360,16 @@ def build():
         "pre_crisis_mean_abs_usd": rnd(sum(abs(r["prem_usd"]) for r in pre) / len(pre), 1) if pre else None,
         "share_outside_band_crisis": rnd(sum(1 for r in crisis if r["brent"] > r["hi"]) / len(crisis), 2) if crisis else None,
     }
+    held = spr_held(base, raw, base["weeks"][-1], cs)
+    if held:
+        summary["spr_held"] = {**held, "premium_usd": rnd(last["brent"] - held["fair"], 1)}
+    close = last_close()
+    if close and close[0] >= last["w"]:
+        summary["latest_close"] = {"date": close[0], "brent": close[1], "premium_usd": rnd(close[1] - last["fair"], 1)}
+    if len(test) and crisis:
+        wide = 1.96 * float(np.sqrt(np.mean(resid_test ** 2)))
+        summary["oos_band_pct"] = rnd(100 * wide, 0)
+        summary["share_outside_oos_band_crisis"] = rnd(sum(1 for r in crisis if r["prem_pct"] > 100 * wide) / len(crisis), 2)
     # the 2020 demand collapse is not a chokepoint story: left out of the link regressions
     covid_only = [e for e in EXCLUDED if e["id"] == "covid"]
     for r in rows:

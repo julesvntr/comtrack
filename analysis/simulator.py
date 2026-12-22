@@ -176,7 +176,11 @@ def fair_value(premium):
     summary = (premium or {}).get("summary") or {}
     if summary.get("fair") is None:
         return None
-    return {"usd": summary["fair"], "week": summary.get("latest_week"), "source": "comtrack risk premium model (premium.html)"}
+    held = summary.get("spr_held") or {}
+    # The SPR was drawn because of the closure: with the reserve held at its earlier level the price contains neither
+    # the crisis premium nor the effect of that draw.
+    return {"usd": held.get("fair", summary["fair"]), "week": summary.get("latest_week"), "spr_held": bool(held),
+            "source": "comtrack risk premium model (premium.html)"}
 
 
 def exposure(flows_js, top=6):
