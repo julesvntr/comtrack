@@ -2,7 +2,8 @@
 
 Inputs (docs/data): crude_trade.csv (CEPII BACI, HS 2709), crude_terminals.json (hand-curated
 terminals, pipelines and passage shares), portwatch.csv (tanker transits, for the Red Sea share).
-Output: crude_flows.json, read by docs/flows.html.
+Outputs: crude_flows.json, read by docs/flows.html, and sea_lanes.json, the seaborne volume of the latest
+year per stretch of sea lane, read by the home page.
 
 Method
 - United States: imports by origin from the EIA (us_crude_imports.csv) replace the customs flows
@@ -42,6 +43,8 @@ PASSAGES = {"ormuz": "hormuz", "babalmandab": "bab_el_mandeb", "suez": "suez", "
 DEFAULT_RESTRICTIONS = ("northwest",)
 OUT = DATA / "crude_flows.json"
 OUT_MONTHLY = DATA / "crude_flows_monthly.json"
+OUT_LANES = DATA / "sea_lanes.json"
+MIN_LANE_KBD = 60      # thinner stretches are left off the home page map
 
 
 # ---------------------------------------------------------------- inputs
@@ -475,6 +478,24 @@ def check(cps, bench):
     return {"year": y, "source": bench["source"], "rows": rows}
 
 
+def sea_lanes(out):
+    """Latest year, per stretch of sea lane: [kb/d in total, kb/d that also crosses Hormuz, [[lat, lon]...]]."""
+    year = max(out["flows"], key=int)
+    total, hormuz = defaultdict(float), defaultdict(float)
+    for *_, refs in out["flows"][year]:
+        for rid, v in refs:
+            r = out["routes"][rid]
+            if r["kind"] != "sea":
+                continue
+            for c in r["chains"]:
+                total[c] += v
+                if "hormuz" in r["via"]:
+                    hormuz[c] += v
+    return {"year": int(year), "unit": out["units"], "min_kbd": MIN_LANE_KBD, "source": out["source"]["trade"],
+            "lanes": [[round(total[c]), round(hormuz[c]), [[round(lat, 1), round(lon, 1)] for lat, lon in out["chains"][c]]]
+                      for c in sorted(total) if total[c] >= MIN_LANE_KBD]}
+
+
 def main():
     trade, imputed = load_trade()
     geo = json.loads((DATA / "crude_terminals.json").read_text(encoding="utf-8"))
@@ -495,6 +516,7 @@ def main():
         out["monthly_periods"] = mon["periods"]
         print(f"[flows] monthly: {mon['periods'][0]} to {mon['periods'][-1]}, {OUT_MONTHLY.stat().st_size // 1024} KB")
     OUT.write_text(json.dumps(out, separators=(",", ":")) + "\n", encoding="utf-8")
+    OUT_LANES.write_text(json.dumps(sea_lanes(out), separators=(",", ":")) + "\n", encoding="utf-8")
     for y in out["years"]:
         t = out["totals"][y]
         print(f"[flows] {y}: traded {t['traded_kbd']} kb/d, drawn {t['drawn_kbd']}, chokepoints {out['chokepoints'][y]}")

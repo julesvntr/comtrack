@@ -127,3 +127,13 @@ def test_apply_us_replaces_us_flows_with_eia():
     assert ("A", "B", 10.0, 1.0) in trade[2019] and abs(dict(((e, i), k) for e, i, k, _ in trade[2019])[("CAN", "USA")] - 3800) < 1e-9
     assert trade[2020] == [("CAN", "USA", 3600.0, 1.0)]   # no EIA months for 2020 in this test: unchanged
     assert sorted(monthly["2025-01"]) == [("A", "B", 1.0, 0.1), ("CAN", "USA", 4000.0, 4.0), ("MEX", "USA", 400.0, 0.0)]
+
+
+def test_sea_lanes_match_the_flow_map():
+    out = json.loads((DATA / "crude_flows.json").read_text(encoding="utf-8"))
+    doc = json.loads((DATA / "sea_lanes.json").read_text(encoding="utf-8"))
+    assert doc == cf.sea_lanes(out)
+    assert doc["year"] == max(int(y) for y in out["years"])
+    assert all(0 <= h <= v and v >= doc["min_kbd"] and len(pts) > 1 for v, h, pts in doc["lanes"])
+    # The widest stretch that crosses Hormuz carries at most what the model sends through the strait.
+    assert max(h for _, h, _ in doc["lanes"]) <= out["chokepoints"][str(doc["year"])]["hormuz"] + 1

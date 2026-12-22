@@ -2,7 +2,8 @@
 
 Inputs (all in docs/data/): portwatch.csv (daily tanker transits, IMF PortWatch),
 gdelt_daily_history.csv (weekly incidents, GDELT), eia.json (Brent), stress_config.json (parameters).
-Output: docs/data/stress_index.json, read by the site.
+Outputs: docs/data/stress_index.json, read by the site, and docs/data/transits_weekly.json (weekly tankers and
+their normal at the seven chokepoints, for the ledger chart of the home page).
 
 For each chokepoint and week (Monday to Sunday):
   flow gap    F = max(0, 1 - X / B), X = tanker transits of the week, B = median of the last 52 *calm*
@@ -292,6 +293,21 @@ def build(transits, incidents, brent, cfg):
     }
 
 
+def weekly_history(transits, cfg):
+    """Tankers of each week and their normal, for the six weighted chokepoints and the bypass route.
+
+    Same calculation as the flow gap of the index, so the last row equals the published figures."""
+    gaps = {cp: flow_gaps(transits.get(cp, {}), cfg) for cp in (*cfg["weights_mbd"], cfg["diversion_route"])}
+    weeks = sorted(set().union(*gaps.values()))
+    return {
+        "source": "IMF PortWatch (tanker transits), Monday to Sunday sums",
+        "normal": "median of the last 52 calm weeks, frozen during a disruption (analysis/stress_index.py)",
+        "weeks": [w.isoformat() for w in weeks],
+        "chokepoints": {cp: {"transits": [round(g[w][1]) if w in g else None for w in weeks],
+                             "normal": [rnd(g[w][2]) if w in g else None for w in weeks]} for cp, g in gaps.items()},
+    }
+
+
 def main():
     cfg = load_config()
     transits = load_transits()
@@ -300,6 +316,7 @@ def main():
         print("[stress] no incident history: flows only, I = 0")
     out = build(transits, incidents, load_brent(), cfg)
     (DATA / "stress_index.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (DATA / "transits_weekly.json").write_text(json.dumps(weekly_history(transits, cfg), separators=(",", ":")) + "\n", encoding="utf-8")
     L = out["latest"]
     print(f"[stress] week of {L['week']}: CSI {L['csi']} ({L['regime']}), 4w {L['chg_4w']}, 52w {L['chg_52w']}")
     for c in L["chokepoints"]:

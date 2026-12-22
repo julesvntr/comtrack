@@ -1,3 +1,4 @@
+import json
 from datetime import date, timedelta
 
 import stress_index as si
@@ -63,3 +64,17 @@ def test_build_on_repository_data():
     assert 0 <= out["latest"]["csi"] <= 100
     hz = next(e for e in out["episodes"] if e["id"] == "hormuz2026")
     assert hz["chokepoints_detail"]["hormuz"]["peak_S"] > 50   # the closure must register
+
+
+def test_weekly_history_matches_the_published_index():
+    """The home page ledger and the stress index page show the same tankers and the same normals."""
+    doc = json.loads((si.DATA / "transits_weekly.json").read_text(encoding="utf-8"))
+    latest = json.loads((si.DATA / "stress_index.json").read_text(encoding="utf-8"))["latest"]
+    assert doc == si.weekly_history(si.load_transits(), CFG)
+    assert doc["weeks"][-1] == latest["week"]
+    for c in latest["chokepoints"]:
+        s = doc["chokepoints"][c["id"]]
+        assert (s["transits"][-1], s["normal"][-1]) == (c["transits"], c["normal"]), c["id"]
+    cape = doc["chokepoints"]["cape_good_hope"]
+    assert abs(100 * (cape["transits"][-1] / cape["normal"][-1] - 1) - latest["cape_diversion_pct"]) < 0.1
+    assert all(len(s[k]) == len(doc["weeks"]) for s in doc["chokepoints"].values() for k in ("transits", "normal"))
