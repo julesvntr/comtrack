@@ -6,6 +6,10 @@ into three to five sentences: what moved, how far from normal, what it means for
 language model and no human editing: every sentence comes from a template filled with numbers, and
 the rules that pick the sentences are in this file.
 
+When PortWatch stops publishing there is no new week to write about: the last brief is left as it was published,
+and no brief is written once transits count as paused (series.PAUSE_DAYS). When counts resume after such a gap,
+briefs wait until the new counts have been compared with the old ones (COMPARED_RESUMPTIONS).
+
 Outputs
   docs/data/briefs/<monday>.json   the brief as data (bullets, numbers, tables)
   docs/data/briefs/index.json      list of published briefs
@@ -21,6 +25,7 @@ Usage
 import argparse
 import csv
 import html
+import itertools
 import json
 import math
 import statistics
@@ -32,7 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import stress_index as si  # noqa: E402
-from series import chokepoint_names  # noqa: E402
+from series import PAUSE_DAYS, chokepoint_names, transits_paused  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 NAMES = chokepoint_names()
@@ -366,7 +371,9 @@ def chokepoint_table(inp, w):
 # ---------------------------------------------------------------------------------------------- writing
 
 def csi_bullet(c):
-    if abs(c["chg_1w"]) >= 0.5:
+    if c["chg_1w"] is None:
+        txt = f"The Chokepoint Stress Index stands at {c['value']:.1f} ({c['regime']}), with no reading the week before"
+    elif abs(c["chg_1w"]) >= 0.5:
         txt = (f"The Chokepoint Stress Index {'rose' if c['chg_1w'] > 0 else 'fell'} {abs(c['chg_1w']):.1f} points "
                f"to {c['value']:.1f} ({c['regime']})")
     else:
@@ -489,10 +496,10 @@ def title_for(c, px, flows):
     if px and abs(px["brent_chg_pct"]) >= 5:
         verb = "jumps" if px["brent_chg_pct"] > 0 else "slides"
         return f"Brent {verb} {abs(px['brent_chg_pct']):.1f}% to {money(px['brent'])}" + (" with Hormuz still shut" if shut else "")
-    if abs(c["chg_1w"]) >= 2:
+    if abs(c["chg_1w"] or 0) >= 2:
         lead = f"Stress index {'climbs' if c['chg_1w'] > 0 else 'eases'} to {c['value']:.1f}"
         return lead + (f", Brent {signed(px['brent_chg_pct'], 1, '%')} at {money(px['brent'])}" if px else "")
-    lead = "Hormuz still shut" if shut else f"Stress index steady at {c['value']:.1f}"
+    lead = "Hormuz still shut" if shut else f"Stress index {'at' if c['chg_1w'] is None else 'steady at'} {c['value']:.1f}"
     return lead + (f", Brent {signed(px['brent_chg_pct'], 1, '%')} at {money(px['brent'])}" if px else "")
 
 
@@ -505,7 +512,7 @@ def week_context(inp, w):
     total = sum(contrib.values()) or 1
     top = sorted(contrib, key=lambda k: -contrib[k])
     hist = [v for k, v in csi.items() if k <= w]
-    c = {"value": rnd(csi[w]), "chg_1w": rnd(csi[w] - prev) if prev is not None else 0.0, "regime": si.regime(csi[w]),
+    c = {"value": rnd(csi[w]), "chg_1w": rnd(csi[w] - prev) if prev is not None else None, "regime": si.regime(csi[w]),
          "percentile": rnd(100 * sum(v <= csi[w] for v in hist) / len(hist), 0),
          "top": top[:3], "top_share": rnd(100 * contrib[top[0]] / total, 0) if top else 0}
     cape, cape_prev = inp["cape"].get(w), inp["cape"].get(w - timedelta(weeks=1))
@@ -727,10 +734,15 @@ def spark_svg(points, key, label, unit_fmt, color):
             "</svg></figure>")
 
 
-def brief_body(b):
+# Filled and shown by site.js only when transits are paused; on the page of the latest brief, not on the archive.
+PAUSE_NOTICE = '  <p class="lead" data-pause="No new brief is published until transit counts resume." style="margin-top:14px" hidden></p>'
+
+
+def brief_body(b, notice=False):
     w = date.fromisoformat(b["week"])
     out = [f"  <h1>{E(b['title'])}</h1>",
            f'  <div class="stamp">Weekly brief for the week of {E(fmt_span(w))}. Published {E(fmt_day(date.fromisoformat(b["published"])))}. Data to {E(fmt_day(date.fromisoformat(b["week_end"])))}.</div>',
+           *([PAUSE_NOTICE] if notice else []),
            '  <div class="brief"><ul>']
     out += [f"    <li>{E(x['text'])}</li>" for x in b["bullets"]]
     out.append("  </ul></div>")
@@ -843,7 +855,7 @@ def render_all():
     arch += [f'    <li><span class="d">{E(fmt_span(date.fromisoformat(b["week"])))}</span><a href="{b["week"]}.html">{E(b["title"])}</a></li>'
              for b in briefs]
     arch.append("  </ul>")
-    body = (brief_body(latest) + f'\n  <p><a href="{latest["week"]}.html">Permalink to this brief</a>. '
+    body = (brief_body(latest, notice=True) + f'\n  <p><a href="{latest["week"]}.html">Permalink to this brief</a>. '
             '<a href="feed.xml">Subscribe by RSS</a>.</p>\n' + "\n".join(arch))
     (OUT_HTML / "index.html").write_text(
         page("Weekly oil chokepoint brief | Comtrack",
@@ -861,6 +873,30 @@ def write_brief(b):
     (OUT_JSON / f"{b['week']}.json").write_text(json.dumps(b, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+# First weeks (Monday) of transits after a pause, once their level has been compared by hand with the counts before it.
+# A new AIS provider can count more or fewer ships at the same traffic, which a brief would report as a move.
+COMPARED_RESUMPTIONS = ()
+
+
+def resumption_to_compare(weeks, compared=COMPARED_RESUMPTIONS):
+    """First week after a gap longer than the pause rule that nobody has compared yet, else None."""
+    for a, b in itertools.pairwise(sorted(weeks)):
+        if (b - a).days - 7 > PAUSE_DAYS and b.isoformat() not in compared:
+            return b
+    return None
+
+
+def due(w, today):
+    """Whether the run of this day writes the brief of week w, the latest one with transits.
+
+    A brief is rewritten while its week is the latest one a source on time can give (two weeks), which completes a
+    brief written early. After that it stays as published, and a week older than the pause rule gets none."""
+    end = w + timedelta(days=6)
+    if (OUT_JSON / f"{w.isoformat()}.json").exists():
+        return (today - end).days <= 14
+    return not transits_paused(end, today)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--backfill", type=int, default=0, help="rewrite the last N weeks from today's data")
@@ -872,6 +908,14 @@ def main(argv=None):
         if not weeks:
             print("[brief] no stress index weeks: nothing to write")
             return 1
+        resumed = resumption_to_compare(inp["transits"]["hormuz"])
+        if not a.backfill and resumed:
+            print(f"[brief] transits resumed in the week of {resumed} after a pause: compare them with the counts before it, "
+                  "then add that week to COMPARED_RESUMPTIONS; no brief until then")
+            weeks = []
+        elif not a.backfill and not due(weeks[-1], datetime.now(UTC).date()):
+            print(f"[brief] no transits after the week of {weeks[-1]}: no new brief, published ones left as they are")
+            weeks = []
         for w in weeks[-max(1, a.backfill):]:
             b = build_brief(inp, w)
             if b:

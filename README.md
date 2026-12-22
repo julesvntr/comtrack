@@ -51,7 +51,7 @@ A GitHub Actions job runs every Monday, launches independent collectors (one fai
 
 ## Known limitations
 - Terrestrial AIS sample: coverage depends on volunteer stations, it is not a census. First run (2026-12-13, 15 min): 473 tankers at Malacca/Singapore, 60 at Panama, 11 at the Bosporus, 10 at the Cape, but none at Hormuz, Bab el-Mandeb or Suez, where free terrestrial coverage is close to nil. Hence PortWatch for the counts.
-- PortWatch: published with a lag of a few days; ships with AIS switched off (shadow fleet) escape it. Their share is estimated on the dark tankers page from published estimates, whose methods are proprietary and whose scopes differ (crude only or crude and products, transfers counted or not).
+- PortWatch: published with a lag of a few days, and announced as suspended from early 2027 while it changes AIS provider: when the last day is more than 21 days old, the pages that show transits say so and no weekly brief is written; ships with AIS switched off (shadow fleet) escape it. Their share is estimated on the dark tankers page from published estimates, whose methods are proprietary and whose scopes differ (crude only or crude and products, transfers counted or not).
 - Incidents: automatic classification, false positives remain (a dispatch geolocated near a chokepoint without being about it). Radii and excluded words were tuned on 8 weeks of data: Suez limited to 100 km to leave out Cairo, Bab el-Mandeb to 280 km to leave out the land war in Yemen. GDELT has no article title: it is rebuilt from the URL. The richer GDELT DOC API is not used because it rejects (HTTP 429) most requests coming from GitHub Actions.
 - Weekly updates, not real time: a design choice.
 - Chokepoint boxes are approximate (`docs/data/chokepoints.json`).

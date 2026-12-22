@@ -8,6 +8,10 @@ Also on the site: [https://julesvntr.github.io/comtrack/changelog.html](https://
 
 ## 23 December 2026
 
+### Improved
+
+- **[Ready for the pause of IMF PortWatch](https://julesvntr.github.io/comtrack/status.html)**. IMF PortWatch has announced that its updates will be suspended from early 2027 while it changes AIS provider. When the last transit count is more than 21 days old, the pages that show transits will say so and give the date where the counts stop, no weekly brief will be written, and the last brief will stay as published. When counts come back, briefs wait until the new counts have been compared with the old ones. Labels that said latest week now carry their date. The monthly crude flows keep the last known share of ships avoiding the Red Sea instead of assuming that they all came back. No published figure changes today.
+
 ### Fixed
 
 - **[Wording corrected after a second reading of the figures](https://julesvntr.github.io/comtrack/index.html)**. No published figure changes; sentences that said more than the data are corrected. The home page names the February future, which expires before the quarter it is compared with, and mentions the short truce of late June and early July. The flow map no longer says that most of the 2019 to 2024 fall in declared crude trade is Iranian: Russia, Kuwait and Saudi Arabia each fell by more, and part of the Iranian crude probably reappears as Malaysian. The risk premium page says that spot Brent was back level with the February future by 11 December. The estimates of Hormuz traffic differ by a factor of more than four, not four, and the pre-crisis level quoted by hormuz.now is credited to IMF PortWatch, its source. Averages since the closure state that they start with the first full week.

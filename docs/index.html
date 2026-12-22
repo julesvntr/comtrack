@@ -89,6 +89,7 @@
   <div class="say">
     <h1 id="h1">Tankers through Hormuz and the other oil chokepoints, week by week.</h1>
     <p>Hormuz has been almost empty of visible traffic since March 2026, apart from a short truce in late June and early July. Ships with their transponder off are missing from this count. Comtrack follows seven oil chokepoints every week from free public data.</p>
+    <p data-pause="The other figures carry their own dates." hidden></p>
     <a class="go" href="research/hormuz-note.html">Read the Hormuz research note</a>
     <div class="key" data-key></div>
   </div>
@@ -172,7 +173,7 @@ function drawMap() {
     ? { hormuz: [26, -8, 'start'], bab_el_mandeb: [-18, 24, 'end'], suez: [-16, 6, 'end'], malacca: [-6, 44, 'middle'], bosporus: [18, -2, 'start'], cape_good_hope: [14, 20, 'start'] }
     : { hormuz: [42, -22, 'start'], bab_el_mandeb: [-30, 24, 'end'], suez: [-26, 2, 'end'], malacca: [-44, 24, 'end'], bosporus: [-28, -4, 'end'], cape_good_hope: [24, 26, 'start'] };
   const label = (id, x, y, anchor) => { const s = latest[id]; return `<text class="n" x="${x}" y="${y}" text-anchor="${anchor}">${mob ? NAMES[id].replace(' of Good Hope', '') : NAMES[id]}</text><text x="${x}" y="${y + 17}" text-anchor="${anchor}">${s.now} of ${fmt(s.normal)}</text>`; };
-  const link = (id, inner) => `<g class="cp"><a href="map.html" aria-label="${NAMES[id]}: ${latest[id].now} tankers in the latest week, ${fmt(latest[id].normal)} in a normal one">${inner}</a></g>`;
+  const link = (id, inner) => `<g class="cp"><a href="map.html" aria-label="${NAMES[id]}: ${latest[id].now} tankers in the week of ${day(hero.week)}, ${fmt(latest[id].normal)} in a normal one">${inner}</a></g>`;
   const points = Object.entries(at).filter(([id]) => latest[id]).map(([id, c]) => { const [x, y] = P(...c), [dx, dy, a] = lab[id]; return link(id, gauge(x, y, latest[id].now, latest[id].normal, R) + label(id, x + dx, y + dy, a)); }).join('');
   let inset = '';
   if (!mob && latest.panama) {
@@ -181,7 +182,7 @@ function drawMap() {
       + `<rect x="${x0}" y="${y0}" width="160" height="160" fill="none" stroke="var(--rule)"/>` + link('panama', gauge(g[0], g[1], latest.panama.now, latest.panama.normal, R) + label('panama', x0 + 10, y0 + 22, 'start'));
   }
   const [sx, sy] = P(-30, 66);
-  $('map').innerHTML = `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="group" aria-label="Chart of the oil chokepoints: tankers of the latest week against a normal week">
+  $('map').innerHTML = `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="group" aria-label="Chart of the oil chokepoints: tankers in the week of ${day(hero.week)} against a normal week">
     <path d="${coast}" fill="none" stroke="var(--shoal)" stroke-width="${mob ? 8 : 16}" stroke-linejoin="round" opacity=".55"/><path d="${coast}" fill="none" stroke="var(--shoal)" stroke-width="${mob ? 4 : 8}" stroke-linejoin="round"/>
     <path d="${coast}" fill="var(--land)" stroke="var(--coast)" stroke-width=".8"/><text class="sea-name" x="${sx}" y="${sy}">Indian Ocean</text>
     <g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="var(--lane)" opacity=".75">${ln.map(l => l[0] - l[1] > 40 ? `<path d="${l[2]}" stroke-width="${w(l[0] - l[1]).toFixed(1)}"/>` : '').join('')}</g>
@@ -215,7 +216,7 @@ function counts(an, dk, sar) {
   const est = dk && dk.chokepoints.hormuz.estimates || [], latest = metric => est.filter(e => e.source === 'Kpler' && e.metric === metric).pop();
   const yoy = an && an.crisis_yoy_pct && an.crisis_yoy_pct.hormuz, cross = latest('tanker_transits_per_day'), oil = latest('oil_mbd'), radar = radarChange(sar);
   const rows = [];
-  if (yoy != null) rows.push(['Tankers seen on AIS', 100 + yoy, 'IMF PortWatch, since mid-March 2026 against the same weeks a year earlier', 'crisis_transits_yoy']);
+  if (yoy != null) rows.push(['Tankers seen on AIS', 100 + yoy, `IMF PortWatch, mid-March 2026 to ${day(an.regimes.crisis.to, { day: 'numeric', month: 'long' })} against the same weeks a year earlier`, 'crisis_transits_yoy']);
   if (cross) rows.push(['Tanker crossings, dark ships included', 100 * cross.estimated_share, `Kpler, ${span(cross.period_start, cross.period_end)}, against its pre-war level`, 'dark_estimates']);
   if (oil) rows.push(['Barrels', 100 * oil.estimated_share, `Kpler, ${span(oil.period_start, oil.period_end)}, ship-to-ship transfers in the Gulf of Oman included`]);
   if (radar != null) rows.push(['Ships present on radar, all types', 100 + radar, 'Sentinel-1, last six weeks against January and February 2026', 'radar_ships']);
@@ -244,11 +245,11 @@ function index({ si, rp, briefs, pkg }) {
   const inside = sm && sm.brent <= sm.band_usd[1] && sm.brent >= sm.band_usd[0];
   const groups = {
     Monitor: [['map.html', 'Flow map', 'each strait, with incidents and the oil market'], ['flows.html', 'Trade flows', 'country-to-country crude since 2019'],
-      ['stress.html', 'Stress index', L ? `<span data-metric="csi">${fmt(L.csi, 1)} of 100 in the latest week, record ${fmt(si.max.csi, 1)}</span>` : 'six chokepoints in one weekly number'],
+      ['stress.html', 'Stress index', L ? `<span data-metric="csi">${fmt(L.csi, 1)} of 100 in the week of ${day(L.week)}, record ${fmt(si.max.csi, 1)}</span>` : 'six chokepoints in one weekly number'],
       ['radar.html', 'Radar', 'ships counted on Sentinel-1 images'], ['dark.html', 'Dark tankers', 'published estimates against AIS']],
-    Analysis: [['analyse.html', 'Hormuz vs Brent', 'when transits move the price'], ['premium.html', 'Risk premium', sm ? `${signed(sm.premium_usd, 1)} dollars, ${inside ? 'inside' : 'outside'} the noise band` : 'Brent against a fair value'],
+    Analysis: [['analyse.html', 'Hormuz vs Brent', 'when transits move the price'], ['premium.html', 'Risk premium', sm ? `${signed(sm.premium_usd, 1)} dollars in the week to ${day(sm.latest_week)}, ${inside ? 'inside' : 'outside'} the noise band` : 'Brent against a fair value'],
       ['refined.html', 'Refined products', 'crack spreads and stocks'], ['backtest.html', 'Backtest', 'no edge found in either signal'], ['simulator.html', 'Simulator', 'close a strait, follow the barrels']],
-    Research: [['research/hormuz-note.html', 'Research note', 'scenarios to the end of March 2027'], ['brief/', 'Weekly brief', brief ? esc(brief.title) : 'every Monday'],
+    Research: [['research/hormuz-note.html', 'Research note', 'scenarios to the end of March 2027'], ['brief/', 'Weekly brief', brief ? `week of ${day(brief.week)}: ${esc(brief.title)}` : 'every Monday'],
       ['methodology.html', 'Methods', 'one entry per figure'], ['data.html', 'Open data', pkg ? `${pkg.resources.length} datasets, CSV and JSON` : 'CSV and JSON']],
   };
   $('idx').innerHTML = Object.entries(groups).map(([g, l]) => `<h3>${g}</h3><ul>${l.map(([h, t, d]) => `<li><a href="${h}">${t}</a><br>${d}</li>`).join('')}</ul>`).join('');
@@ -264,12 +265,12 @@ Promise.all([getJson('data/transits_weekly.json'), getJson('data/sea_lanes.json'
     const n = tw.weeks.length - 1, week = tw.weeks[n];
     const latest = Object.fromEntries(Object.entries(tw.chokepoints).filter(([, c]) => c.normal[n]).map(([id, c]) => [id, { now: c.transits[n], normal: c.normal[n] }]));
     if (latest.hormuz) $('h1').textContent = `AIS saw ${latest.hormuz.now} tankers cross Hormuz in the week of ${day(week, { day: 'numeric', month: 'long' })}. A normal week is ${fmt(latest.hormuz.normal)}.`;
-    hero = { land: [...world.matchAll(/ d="([^"]+)"/g)].map(m => m[1]), lanes: sl ? sl.lanes : [], latest };
+    hero = { land: [...world.matchAll(/ d="([^"]+)"/g)].map(m => m[1]), lanes: sl ? sl.lanes : [], latest, week };
     drawMap(); drawKey(week, sl ? sl.year : 'the latest year');
     if (rp) {
       const oil = si ? si.params.weights_mbd : {};
       ledger({ host: $('led'), slider: $('wk'), output: $('wo'), legend: $('lg'), transits: tw, premium: rp.series, events: an && an.events, names: NAMES, oil });
-      $('asof').textContent = `Transits to the week of ${day(week)}, Brent to the week ending ${day(rp.summary.latest_week)}, collected every Monday.`;
+      $('asof').textContent = `Transits to the week of ${day(week)}, Brent to the week ending ${day(rp.series.filter(r => T(r.w) < T(week) + 7 * 864e5).at(-1).w)}, collected every Monday.`;
     }
     let mob = isMob();
     addEventListener('resize', () => { if (isMob() !== mob) { mob = isMob(); drawMap(); } });

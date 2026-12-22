@@ -241,9 +241,8 @@ def build(transits, incidents, brent, cfg):
     weeks = sorted(csi)
     last = weeks[-1]
 
-    def at(w, k=0):
-        ws = [x for x in weeks if x <= w - timedelta(weeks=k)]
-        return csi[ws[-1]] if ws else None
+    def at(w, k):
+        return csi.get(w - timedelta(weeks=k))   # None after a gap: never the change over a longer span
 
     total_w = sum(cfg["weights_mbd"].values())
     latest_cp = []

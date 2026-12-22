@@ -1,5 +1,14 @@
 /* Comtrack shared shell: theme, header, footer, chart helpers.
    Loaded in <head> without defer so the theme is set before first paint. */
+
+// Sentence to show when the tanker transits are too old to be current, else null. t is the "transits" block of
+// data/status/weekly.json: the rule itself is PAUSE_DAYS in analysis/series.py, applied here to the reader's date.
+function transitPause(t, now) {
+  if (!t || !t.last_day || (now - Date.parse(t.last_day + 'T00:00:00Z')) / 864e5 < t.pause_days + 1) return null;
+  const day = new Date(t.last_day + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return t.announced ? `IMF PortWatch has suspended its updates while it changes AIS provider; transit counts stop on ${day}.`
+    : `No new data has come from IMF PortWatch for more than ${t.pause_days} days; transit counts stop on ${day}.`;
+}
 (function () {
   const root = document.documentElement;
   const base = (document.currentScript && document.currentScript.src || '').replace(/assets\/site\.js.*$/, '');
@@ -83,6 +92,13 @@
         .map(s => `<li><a href="${esc(s.url)}">${esc(s.short)}</a>: ${esc(s.licence)}</li>`).join('')}</ul></div>
         <div><h3>Method</h3><p><a href="${base}methodology.html#${esc(side.dataset.method)}">Full method, limits and code</a></p></div>`);
     }).catch(() => {}));
+
+    // Notice on the pages that show transits: <p data-pause="what follows from it" hidden>.
+    const pauses = document.querySelectorAll('[data-pause]');
+    if (pauses.length) load('status/weekly.json').then(w => {
+      const text = transitPause(w.transits, Date.now());
+      if (text) pauses.forEach(n => { n.innerHTML = `<b>${esc(text)}</b> ${esc(n.dataset.pause)}${page === 'status.html' ? '' : ` <a href="${base}status.html">Data status</a>`}`; n.hidden = false; });
+    }).catch(() => {});
 
     // Wide tables scroll sideways on phones instead of pushing the page.
     document.querySelectorAll('main table').forEach(t => {

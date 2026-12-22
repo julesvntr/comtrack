@@ -35,6 +35,7 @@
   <div class="hd">
     <h1>Chokepoint Stress Index</h1>
     <div><p class="lead">One weekly number for how strained seaborne oil supply is: tankers against their own normal, incident pressure in the world press, and the share of world oil that crosses each chokepoint. Computed every week since 2019, with no look-ahead.</p>
+    <p class="lead" data-pause="The index stops with them." hidden></p>
     <div class="stamp" id="stamp">Loading...</div></div>
   </div>
 
@@ -95,7 +96,7 @@
     <li>PortWatch only sees ships with AIS switched on. A strait crossed by dark-fleet tankers looks emptier than it is: at Hormuz in 2026 the AIS count fell near zero while commercial estimates still counted several crossings a day (see <a href="dark.html">dark tankers</a>). F measures visible traffic, not barrels.</li>
     <li>Incident classification is automatic, so false positives remain; the log ratio against each chokepoint's own normal limits their weight.</li>
     <li>Weights are frozen on 2023 flows; the 2/3 to 1/3 split and the thresholds are set by judgement and tested under robustness, above. This is a monitoring indicator, not a forecasting model.</li>
-    <li>PortWatch publishes with a lag of a few days, so the latest week is usually last week.</li>
+    <li>PortWatch publishes with a lag of a few days, so the latest week is usually last week. When it stops publishing, the index stops too: no week is estimated.</li>
   </ul>
   <p class="note" id="sources">Sources: IMF PortWatch (portwatch.imf.org), UN Global Platform. GDELT Project (gdeltproject.org). U.S. Energy Information Administration (World Oil Transit Chokepoints; Brent spot price). Code and data: <a href="https://github.com/julesvntr/comtrack">github.com/julesvntr/comtrack</a>, file <code>analysis/stress_index.py</code>, output <code>docs/data/stress_index.json</code>.</p>
   </section>
@@ -216,7 +217,7 @@ fetch('data/stress_index.json').then(r => r.json()).then(d => {
   ].map(([k, v, s, m]) => '<div class="tile"' + (m ? ' data-metric="' + m + '"' : '') + '><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div><div class="s">' + esc(s) + '</div></div>').join('');
 
   const stressed = cps.filter(c => c.S >= 15).sort((a, b) => b.S - a.S);
-  document.getElementById('takeaway').innerHTML = '<b>Reading.</b> The index stands at ' + fmt(L.csi) + ' (' + REGIME[L.regime] + (d.pre_2024_reference ? '; before November 2023 the median week was ' + fmt(d.pre_2024_reference.median) + ' and nine weeks in ten stayed below ' + fmt(d.pre_2024_reference.p90, 0) : '') + '). '
+  document.getElementById('takeaway').innerHTML = '<b>Reading.</b> In the week of ' + dt(L.week) + ' the index stands at ' + fmt(L.csi) + ' (' + REGIME[L.regime] + (d.pre_2024_reference ? '; before November 2023 the median week was ' + fmt(d.pre_2024_reference.median) + ' and nine weeks in ten stayed below ' + fmt(d.pre_2024_reference.p90, 0) : '') + '). '
     + (stressed.length ? 'Stress is concentrated at ' + stressed.map(c => esc(NAME[c.id]) + ' (score ' + fmt(c.S, 0) + ', transits ' + sgn(c.transits_vs_normal_pct, 0) + ' % vs normal)').join(', ') + '. ' : 'No chokepoint is under marked stress. ')
     + (stressed.some(c => c.id === 'bab_el_mandeb') ? 'At Bab el-Mandeb the normal dates from before the Red Sea diversion of 2024, so most of that gap is not new. ' : '')
     + (stressed.some(c => c.id === 'bosporus' && c.I < 0.1) ? 'At the Turkish Straits PortWatch counts of all ship types have halved since the spring of 2026 with no matching incident reports: the cause is not established and a loss of AIS coverage is possible. ' : '')
@@ -227,7 +228,7 @@ fetch('data/stress_index.json').then(r => r.json()).then(d => {
     { key: 'brent', label: 'Brent, USD per barrel (EIA, weekly)', color: css('--brent') },
   ], d.episodes);
 
-  document.getElementById('t-latest').innerHTML = '<tr><th>Chokepoint</th><th>Oil 2023 (Mb/d)</th><th>Weight</th><th>Tankers this week</th><th>Normal</th><th>vs normal</th><th>Incident pressure I</th><th>Score S</th><th>4 weeks ago</th><th>Contribution</th></tr>'
+  document.getElementById('t-latest').innerHTML = '<tr><th>Chokepoint</th><th>Oil 2023 (Mb/d)</th><th>Weight</th><th>Tankers, week of ' + dt(L.week) + '</th><th>Normal</th><th>vs normal</th><th>Incident pressure I</th><th>Score S</th><th>4 weeks ago</th><th>Contribution</th></tr>'
     + cps.map(c => '<tr><td>' + esc(NAME[c.id]) + '</td><td>' + fmt(c.oil_mbd_2023) + '</td><td>' + fmt(c.weight_pct, 0) + ' %</td><td>' + fmt(c.transits, 0) + '</td><td>' + fmt(c.normal, 0)
       + '</td><td>' + sgn(c.transits_vs_normal_pct, 0) + ' %</td><td>' + fmt(c.I, 2) + '</td><td><b>' + fmt(c.S) + '</b></td><td>' + fmt(c.S_4w_ago) + '</td><td>' + fmt(c.contribution) + '</td></tr>').join('')
     + '<tr><td><b>Index</b></td><td>' + fmt(cps.reduce((a, c) => a + c.oil_mbd_2023, 0)) + '</td><td>100 %</td><td></td><td></td><td></td><td></td><td></td><td></td><td><b>' + fmt(L.csi) + '</b></td></tr>';

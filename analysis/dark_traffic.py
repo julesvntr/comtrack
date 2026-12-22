@@ -118,7 +118,10 @@ def summarize(items):
         return None
     last_end = max(d(e["period_end"]) for e in est)
     recent = [e for e in est if d(e["period_end"]) >= last_end - timedelta(days=60)]
-    shares = [e["dark_share"] for e in recent if e["dark_share"] is not None]
+    # The share needs a visible count: after PortWatch stops, its window ends at the last estimate that has one
+    seen = [e for e in est if e["dark_share"] is not None]
+    share_end = max((d(e["period_end"]) for e in seen), default=None)
+    shares = [e["dark_share"] for e in seen if d(e["period_end"]) >= share_end - timedelta(days=60)]
     implied = [e["implied_per_day"] for e in recent]
     latest = {}
     for kind in ("volume estimate", "transit estimate"):
@@ -126,7 +129,7 @@ def summarize(items):
         if cands:
             latest[kind] = max(cands, key=lambda e: (e["period_end"], e["source"]))
     return {
-        "window_end": last_end.isoformat(), "n_recent": len(recent),
+        "window_end": last_end.isoformat(), "share_window_end": share_end and share_end.isoformat(), "n_recent": len(recent),
         "implied_min": min(implied), "implied_max": max(implied),
         "dark_share_min": min(shares) if shares else None, "dark_share_max": max(shares) if shares else None,
         "latest": latest,

@@ -39,6 +39,7 @@
   <div class="hd">
     <h1>Hormuz and Bab el-Mandeb seen by radar, AIS or not</h1>
     <div><p class="lead">AIS counts miss every ship that switches its transponder off. Sentinel-1 radar sees the water through cloud and at night: each pass is scanned here for ships, whatever they broadcast.</p>
+    <p class="lead" data-pause="Radar passes carry their own dates." hidden></p>
     <div class="stamp" id="stamp">Loading...</div></div>
   </div>
 
@@ -172,7 +173,7 @@ Promise.all([getJson('data/sar.json'), getCsv('data/sar_history.csv'), getCsv('d
       const main = tracks(passes)[0], recent = main.passes.slice(-4);
       const avg = recent.reduce((a, p) => a + +p.vessels, 0) / recent.length, avgL = recent.reduce((a, p) => a + +p.large_vessels, 0) / recent.length;
       const lastPw = transits.slice(-28), pwAvg = lastPw.length ? lastPw.reduce((a, t) => a + +t.n_tanker, 0) / lastPw.length : null;
-      take.push(`${NAMES[cp]}: ${Math.round(avg)} ships (${Math.round(avgL)} tanker-sized) on average at the last ${recent.length} passes of the widest track (${main.time} UTC, ${main.sea.toLocaleString('en-GB')} km² of sea)` + (pwAvg !== null ? `, against ${pwAvg.toFixed(1)} AIS tanker transits per day on PortWatch over its last four weeks.` : '.'));
+      take.push(`${NAMES[cp]}: ${Math.round(avg)} ships (${Math.round(avgL)} tanker-sized) on average at the last ${recent.length} passes of the widest track (${main.time} UTC, ${main.sea.toLocaleString('en-GB')} km² of sea)` + (pwAvg !== null ? `, against ${pwAvg.toFixed(1)} AIS tanker transits per day on PortWatch over the four weeks to ${fmtDate(lastPw.at(-1).date)}.` : '.'));
     }
     const fig = document.createElement('div'); fig.className = 'fig';
     const trk = tracks(passes).map(t => `<span>${swatch(t.shape, t.color)}ships detected, ${t.time} UTC passes (${t.sea.toLocaleString('en-GB')} km² of sea)</span>`).join('');

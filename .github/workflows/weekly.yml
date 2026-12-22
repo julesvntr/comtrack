@@ -171,9 +171,14 @@ jobs:
         if: contains(steps.*.outcome, 'failure')
         env:
           STEPS: ${{ toJSON(steps) }}
+          # PortWatch while its announced pause lasts (analysis/data_status.py), empty otherwise
+          EXPECTED: ${{ steps.status.outputs.expected_failure }}
         run: |
+          FAILED=$(echo "$STEPS" | jq -r --arg ok "$EXPECTED" 'to_entries[] | select(.value.outcome == "failure" and .key != $ok) | "  " + .key')
+          if [ -n "$EXPECTED" ]; then echo "::warning::$EXPECTED failed, as expected during its announced pause"; fi
+          if [ -z "$FAILED" ]; then exit 0; fi
           echo "Failed steps:"
-          echo "$STEPS" | jq -r 'to_entries[] | select(.value.outcome == "failure") | "  " + .key'
+          echo "$FAILED"
           exit 1
 
   # Only job with write access: applies the patch to the same commit, rebases onto the branch and pushes.

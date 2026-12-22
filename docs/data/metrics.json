@@ -52,7 +52,7 @@
     {
       "id": "transits_vs_normal",
       "group": "Flows",
-      "name": "Tankers last week against their normal",
+      "name": "Tankers of the latest transit week against their normal",
       "unit": "% vs normal",
       "pages": [
         "index.html",

@@ -11,6 +11,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from series import transits_paused
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs" / "data"
 OUT = ROOT / "docs" / "og.png"
@@ -132,9 +134,11 @@ def draw_panel(dr, box, series, color, label, unit_fmt, t0, t1):
 
 def headline():
     """Two lines from the latest week of transits, or a plain description when the file is missing."""
-    c = ((read_json("transits_weekly.json") or {}).get("chokepoints") or {}).get("hormuz") or {}
-    if c.get("transits") and c.get("normal") and c["normal"][-1]:
-        return [f"AIS saw {c['transits'][-1]} tankers cross Hormuz", f"in a week. A normal one is {c['normal'][-1]:.0f}."]
+    tw = read_json("transits_weekly.json") or {}
+    c = (tw.get("chokepoints") or {}).get("hormuz") or {}
+    if c.get("transits") and c.get("normal") and c["normal"][-1] and tw.get("weeks"):
+        week = date.fromisoformat(tw["weeks"][-1])
+        return [f"AIS saw {c['transits'][-1]} tankers cross Hormuz", f"in the week of {week.day} {week.strftime('%B')}. Normal: {c['normal'][-1]:.0f}."]
     return ["Tankers through the world's", "oil chokepoints, week by week"]
 
 
@@ -195,6 +199,8 @@ def main():
 
     last_days = [s[-1][0] for s in (hz_daily, brent_daily) if s]
     stamp = f"Data to {fmt_day(min(last_days))}" if last_days else ""
+    if hz_daily and transits_paused(hz_daily[-1][0]):
+        stamp = f"IMF PortWatch transits stop on {fmt_day(hz_daily[-1][0])}."
     dr.text((M, (H - 34) * S), "julesvntr.github.io/comtrack", fill=TEXT, font=font(17, True), anchor="ls")
     dr.text(((W - 56) * S, (H - 34) * S), f"Free public data, updated weekly. {stamp}".strip(),
             fill=MUTED, font=font(15), anchor="rs")

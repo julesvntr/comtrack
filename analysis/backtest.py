@@ -450,14 +450,15 @@ def build(prices=None, csi=None, prem=None):
 
     strategies, curves = [], {}
     rules = make_rules(rows)
-    starts = []
+    starts, ends = [], []
     for _, _, kind, rule in rules:
         if kind == "signal":
             s = strategy_returns(rows, rule)
             if s:
                 starts.append(s[0][0])
+                ends.append(s[-1][0])
     common = max(starts) if starts else None   # every signal strategy live: fair comparison
-    sub = [r for r in rows if common and r["d"] >= common]
+    sub = [r for r in rows if common and common <= r["d"] <= min(ends)]   # an index that stops ends it for all
     for sid, label, kind, rule in rules:
         s = strategy_returns(sub, rule)
         s_hi = strategy_returns(sub, rule, COST_BP_HIGH)
@@ -497,7 +498,7 @@ def build(prices=None, csi=None, prem=None):
         "regressions": regressions, "oos": oos, "granger": gr,
         "strategies": strategies, "curves": curves,
         "caveats": [
-            f"Small sample: about 400 weeks of signals since 2019, {sum(1 for r in rows if common and r["d"] >= common and r.get("ret1") is not None)} for the trading rules, and a handful of independent shocks (Abqaiq 2019, Covid 2020, "
+            f"Small sample: about 400 weeks of signals since 2019, {sum(1 for r in rows if common and common <= r["d"] <= min(ends) and r.get("ret1") is not None)} for the trading rules, and a handful of independent shocks (Abqaiq 2019, Covid 2020, "
             "Ukraine 2022, Red Sea 2023-24, June 2025, Hormuz 2026). One episode can make or break a result.",
             "Many tests: with this many combinations, a few 5 % 'hits' are expected by chance; look for results "
             "that survive out of sample and before the 2026 crisis.",

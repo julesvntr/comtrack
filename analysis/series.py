@@ -3,11 +3,20 @@ import csv
 import json
 import math
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
 CRISIS_START = "2026-03-01"  # Hormuz closure: first day visible transits collapse (strikes of 28 February)
+
+# The one rule for a source of transits that stops. PortWatch publishes every Tuesday, so its last day is at most
+# two weeks old on a Monday run: beyond PAUSE_DAYS the transits count as paused. data_status.py passes the rule on
+# to the pages (status/weekly.json, "transits"), which apply it to the reader's date (assets/site.js).
+PAUSE_DAYS = 21
+# Banner of portwatch.imf.org read on 22 December 2026: "Updates will be temporarily suspended from early 2027 to
+# facilitate the transition to a new AIS data provider". Transits whose last day falls in this window (last day
+# published when the banner was read, end of the first quarter) stopped for that reason; any other stop is unexplained.
+ANNOUNCED_PAUSE = ("2026-12-13", "2027-03-31")
 
 
 def d(s):
@@ -21,6 +30,19 @@ def week_end(day):
 
 def monday(day):
     return day - timedelta(days=day.weekday())
+
+
+def transits_paused(last_day, today=None):
+    """True when the last day of transits (ISO string or date) is more than PAUSE_DAYS old."""
+    if not last_day:
+        return False
+    today = today or datetime.now(UTC).date()
+    return (today - date.fromisoformat(str(last_day))).days > PAUSE_DAYS
+
+
+def pause_announced(last_day):
+    """True when transits that stop on this day stop as IMF PortWatch had announced."""
+    return bool(last_day) and ANNOUNCED_PAUSE[0] <= str(last_day) <= ANNOUNCED_PAUSE[1]
 
 
 def chokepoint_names():

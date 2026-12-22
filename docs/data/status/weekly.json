@@ -759,5 +759,10 @@
    "failed": [],
    "steps": 21
   }
- ]
+ ],
+ "transits": {
+  "last_day": "2026-12-13",
+  "pause_days": 21,
+  "announced": false
+ }
 }

@@ -461,7 +461,7 @@ function tableSources(cp) {
     ['World oil tanker fleet', fmt(s.tanker_fleet_dwt.value / 1e6, 0) + ' m dwt', link(s.tanker_fleet_dwt.source, s.tanker_fleet_dwt.url)],
     ['IEA public emergency stocks', fmt(CFG.stocks.iea_public_bbl.value / 1e9, 1) + ' bn bbl', link(CFG.stocks.iea_public_bbl.source, CFG.stocks.iea_public_bbl.url)],
     ['Brent before the shock', D.brent_fair ? fmt(D.brent_fair.usd, 1) + ' USD' : 'n/a', D.brent_fair ? `<a href="premium.html">Fundamentals fair value</a> in the week to ${enDate(D.brent_fair.week)}: Brent without the geopolitical premium and with the US reserve at its level before the closure. The market closed at ${fmt(D.brent_latest.usd, 2)} on ${enDate(D.brent_latest.date)} (${D.brent_latest.source}); starting there would count the Hormuz closure twice.` : D.brent_latest.source],
-    ['Visible tankers a day', ['1H25', '2023', 'recent'].map(k => `${k === 'recent' ? 'last 28 days' : k}: ${fmt((D.portwatch_tankers_per_day[cp] || {})[k], 1)}`).join(', '), 'IMF PortWatch, daily tanker transits (AIS, visible ships only)'],
+    ['Visible tankers a day', ['1H25', '2023', 'recent'].map(k => `${k === 'recent' ? '28 days to ' + ((D.portwatch_tankers_per_day[cp] || {}).recent_to || 'n/a') : k}: ${fmt((D.portwatch_tankers_per_day[cp] || {})[k], 1)}`).join(', '), 'IMF PortWatch, daily tanker transits (AIS, visible ships only)'],
   ];
   $('t-src').innerHTML = `<thead><tr><th>Input</th><th>Value</th><th class="l">Source or reasoning</th></tr></thead><tbody>` +
     rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="l note">${r[2]}</td></tr>`).join('') + '</tbody>';

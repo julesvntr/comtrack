@@ -12,7 +12,8 @@ function ledger({ host, slider, output, legend, transits, premium, events, names
   const gap = (id, i) => cps[id].normal[i] ? cps[id].transits[i] / cps[id].normal[i] - 1 : null;
   // EIA weeks end on Friday, transit weeks start on Monday: pair them by their Monday.
   const byMonday = new Map(premium.map(r => [T(r.w) - 4 * DAY, r]));
-  const prem = premium.filter(r => T(r.w) >= T(weeks[0]));
+  // Brent stops with the transits: one clock, so a pause of the transits never leaves the price running past the chart.
+  const prem = premium.filter(r => T(r.w) >= T(weeks[0]) && T(r.w) < T(weeks[last]) + 7 * DAY);
   const EVENTS = [['2021-03-22', 'Suez blocked'], ['2022-02-21', 'Ukraine'], ['2023-11-13', 'Red Sea attacks'], ['2026-02-28', 'Hormuz shut']];
 
   let sel = last, setCursor = () => {};

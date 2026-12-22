@@ -79,7 +79,7 @@
   <div id="mapwrap">
     <div id="map"></div>
     <div class="flow-legend" id="flow-legend">
-      <div><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="var(--bg)" stroke="var(--text)" stroke-width="2"/><circle cx="17" cy="17" r="9" fill="var(--text)"/></svg><span>Ring: tankers in a normal week. Disc: the latest week. Magenta: more than half are missing.</span></div>
+      <div><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="var(--bg)" stroke="var(--text)" stroke-width="2"/><circle cx="17" cy="17" r="9" fill="var(--text)"/></svg><span>Ring: tankers in a normal week. Disc: <span id="disc-week">the latest week</span>. Magenta: more than half are missing.</span></div>
       <div><svg width="34" height="12" aria-hidden="true"><path d="M2 6H32" stroke="var(--sig)" stroke-width="8"/><path d="M2 6H32" stroke="var(--sea)" stroke-width="5"/></svg><span data-metric="sea_lane_volume">Crude that came through Hormuz in 2024, before the closure</span></div>
       <div><svg width="34" height="12" aria-hidden="true"><path d="M2 6H32" stroke="var(--lane)" stroke-width="5"/></svg><span>Other seaborne crude, 2024</span></div>
     </div>
@@ -87,6 +87,7 @@
   <aside id="side">
     <h1>World oil flow map</h1>
     <div class="intro">Seven narrow passages carry a large share of the world's seaborne oil. Each one is tracked every week: tankers crossing against their own normal, incidents nearby and the oil market.</div>
+    <p class="intro" data-pause="Rings, counts and the stress index are those of the last week available; incidents and the oil market carry their own dates." hidden></p>
     <div class="stamp" id="stamp">Loading...</div>
     <h2 data-metric="transits_per_day">Chokepoints</h2>
     <div class="sub" data-metric="oil_flow_2023">On the right, the oil each passage carried in 2023, in million barrels a day.</div>
@@ -170,7 +171,8 @@ Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch_recent.csv
   const darkBy = (dark && dark.chokepoints) || {};
   const aisBy = Object.fromEntries(((ais && ais.chokepoints) || []).map(c => [c.id, c]));
   const latest = si && si.latest;
-  const lastPw = pw.length ? pw[pw.length - 1].date : null;
+  const lastPw = pw.length ? pw[pw.length - 1].date : null, upTo = lastPw ? ' to ' + day(lastPw) : '';
+  if (tw) document.getElementById('disc-week').textContent = 'the week of ' + day(tw.weeks.at(-1)) + ', ' + tw.weeks.at(-1).slice(0, 4);
   document.getElementById('stamp').innerHTML = 'Transits: IMF PortWatch, latest data ' + esc(lastPw || 'n/a')
     + (ais ? ', <span data-metric="ais_sample">AIS sample: ' + esc(ais.generated_at.slice(0, 10)) + '</span>' : '');
 
@@ -207,7 +209,7 @@ Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch_recent.csv
     const darkLine = tr ? 'Estimated incl. AIS-dark: ' + fmt(tr.metric === 'tanker_transits_per_day' ? tr.value : tr.implied_per_day, 0) + '/day ('
       + esc(tr.source) + ', ' + new Date(tr.period_end + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) + ')' : '';
     const popup = '<b>' + esc(c.name) + '</b><br>' + esc(c.why)
-      + '<br>Tankers per day (7-day average): <b>' + fmt(avg, 1) + '</b>' + (yoy != null ? ' (' + (yoy > 0 ? '+' : '') + fmt(yoy, 0) + '% on a year)' : '')
+      + '<br>Tankers per day (7 days' + upTo + '): <b>' + fmt(avg, 1) + '</b>' + (yoy != null ? ' (' + (yoy > 0 ? '+' : '') + fmt(yoy, 0) + '% on a year)' : '')
       + (darkLine ? '<br>' + darkLine + ', <a href="dark.html">method</a>' : '')
       + (s ? '<br>Terrestrial AIS sample: ' + s.tanker_count + ' tankers' : '');
     // Ring: a normal week; disc: the latest one, with areas that follow the counts (as on the home page).
@@ -222,7 +224,7 @@ Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch_recent.csv
     el.className = 'card click';
     const stWord = st === 'diversion' ? 'diversion' : st;
     el.innerHTML = '<b>' + esc(c.name) + ' <span class="stw">' + esc(stWord) + '</span>' + (mbd ? '<span class="share">' + fmt(mbd, 1) + ' mb/d</span>' : '<span class="share">bypass</span>') + '</b>'
-      + '<div class="row"><div><span class="n">' + fmt(avg, 1) + '</span> <span class="meta">tankers/day (7 d)'
+      + '<div class="row"><div><span class="n">' + fmt(avg, 1) + '</span> <span class="meta">tankers/day' + (upTo ? ' (' + upTo.trim() + ')' : '')
       + (yoy != null ? ', 1 yr ' + chg(yoy, '%', 0) + '%' : '') + '</span><br><span class="meta">'
       + (darkLine ? '<span class="dk" data-metric="dark_estimates">' + darkLine + '</span><br>' : '')
       + (s ? 'AIS sample: ' + s.tanker_count + ' tankers' : 'No AIS sample') + '</span></div>'

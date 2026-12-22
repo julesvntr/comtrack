@@ -17,6 +17,11 @@ new, because a source stopped updating or an optional key is missing. Thresholds
 the source's usual publication lag plus one weekly cycle, so a page viewed the day before the next
 run is not flagged by mistake.
 
+The weekly file also carries "transits": the last day of tanker transits, the age beyond which they count as
+paused (series.PAUSE_DAYS) and whether the source had announced it. Every page that shows transits reads it.
+While an announced pause lasts, an unreachable PortWatch is still recorded as failed here but named in the
+step output expected_failure, so that the workflow does not end red every Monday.
+
 Without STEPS (a local run) outcomes are left as they were and only freshness is recomputed.
 Reads docs/data/ and the environment, writes docs/data/status/. Standard library only.
 """
@@ -26,9 +31,10 @@ import os
 from calendar import monthrange
 from datetime import UTC, date, datetime
 
-from series import DATA
+from series import DATA, PAUSE_DAYS, pause_announced, transits_paused
 
 OUT = DATA / "status"
+SILENT_DAYS = 180   # an unreachable PortWatch is excused this long after its last day: past that, its address has probably changed
 HISTORY = 12  # outcomes kept per step
 RUNS = 26  # runs kept per workflow
 
@@ -173,6 +179,23 @@ def classify(outcome, observed_end, max_age, today):
     return "ok"
 
 
+def transits_block(steps, today):
+    """What the pages need to say that transits have stopped; announced only if the source answered with nothing new."""
+    pw = next(s for s in steps if s["id"] == "portwatch")
+    last = pw["observed_end"]
+    return {"last_day": last, "pause_days": PAUSE_DAYS,
+            "announced": pw["last_outcome"] == "success" and transits_paused(last, today) and pause_announced(last)}
+
+
+def expected_failure(doc, today):
+    """Id of a failed step that must not turn the run red: PortWatch, once its announced pause has begun."""
+    last = (doc.get("transits") or {}).get("last_day")
+    failed = (doc.get("last_run") or {}).get("failed") or []
+    if "portwatch" not in failed or not transits_paused(last, today) or not pause_announced(last):
+        return ""
+    return "portwatch" if (today - date.fromisoformat(last)).days <= SILENT_DAYS else ""
+
+
 def build(workflow, steps_ctx=None, previous=None, now=None, run_url=None, event=None):
     """steps_ctx: GitHub steps context ({id: {"outcome": ...}}) or None for a local run."""
     now = now or datetime.now(UTC)
@@ -208,12 +231,15 @@ def build(workflow, steps_ctx=None, previous=None, now=None, run_url=None, event
     if steps_ctx is not None:
         runs = (runs + [{"at": stamp, "url": run_url, "event": event, "failed": failed,
                          "steps": sum(1 for s in out_steps if s["last_run"] == stamp)}])[-RUNS:]
-    return {
+    doc = {
         "workflow": workflow, "schedule": SCHEDULE[workflow], "overdue_days": OVERDUE_DAYS[workflow],
         "generated_at": stamp, "last_run": runs[-1] if runs else None,
         "summary": {k: sum(1 for s in out_steps if s["status"] == k) for k in ("ok", "late", "failed", "unknown")},
         "steps": out_steps, "runs": runs,
     }
+    if workflow == "weekly":
+        doc["transits"] = transits_block(out_steps, now.date())
+    return doc
 
 
 def main():
@@ -228,6 +254,9 @@ def main():
     for s in doc["steps"]:
         print(f"[data_status] {s['id']}: {s['status']}, last run {s['last_outcome']}, observed {s['observed']}")
     print(f"[data_status] {workflow}: {doc['summary']}")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"expected_failure={expected_failure(doc, datetime.now(UTC).date())}\n")
 
 
 if __name__ == "__main__":

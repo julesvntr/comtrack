@@ -84,7 +84,7 @@ The collection job has read-only access to the repository: it packs its changes 
 the only one with write access, runs no third-party code: it applies the patch to the same commit,
 commits as `comtrack-bot`, rebases on the latest `main` (this run's data wins a conflict) with three
 retries, and pushes. Trade flows works the same way. A final step of the collection fails the run and
-lists the failed steps if any step failed, so a broken source shows up as a red run and an email.
+lists the failed steps if any step failed (PortWatch excepted during its announced pause), so a broken source shows up as a red run and an email.
 When the data commit lands on `main`, a GitHub release tagged `data-YYYY-MM-DD` stores a zip of
 `docs/data/v1/`: the dated snapshots of the open data.
 
@@ -114,6 +114,12 @@ merged into chains, routes list their chains, flows list their routes with the v
 - **Weeks.** EIA weeks end on Friday; the models that compare with prices use Friday-ending weeks
   (`series.week_end`). The stress index and GDELT use Monday-starting weeks (`series.monday`).
   A week counts only if all seven days of transits are present.
+- **Transits that stop.** One rule, `series.PAUSE_DAYS`: past 21 days without a new day, PortWatch counts as paused.
+  `data_status.py` writes the last day, the threshold and whether the pause was announced (`series.ANNOUNCED_PAUSE`)
+  to `status/weekly.json`; `site.js` applies the rule to the reader's date and fills the hidden
+  `<p data-pause="...">` of each page that shows transits. No brief is written then, the last one stays as published,
+  and labels of transit figures carry their week. During the announced pause an unreachable PortWatch is still shown
+  as failed on the status page but no longer turns the weekly run red.
 - **No look-ahead** where it matters: the stress index uses expanding windows, the backtest
   refits the premium on past data only and respects publication lags.
 - **GDELT categories:** attack, seizure, coercion, disruption, military, protest, sanctions, news.

@@ -216,7 +216,15 @@ def red_sea_share(path=None, monthly=False):
     if not base:
         return {}
     b = sum(base) / len(base)
+    if monthly:   # a month PortWatch barely covers says nothing about its average
+        acc = {k: v for k, v in acc.items() if len(v) >= 15}
     return {k: 1.0 if int(str(k)[:4]) <= RED_SEA_BASE[1] else round(min(1.0, sum(v) / len(v) / b), 3) for k, v in sorted(acc.items())}
+
+
+def share_at(shares, period):
+    """Share of a period, or the latest one before it: transits that stop do not mean ships are back in the Red Sea."""
+    known = [k for k in shares if k <= period]
+    return shares[max(known)] if known else 1.0
 
 
 def active(term, year, role):
@@ -426,12 +434,12 @@ def build(trade, geo, router, red_sea, meta=None, monthly=None, red_sea_m=None):
 
     flows, cps, totals, unmapped = {}, {}, {}, {}
     for y in years:
-        flows[y], cps[y], totals[y], unmapped[y] = run(y, trade[y], red_sea.get(y, 1.0))
+        flows[y], cps[y], totals[y], unmapped[y] = run(y, trade[y], share_at(red_sea, y))
     mon = None
     if monthly:
         mon = {"flows": {}, "chokepoints": {}, "totals": {}, "red_sea_share": {}}
         for per in sorted(monthly):
-            rs = (red_sea_m or {}).get(per, 1.0)
+            rs = share_at(red_sea_m or {}, per)
             f, c, t, _ = run(int(per[:4]), monthly[per], rs)
             mon["flows"][per], mon["chokepoints"][per], mon["totals"][per], mon["red_sea_share"][per] = f, c, t, rs
         mon["periods"] = sorted(monthly)
@@ -457,7 +465,7 @@ def build(trade, geo, router, red_sea, meta=None, monthly=None, red_sea_m=None):
         "units": "thousand barrels per day (kb/d)",
         "bbl_per_tonne": BBL_PER_TONNE, "min_kbd": MIN_KBD,
         "years": years,
-        "red_sea_share": {y: red_sea.get(y, 1.0) for y in years},
+        "red_sea_share": {y: share_at(red_sea, y) for y in years},
         "panama_share": base_shares.get("panama", 1.0),
         "suez_through_share": through,
         "countries": {c: {"name": names.get(c) or {"TWN": "Taiwan"}.get(c, c), "pt": geo["countries"][c]["pt"]} for c in used},
