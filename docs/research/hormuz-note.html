@@ -60,6 +60,14 @@
     figure, table, .keypoints { break-inside: avoid; }
     figure img { border: 0; padding: 0; }
     p, li { font-size: 10.5px; line-height: 1.5; }
+    main p, main li, main .sub { max-width: none !important; }
+    main th { font-size: 9.5px; }
+    p { margin: 5px 0; }
+    main h2 { font-size: 14px; margin: 14px 0 4px; }
+    .keypoints { padding: 8px 14px 6px; margin: 8px 0; }
+    figure { margin: 10px 0; }
+    figure img { width: 78%; margin: 0 auto; }
+    figcaption, .small { font-size: 9px; }
     table { font-size: 9.5px; }
     th, td { padding: 4px 6px; }
   }
@@ -77,19 +85,24 @@
 <div class="meta">Jules Ventre. Data: IMF PortWatch transits to 6 Dec 2026; EIA spot prices to 4 Dec 2026; futures settlements of 11 Dec 2026; EIA STEO of 8 Dec 2026. Independent portfolio project, not investment advice.</div>
 
 <div class="keypoints">
+<h2>Update, 22 December 2026</h2>
+<p>EIA spot prices for 11 December, published after this note, change its reading of the physical market. Dated Brent closed at $84.37, just below the February future ($84.77), and the spot Brent-WTI spread at $5.4. Two of the reopening signals listed under "What to watch" have therefore been met: the Dated premium has closed and the spread is below $6. The case for a long Brent-WTI position no longer holds. Scenarios and probabilities are unchanged and dated 13 December.</p>
+</div>
+
+<div class="keypoints">
 <h2>Key points</h2>
 <ul>
   <li><b>Risk premium nearly gone.</b> Brent February futures settled at <b>$84.77</b> on 11 December (-7.5% on the week) after a US House vote to curb military action against Iran and a less hawkish new Israeli government. A first-order supply-loss calibration puts the fundamental level near $80, leaving a premium of about $5, against at least $48 in October and $15 in November. Comtrack's fundamentals fair-value model gives the same picture on spot: $81.8 fair value, +$17 premium on 4 December, at the edge of its noise band, versus +$57 at the April peak.</li>
-  <li><b>The physical market has not reopened.</b> Visible tanker transits at Hormuz averaged 0.3 per day in early December against 50 before the war; UKMTO puts traffic about 80% below pre-conflict levels; UKMTO logged eight incidents in the Gulf of Oman and the strait in the week to 9 December. Dated Brent traded about $5 above the February future on 4 December ($96.9 against $91.6) and the spot Brent-WTI spread averaged $13.8 in the week to 4 December, three times its pre-war average.</li>
-  <li><b>Scenarios to end-1Q27:</b> negotiated reopening 35% (Brent $68 to 75), managed closure 45% ($82 to 95), escalation 20% ($105 to 130). Probability-weighted value <b>$88.4</b>, about $4 above the strip, with a fat right tail.</li>
+  <li><b>The physical market has not reopened.</b> Visible tanker transits at Hormuz averaged 0.3 per day in early December against 50 on average from 2019 to February 2026; UKMTO puts traffic about 80% below pre-conflict levels; UKMTO logged eight incidents in the Gulf of Oman and the strait in the week to 9 December. Dated Brent traded about $5 above the February future on 4 December ($96.9 against $91.6) and the spot Brent-WTI spread averaged $13.8 in the week to 4 December, three times its pre-war average.</li>
+  <li><b>Scenarios to end-1Q27:</b> negotiated reopening 35% (Brent $68 to 75), managed closure 45% ($82 to 95), escalation 20% ($105 to 130). Probability-weighted value <b>$88.4</b>, about $4 above the February future, with a fat right tail. That contract expires on 30 December: the like-for-like comparison is the average of the March to May contracts, which backwardation puts lower.</li>
   <li><b>Expression:</b> Brent 1Q27 call spreads rather than outright length, plus long Brent-WTI as a cheap hedge on the escalation tail (probability-weighted spread about $11 vs about $7.6 in futures).</li>
 </ul>
 </div>
 
 <h2>Where the market stands</h2>
 <table>
-  <tr><th>Indicator</th><th>Pre-war</th><th>Crisis extreme</th><th>Latest</th><th class="l">Source, date</th></tr>
-  <tr><td>Hormuz visible tanker transits, per day</td><td>49.9</td><td>13.6 (truce, late Jun)</td><td>0.3</td><td class="l">PortWatch, wk to 4 Dec</td></tr>
+  <tr><th>Indicator</th><th>Before the closure</th><th>Crisis extreme</th><th>Latest</th><th class="l">Source, date</th></tr>
+  <tr><td>Hormuz visible tanker transits, per day</td><td>49.9 (2019 to Feb 2026 avg)</td><td>13.6 (truce, late Jun)</td><td>0.3</td><td class="l">PortWatch, wk to 4 Dec</td></tr>
   <tr><td>Brent spot, USD/bbl</td><td>68.4 (Jan-Feb avg)</td><td>138.2 daily (7 Apr); 127.4 weekly (Oct)</td><td>99.1</td><td class="l">EIA, wk to 4 Dec</td></tr>
   <tr><td>Brent front-month futures, USD/bbl</td><td></td><td></td><td>84.8</td><td class="l">ICE Feb-27, 11 Dec</td></tr>
   <tr><td>Brent minus WTI, spot, USD/bbl</td><td>4.5</td><td>30.6 (Oct)</td><td>13.8</td><td class="l">EIA, wk to 4 Dec</td></tr>
@@ -97,7 +110,7 @@
   <tr><td>Middle East shut-in supply, mb/d</td><td>0</td><td>10.9 (May)</td><td>3.2 (Nov)</td><td class="l">EIA STEO, Dec</td></tr>
   <tr><td>Brent annualised volatility</td><td>28%</td><td></td><td>60% (crisis avg)</td><td class="l">Comtrack, weekly</td></tr>
 </table>
-<p>The strait has been closed to unauthorised traffic since the truce broke down on 12 July. Iran's position is unchanged: it would reopen within two days if Washington meets its seven conditions first (Araghchi, 6 December), and Mohsen Rezaei, secretary of its Supreme National Security Council, insists on "no exceptions, no discounts" (4 December). Washington has not answered publicly. Meanwhile Gulf barrels move by other means: overland pipelines (about 9 mb/d of capacity on paper via Yanbu, Fujairah and Ceyhan, of which the EIA puts about 4.7 mb/d as usable to bypass the strait), ship-to-ship transfers in the Gulf of Oman and dark transits. Published estimates of the oil clearing the strait (compiled on our <a href="../dark.html">dark tankers page</a>) rose from 1.8 mb/d in March to 4.9 mb/d in 2Q26 and 11 to 14 mb/d in September-October, then fell back to 8.6 to 10.2 mb/d in mid-November (Kpler, Vortexa), against 17 to 21 mb/d before the war. Kpler counted about 9 tanker crossings a day in mid-November, dark ones included, when PortWatch saw 0.4: the visible counter now captures roughly one ship in twenty.</p>
+<p>The strait has been closed to unauthorised traffic since the truce broke down on 12 July. Iran's position is unchanged: it would reopen within two days if Washington meets its seven conditions first (Araghchi, interview of early December), and Mohsen Rezaei, secretary of its Supreme National Security Council, insists on "no exceptions, no discounts" (4 December). Washington has not answered publicly. Meanwhile Gulf barrels move by other means: overland pipelines (about 9 mb/d of capacity on paper via Yanbu, Fujairah and Ceyhan, of which the EIA puts about 4.7 mb/d as usable to bypass the strait), ship-to-ship transfers in the Gulf of Oman and dark transits. Published estimates of the oil clearing the strait (compiled on our <a href="../dark.html">dark tankers page</a>) rose from 1.8 mb/d in March to 4.9 mb/d in 2Q26 and 11 to 14 mb/d in September-October, then fell back to 8.6 to 10.2 mb/d in mid-November (Kpler, Vortexa), against 17 to 21 mb/d before the war. Kpler counted about 9 tanker crossings a day in mid-November, dark ones included, when PortWatch saw 0.4: the visible counter now captures roughly one ship in twenty.</p>
 
 <figure>
   <div class="fig-title">Figure 1. Visible transits collapsed in March and never recovered; Brent and the Brent-WTI spread trade on headlines</div>
@@ -117,7 +130,7 @@
 <p>Third, once the strait is shut the counter stops being informative: a series stuck near zero cannot explain a price that has moved between $70 and $127. The -96% is the collapse of <i>visible, insured, declared</i> traffic, not of barrels; satellite-based estimates put volumes at roughly half of pre-war. The one period when visible transits did recover, late June to early July (12 to 14 per day after the Islamabad memorandum), coincided with the crisis low in Brent near $70. That is our anchor for the reopening scenario.</p>
 
 <h2>How much risk premium is left</h2>
-<p>We split Brent into a fundamental component driven by lost Gulf supply and a residual premium. The sensitivity is calibrated on May 2026, when shut-ins peaked at 10.9 mb/d and Brent averaged $108.7 against $68.4 before the war: <b>about $3.7 per mb/d</b> of lost supply. Treating May as premium-free makes this an upper bound on the sensitivity, so the premiums below are lower bounds.</p>
+<p>We split Brent into a fundamental component driven by lost Gulf supply and a residual premium. The sensitivity is calibrated on May 2026, when shut-ins peaked at 10.9 mb/d and Brent averaged $108.7 against $68.4 before the war (averages of the weeks ending in the month): <b>about $3.7 per mb/d</b> of lost supply. Treating May as premium-free makes this an upper bound on the sensitivity, so the premiums below are lower bounds.</p>
 <table>
   <tr><th>Period</th><th>Brent, USD/bbl</th><th>Shut-ins, mb/d</th><th>Fundamental, USD/bbl</th><th>Residual premium, USD/bbl</th><th class="l">Context</th></tr>
   <tr><td>Jan-Feb 2026</td><td>68.4</td><td>0</td><td>68.4</td><td>0</td><td class="l">pre-war baseline</td></tr>
@@ -126,7 +139,7 @@
   <tr><td>Nov 2026</td><td>95.5</td><td>3.2</td><td>80.2</td><td>at least 15.3</td><td class="l">Qatar mediation, two-day offer</td></tr>
   <tr class="hl"><td>11 Dec 2026 (futures)</td><td>84.8</td><td>3.2</td><td>80.2</td><td>about 4.6</td><td class="l">House vote, new Israeli government</td></tr>
 </table>
-<p>The premium has tracked the incident tape and the diplomatic news far more than physical supply: shut-ins rose between October and November while Brent fell $28. On futures the market now prices something close to a resolved crisis. The physical market disagrees: Dated Brent at a $5 premium to futures and a $12.6 M1-M6 backwardation say prompt barrels are still scarce. The calibration is crude (two points, with strategic stock releases and demand destruction folded in), but even halving the sensitivity leaves the conclusion intact: the October premium was large and the current one is small.</p>
+<p>The premium has tracked the incident tape and the diplomatic news far more than physical supply: shut-ins rose between October and November while Brent fell $28. On futures the market now prices something close to a resolved crisis. The physical market disagreed at the last dates available when this note was written: Dated Brent at a $5 premium to futures on 4 December and a $12.6 M1-M6 backwardation on 30 November said prompt barrels were still scarce (see the update above). The calibration is crude (two points, with strategic stock releases and demand destruction folded in), but even halving the sensitivity leaves the conclusion intact: the October premium was large and the current one is small.</p>
 <p><b>Cross-check with an independent model.</b> Comtrack's <a href="../premium.html">risk premium model</a> regresses log Brent on US commercial stocks, the SPR, US production and the dollar, calibrated on calm weeks only. On 4 December it puts fair value at <b>$81.8</b> and the spot premium at <b>+$17.3</b> (+19%), just at the edge of its &plusmn;19% noise band; the crisis peak was +$57 (10 April), above Ukraine 2022 (+$49). Our supply-loss split gives $18.9 on the same spot price, and the February future at $84.8 sits only $3 above that fair value. Two different methods, same conclusion: on futures, little premium is left. The model's own caveats apply (US-only fundamentals, an endogenous SPR, levels not cointegrated), so we read both as orders of magnitude.</p>
 
 <h2>Scenarios to end-1Q27</h2>
@@ -144,7 +157,7 @@
   <img src="fig-scenarios.svg" alt="Horizontal ranges: reopening 68 to 75 (35%), managed closure 82 to 95 (45%), escalation 105 to 130 (20%). Dashed line at futures 84.8, solid line at probability-weighted 88.4.">
   <figcaption>Bars: scenario range, darker for higher probability; circle: central value. Dashed line: Brent February futures settlement, 11 December 2026. Solid line: probability-weighted central value. Comtrack estimates.</figcaption>
 </figure>
-<p><b>Trade expression (illustrative).</b> The edge is in the shape, not the mean. A $4 gap to the strip is within noise, but the downside in scenario A is bounded near $70 by the June precedent while scenario C carries $25 to 45 of upside. That favours 1Q27 Brent call spreads (for example 95/115) over outright longs, and long Brent-WTI as a cheaper hedge: the spread widens in every escalation episode and has historically compressed only when seaborne flows normalise.</p>
+<p><b>Trade expression (illustrative).</b> The edge is in the shape, not the mean. A $4 gap to the February future is within noise, but the downside in scenario A is bounded near $70 by the June precedent while scenario C carries $25 to 45 of upside. That favours 1Q27 Brent call spreads (for example 95/115) over outright longs, provided their premium is below what they pay on average under these probabilities (at most $4: a 20% chance of the full $20); no implied volatility is used here, and long Brent-WTI as a cheaper hedge: the spread widens in every escalation episode and has historically compressed only when seaborne flows normalise.</p>
 
 <h2>Risks to the view</h2>
 <ul>
@@ -158,13 +171,13 @@
 <h2>What to watch</h2>
 <table>
   <tr><th>Indicator</th><th>Latest</th><th class="l">Reopening signal</th><th class="l">Escalation signal</th><th class="l">Where</th></tr>
-  <tr><td>Hormuz visible transits, 7-day avg</td><td>0.3/day</td><td class="l">above 10/day for two weeks</td><td class="l">stays at zero with incidents rising</td><td class="l">Comtrack map (PortWatch)</td></tr>
-  <tr><td>Brent minus WTI, spot</td><td>$13.8</td><td class="l">below $6</td><td class="l">above $15</td><td class="l">Comtrack (EIA)</td></tr>
+  <tr><td>Hormuz visible transits, 7-day avg</td><td>0.3/day (week to 4 Dec)</td><td class="l">above 10/day for two weeks</td><td class="l">stays at zero with incidents rising</td><td class="l">Comtrack map (PortWatch)</td></tr>
+  <tr><td>Brent minus WTI, spot</td><td>$13.8 (week to 4 Dec)</td><td class="l">below $6</td><td class="l">above $15</td><td class="l">Comtrack (EIA)</td></tr>
   <tr><td>Dated Brent vs front-month futures</td><td>about +$5 (4 Dec)</td><td class="l">premium closes</td><td class="l">premium widens</td><td class="l">EIA, ICE</td></tr>
-  <tr><td>Brent M1-M6 spread</td><td>$12.6</td><td class="l">below $5</td><td class="l">above $15</td><td class="l">futures curve</td></tr>
+  <tr><td>Brent M1-M6 spread</td><td>$12.6 (30 Nov)</td><td class="l">below $5</td><td class="l">above $15</td><td class="l">futures curve</td></tr>
   <tr><td>Attacks on shipping per week</td><td>8 incidents (week to 9 Dec)</td><td class="l">none for a month</td><td class="l">above 10 (Oct peak: 12)</td><td class="l">UKMTO; Comtrack GDELT layer</td></tr>
   <tr><td>US answer to Iran's two-day offer</td><td>none public</td><td class="l">sequenced deal announced</td><td class="l">new strikes on Iran</td><td class="l">news flow</td></tr>
-  <tr><td>Chokepoint Stress Index (0 to 100)</td><td>41.0, severe</td><td class="l">below 20</td><td class="l">above 46.5 (Aug peak)</td><td class="l"><a href="../stress.html">Comtrack stress index</a></td></tr>
+  <tr><td>Chokepoint Stress Index (0 to 100)</td><td>41.0, severe (week of 30 Nov)</td><td class="l">below 20</td><td class="l">above 46.5 (Aug peak)</td><td class="l"><a href="../stress.html">Comtrack stress index</a></td></tr>
   <tr><td>Middle East shut-ins</td><td>3.2 mb/d</td><td class="l">below 1.5 mb/d</td><td class="l">above 5 mb/d</td><td class="l">EIA STEO, January 2027</td></tr>
 </table>
 

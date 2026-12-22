@@ -15,6 +15,7 @@ Also on the site: [https://julesvntr.github.io/comtrack/changelog.html](https://
 
 ### Fixed
 
+- **[Research note: dated update and clearer comparisons](https://julesvntr.github.io/comtrack/research/hormuz-note.html)**. An update box says what the spot prices of 11 December changed: the premium of Dated Brent over the February future has closed and the Brent-WTI spread fell to 5.4 dollars, so two of the reopening signals of the note have been met. Figures now carry their dates, and the weighted value is compared with the February future rather than the strip. Scenarios and probabilities are unchanged. The PDF is reprinted.
 - **[Corrections after an independent recalculation](https://julesvntr.github.io/comtrack/changelog.html)**. The published figures were recomputed from the raw data, without the site's own code. Crude trade: a declared quantity is now rebuilt from its value only when its price is more than four times off the median, instead of twice, which had erased 0.7 mb/d of the 2024 flow from Malaysia to China; world crude trade in 2024 moves from 45.0 to 45.4 mb/d. Shock tables: averages now cover 8 weeks, not 9 (Hormuz premium 41.9 dollars instead of 42.9). Weekly brief: the radar change against the pre-war level uses six weeks of passes on the same tracks, not the passes of one week. Dark tankers, Hormuz vs Brent, stress index and flow map: wording corrected where the text said more than the data.
 
 ## 21 December 2026
