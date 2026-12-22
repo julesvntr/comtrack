@@ -163,11 +163,13 @@ def episodes(scores, csi, brent, cfg):
                 r = scores[cp][pw]
                 cps[cp] = {"peak_week": pw.isoformat(), "peak_S": rnd(r["S"]), "F": rnd(r["F"], 2),
                            "I": rnd(r["I"], 2), "transits_vs_normal_pct": rnd(-100 * r["gap"])}
+        blind = sorted({w for cp in ep["chokepoints"] for w in scores[cp] if a <= w <= b and scores[cp][w]["I"] is None})
         b_pre = [brent[w] for w in brent if a - timedelta(weeks=4) <= w < a]
         b_win = [brent[w] for w in brent if a <= w <= b + timedelta(weeks=4)]
         bp = statistics.mean(b_pre) if b_pre else None
         out.append({**ep, "covered": True, "csi_before": rnd(statistics.mean(pre)) if pre else None,
                     "csi_peak": rnd(csi[peak_w]), "csi_peak_week": peak_w.isoformat(), "chokepoints_detail": cps,
+                    "weeks_without_incident_data": [w.isoformat() for w in blind],
                     "brent_before": rnd(bp, 2), "brent_peak_pct": rnd(100 * (max(b_win) / bp - 1)) if bp and b_win else None})
     return out
 

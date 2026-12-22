@@ -32,7 +32,7 @@ from datetime import UTC, datetime
 from series import DATA
 
 OUT = DATA / "v1"
-VERSION = "1.2.0"  # minor: datasets or columns added; v2 only for a breaking change
+VERSION = "1.3.0"  # minor: datasets or columns added; v2 only for a breaking change
 SITE = "https://julesvntr.github.io/comtrack/data/v1/"
 REPO = "https://github.com/julesvntr/comtrack"
 RANK = {"open": 0, "attribution": 1, "non_commercial": 2, "link_only": 3}
@@ -147,10 +147,12 @@ def rows_radar():
 
 def rows_gfw():
     out = []
-    for cp, area in read_json("gfw_sar.json")["areas"].items():
+    gfw = read_json("gfw_sar.json")
+    for cp, area in gfw["areas"].items():
         for m in area["months"]:
             out.append({"month": m["month"], "chokepoint": cp, "detections_with_ais": m["matched"],
-                        "detections_without_ais": m["unmatched"], "share_without_ais": m["dark_share"]})
+                        "detections_without_ais": m["unmatched"], "share_without_ais": m["dark_share"],
+                        "month_complete": m["month"] < gfw["generated_at"][:7]})
     return sorted(out, key=lambda r: (r["month"], r["chokepoint"]))
 
 
@@ -309,12 +311,13 @@ DATASETS = [
                 F("vessels", "integer", "Vessels detected", "count"), F("large_vessels", "integer", "Vessels longer than about 200 m", "count"),
                 F("fixed_objects", "integer", "Fixed objects (platforms, anchored structures) removed from the count", "count")]},
     {"name": "radar_detections_without_ais_monthly", "title": "Radar detections with and without AIS, monthly (Global Fishing Watch)",
-     "description": "Monthly totals of vessels detected on Sentinel-1 radar by Global Fishing Watch in each box, split by whether a matching AIS signal was found. A high share without AIS means dark traffic.",
+     "description": "Monthly totals of vessels detected on Sentinel-1 radar by Global Fishing Watch in each box, split by whether a matching AIS signal was found. A high share without AIS means dark traffic. The last month is partial while it is running: see month_complete.",
      "frequency": "monthly", "date_field": "month", "key": ["month", "chokepoint"],
      "sources": ["gfw"], "inputs": [], "read": rows_gfw,
      "fields": [F("month", "string", "Month, YYYY-MM"), CP, F("detections_with_ais", "integer", "Detections matched to an AIS signal", "count"),
                 F("detections_without_ais", "integer", "Detections with no AIS match", "count"),
-                F("share_without_ais", "number", "detections_without_ais / all detections", "fraction")]},
+                F("share_without_ais", "number", "detections_without_ais / all detections", "fraction"),
+                F("month_complete", "boolean", "False if the month was still running when the data were collected")]},
     {"name": "refined_product_prices_daily", "title": "Daily US refined product spot prices (EIA)",
      "description": "Daily spot prices of gasoline, diesel, heating oil, jet fuel and propane at the main US hubs (New York Harbor, US Gulf Coast, Los Angeles, Mont Belvieu), as published by the EIA. Holidays and retired series are empty cells.",
      "frequency": "daily, collected weekly", "date_field": "date", "key": ["date"],

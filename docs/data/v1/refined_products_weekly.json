@@ -1,6 +1,6 @@
 {
  "dataset": "refined_products_weekly",
- "version": "1.2.0",
+ "version": "1.3.0",
  "title": "Weekly US refined product stocks, demand and refinery runs (EIA)",
  "first_observation": "2010-01-01",
  "last_observation": "2026-12-11",

@@ -78,3 +78,10 @@ def test_weekly_history_matches_the_published_index():
     cape = doc["chokepoints"]["cape_good_hope"]
     assert abs(100 * (cape["transits"][-1] / cape["normal"][-1] - 1) - latest["cape_diversion_pct"]) < 0.1
     assert all(len(s[k]) == len(doc["weeks"]) for s in doc["chokepoints"].values() for k in ("transits", "normal"))
+
+
+def test_episodes_name_the_weeks_without_incident_data():
+    out = si.build(si.load_transits(), si.load_incidents(si.load_config()), si.load_brent(), si.load_config())
+    blind = {e["id"]: e["weeks_without_incident_data"] for e in out["episodes"] if e["covered"]}
+    assert blind["war12"] == ["2025-06-16", "2025-06-23"]     # GDELT has no daily file from 14 June to 1 July 2025
+    assert blind["hormuz2026"] == []

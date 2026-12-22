@@ -22,7 +22,7 @@ Method, for each published estimate
 
 Caveat built into the output: a volume share converted into transits assumes an unchanged cargo per
 transit. Ship-to-ship shuttles and fully laden VLCCs break that assumption, which is why Kpler's count
-of tanker crossings (9 a day in mid-November, 18% of pre-war) sits well below its volume estimate (50%).
+of tanker crossings (9 a day in mid-November, 18% of pre-war) sits well below its volume estimate (55%).
 Only aggregates are written; no vessel position or identity.
 """
 import csv

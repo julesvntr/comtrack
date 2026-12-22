@@ -1,6 +1,6 @@
 {
  "dataset": "crude_trade_annual",
- "version": "1.2.0",
+ "version": "1.3.0",
  "title": "Crude oil trade between countries, annual (CEPII BACI)",
  "first_observation": "2019",
  "last_observation": "2024",

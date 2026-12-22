@@ -33,6 +33,10 @@ def test_csi_bullet_wording():
     assert "held at 41.0" in wb.csi_bullet(c) and "pre-2024 calm" in wb.csi_bullet(c)
 
 
+def test_signed_never_prints_a_signed_zero():
+    assert [wb.signed(v, 0, "%") for v in (-0.3, 0.3, 0.0, -0.6, 2)] == ["0%", "0%", "0%", "-1%", "+2%"]
+
+
 def test_flow_bullet_rules():
     row = {"id": "hormuz", "transits": 3, "normal": 381, "vs_normal_pct": -99, "prev_vs_normal_pct": -99, "per_day": 0.4}
     assert "still shut" in wb.flow_bullet(row)

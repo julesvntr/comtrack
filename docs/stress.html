@@ -70,6 +70,8 @@
   <h2>Validation on known episodes</h2>
   <p>Does the index light up when it should, and stay quiet when nothing physical happens? The seven episodes were chosen before looking at the index.</p>
   <div class="tbl"><table id="t-episodes"></table></div>
+  <p class="note" id="ep-blind"></p>
+  <p class="note">Index before: mean of the 8 weeks before the episode. Index peak and chokepoint peak score: highest weekly value between the two dates. Transits: week of the chokepoint peak score. Brent: highest weekly average from the start to 4 weeks after the end, against the mean of the 4 weeks before the start.</p>
   </section>
 
   <section>
@@ -83,7 +85,7 @@
   <h3>Flow shortfall F</h3>
   <p>For each chokepoint and week (Monday to Sunday), <span class="f">F = max(0, 1 - X / B)</span>, where X is the number of tankers that crossed (IMF PortWatch, AIS-based) and B the median of the last 52 <i>calm</i> weeks, a week being calm when transits are within 25 % of the normal of the time. The normal is not updated during a disruption: a closed strait stays stressed until traffic comes back, instead of becoming the new normal. Ship counts are used rather than deadweight tonnage because they are about half as noisy week to week.</p>
   <h3>Incident pressure I</h3>
-  <p>Incidents come from the GDELT Project daily event files, with the same filters as the map: events geolocated precisely within a set radius of the chokepoint and reported in an article about shipping or oil, classified by CAMEO code and article keywords. Weekly points: attack and seizure 3, coercion 2, disruption 1.5, military 1. <span class="f">I = clip((ln((s + 1) / (m + 1)) - ln 2) / (ln 10 - ln 2), 0, 1)</span>, with s the points of the week and m the median of the last 52 calm weeks (floor 5 points). Below twice the normal nothing counts, which filters out the background noise of the press; ten times the normal gives the full score. A week is calm for this baseline when it stays below twice the normal. The history runs from 2019 on the GDELT daily files; two weeks of June 2025 are missing in GDELT and count as no incident data.</p>
+  <p>Incidents come from the GDELT Project daily event files, with the same filters as the map: events geolocated precisely within a set radius of the chokepoint and reported in an article about shipping or oil, classified by CAMEO code and article keywords. Weekly points: attack and seizure 3, coercion 2, disruption 1.5, military 1. <span class="f">I = clip((ln((s + 1) / (m + 1)) - ln 2) / (ln 10 - ln 2), 0, 1)</span>, with s the points of the week and m the median of the last 52 calm weeks (floor 5 points). Below twice the normal nothing counts, which filters out the background noise of the press; ten times the normal gives the full score. A week is calm for this baseline when (s + 1) is below twice (m + 1), so a surge of incidents does not raise the normal. The history runs from 2019 on the GDELT daily files; GDELT has no daily file from 14 June to 1 July 2025: the weeks of 16 and 23 June carry no incident data, and the index then rests on transits alone.</p>
   <h3 data-metric="oil_flow_2023">Aggregation</h3>
   <p>The global index is the average of chokepoint scores weighted by the oil that crosses each of them in 2023, the last year before the Red Sea diversions (EIA): <span id="weights"></span>. Bab el-Mandeb and Suez carry largely the same Red Sea flow; both are kept as EIA reports them, which gives the Red Sea route a combined weight close to Hormuz. Gulf barrels bound for Asia also cross both Hormuz and Malacca. The Danish Straits (5.0 Mb/d in 2023, EIA) are not tracked. The Cape of Good Hope is a bypass, tracked separately as the share of transits above its normal.</p>
   <h3>No look-ahead</h3>
@@ -245,9 +247,12 @@ fetch('data/stress_index.json').then(r => r.json()).then(d => {
     + d.episodes.map(e => {
       if (!e.covered) return '<tr><td>' + esc(e.label) + '</td><td colspan="6">before the start of the index</td></tr>';
       const det = Object.entries(e.chokepoints_detail || {});
-      return '<tr><td>' + esc(e.label) + '<br><span class="note">' + dt(e.start) + ' to ' + dt(e.end) + '</span></td><td style="text-align:left">' + esc(e.kind) + '</td><td>' + fmt(e.csi_before) + '</td><td><b>' + fmt(e.csi_peak) + '</b></td><td>'
+      return '<tr><td>' + esc(e.label) + '<br><span class="note">' + dt(e.start) + ' to ' + dt(e.end) + ((e.weeks_without_incident_data || []).length ? ' *' : '') + '</span></td><td style="text-align:left">' + esc(e.kind) + '</td><td>' + fmt(e.csi_before) + '</td><td><b>' + fmt(e.csi_peak) + '</b></td><td>'
         + det.map(([k, v]) => esc(NAME[k]) + ' ' + fmt(v.peak_S)).join('<br>') + '</td><td>' + det.map(([k, v]) => sgn(v.transits_vs_normal_pct, 0) + ' %').join('<br>') + '</td><td>' + sgn(e.brent_peak_pct) + ' %</td></tr>';
     }).join('');
+
+  document.getElementById('ep-blind').textContent = d.episodes.filter(e => (e.weeks_without_incident_data || []).length)
+    .map(e => '* ' + e.label + ': GDELT has no data for the weeks starting ' + e.weeks_without_incident_data.map(dt).join(' and ') + '. Only transits are scored there, so a low index proves little.').join(' ');
 
   document.getElementById('t-sens').innerHTML = '<tr><th>Variant</th><th>Correlation with the index</th><th>Peak week</th><th>Latest value</th></tr>'
     + '<tr><td>Index as published</td><td>1.000</td><td>' + dt(d.max.week) + '</td><td>' + fmt(L.csi) + '</td></tr>'

@@ -94,3 +94,9 @@ def test_committed_catalogue_matches_the_datasets():
         pytest.skip("catalogue not built yet")
     pkg = json.loads((od.OUT / "datapackage.json").read_text())
     assert {r["name"] for r in pkg["resources"]} == {d["name"] for d in od.DATASETS}
+
+
+def test_running_month_of_radar_detections_is_flagged(monkeypatch):
+    m = {"matched": 1, "unmatched": 1, "dark_share": 0.5}
+    monkeypatch.setattr(od, "read_json", lambda _: {"generated_at": "2026-12-21T06:00:00Z", "areas": {"hormuz": {"months": [{"month": "2026-11", **m}, {"month": "2026-12", **m}]}}})
+    assert [r["month_complete"] for r in od.rows_gfw()] == [True, False]

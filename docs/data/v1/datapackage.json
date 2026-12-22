@@ -1,12 +1,12 @@
 {
  "profile": "data-package",
  "name": "comtrack-oil-chokepoints",
- "version": "1.2.0",
+ "version": "1.3.0",
  "title": "Comtrack open data: seaborne oil chokepoints, prices and risk",
  "description": "Free, weekly-updated datasets behind julesvntr.github.io/comtrack: tanker transits through seven oil chokepoints, oil prices and US fundamentals, a chokepoint stress index, a Brent risk premium, incidents, satellite radar counts. Aggregates only: no vessel position or identity.",
  "homepage": "https://julesvntr.github.io/comtrack/data.html",
  "repository": "https://github.com/julesvntr/comtrack",
- "created": "2026-12-22T10:38:52+00:00",
+ "created": "2026-12-22T11:47:17+00:00",
  "contributors": [
   {
    "title": "Jules Ventre",
@@ -1464,7 +1464,7 @@
   {
    "name": "radar_detections_without_ais_monthly",
    "title": "Radar detections with and without AIS, monthly (Global Fishing Watch)",
-   "description": "Monthly totals of vessels detected on Sentinel-1 radar by Global Fishing Watch in each box, split by whether a matching AIS signal was found. A high share without AIS means dark traffic.",
+   "description": "Monthly totals of vessels detected on Sentinel-1 radar by Global Fishing Watch in each box, split by whether a matching AIS signal was found. A high share without AIS means dark traffic. The last month is partial while it is running: see month_complete.",
    "path": "radar_detections_without_ais_monthly.csv",
    "format": "csv",
    "mediatype": "text/csv",
@@ -1476,7 +1476,7 @@
    "rows": 48,
    "first_observation": "2025-01",
    "last_observation": "2026-12",
-   "bytes_csv": 1592,
+   "bytes_csv": 1849,
    "redistribution": "non_commercial",
    "terms": "Non-commercial reuse only, with the credit line. Commercial use needs the consent of the source named in the credit.",
    "credit": "Global Fishing Watch (globalfishingwatch.org), Copernicus Sentinel-1; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
@@ -1528,6 +1528,11 @@
       "type": "number",
       "description": "detections_without_ais / all detections",
       "unit": "fraction"
+     },
+     {
+      "name": "month_complete",
+      "type": "boolean",
+      "description": "False if the month was still running when the data were collected"
      }
     ],
     "primaryKey": [

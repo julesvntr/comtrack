@@ -22,6 +22,7 @@ import argparse
 import csv
 import html
 import json
+import math
 import statistics
 import sys
 from collections import defaultdict
@@ -61,7 +62,8 @@ def rnd(x, k=1):
 
 
 def signed(x, k=1, unit=""):
-    return f"{x:+.{k}f}{unit}".replace("+-", "-")
+    r = round(x, k)
+    return (f"{r:+.{k}f}" if r else f"{0:.{k}f}") + unit     # never "-0" or "+0"
 
 
 def money(x):
@@ -355,7 +357,7 @@ def chokepoint_table(inp, w):
         p = inp["scores"].get(cp, {}).get(w - timedelta(weeks=1))
         if r is None:
             continue
-        rows.append({"id": cp, "name": NAMES.get(cp, cp), "transits": int(r["x"]), "normal": rnd(r["b"], 0),
+        rows.append({"id": cp, "name": NAMES.get(cp, cp), "transits": int(r["x"]), "normal": float(math.floor(r["b"] + 0.5)),
                      "vs_normal_pct": rnd(-100 * r["gap"], 0), "prev_vs_normal_pct": rnd(-100 * p["gap"], 0) if p else None,
                      "per_day": rnd(r["x"] / 7), "S": rnd(r["S"]), "S_prev": rnd(p["S"]) if p else None})
     return rows

@@ -134,7 +134,7 @@
 
 <script>
 const fmt = (v, k = 1) => v == null ? 'n/a' : v.toLocaleString('en-US', { minimumFractionDigits: k, maximumFractionDigits: k });
-const sgn = (v, k = 1) => v == null ? 'n/a' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), k);
+const sgn = (v, k = 1) => { if (v == null) return 'n/a'; const r = Number(v.toFixed(k)); return (r > 0 ? '+' : r < 0 ? '−' : '') + fmt(Math.abs(r), k); };
 const enDate = s => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const NS = 'http://www.w3.org/2000/svg';
 function el(tag, attrs, parent) {
@@ -324,8 +324,8 @@ fetch('data/refined.json').then(r => r.json()).then(a => {
       tip: r => `Week to ${enDate(r.w)}<br><b>${fmt(r.v, 1)}</b> mb<br>5-yr range ${fmt(r.lo, 0)} to ${fmt(r.hi, 0)}<br>${sgn(r.gap_pct, 0)} % vs average`,
     });
   });
-  document.getElementById('t-stocks').innerHTML = '<tr><th>US stocks, week to ' + enDate(Dst.w) + '</th><th class="num">Million barrels</th><th class="num">vs 5-yr average</th><th class="num">5-yr range</th><th class="num">Days of demand</th><th class="num">A year earlier</th></tr>' +
-    ['distillate', 'gasoline', 'jet'].map(p => { const s = ST[p], L = s.latest, Y = s.year_ago || {}; return `<tr><td>${s.label}</td><td class="num"><b>${fmt(L.v, 1)}</b></td><td class="num">${sgn(L.gap_pct, 1)} %</td><td class="num">${fmt(L.lo, 0)} to ${fmt(L.hi, 0)}</td><td class="num">${fmt(L.cover_days, 1)}</td><td class="num">${fmt(Y.v, 1)} (${sgn(Y.gap_pct, 0)} %)</td></tr>`; }).join('');
+  document.getElementById('t-stocks').innerHTML = '<tr><th>US stocks, week to ' + enDate(Dst.w) + '</th><th class="num">Million barrels</th><th class="num">vs 5-yr average</th><th class="num">5-yr range</th><th class="num">Days of demand</th><th class="num">A year earlier (change since)</th></tr>' +
+    ['distillate', 'gasoline', 'jet'].map(p => { const s = ST[p], L = s.latest, Y = s.year_ago || {}; return `<tr><td>${s.label}</td><td class="num"><b>${fmt(L.v, 1)}</b></td><td class="num">${sgn(L.gap_pct, 1)} %</td><td class="num">${fmt(L.lo, 0)} to ${fmt(L.hi, 0)}</td><td class="num">${fmt(L.cover_days, 1)}</td><td class="num">${fmt(Y.v, 1)} (${sgn(Y.v ? 100 * (L.v / Y.v - 1) : null, 1)} %)</td></tr>`; }).join('');
   const Gs = ST.gasoline.latest, Js = ST.jet.latest, F = a.fundamentals || {};
   document.getElementById('txt-stocks').innerHTML = `Distillate stocks are ${Math.abs(Dst.gap_pct) < 2 ? 'close to' : Dst.gap_pct < 0 ? fmt(-Dst.gap_pct, 0) + ' % below' : fmt(Dst.gap_pct, 0) + ' % above'} their five-year average for the time of year, gasoline ${Math.abs(Gs.gap_pct) < 2 ? 'close to it' : Gs.gap_pct < 0 ? fmt(-Gs.gap_pct, 0) + ' % below' : fmt(Gs.gap_pct, 0) + ' % above'}, jet ${Math.abs(Js.gap_pct) < 2 ? 'close to it' : Js.gap_pct < 0 ? fmt(-Js.gap_pct, 0) + ' % below' : fmt(Js.gap_pct, 0) + ' % above'}. Inventories are the shock absorber of the product market: a crack is high when stocks are low, because a refiner is then paid to run harder and a trader to ship barrels where they are scarce. US stocks are a window on the Atlantic Basin, not the world, but when Europe and Asia bid for US diesel and jet, US stocks are where it shows. Days of demand: stocks divided by the 4-week average of product supplied.${F.refinery_utilization ? ` Refiners are answering the price: utilization was ${fmt(F.refinery_utilization.last, 1)} % in the week to ${enDate(F.refinery_utilization.w)} against ${fmt(F.refinery_utilization.avg5y, 1)} % on average for the time of year (highest weekly reading since 2015: ${fmt(F.refinery_utilization.max_since_2015, 1)} %), crude runs ${fmt(F.crude_runs.last / 1000, 2)} million barrels a day, and distillate exports averaged ${fmt(F.distillate_exports.avg4 / 1000, 2)} million barrels a day over four weeks against ${fmt(F.distillate_exports.avg5y / 1000, 2)} normally.` : ''}`;
 
