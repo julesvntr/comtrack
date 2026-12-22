@@ -73,3 +73,16 @@ def test_event_study_and_link_regression():
     assert abs(link["coefs"][1]["coef"] + 0.3) < 1e-6 and link["n"] == 300
     ev = rp.event_study(rows, [{"id": "x", "label": "x", "date": WEEKS[250].isoformat()}])[0]
     assert ev["after_usd"] == 18.0 and ev["before_usd"] < 1
+
+
+def test_event_study_covers_eight_weeks_after_the_shock():
+    rows = [{"w": w.isoformat(), "prem_usd": float(i)} for i, w in enumerate(WEEKS)]
+    ev = rp.event_study(rows, [{"id": "x", "label": "x", "date": WEEKS[100].isoformat()}])[0]
+    assert ev["weeks_after"] == 8 and ev["after_usd"] == 103.5 and ev["peak_usd"] == 107.0
+
+
+def test_adf_on_consecutive_weeks_ignores_gaps():
+    e = np.random.default_rng(3).normal(size=len(WEEKS))
+    assert abs(rp.adf_t_consecutive(WEEKS, e) - rp.adf_t(e)) < 1e-9
+    gapped = [w for i, w in enumerate(WEEKS) if not 100 <= i < 130]
+    assert rp.adf_t_consecutive(gapped, np.r_[e[:100], e[130:]]) < -5

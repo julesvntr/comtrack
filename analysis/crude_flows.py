@@ -10,7 +10,7 @@ Method
   into the United States wherever the EIA covers the period (whole years, and months).
 - Volume: BACI tonnes converted at BBL_PER_TONNE barrels per tonne (Energy Institute average for
   crude), divided by the days of the year, in thousand barrels a day (kb/d). A flow with no quantity,
-  or with a unit value outside half to twice the year median, gets value / median USD per tonne.
+  or with a unit value more than four times off the year median, gets value / median USD per tonne.
 - Route: each flow leaves from a terminal of the exporter and arrives at a terminal of the importer.
   An exporter with terminal shares splits its flows; otherwise the terminal pair with the shortest
   sea route is used. Sea routes come from searoute (Eurostat MARNET network, Apache-2.0), which also
@@ -54,7 +54,10 @@ def days(year):
 
 
 ALIASES = {"X490": "TWN"}  # BACI "Other Asia, nes" is Taiwan in the UN Comtrade convention
-UNIT_VALUE_BAND = (0.5, 2.0)  # a declared quantity whose USD per tonne is outside this band of the year median is replaced
+# A declared quantity whose USD per tonne is outside this band of the year median is replaced. Unit errors are off by
+# a factor of six or more; closer gaps come from the value (Malaysia to China is booked at 0.36 to 0.42 of the median
+# while China declares even larger quantities), so the quantity is kept.
+UNIT_VALUE_BAND = (0.25, 4.0)
 
 
 def load_trade(path=None):

@@ -45,8 +45,19 @@ def test_radar_compares_same_track_with_prewar():
                         {"date": date(2026, 2, 10), "track": 57, "vessels": 120, "large": 40},
                         {"date": date(2026, 12, 2), "track": 57, "vessels": 77, "large": 30},
                         {"date": date(2026, 12, 3), "track": 9, "vessels": 50, "large": 30}]}
+    radar["hormuz"] += [{"date": d, "track": 57, "vessels": 77, "large": 30} for d in (date(2026, 11, 4), date(2026, 11, 12), date(2026, 11, 20))]
     r = wb.week_radar(radar, W)["hormuz"]
-    assert r["passes"] == 2 and r["vs_prewar_pct"] == -30     # track 9 has no reference
+    assert r["passes"] == 2 and r["window_passes"] == 4 and r["vs_prewar_pct"] == -30     # track 9 has no reference
+
+
+def test_radar_gives_no_change_on_a_couple_of_passes():
+    radar = {"bab_el_mandeb": [{"date": date(2026, 1, 10), "track": 12, "vessels": 12, "large": 8},
+                               {"date": date(2026, 12, 2), "track": 12, "vessels": 31, "large": 20},
+                               {"date": date(2026, 12, 3), "track": 12, "vessels": 28, "large": 20}]}
+    r = wb.week_radar(radar, W)["bab_el_mandeb"]
+    assert r["vessels_mean"] == 30 and r["vs_prewar_pct"] is None
+    assert wb.radar_change({"passes": 2, "vs_prewar_pct": 136}) == ""     # a frozen brief with two passes
+    assert wb.radar_change({"passes": 5, "vs_prewar_pct": -30}) == ", -30% vs pre-war"
 
 
 def test_dark_new_only_the_week_the_month_completes():

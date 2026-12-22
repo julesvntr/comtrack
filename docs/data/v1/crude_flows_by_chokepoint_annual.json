@@ -75,11 +75,11 @@
   }
  ],
  "data": [
-{"year":2019,"hormuz_kbd":14649,"malacca_kbd":13870,"bab_el_mandeb_kbd":5131,"suez_kbd":4545,"bosporus_kbd":1999,"panama_kbd":97,"cape_good_hope_kbd":5540,"seaborne_kbd":40392,"pipeline_kbd":6036,"traded_kbd":46511},
-{"year":2020,"hormuz_kbd":13814,"malacca_kbd":13838,"bab_el_mandeb_kbd":4522,"suez_kbd":4002,"bosporus_kbd":1915,"panama_kbd":96,"cape_good_hope_kbd":5264,"seaborne_kbd":37767,"pipeline_kbd":5800,"traded_kbd":43647},
-{"year":2021,"hormuz_kbd":13392,"malacca_kbd":13878,"bab_el_mandeb_kbd":4605,"suez_kbd":4075,"bosporus_kbd":1787,"panama_kbd":99,"cape_good_hope_kbd":4972,"seaborne_kbd":38003,"pipeline_kbd":5659,"traded_kbd":43728},
-{"year":2022,"hormuz_kbd":15172,"malacca_kbd":14644,"bab_el_mandeb_kbd":5027,"suez_kbd":4557,"bosporus_kbd":1784,"panama_kbd":90,"cape_good_hope_kbd":4806,"seaborne_kbd":39420,"pipeline_kbd":5603,"traded_kbd":45077},
-{"year":2023,"hormuz_kbd":14313,"malacca_kbd":14467,"bab_el_mandeb_kbd":5507,"suez_kbd":4962,"bosporus_kbd":2034,"panama_kbd":99,"cape_good_hope_kbd":4967,"seaborne_kbd":40079,"pipeline_kbd":5196,"traded_kbd":45361},
-{"year":2024,"hormuz_kbd":13298,"malacca_kbd":13339,"bab_el_mandeb_kbd":3869,"suez_kbd":3405,"bosporus_kbd":2495,"panama_kbd":106,"cape_good_hope_kbd":6027,"seaborne_kbd":39564,"pipeline_kbd":5337,"traded_kbd":44959}
+{"year":2019,"hormuz_kbd":14649,"malacca_kbd":13871,"bab_el_mandeb_kbd":5131,"suez_kbd":4546,"bosporus_kbd":1829,"panama_kbd":97,"cape_good_hope_kbd":5541,"seaborne_kbd":40221,"pipeline_kbd":6036,"traded_kbd":46340},
+{"year":2020,"hormuz_kbd":13817,"malacca_kbd":13841,"bab_el_mandeb_kbd":4524,"suez_kbd":4005,"bosporus_kbd":1702,"panama_kbd":95,"cape_good_hope_kbd":5269,"seaborne_kbd":37616,"pipeline_kbd":5800,"traded_kbd":43494},
+{"year":2021,"hormuz_kbd":13331,"malacca_kbd":13818,"bab_el_mandeb_kbd":4604,"suez_kbd":4074,"bosporus_kbd":1580,"panama_kbd":99,"cape_good_hope_kbd":4971,"seaborne_kbd":37778,"pipeline_kbd":5659,"traded_kbd":43505},
+{"year":2022,"hormuz_kbd":15172,"malacca_kbd":14675,"bab_el_mandeb_kbd":5058,"suez_kbd":4587,"bosporus_kbd":1769,"panama_kbd":91,"cape_good_hope_kbd":4809,"seaborne_kbd":39792,"pipeline_kbd":5603,"traded_kbd":45450},
+{"year":2023,"hormuz_kbd":14313,"malacca_kbd":14503,"bab_el_mandeb_kbd":5542,"suez_kbd":4997,"bosporus_kbd":2032,"panama_kbd":101,"cape_good_hope_kbd":4966,"seaborne_kbd":40573,"pipeline_kbd":5196,"traded_kbd":45855},
+{"year":2024,"hormuz_kbd":13298,"malacca_kbd":13369,"bab_el_mandeb_kbd":3900,"suez_kbd":3435,"bosporus_kbd":2191,"panama_kbd":107,"cape_good_hope_kbd":6027,"seaborne_kbd":39985,"pipeline_kbd":5402,"traded_kbd":45446}
  ]
 }

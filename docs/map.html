@@ -101,7 +101,7 @@
     <div id="market"></div>
     <div id="note">
       Transits: daily number of tankers per chokepoint, 7-day average; the sparkline shows weekly averages over one year. AIS sample: tankers (types 80 to 89) seen during a 15-minute capture of the free terrestrial AIS feed, which is nearly blind in the Middle East. Only aggregate counts are published, no individual positions.<br>
-      Incidents: world news events extracted by the GDELT Project, kept when geolocated near a chokepoint and when the article is about shipping or oil, then classified by type (CAMEO codes and URL keywords). Automatic classification: false positives remain; the level compares the week with the previous 12. Titles rebuilt from article URLs.<br>
+      Incidents: world news events extracted by the GDELT Project, kept when geolocated near a chokepoint and when the article is about shipping or oil, then classified by type (CAMEO codes and URL keywords). One entry per headline, not per event: an attack told under several headlines counts several times. Automatic classification: false positives remain; the level compares the week with the previous 12. Titles rebuilt from article URLs.<br>
       Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org). Data: AISHub contributors, via Open Waters (openwaters.io); Fintraffic / digitraffic.fi, CC BY 4.0 licence; Kystverket and BarentsWatch, NLOD 2.0; volunteer receivers, ODbL database. Incidents: GDELT Project (gdeltproject.org). Prices, stocks and flows: U.S. Energy Information Administration.<br>
       Updated once a week by design: static site, zero cost. Code: <a href="https://github.com/julesvntr/comtrack">github.com/julesvntr/comtrack</a>.
     </div>
@@ -258,7 +258,7 @@ fetch('data/eia.json').then(r => r.json()).then(d => {
     const dec = s.group === 'prix' ? 2 : 0;
     const el = document.createElement('div');
     el.className = 'card';
-    el.innerHTML = '<b' + (s.id === 'brent' ? ' data-metric="brent_spot"' : '') + '>' + esc(s.label) + '</b><div class="row"><div><span class="v">' + fmt(sm.last, dec) + '</span> <span class="meta">' + esc(s.unit) + '</span><br>'
+    el.innerHTML = '<b' + (s.id === 'brent' ? ' data-metric="brent_spot"' : '') + '>' + esc(s.label) + (s.id === 'brent' || s.id === 'wti' ? ', week average' : '') + '</b><div class="row"><div><span class="v">' + fmt(sm.last, dec) + '</span> <span class="meta">' + esc(s.unit) + '</span><br>'
       + '<span class="meta">week of ' + esc(sm.last_date || 'n/a') + ', 1 wk ' + chg(sm.chg_1w, s.unit, dec)
       + (sm.chg_52w_pct != null ? ', 1 yr ' + chg(sm.chg_52w_pct, '%', 1) + '%' : '') + '</span></div>'
       + spark((s.points || []).slice(-52).map(p => p[1])) + '</div>'
@@ -320,7 +320,7 @@ Promise.all([fetch('data/gdelt.json').then(r => r.json()), gdeltHistory]).then((
           + '<br><a href="' + esc(safeUrl(it.url)) + '" target="_blank" rel="noopener">' + esc(it.domain) + '</a>' + (it.articles > 1 ? ', ' + it.articles + ' articles' : ''));
     });
     const series = hist.filter(r => r.chokepoint === c.id).map(r => Number(r.incidents));
-    const parts = Object.entries(c.counts).filter(([k]) => k !== 'news').sort((a, b) => b[1] - a[1])
+    const parts = Object.entries(c.counts).filter(([k]) => !['news', 'sanctions', 'protest'].includes(k)).sort((a, b) => b[1] - a[1])
       .map(([k, n]) => { const w = CAT[k] ? CAT[k][0].toLowerCase() : k; return n + ' ' + (n > 1 ? (PLURAL[w] || w + 's') : w); }).join(', ');
     const top = c.items.filter(it => it.incident).slice(0, 3).map(it =>
       '<div class="inc">' + shape(CAT[it.category] ? it.category : 'news', 11) + '<a href="' + esc(safeUrl(it.url)) + '" target="_blank" rel="noopener">'
@@ -328,7 +328,7 @@ Promise.all([fetch('data/gdelt.json').then(r => r.json()), gdeltHistory]).then((
     const el = document.createElement('div');
     el.className = 'card click';
     el.innerHTML = '<b>' + esc(c.name) + ' <span class="pill ' + (LEVEL_CLASS[c.level] || '') + '">' + esc(LEVEL_LABEL[c.level] || c.level) + '</span></b>'
-      + '<div class="row"><div><span class="n">' + c.incidents + '</span> <span class="meta">' + (c.incidents === 1 ? 'incident' : 'incidents') + ', ' + c.articles + (c.articles === 1 ? ' article' : ' articles') + '</span><br><span class="meta">' + esc(parts || 'no classified incident') + '</span></div>'
+      + '<div class="row"><div><span class="n">' + c.incidents + '</span> <span class="meta">' + (c.incidents === 1 ? 'incident report' : 'incident reports') + ', ' + c.articles + (c.articles === 1 ? ' article' : ' articles') + '</span><br><span class="meta">' + esc(parts || 'no classified incident') + '</span></div>'
       + spark(series, 90, 26, 'var(--neg)') + '</div>' + top;
     el.onclick = e => { if (e.target.tagName !== 'A') map.flyToBounds(zone.getBounds(), { duration: 0.8, animate: !RM() }); };
     operable(el, () => el.onclick({ target: el }));

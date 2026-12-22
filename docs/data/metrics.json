@@ -37,7 +37,8 @@
       "limitations": [
         "PortWatch counts ships whose AIS transponder is seen crossing: a tanker with AIS off is not counted, so the figure measures visible traffic, not barrels.",
         "Ships, not barrels: a VLCC carries about 2 million barrels, a small product tanker 300,000; direction and ballast legs are not distinguished.",
-        "Revisions: PortWatch can revise recent days."
+        "Revisions: PortWatch can revise recent days.",
+        "Levels drift with AIS coverage: counts at Malacca step up in November 2021, and the week of 27 January 2020 is inflated at the Cape and Panama."
       ],
       "code": [
         "collectors/portwatch.py",
@@ -318,7 +319,7 @@
       "id": "gdelt_incidents",
       "group": "Stress",
       "name": "Incidents near chokepoints",
-      "unit": "events per week",
+      "unit": "reports per week",
       "pages": [
         "map.html"
       ],
@@ -336,7 +337,7 @@
       "uncertainty": "Automatic extraction and classification: false positives and duplicates remain; counts are an indicator of press attention, not a verified incident log.",
       "limitations": [
         "Radii were tuned by hand on 8 weeks of data (for example Suez at 100 km to exclude Cairo).",
-        "An event is counted once per article cluster; heavy coverage of one incident can still inflate a week."
+        "One entry per headline, not per event: one attack told under several headlines counts several times. In a check of 40 heavily cited entries of early December 2026 near Hormuz and Bab el-Mandeb, 11 were distinct events and 15 false positives (judged from the article addresses)."
       ],
       "code": [
         "collectors/gdelt.py"
@@ -654,7 +655,7 @@
         "file": "dark_traffic.json",
         "path": "chokepoints.hormuz.summary.window_end"
       },
-      "method": "Share of pre-war traffic = value / the same source's pre-war level (or the EIA 20.9 mb/d of H1 2025 when the source gives none, flagged). Implied crossings = share x PortWatch pre-war mean (12 months before 28 February 2026). Range: all estimates of the last 60 days.",
+      "method": "Share of pre-war traffic = value / the same source's pre-war level (or the EIA 20.9 mb/d of H1 2025 when the source gives none, flagged). Implied crossings = share x PortWatch pre-war mean (12 months before 28 February 2026 for Hormuz; January to November 2023, before the Houthi attacks, for Bab el-Mandeb). Range: all estimates of the 60 days before the latest one.",
       "uncertainty": "The estimates disagree by a factor of about four: {{dark_traffic.json:chokepoints.hormuz.summary.implied_min|1}} to {{dark_traffic.json:chokepoints.hormuz.summary.implied_max|1}} crossings a day over the last {{dark_traffic.json:chokepoints.hormuz.summary.n_recent|0}} estimates. Volume shares converted into crossings assume an unchanged cargo per crossing, which ship-to-ship shuttles and full VLCCs break.",
       "limitations": [
         "Commercial methods are proprietary and preliminary weeks are often revised up.",
@@ -671,7 +672,7 @@
     {
       "id": "dark_share",
       "group": "Dark traffic",
-      "name": "Share of traffic invisible to AIS",
+      "name": "Share of traffic PortWatch does not see",
       "unit": "% of estimated traffic",
       "pages": [
         "dark.html"
@@ -687,10 +688,11 @@
         "file": "dark_traffic.json",
         "path": "chokepoints.hormuz.summary.window_end"
       },
-      "method": "For each estimate: dark share = 1 - visible / implied, floored at 0. The range covers the estimates of the last 60 days.",
+      "method": "For each estimate: dark share = 1 - visible / implied, floored at 0. The range covers the estimates of the 60 days before the latest one; counts by other AIS trackers are left out.",
       "uncertainty": "With visible traffic near zero the share stays between {{dark_traffic.json:chokepoints.hormuz.summary.dark_share_min|pct}} and {{dark_traffic.json:chokepoints.hormuz.summary.dark_share_max|pct}} whichever estimate is used: the conclusion is robust, the level of real traffic is not.",
       "limitations": [
-        "Inherits every limit of the estimates it divides by."
+        "Inherits every limit of the estimates it divides by.",
+        "Not only dark ships: another AIS tracker counted 6 tankers a day on 6 to 12 December 2026 when PortWatch saw about 2, so part of the gap is AIS coverage."
       ],
       "code": [
         "analysis/dark_traffic.py"
@@ -1288,7 +1290,7 @@
         "file": "crude_trade_meta.json",
         "path": "version"
       },
-      "method": "Tonnes times 7.33 barrels per tonne (Energy Institute average for crude), divided by the days of the year. A missing quantity, or one whose unit value is below half or above twice the median USD per tonne of the year, is replaced by the value divided by that median. Self-trade is dropped; Taiwan appears in BACI as Other Asia, nes.",
+      "method": "Tonnes times 7.33 barrels per tonne (Energy Institute average for crude), divided by the days of the year. A missing quantity, or one whose unit value is more than four times below or above the median USD per tonne of the year, is replaced by the value divided by that median. Self-trade is dropped; Taiwan appears in BACI as Other Asia, nes.",
       "uncertainty": "The barrels per tonne factor varies with crude density, from about 6.9 for heavy Canadian or Venezuelan grades to 7.6 for light condensate, so a single flow can be off by 5 to 8 percent. Declared quantities carry errors of their own: for that reason U.S. imports use EIA figures (BACI read 2.8 mb/d for Canada to the United States in 2019, the EIA 3.8), and the 2023 UAE to Thailand flow is declared at 64 USD a tonne (rebuilt from its value).",
       "limitations": [
         "Customs data follow the declared origin: Iranian crude sold to China as Malaysian or Omani shows as Malaysian or Omani.",
@@ -1400,7 +1402,7 @@
         "file": "crude_trade_monthly_meta.json",
         "path": "generated_at"
       },
-      "method": "Kilograms to tonnes, times 7.33 barrels per tonne, divided by the days of the month; quantities with a unit value outside half to twice the month median are rebuilt from the value. Routes as in the annual model, with the Red Sea share set each month from PortWatch. A month is shown when its reporters held at least half of 2024 world imports (BACI). The panel keeps the importers present in every shown month.",
+      "method": "Kilograms to tonnes, times 7.33 barrels per tonne, divided by the days of the month; quantities with a unit value more than four times off the month median are rebuilt from the value. Routes as in the annual model, with the Red Sea share set each month from PortWatch. A month is shown when its reporters held at least half of 2024 world imports (BACI). The panel keeps the importers present in every shown month.",
       "uncertainty": "Coverage is the main source of error: the panel holds {{crude_flows_monthly.json:panel.share|pct}} of 2024 world imports and leaves out China and Korea. From March 2026 the Hormuz figure is an upper bound, because Saudi and UAE exports keep their normal split between Gulf and Red Sea or Fujairah terminals.",
       "limitations": [
         "Only importers that report monthly: China (from 2025) and Korea (from 2026) are missing, and the latest months have few reporters.",

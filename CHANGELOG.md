@@ -12,6 +12,10 @@ Also on the site: [https://julesvntr.github.io/comtrack/changelog.html](https://
 
 - **[New look, and a home page that shows the closure](https://julesvntr.github.io/comtrack/index.html)**. The home page opens on a chart of the sea where each chokepoint is a ring (tankers in a normal week) with a disc inside (tankers seen in the latest week), then sets the seven chokepoints and Brent on one clock since 2019, week by week. Lanes are drawn from the modelled crude volumes instead of by hand, here and on the flow map. Every page leads with its main chart, magenta is kept for missing tankers and for prices that break out of the noise band, the menus stay visible on phones, and each analysis lists its sources and licences beside the text. The home page no longer says that Brent trades above its fundamentals: the premium is back inside the noise band. No published figure changes.
 
+### Fixed
+
+- **[Corrections after an independent recalculation](https://julesvntr.github.io/comtrack/changelog.html)**. The published figures were recomputed from the raw data, without the site's own code. Crude trade: a declared quantity is now rebuilt from its value only when its price is more than four times off the median, instead of twice, which had erased 0.7 mb/d of the 2024 flow from Malaysia to China; world crude trade in 2024 moves from 45.0 to 45.4 mb/d. Shock tables: averages now cover 8 weeks, not 9 (Hormuz premium 41.9 dollars instead of 42.9). Weekly brief: the radar change against the pre-war level uses six weeks of passes on the same tracks, not the passes of one week. Dark tankers, Hormuz vs Brent, stress index and flow map: wording corrected where the text said more than the data.
+
 ## 21 December 2026
 
 ### Improved

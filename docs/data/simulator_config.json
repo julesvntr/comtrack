@@ -107,7 +107,7 @@
    },
    "bypass_mbd": 4.7,
    "bypass_note": "Saudi East-West pipeline to Yanbu and the UAE Abu Dhabi pipeline to Fujairah could together provide about 4.7 million b/d to bypass the strait (EIA, March 2026). EIA's June 2025 estimate of unused capacity was 2.6 million b/d; Aramco ran the East-West line at 7 million b/d in 2019. Iran's Goreh-Jask line (about 0.3 million b/d) is left out.",
-   "bypass_source": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+   "bypass_source": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
    "reroute_share": 0,
    "reroute_note": "The Persian Gulf has no other sea exit: barrels that cannot be piped are stranded.",
    "spare_note": "Most of the world's spare production capacity (Saudi Arabia, the UAE, Kuwait, Iraq) sits inside the Gulf, behind the strait."

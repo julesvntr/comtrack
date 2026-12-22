@@ -297,9 +297,9 @@ function render(syncInputs = true) {
     ['Oil affected', fmt(r.affected_mbd) + ' mb/d', `${fmt(100 * r.affected_mbd / sc.world_mbd, 1)} % of world supply` + (tankers != null ? `; about ${fmt(tankers, 0)} visible tankers a day (PortWatch)` : ''), 'sim_affected_flow'],
     ['Net loss to the market', fmt(r.net_loss_mbd) + ' mb/d', `${fmt(100 * r.net_loss_share, 1)} % of world supply; ${bn(r.lost_bbl)} barrels over ${sc.weeks} wk`, 'sim_net_loss'],
     ['Brent, central case', sgn(B.central, 0) + ' USD', `range ${sgn(B.elastic, 0)} to ${sgn(B.inelastic, 0)} USD from ${fmt(sc.brent0, 0)}`, 'sim_brent_delta'],
-    ['Extra tankers needed', fmt(r.vlcc_equivalent, 0) + ' VLCC', `${fmt(100 * r.fleet_share, 1)} % of the world oil tanker fleet; +${fmt(r.extra_days_one_way, 1)} days each way`, 'sim_tankers'],
+    ['Extra tankers needed', fmt(r.vlcc_equivalent, 0) + ' VLCC equivalents', `${fmt(100 * r.fleet_share, 1)} % of the world oil tanker fleet; +${fmt(r.extra_days_one_way, 1)} days each way`, 'sim_tankers'],
     ['Detour cost', r.rerouted_mbd > 0 ? '+' + fmt(r.freight_usd_bbl, 2) + ' USD/bbl' : 'none', r.rerouted_mbd > 0 ? `on rerouted barrels; about ${fmt(r.freight_cost_usd / 1e9, 2)} bn USD in total` : 'no sea alternative used', 'sim_detour_cost'],
-    ['Emergency stock cover', r.stock_cover_days == null ? 'not needed' : fmt(r.stock_cover_days, 0) + ' days', r.stock_cover_days == null ? 'nothing stranded' : 'IEA public stocks (1.2 bn bbl) against the stranded flow', 'sim_stock_cover'],
+    ['Emergency stock cover', r.stock_cover_days == null ? 'not needed' : fmt(r.stock_cover_days, 0) + ' days', r.stock_cover_days == null ? 'nothing stranded' : 'on paper: IEA public stocks of March 2026 (1.2 bn bbl), before the 400 m bbl release, against the stranded flow; stocks cannot be drawn that fast', 'sim_stock_cover'],
   ].map(t => `<div class="tile" data-metric="${t[3]}"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('');
 
   const shortNote = sc.weeks < 4 && r.net_loss_mbd >= 0.05 ? ` <span class="warn">Under four weeks, inventories absorb much of the shock: read the price range as an upper bound.</span>` : '';
@@ -423,7 +423,7 @@ function tableAll() {
     const s = cp === sc.chokepoint ? sc : Object.assign(defaults(cp, state.base), { cut: sc.cut, weeks: sc.weeks });
     return [cp, s, SIM.simulate(s)];
   });
-  $('t-all').innerHTML = `<thead><tr><th>Chokepoint</th><th>Flow, mb/d</th><th>Piped</th><th>Rerouted</th><th>Net loss</th><th>Extra days</th><th>Extra VLCCs</th><th>Brent, USD</th></tr></thead><tbody>` +
+  $('t-all').innerHTML = `<thead><tr><th>Chokepoint</th><th>Flow, mb/d</th><th>Piped</th><th>Rerouted</th><th>Net loss</th><th>Extra days</th><th>Extra VLCC equiv.</th><th>Brent, USD</th></tr></thead><tbody>` +
     rows.map(([cp, s, r]) => `<tr data-cp="${cp}" tabindex="0" class="${cp === sc.chokepoint ? 'sel' : ''}"><td>${D.names[cp]}</td><td>${fmt(s.flow_mbd)}</td><td>${fmt(r.piped_mbd)}</td><td>${fmt(r.rerouted_mbd)}</td><td><b>${fmt(r.net_loss_mbd)}</b></td><td>${r.rerouted_mbd > 0 ? '+' + fmt(r.extra_days_one_way, 1) : 'n/a'}</td><td>${fmt(r.vlcc_equivalent, 0)}</td><td>${sgn(r.brent_delta.central, 0)} <span class="note">(${sgn(r.brent_delta.elastic, 0)} to ${sgn(r.brent_delta.inelastic, 0)})</span></td></tr>`).join('') + '</tbody>';
   $('t-all').onclick = e => { const tr = e.target.closest('tr[data-cp]'); if (tr) { select(tr.dataset.cp); $('panel').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } };
   // Rows open the same panel from the keyboard.

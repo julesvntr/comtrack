@@ -497,12 +497,14 @@ def build(prices=None, csi=None, prem=None):
         "regressions": regressions, "oos": oos, "granger": gr,
         "strategies": strategies, "curves": curves,
         "caveats": [
-            "Small sample: about 400 weeks since 2019 and a handful of independent shocks (Abqaiq 2019, Covid 2020, "
+            f"Small sample: about 400 weeks of signals since 2019, {sum(1 for r in rows if common and r["d"] >= common and r.get("ret1") is not None)} for the trading rules, and a handful of independent shocks (Abqaiq 2019, Covid 2020, "
             "Ukraine 2022, Red Sea 2023-24, June 2025, Hormuz 2026). One episode can make or break a result.",
             "Many tests: with this many combinations, a few 5 % 'hits' are expected by chance; look for results "
             "that survive out of sample and before the 2026 crisis.",
             "The stress index parameters (weights, thresholds) were set in 2026 with the whole history in view, "
-            "and PortWatch and GDELT history may have been revised: its backtest is more favourable than real time.",
+            "and PortWatch and GDELT history may have been revised: its backtest is more favourable than real time. The real-time premium also uses EIA data as revised since.",
+            "Low power: a small edge (an R2 of 1 %) would be missed more often than not with samples this short, so the "
+            "result reads as no edge detected, not as proof that no link exists.",
             "Spot Brent is not directly tradable: a futures strategy would also earn or pay the roll yield, "
             "large in a backwardated crisis market.",
             "Weekly decisions at Friday closes; intraweek moves after a strait incident are not captured.",

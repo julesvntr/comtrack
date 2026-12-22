@@ -299,20 +299,27 @@ def week_headlines(gdelt, w):
     return out[:4]
 
 
+RADAR_WEEKS, RADAR_MIN_PASSES = 6, 4   # a change against the pre-war level needs a few passes, as on radar.html
+
+
 def week_radar(radar, w):
+    """Ships per pass this week, and the last six weeks against the pre-war passes of the same orbit tracks."""
     end = w + timedelta(days=6)
     out = {}
     for cp, passes in radar.items():
         cur = [p for p in passes if w <= p["date"] <= end]
         if not cur:
             continue
-        ratios = []
-        for p in cur:
-            ref = [q["vessels"] for q in passes if q["track"] == p["track"] and PREWAR[0] <= q["date"] <= PREWAR[1]]
-            if ref and statistics.mean(ref) > 0:
-                ratios.append(p["vessels"] / statistics.mean(ref))
+        window = [p for p in passes if end - timedelta(weeks=RADAR_WEEKS) < p["date"] <= end]
+        before = now = used = 0
+        for t in {p["track"] for p in window}:
+            ref = [q["vessels"] for q in passes if q["track"] == t and PREWAR[0] <= q["date"] <= PREWAR[1]]
+            if ref:
+                recent = [p["vessels"] for p in window if p["track"] == t]
+                before, now, used = before + sum(ref), now + statistics.mean(recent) * len(ref), used + len(recent)
         out[cp] = {"passes": len(cur), "vessels_mean": rnd(statistics.mean(p["vessels"] for p in cur), 0),
-                   "vs_prewar_pct": rnd(100 * (statistics.mean(ratios) - 1), 0) if ratios else None}
+                   "window_passes": used,
+                   "vs_prewar_pct": rnd(100 * (now / before - 1), 0) if before and used >= RADAR_MIN_PASSES else None}
     return out or None
 
 
@@ -441,13 +448,22 @@ def stocks_bullet(e):
     return "; ".join(parts)[:1].upper() + "; ".join(parts)[1:] + " (EIA)." if parts else None
 
 
+def radar_change(r):
+    """Table cell: the change against the pre-war level, left out when it rests on too few passes.
+
+    Briefs frozen before December 2026 compared the passes of the week alone and carry no window."""
+    if r["vs_prewar_pct"] is None or r.get("window_passes", r["passes"]) < RADAR_MIN_PASSES:
+        return ""
+    return f", {fmt(r['vs_prewar_pct'], 0, '%', sign=True)} " + ("over six weeks " if "window_passes" in r else "") + "vs pre-war"
+
+
 def radar_bullet(rad):
     parts = []
     for cp in ("hormuz", "bab_el_mandeb"):
         r = rad.get(cp)
         if r and r["vs_prewar_pct"] is not None:
             parts.append(f"{short(cp)} {r['vessels_mean']:.0f} ships per pass, {signed(r['vs_prewar_pct'], 0, '%')} "
-                         f"against the same orbit tracks before the war")
+                         f"over six weeks against the same orbit tracks before the war")
     if not parts:
         return None
     return "Sentinel-1 radar, which sees ships with transponders off: " + "; ".join(parts) + "."
@@ -743,7 +759,7 @@ def brief_body(b):
         rows.append(("Cape of Good Hope tankers vs normal", fmt(b["cape_vs_normal_pct"], 0, "%", sign=True), "", "rerouting round Africa"))
     for cp, r in (b.get("radar") or {}).items():
         rows.append((f"Radar, {short(cp)} (ships per pass)", fmt(r["vessels_mean"], 0), "",
-                     f"{r['passes']} passes, {fmt(r['vs_prewar_pct'], 0, '%', sign=True)} vs pre-war"))
+                     f"{r['passes']} passes" + radar_change(r)))
     d = b.get("dark")
     if d:
         rows.append((f"Hormuz dark share, {datetime.strptime(d['month'], '%Y-%m').strftime('%B %Y')}", fmt(d["dark_share_pct"], 0, "%"), "", f"{d['prev_pct']:.0f}% the month before"))

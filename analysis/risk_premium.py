@@ -129,6 +129,25 @@ def adf_t(e, lags=ADF_LAGS):
     return float(beta[0] / se) if se else None
 
 
+def adf_t_consecutive(weeks, e, lags=ADF_LAGS):
+    """The same ADF regression on runs of consecutive weeks only: no difference is taken across a gap in the sample."""
+    at = dict(zip(weeks, np.asarray(e, dtype=float)))
+    rows, y = [], []
+    for w in weeks:
+        run = [at.get(w - timedelta(weeks=k)) for k in range(lags + 2)]
+        if None in run:
+            continue
+        de = [run[k] - run[k + 1] for k in range(lags + 1)]
+        rows.append([run[1]] + de[1:])
+        y.append(de[0])
+    if len(y) <= lags + 10:
+        return None
+    X, y = np.array(rows), np.array(y)
+    beta, resid = ols(X, y)
+    se = math.sqrt(float(resid @ resid) / (len(y) - X.shape[1]) * np.linalg.pinv(X.T @ X)[0, 0])
+    return float(beta[0] / se) if se else None
+
+
 def half_life(e):
     """Half-life (weeks) of an AR(1) fitted to e, a readable measure of persistence."""
     e = np.asarray(e, dtype=float)
@@ -198,13 +217,13 @@ def link_regression(rows, regressors):
 
 
 def event_study(rows, events):
-    """Mean premium the 4 weeks before each shock, peak and mean over the 8 weeks after."""
+    """Mean premium the 4 weeks before each shock, peak and mean over 8 weeks from the shock week on."""
     by_w = {d(r["w"]): r for r in rows}
     out = []
     for ev in events:
         c = week_end(d(ev["date"]))
         before = [by_w[w]["prem_usd"] for w in by_w if c - timedelta(weeks=4) <= w < c and by_w[w]["prem_usd"] is not None]
-        after = [by_w[w]["prem_usd"] for w in by_w if c <= w <= c + timedelta(weeks=8) and by_w[w]["prem_usd"] is not None]
+        after = [by_w[w]["prem_usd"] for w in by_w if c <= w < c + timedelta(weeks=8) and by_w[w]["prem_usd"] is not None]
         out.append({"id": ev["id"], "label": ev["label"], "date": ev["date"],
                     "before_usd": rnd(sum(before) / len(before), 1) if before else None,
                     "after_usd": rnd(sum(after) / len(after), 1) if after else None,
@@ -298,7 +317,9 @@ def build():
                   for n, b, s in zip(["const"] + names, base["beta"], base["se"])],
         "n_calib": int(base["mask"].sum()), "n_total": len(rows),
         "r2_calib": rnd(base["r2"]), "resid_sd_pct": rnd(100 * base["sd"], 1),
-        "adf_t": rnd(adf, 2), "adf_crit5": EG_CRIT_5.get(k), "adf_crit10": EG_CRIT_10.get(k),
+        "adf_t": rnd(adf, 2),
+        "adf_t_consecutive": rnd(adf_t_consecutive([w for w, c in zip(base["weeks"], base["mask"]) if c], base["resid_calib"]), 2),
+        "adf_crit5": EG_CRIT_5.get(k), "adf_crit10": EG_CRIT_10.get(k),
         "cointegrated_5pct": (adf is not None and EG_CRIT_5.get(k) is not None and adf < EG_CRIT_5[k]),
         "half_life_weeks": rnd(half_life(base["resid_calib"]), 1),
         "oos": {"calib_to": OOS_SPLIT, "n_test": len(test),

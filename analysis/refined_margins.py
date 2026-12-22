@@ -18,7 +18,7 @@ docs/data/refined.json for docs/refined.html.
    windows as the crude risk premium). The residual in the crisis weeks is the part of the diesel
    margin that US inventories do not explain: the chokepoints, Russian and Chinese export curbs, and
    the scramble for Atlantic Basin barrels.
-4. Event study: mean cracks over the 4 weeks before each shock and the 8 weeks after.
+4. Event study: mean cracks over the 4 weeks before each shock and over 8 weeks from the shock week on.
 """
 import csv
 import json
@@ -58,7 +58,8 @@ CRACKS = [
     # Not a crack: propane priced as a share of crude, the usual way to read LPG. The Gulf shipped about
     # 1.5 mb/d of LPG through Hormuz in 2025, mostly to Asia; the US is the swing exporter.
     ("propane_wti", "Propane, Mont Belvieu, as % of WTI", "Propane / WTI",
-     lambda p: 100 * p["propane_mb"] * GAL / p["wti"]),
+     # WTI settled below zero on 20 April 2020: a ratio to it has no meaning that day.
+     lambda p: 100 * p["propane_mb"] * GAL / p["wti"] if p["wti"] > 0 else None),
 ]
 UNITS = {"propane_wti": "%"}
 STOCKS = [
@@ -85,9 +86,11 @@ def daily_cracks(prices):
         row = {}
         for cid, _, _, f in CRACKS:
             try:
-                row[cid] = f(p)
+                v = f(p)
             except KeyError:
                 continue
+            if v is not None:
+                row[cid] = v
         if row:
             out[day] = row
     return out
@@ -258,7 +261,7 @@ def event_study(wk_cracks, events=EVENTS):
         entry = {"id": ev["id"], "label": ev["label"], "date": ev["date"], "cracks": {}}
         for cid, *_ in CRACKS:
             before = [wk_cracks[w][cid] for w in wk_cracks if c - timedelta(weeks=4) <= w < c and cid in wk_cracks[w]]
-            after = [wk_cracks[w][cid] for w in wk_cracks if c <= w <= c + timedelta(weeks=8) and cid in wk_cracks[w]]
+            after = [wk_cracks[w][cid] for w in wk_cracks if c <= w < c + timedelta(weeks=8) and cid in wk_cracks[w]]
             entry["cracks"][cid] = {"before": rnd(np.mean(before), 1) if before else None,
                                     "after": rnd(np.mean(after), 1) if after else None,
                                     "peak": rnd(max(after), 1) if after else None}

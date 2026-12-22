@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T14:27:59Z",
+ "generated_at": "2026-12-22T10:37:34Z",
  "question": "Do the Chokepoint Stress Index and the geopolitical risk premium anticipate Brent, the Brent-WTI spread or Brent volatility, with only the information available at the time?",
  "timing": {
   "decision": "Friday close, daily EIA spot closes (RBRTE, RWTC)",
@@ -9191,9 +9191,10 @@
   ]
  },
  "caveats": [
-  "Small sample: about 400 weeks since 2019 and a handful of independent shocks (Abqaiq 2019, Covid 2020, Ukraine 2022, Red Sea 2023-24, June 2025, Hormuz 2026). One episode can make or break a result.",
+  "Small sample: about 400 weeks of signals since 2019, 309 for the trading rules, and a handful of independent shocks (Abqaiq 2019, Covid 2020, Ukraine 2022, Red Sea 2023-24, June 2025, Hormuz 2026). One episode can make or break a result.",
   "Many tests: with this many combinations, a few 5 % 'hits' are expected by chance; look for results that survive out of sample and before the 2026 crisis.",
-  "The stress index parameters (weights, thresholds) were set in 2026 with the whole history in view, and PortWatch and GDELT history may have been revised: its backtest is more favourable than real time.",
+  "The stress index parameters (weights, thresholds) were set in 2026 with the whole history in view, and PortWatch and GDELT history may have been revised: its backtest is more favourable than real time. The real-time premium also uses EIA data as revised since.",
+  "Low power: a small edge (an R2 of 1 %) would be missed more often than not with samples this short, so the result reads as no edge detected, not as proof that no link exists.",
   "Spot Brent is not directly tradable: a futures strategy would also earn or pay the roll yield, large in a backwardated crisis market.",
   "Weekly decisions at Friday closes; intraweek moves after a strait incident are not captured."
  ]

@@ -85,7 +85,7 @@
   <h3>Incident pressure I</h3>
   <p>Incidents come from the GDELT Project daily event files, with the same filters as the map: events geolocated precisely within a set radius of the chokepoint and reported in an article about shipping or oil, classified by CAMEO code and article keywords. Weekly points: attack and seizure 3, coercion 2, disruption 1.5, military 1. <span class="f">I = clip((ln((s + 1) / (m + 1)) - ln 2) / (ln 10 - ln 2), 0, 1)</span>, with s the points of the week and m the median of the last 52 calm weeks (floor 5 points). Below twice the normal nothing counts, which filters out the background noise of the press; ten times the normal gives the full score. A week is calm for this baseline when it stays below twice the normal. The history runs from 2019 on the GDELT daily files; two weeks of June 2025 are missing in GDELT and count as no incident data.</p>
   <h3 data-metric="oil_flow_2023">Aggregation</h3>
-  <p>The global index is the average of chokepoint scores weighted by the oil that crosses each of them in 2023, the last year before the Red Sea diversions (EIA): <span id="weights"></span>. Bab el-Mandeb and Suez carry largely the same Red Sea flow; both are kept as EIA reports them, which gives the Red Sea route a combined weight close to Hormuz. The Cape of Good Hope is a bypass, tracked separately as the share of transits above its normal.</p>
+  <p>The global index is the average of chokepoint scores weighted by the oil that crosses each of them in 2023, the last year before the Red Sea diversions (EIA): <span id="weights"></span>. Bab el-Mandeb and Suez carry largely the same Red Sea flow; both are kept as EIA reports them, which gives the Red Sea route a combined weight close to Hormuz. Gulf barrels bound for Asia also cross both Hormuz and Malacca. The Danish Straits (5.0 Mb/d in 2023, EIA) are not tracked. The Cape of Good Hope is a bypass, tracked separately as the share of transits above its normal.</p>
   <h3>No look-ahead</h3>
   <p>Every weekly value uses only data available that week: rolling medians, no full-sample normalisation, fixed weights. The history is what the index would have printed live, which is what makes the episode table meaningful.</p>
   <h3>Limits</h3>
@@ -216,6 +216,8 @@ fetch('data/stress_index.json').then(r => r.json()).then(d => {
   const stressed = cps.filter(c => c.S >= 15).sort((a, b) => b.S - a.S);
   document.getElementById('takeaway').innerHTML = '<b>Reading.</b> The index stands at ' + fmt(L.csi) + ' (' + REGIME[L.regime] + (d.pre_2024_reference ? '; before November 2023 the median week was ' + fmt(d.pre_2024_reference.median) + ' and nine weeks in ten stayed below ' + fmt(d.pre_2024_reference.p90, 0) : '') + '). '
     + (stressed.length ? 'Stress is concentrated at ' + stressed.map(c => esc(NAME[c.id]) + ' (score ' + fmt(c.S, 0) + ', transits ' + sgn(c.transits_vs_normal_pct, 0) + ' % vs normal)').join(', ') + '. ' : 'No chokepoint is under marked stress. ')
+    + (stressed.some(c => c.id === 'bab_el_mandeb') ? 'At Bab el-Mandeb the normal dates from before the Red Sea diversion of 2024, so most of that gap is not new. ' : '')
+    + (stressed.some(c => c.id === 'bosporus' && c.I < 0.1) ? 'At the Turkish Straits PortWatch counts of all ship types have halved since the spring of 2026 with no matching incident reports: the cause is not established and a loss of AIS coverage is possible. ' : '')
     + 'Scale: below 10 calm, 10 to 20 elevated, 20 to 35 high, above 35 severe.';
 
   lines(document.getElementById('f-csi'), d.series, [

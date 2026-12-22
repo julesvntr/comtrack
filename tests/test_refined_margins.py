@@ -96,3 +96,14 @@ def test_propane_ratio_and_chokepoint_link():
     out = rm.chokepoint_link(model, {"hormuz": hz, "bab_el_mandeb": rs})
     assert math.isclose(out["hormuz"]["coefs"][1]["coef"], -0.5, abs_tol=1e-3)
     assert out["points"] and all("2020-03-01" > p["w"] or p["w"] > "2020-12-31" for p in out["points"])
+
+
+def test_propane_ratio_is_undefined_when_wti_is_negative():
+    assert "propane_wti" not in rm.daily_cracks({"2020-04-20": {"wti": -36.98, "propane_mb": 0.365, "brent": 17.36, "ulsd_nyh": 0.9}})["2020-04-20"]
+
+
+def test_events_cover_eight_weeks_from_the_shock_week():
+    friday = date(2022, 2, 25)
+    wk = {friday + timedelta(weeks=i): {"diesel_nyh": float(i)} for i in range(-6, 12)}
+    e = rm.event_study(wk, [{"id": "x", "label": "x", "date": "2022-02-24"}])[0]["cracks"]["diesel_nyh"]
+    assert e == {"before": -2.5, "after": 3.5, "peak": 7.0}

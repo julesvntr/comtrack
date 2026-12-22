@@ -75,6 +75,17 @@ def test_load_trade_fixes_unit_errors(tmp_path):
     assert imputed[2023] == 2
 
 
+def test_load_trade_keeps_a_quantity_with_an_undervalued_price(tmp_path):
+    # Malaysia to China is booked at about 0.4 of the median price: the value is off, not the quantity.
+    p = tmp_path / "t.csv"
+    p.write_text("year,exporter,importer,value_kusd,tonnes\n"
+                 "2024,SAU,CHN,600000,1000000\n2024,ARE,CHN,600000,1000000\n2024,MYS,CHN,2340000,10000000\n")
+    trade, imputed = cf.load_trade(p)
+    flows = {(e, i): k for e, i, k, v in trade[2024]}
+    assert abs(flows[("MYS", "CHN")] - 10_000_000 * 7.33 / 366 / 1000) < 1e-9
+    assert not imputed.get(2024)
+
+
 def test_red_sea_share_from_portwatch(tmp_path):
     p = tmp_path / "pw.csv"
     lines = ["date,chokepoint,n_tanker"] + [f"{y}-06-01,bab_el_mandeb,{n}" for y, n in ((2019, 20), (2022, 20), (2024, 8))]
