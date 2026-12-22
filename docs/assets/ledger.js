@@ -74,7 +74,8 @@ function ledger({ host, slider, output, legend, transits, premium, events, names
       note(red - 10, base.bab_el_mandeb + 20, 'Tankers leave the Red Sea', 'end');
       note(red - 10, base.cape_good_hope - 9, 'and go round the Cape', 'end');
       note(shut - 10, base.hormuz + 29, 'No sea route around it', 'end');
-      if (ev.redsea) note(red + 8, by + brentH - 14, `Brent ${signed(ev.redsea.brent_chg_pct)}% over six weeks`);
+      // Two lines: the window of the event study starts after the line drawn at the first attacks
+      if (ev.redsea) { note(red + 8, by + brentH - 28, `Brent ${signed(ev.redsea.brent_chg_pct)}% over six weeks`); note(red + 8, by + brentH - 13, `from ${day(ev.redsea.date)}`); }
       if (ev.hormuz) note(shut - 10, by + 4, `Brent ${signed(ev.hormuz.brent_chg_pct)}% over six weeks`, 'end');
     }
     s += `<line data-cur y1="${top - 4}" y2="${H - 20}" stroke="var(--text)"/><rect data-hit x="${left}" y="${top}" width="${W - left - right}" height="${H - top - 20}" fill="transparent"/>`;

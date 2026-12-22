@@ -246,7 +246,7 @@ fetch('data/analysis.json').then(r => r.json()).then(a => {
 
   const H = ev.hormuz;
   document.getElementById('tiles').innerHTML = [
-    ['Visible tankers through Hormuz', fmt(av.hormuz_mean) + ' → ' + fmt(cr.hormuz_mean), 'per day: average of 2019 to February 2026, then since March 2026', 'hormuz_regimes'],
+    ['Visible tankers through Hormuz', fmt(av.hormuz_mean) + ' → ' + fmt(cr.hormuz_mean), 'per day: average of 2019 to February 2026, then full weeks since 7 March 2026', 'hormuz_regimes'],
     ['Brent, 6 weeks after', sgn(H.brent_chg_pct), 'peak at ' + sgn(H.brent_peak_pct) + '; from ' + fmt(H.brent_before, 0) + ' to ' + fmt(H.brent_after, 0) + ' USD on average', 'event_study'],
     ['Brent volatility', fmt(av.brent_vol_52w_pct, 0) + '% → ' + fmt(cr.brent_vol_ann_pct, 0) + '%', 'annualised: 52 weeks before the crisis, then since', 'brent_volatility'],
     ['Brent minus WTI spread', fmt(av.spread_mean, 1) + ' → ' + fmt(cr.spread_mean, 1) + ' USD', 'average; peak at ' + fmt(cr.spread_max, 1) + ' USD in the crisis', 'brent_wti_spread'],

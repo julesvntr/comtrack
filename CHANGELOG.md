@@ -6,6 +6,12 @@ Also on the site: [https://julesvntr.github.io/comtrack/changelog.html](https://
 
 <!-- Generated from docs/data/changelog.json by analysis/changelog.py --md. Edit the JSON, not this file. -->
 
+## 23 December 2026
+
+### Fixed
+
+- **[Wording corrected after a second reading of the figures](https://julesvntr.github.io/comtrack/index.html)**. No published figure changes; sentences that said more than the data are corrected. The home page names the February future, which expires before the quarter it is compared with, and mentions the short truce of late June and early July. The flow map no longer says that most of the 2019 to 2024 fall in declared crude trade is Iranian: Russia, Kuwait and Saudi Arabia each fell by more, and part of the Iranian crude probably reappears as Malaysian. The risk premium page says that spot Brent was back level with the February future by 11 December. The estimates of Hormuz traffic differ by a factor of more than four, not four, and the pre-crisis level quoted by hormuz.now is credited to IMF PortWatch, its source. Averages since the closure state that they start with the first full week.
+
 ## 22 December 2026
 
 ### Improved

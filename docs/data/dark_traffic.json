@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T11:47:17+00:00",
+ "generated_at": "2026-12-22T21:45:30+00:00",
  "common_prewar_mbd": 20.9,
  "chokepoints": {
   "hormuz": {
@@ -512,7 +512,7 @@
      "kind": "other AIS count",
      "value": 6.0,
      "prewar_value": 47.6,
-     "prewar_basis": "tracker's own pre-crisis baseline",
+     "prewar_basis": "IMF PortWatch average for the year before the crisis (quoted by the tracker)",
      "common_reference": false,
      "scope": "AIS-visible tanker crossings of the tracker's counting line",
      "reported_via": "https://hormuz.now/oil",

@@ -433,7 +433,7 @@
         "file": "analysis.json",
         "path": "regimes.crisis.to"
       },
-      "method": "Difference of the two weekly averages. Before / since: average over the pre-crisis weeks (from 2019) and over the weeks since March 2026, with the crisis maximum.",
+      "method": "Difference of the two weekly averages. Before / since: average over the pre-crisis weeks (from 2019) and over the full weeks since 7 March 2026 (the week of the closure itself is in neither), with the crisis maximum.",
       "uncertainty": "Exact arithmetic on published prices; the spot assessments themselves carry the usual assessment noise.",
       "limitations": [
         "Spot spreads and futures spreads can diverge in a squeeze."
@@ -464,7 +464,7 @@
         "path": "regimes.crisis.to"
       },
       "method": "100 x sample standard deviation of weekly log changes x sqrt(52).",
-      "uncertainty": "Based on {{analysis.json:regimes.crisis.weeks|0}} crisis weeks: the sampling error of a volatility estimate is roughly vol / sqrt(2n), so about a tenth of the estimate itself.",
+      "uncertainty": "Based on {{analysis.json:regimes.crisis.weeks|0}} crisis weeks (full weeks since 7 March 2026): the sampling error of a volatility estimate is roughly vol / sqrt(2n), so about a tenth of the estimate itself.",
       "limitations": [
         "Weekly averages understate daily volatility."
       ],
@@ -483,7 +483,7 @@
       "pages": [
         "analyse.html"
       ],
-      "definition": "Average daily tanker transits through Hormuz over the pre-crisis weeks (from January 2019) and over the weeks since March 2026.",
+      "definition": "Average daily tanker transits through Hormuz over the pre-crisis weeks (from January 2019) and over the full weeks since 7 March 2026; the week of the closure itself is in neither.",
       "sources": [
         "portwatch"
       ],
@@ -610,7 +610,7 @@
       "pages": [
         "premium.html"
       ],
-      "definition": "Goodness of fit of the fundamentals regression on its calibration weeks, and the share of crisis weeks outside the noise band.",
+      "definition": "Goodness of fit of the fundamentals regression on its calibration weeks, and the share of crisis weeks (full weeks since 7 March 2026) above the noise band.",
       "sources": [
         "eia",
         "fed_h10"
@@ -656,7 +656,7 @@
         "path": "chokepoints.hormuz.summary.window_end"
       },
       "method": "Share of pre-war traffic = value / the same source's pre-war level (or the EIA 20.9 mb/d of H1 2025 when the source gives none, flagged). Implied crossings = share x PortWatch pre-war mean (12 months before 28 February 2026 for Hormuz; January to November 2023, before the Houthi attacks, for Bab el-Mandeb). Range: all estimates of the 60 days before the latest one.",
-      "uncertainty": "The estimates disagree by a factor of about four: {{dark_traffic.json:chokepoints.hormuz.summary.implied_min|1}} to {{dark_traffic.json:chokepoints.hormuz.summary.implied_max|1}} crossings a day over the last {{dark_traffic.json:chokepoints.hormuz.summary.n_recent|0}} estimates. Volume shares converted into crossings assume an unchanged cargo per crossing, which ship-to-ship shuttles and full VLCCs break.",
+      "uncertainty": "The estimates disagree by a factor of more than four: {{dark_traffic.json:chokepoints.hormuz.summary.implied_min|1}} to {{dark_traffic.json:chokepoints.hormuz.summary.implied_max|1}} crossings a day over the last {{dark_traffic.json:chokepoints.hormuz.summary.n_recent|0}} estimates. Volume shares converted into crossings assume an unchanged cargo per crossing, which ship-to-ship shuttles and full VLCCs break.",
       "limitations": [
         "Commercial methods are proprietary. Kpler rows are first readings from its media briefings: Kpler says its latest days usually end 1.5 to 2 times higher once confirmed.",
         "The two Vortexa figures come from a secondary source; no Vortexa publication carrying them was found.",
@@ -1296,7 +1296,7 @@
       "limitations": [
         "Customs data follow the declared origin: Iranian crude sold to China as Malaysian or Omani shows as Malaysian or Omani.",
         "Ship-to-ship transfers, re-exports from storage hubs (Netherlands, Singapore) and undeclared trade blur the bilateral picture.",
-        "The world total is not a clean trend: undeclared trade drops out of it. Iranian crude counts for 0.6 mb/d in 2019 and nothing in 2023 and 2024, which is most of the fall in the total between 2019 and 2024; Russia to Turkey is missing from 2022 on.",
+        "The world total is not a clean trend: undeclared trade drops out of it. Declared Iranian crude goes from 0.6 mb/d in 2019 to nothing in 2023 and 2024, while declared Malaysian exports rise by 0.8 mb/d from 2019 to 2024, part of it probably relabelled Iranian crude; Russia to Turkey is missing from 2022 on.",
         "Annual only, and two years behind: the 2026 Hormuz closure will appear with the January 2028 release."
       ],
       "code": [

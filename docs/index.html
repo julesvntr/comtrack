@@ -88,7 +88,7 @@
 <section class="hero">
   <div class="say">
     <h1 id="h1">Tankers through Hormuz and the other oil chokepoints, week by week.</h1>
-    <p>Hormuz has been shut to visible traffic since March 2026. Ships with their transponder off are missing from this count. Comtrack follows seven oil chokepoints every week from free public data.</p>
+    <p>Hormuz has been almost empty of visible traffic since March 2026, apart from a short truce in late June and early July. Ships with their transponder off are missing from this count. Comtrack follows seven oil chokepoints every week from free public data.</p>
     <a class="go" href="research/hormuz-note.html">Read the Hormuz research note</a>
     <div class="key" data-key></div>
   </div>
@@ -119,8 +119,8 @@
       <ul class="cnt" id="cnt"></ul>
     </div>
     <div>
-      <h2>Futures sit at the low end of a managed closure</h2>
-      <p class="sub"><span data-metric="scenario_brent">Brent average for the first quarter of 2027, dollars a barrel.</span> <a href="research/hormuz-note.html">Research note</a> of 13 December 2026, futures of 11 December.</p>
+      <h2>The February future sits at the low end of a managed closure</h2>
+      <p class="sub"><span data-metric="scenario_brent">Brent average for the first quarter of 2027, dollars a barrel.</span> <a href="research/hormuz-note.html">Research note</a> of 13 December 2026, February future of 11 December. That contract expires on 30 December, before the quarter starts, and later contracts were priced lower at the end of November.</p>
       <div id="sc"></div>
     </div>
   </section>
@@ -228,14 +228,14 @@ function scenarios() {
   const mob = isMob(), W = Math.round($('sc').clientWidth) || 536, H = mob ? 236 : 212, l = mob ? 0 : 168, x = v => l + (v - 60) / 75 * (W - l - 10);
   let s = '';
   [60, 80, 100, 120].forEach(v => { s += `<line x1="${x(v)}" x2="${x(v)}" y1="20" y2="${H - 26}" stroke="var(--border)"/><text x="${x(v)}" y="${H - 8}" text-anchor="${v === 60 ? 'start' : 'middle'}">${v}</text>`; });
-  s += `<line x1="${x(NOTE.futures)}" x2="${x(NOTE.futures)}" y1="16" y2="${H - 26}" stroke="var(--sig)" stroke-width="2"/><text x="${x(NOTE.futures) - 6}" y="12" text-anchor="end" style="font-size:13px;font-weight:600;fill:var(--sig)">Futures ${fmt(NOTE.futures, 1)}</text>`
+  s += `<line x1="${x(NOTE.futures)}" x2="${x(NOTE.futures)}" y1="16" y2="${H - 26}" stroke="var(--sig)" stroke-width="2"/><text x="${x(NOTE.futures) - 6}" y="12" text-anchor="end" style="font-size:13px;font-weight:600;fill:var(--sig)">${mob ? 'Feb future' : 'February future'} ${fmt(NOTE.futures, 1)}</text>`
     + `<line x1="${x(NOTE.weighted)}" x2="${x(NOTE.weighted)}" y1="16" y2="${H - 26}" stroke="var(--text)" stroke-width="2" stroke-dasharray="4 3"/><text x="${x(NOTE.weighted) + 6}" y="12" style="font-size:13px;font-weight:600;fill:var(--text)">Our weighted value ${fmt(NOTE.weighted, 1)}</text>`;
   NOTE.scenarios.forEach(([t, p, a, b], i) => {
     const y = (mob ? 44 : 34) + i * (mob ? 60 : 50), h = 8 + p * 0.4, f = NOTE.futures;
     s += `<text x="0" y="${mob ? y - 8 : y + 12}" style="font-size:14.5px;font-weight:650;fill:var(--text)" stroke="var(--bg)" stroke-width="5" paint-order="stroke">${t}</text><text x="${mob ? W : 0}" y="${mob ? y - 8 : y + 29}" text-anchor="${mob ? 'end' : 'start'}" style="font-size:13px" stroke="var(--bg)" stroke-width="5" paint-order="stroke">${p}%, ${a} to ${b}</text>`
       + `<rect x="${x(a)}" y="${y}" width="${x(b) - x(a)}" height="${h}" fill="var(--text)"/>` + (a < f && b > f ? `<line x1="${x(f)}" x2="${x(f)}" y1="${y}" y2="${y + h}" stroke="var(--sig)" stroke-width="2"/>` : '');
   });
-  $('sc').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Brent in the first quarter of 2027: negotiated reopening 68 to 75 dollars, 35%; managed closure 82 to 95, 45%; escalation 105 to 130, 20%. Futures 84.8, weighted value 88.4.">${s}</svg>`;
+  $('sc').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Brent in the first quarter of 2027: negotiated reopening 68 to 75 dollars, 35%; managed closure 82 to 95, 45%; escalation 105 to 130, 20%. February future 84.8, weighted value 88.4.">${s}</svg>`;
 }
 
 // ---------------------------------------------------------------- index of the site
