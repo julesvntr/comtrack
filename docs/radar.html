@@ -25,38 +25,50 @@
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <style>
-  :root { --sar: var(--c1); --ais: var(--c2); --dark: var(--text); }
+  :root { --sar: var(--text); --ais: var(--sig); --dark: var(--text-2); }
   .legend i { width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; }
   .legend i.line { width: 16px; height: 3px; border-radius: 2px; vertical-align: 3px; }
   .maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-  .map { height: 320px; border-radius: 10px; border: 1px solid var(--border); }
+  .map { height: 340px; border: 1px solid var(--rule); }
+  #charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 0 48px; min-height: 420px; }
+  #charts .fig { margin-top: 0; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Hormuz and Bab el-Mandeb seen by radar, AIS or not</h1>
-  <p class="lead">Free AIS receivers see nothing in the Gulf or the Red Sea, and AIS-based counts miss every ship that switches its transponder off. Sentinel-1 radar images the sea through cloud and at night: each pass is scanned here for ships, whatever they broadcast.</p>
-  <div class="stamp" id="stamp">Loading...</div>
-  <div class="tiles" id="tiles"></div>
-  <div class="callout" id="takeaway" hidden></div>
+  <div class="hd">
+    <h1>Hormuz and Bab el-Mandeb seen by radar, AIS or not</h1>
+    <div><p class="lead">AIS counts miss every ship that switches its transponder off. Sentinel-1 radar sees the water through cloud and at night: each pass is scanned here for ships, whatever they broadcast.</p>
+    <div class="stamp" id="stamp">Loading...</div></div>
+  </div>
 
+  <div id="charts"></div>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="body">
+    <div><div class="callout" id="takeaway" hidden></div></div>
+    <aside class="side" data-sources="sentinel1,portwatch,gfw" data-method="radar_ships"></aside>
+  </div>
+
+  <section>
   <h2>Before the war and now</h2>
   <div class="fig">
     <div class="cap">Average ships per pass on each orbit track, before the closure of Hormuz (1 January to 27 February 2026) and over the last six weeks. Same track, same part of the box: the change is like for like.</div>
     <div class="tbl" id="baseline"><p class="note">The pre-war backfill has not run yet.</p></div>
   </div>
+  </section>
 
-  <h2>Ships per radar pass against AIS tanker transits</h2>
-  <div id="charts"></div>
-
+  <section>
   <h2>Where the radar finds ships</h2>
   <div class="fig">
     <div class="cap">Ships detected over the processing window, counted in 0.1 degree cells (about 11 km). Fixed objects (platforms, buoys) removed. No individual position is published.</div>
     <div class="maps" id="maps"></div>
   </div>
+  </section>
 
+  <section>
   <h2>Method</h2>
-  <ul>
+  <ul class="wide">
     <li><b>Images.</b> Copernicus Sentinel-1 GRD scenes (C-band radar, IW mode, VV polarisation) read from the Microsoft Planetary Computer catalogue (or, as a backup, the Copernicus Data Space Ecosystem). Each strait is imaged every few days, at about 02:00 or 14:30 UTC depending on the orbit. A pass covers the box in one snapshot: these are ships <i>present</i> at that moment, not transits over a day.</li>
     <li><b>Detection.</b> Only the strait's box is read, at about 40 m resolution. Land and a 1.5 km coastal strip are masked. A pixel is kept when it is at least 8 dB brighter than the surrounding sea (2 km window, ship excluded); bright pixels are grouped into objects of at least two pixels (roughly ships over 40-50 m). Objects found at the same place on at least three dates are treated as fixed structures and dropped.</li>
     <li><b>Size.</b> Length is estimated from the shape of each object on a blurred 40 m image: a rough cut, used only to separate tanker-sized objects (200 m and above, Aframax to VLCC) from smaller craft.</li>
@@ -64,6 +76,7 @@
     <li><b>Limits.</b> Small boats, ships moored alongside a coast or inside the Suez Canal (narrower than the coastal mask) are missed; rain cells and very rough sea can add false detections. Counts from passes on different orbits cover different parts of the box: compare like with like using the sea area covered.</li>
   </ul>
   <p class="note" id="credits">Contains modified Copernicus Sentinel data, processed by comtrack. Scenes via Microsoft Planetary Computer. Transits: UN Global Platform; IMF PortWatch.</p>
+  </section>
 </main>
 <script src="assets/vendor/leaflet/leaflet.js"></script>
 <script>
@@ -72,7 +85,7 @@ const parseCsv = t => { const [h, ...rows] = t.trim().split('\n'); const k = h.s
 const getCsv = url => fetch(url).then(r => r.ok ? r.text() : '').then(t => t ? parseCsv(t) : []).catch(() => []);
 const getJson = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
 const NAMES = { hormuz: 'Strait of Hormuz', bab_el_mandeb: 'Bab el-Mandeb' };
-const TRACK_COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c5)'];
+const TRACK_COLORS = ['var(--c1)', 'var(--text)', 'var(--c3)', 'var(--c5)'];
 // one marker shape per track so the tracks do not rely on colour alone
 const SHAPES = ['circle', 'square', 'triangle', 'cross'];
 function marker(shape, cx, cy, r, color, extra = '') {
@@ -134,7 +147,7 @@ Promise.all([getJson('data/sar.json'), getCsv('data/sar_history.csv'), getCsv('d
   stamp.textContent = `Updated ${sar.updated.slice(0, 10)}, radar window ${fmtDate(sar.window[0])} to ${fmtDate(sar.window[1])}`;
   if (sar.credit) document.getElementById('credits').textContent = sar.credit + ' Transits: UN Global Platform; IMF PortWatch.';
   const tiles = document.getElementById('tiles'), charts = document.getElementById('charts'), maps = document.getElementById('maps');
-  const take = [], baselineRows = [];
+  const take = [], baselineRows = [], drawn = [];
   function baseline(cp, all) {
     const last = all.length ? all[all.length - 1].date : null;
     if (!last) return [];
@@ -171,14 +184,16 @@ Promise.all([getJson('data/sar.json'), getCsv('data/sar_history.csv'), getCsv('d
       const box = document.createElement('div'); box.className = 'map'; maps.appendChild(box);
       const map = L.map(box, { scrollWheelZoom: false, attributionControl: true }).fitBounds(c.bbox);
       CT.basemap(map);
-      L.rectangle(c.bbox, { color: '#8b9099', weight: 1, fill: false, dashArray: '4 4' }).addTo(map);
+      L.rectangle(c.bbox, { color: '#5b7d88', weight: 1, fill: false, dashArray: '4 4' }).addTo(map);
       const mx = Math.max(1, ...c.grid.map(g => g.detections));
-      c.grid.forEach(g => L.rectangle([[g.lat, g.lon], [g.lat + 0.1, g.lon + 0.1]], { stroke: false, fillColor: '#3b82f6', fillOpacity: 0.15 + 0.7 * g.detections / mx })
+      c.grid.forEach(g => L.rectangle([[g.lat, g.lon], [g.lat + 0.1, g.lon + 0.1]], { stroke: false, fillColor: '#a3155b', fillOpacity: 0.15 + 0.7 * g.detections / mx })
         .bindTooltip(`${g.detections} detections`).addTo(map));
-      L.control.attribution({ prefix: false }).addTo(map);
       map.attributionControl.addAttribution(NAMES[cp]);
+      drawn.push([map, c.bbox]);
     }
   });
+  // The first map was sized before the second one took its half of the row.
+  drawn.forEach(([m, b]) => m.invalidateSize({ animate: false }).fitBounds(b, { animate: false }));
   if (baselineRows.length) {
     const pct = (a, b) => { const c = (b / a - 1) * 100; return `${c >= 0 ? '+' : ''}${c.toFixed(0)}%`; };
     let h = '<table><tr><th>Strait, track</th><th>Sea imaged</th><th>Before the war</th><th>Last six weeks</th><th>Change</th><th>Tanker-sized, before / now</th></tr>';

@@ -24,26 +24,30 @@
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <style>
-  :root { --bar-2: #7d8795; --brent: var(--c1); --fair: var(--text-2); --band-fair: color-mix(in srgb, var(--text-3) 18%, transparent); --prem: var(--c2); --flows: var(--c2);
-         --crisis: var(--band); --excl: color-mix(in srgb, var(--text-3) 9%, transparent); }
+  :root { --bar-2: var(--lane); --brent: var(--text); --fair: var(--text-2); --band-fair: var(--noise); --prem: var(--sig); --crisis: var(--band); --excl: var(--lane); }
 </style>
 </head>
 <body>
 <main>
-  <h1>How much of the Brent price is geopolitics? A transparent estimate</h1>
-  <p class="lead">A fair value for Brent built from fundamentals (US inventories, the Strategic Petroleum Reserve, US production, the dollar), calibrated on calm weeks only. The gap between the market price and that fair value is read as the geopolitical risk premium, then confronted with tanker transits at the chokepoints. Recomputed every week from free data.</p>
-  <div class="stamp" id="stamp">Loading...</div>
+  <div class="hd">
+    <h1>How much of the Brent price is geopolitics?</h1>
+    <div><p class="lead" id="lead">Brent against a fair value built from US stocks, the Strategic Petroleum Reserve, US output and the dollar. The gap is read as the geopolitical premium.</p>
+    <div class="stamp" id="stamp">Loading...</div></div>
+  </div>
 
-  <div class="tiles" id="tiles"></div>
-  <div class="callout" id="takeaway"></div>
-
-  <h2>Market price against fundamentals fair value</h2>
   <div class="fig" id="f-fair">
     <div class="title" data-metric="brent_spot">Brent spot and fundamentals fair value, USD per barrel, weekly</div>
-    <div class="cap">Grey band: fair value ±1.96 standard deviations of the calibration residual, the range of normal noise. Grey shading: weeks left out of the calibration (Covid, known geopolitical shocks). Red shading: Hormuz closure since 1 March 2026.</div>
+    <div class="cap">Pale band: fair value ±1.96 standard deviations of the calibration residual, the range of normal noise. Filled in magenta where Brent leaves the band upwards. Bars at the foot: weeks left out of the calibration (Covid, known geopolitical shocks, the Hormuz closure).</div>
   </div>
-  <p id="txt-fair"></p>
+  <div class="tiles" id="tiles"></div>
 
+  <div class="body">
+    <div><div class="callout" id="takeaway"></div>
+    <p id="txt-fair"></p></div>
+    <aside class="side" data-sources="eia,fed_h10,portwatch,gdelt" data-method="risk_premium"></aside>
+  </div>
+
+  <section>
   <h2>The estimated premium over time</h2>
   <div class="fig" id="f-prem">
     <div class="title">Geopolitical risk premium: Brent minus fair value, USD per barrel</div>
@@ -52,24 +56,30 @@
   <div class="tbl"><table id="t-events"></table></div>
   <p class="note">Mean premium over the 4 weeks before the shock and the 8 weeks after; peak: highest weekly premium in the 8 weeks after.</p>
   <p id="txt-events"></p>
+  </section>
 
+  <section>
   <h2>Does the premium follow the chokepoints?</h2>
   <div class="fig" id="f-scatter">
     <div class="title">Premium against the year-on-year change in visible tanker transits at Hormuz</div>
-    <div class="cap">One dot per week since 2020, Covid weeks (March to December 2020) left out; 4-week average of transits against the same weeks a year earlier (IMF PortWatch). Orange: weeks since the closure.</div>
+    <div class="cap">One dot per week since 2020, Covid weeks (March to December 2020) left out; 4-week average of transits against the same weeks a year earlier (IMF PortWatch).</div>
   </div>
   <div class="tbl"><table id="t-link"></table></div>
   <p class="note">OLS of the premium (percent) on transit gaps (percent), Newey-West standard errors with 8 lags. A coefficient of -0.3 means a 10 % drop in visible transits goes with 3 more points of premium.</p>
   <p id="txt-link"></p>
+  </section>
 
+  <section>
   <h2 data-metric="eia_fundamentals">The fair value model</h2>
   <div class="tbl"><table id="t-coefs"></table></div>
   <p id="txt-coefs"></p>
   <div class="tbl"><table id="t-robust"></table></div>
   <p id="txt-robust"></p>
+  </section>
 
+  <section>
   <h2>Limits, to state before they are asked</h2>
-  <ul>
+  <ul class="wide">
     <li><b>The premium is a residual.</b> Anything the fundamentals miss lands in it: global demand (China, the business cycle), OPEC+ decisions, positioning, non-US inventories. Calling it "geopolitical" is a reading, checked against the event windows, not a measurement.</li>
     <li><b>US data for a global price.</b> US weekly inventories are the best free high-frequency series, but they are a proxy for global balances. The out-of-sample test shows the cost: from 2024 the model is biased, it expects a higher Brent than observed, consistent with a global surplus that US data does not see.</li>
     <li><b>Endogeneity.</b> The SPR was drawn in 2022 because prices were high, and US production responds to price with a lag. Their coefficients mix fundamentals and reaction functions; they are kept because they carry most of the fit, and the robustness table shows what happens without each one.</li>
@@ -80,9 +90,12 @@
     <li><b>Spot, not futures, and a week behind.</b> The model uses the EIA weekly average of Brent spot. During the crisis spot has traded well above front-month futures (about 5 USD on 4 December: 96.9 against 91.6 for the February future), because prompt barrels are scarce, and EIA prices arrive with a lag. The <a href="research/hormuz-note.html">research note</a> uses a different, cruder split (a supply-loss sensitivity calibrated on May 2026, applied to futures on 11 December) and finds about 5 USD of premium left. The two are consistent once the spot-futures gap and the 7.5 % fall of the week to 11 December are taken into account; they answer slightly different questions.</li>
     <li><b>Incidents.</b> GDELT incidents are counted automatically from press reports, with false positives; their weekly link with the premium is close to zero (see the chokepoint section above) and is shown for monitoring, not as a result.</li>
   </ul>
+  </section>
 
+  <section>
   <h2>Method</h2>
   <p class="note" id="method"></p>
+  </section>
 </main>
 
 <script>
@@ -109,7 +122,7 @@ function placeTip(tip, fig, ev, wide = 210) {
 
 // Time-series chart: one y-axis, optional band, shaded windows, event marks, crosshair tooltip.
 function timeChart(fig, rows, o) {
-  const W = CT.width(fig, 940), ML = 46, MR = 14, MT = 10, PH = o.ph || 260, H = MT + PH + 24;
+  const W = CT.width(fig, 940), wide = W > 760, ML = 46, MR = o.ends && wide ? 104 : 14, MT = o.marks ? 30 : 10, PH = wide ? o.ph || 260 : 250, H = MT + PH + 24;
   const leg = document.createElement('div'); leg.className = 'legend';
   leg.innerHTML = o.legend.map(l => l.dash || l.line ? `<span>${CT.swatch(l.color, l.dash)}${l.name}</span>` : `<span><i class="${l.sq ? 'sq' : ''}" style="background:${l.color}"></i>${l.name}</span>`).join('');
   fig.appendChild(leg);
@@ -124,7 +137,7 @@ function timeChart(fig, rows, o) {
   (o.windows || []).forEach(wd => {
     if (wd.to < rows[0].w || wd.from > rows[rows.length - 1].w) return;
     const a = x(wd.from), b = x(wd.to);
-    el('rect', { x: a, y: MT, width: Math.max(1, b - a), height: PH, fill: wd.fill }, svg);
+    el('rect', { x: a, y: wd.foot ? MT + PH - 5 : MT, width: Math.max(1, b - a), height: wd.foot ? 5 : PH, fill: wd.fill }, svg);
   });
   for (let v = lo; v <= hi + 1e-9; v += step) {
     el('line', { x1: ML, x2: W - MR, y1: y(v), y2: y(v), stroke: Math.abs(v) < 1e-9 && o.zero ? css('--text-2') : css('--grid'), 'stroke-width': 1 }, svg);
@@ -135,6 +148,14 @@ function timeChart(fig, rows, o) {
     const d = pts.map((r, i) => (i ? 'L' : 'M') + x(r.w).toFixed(1) + ',' + y(r[kh]).toFixed(1)).join('') +
       pts.slice().reverse().map(r => 'L' + x(r.w).toFixed(1) + ',' + y(r[kl]).toFixed(1)).join('') + 'Z';
     el('path', { d, fill: css('--band-fair'), stroke: 'none' }, svg);
+    // Weeks where the price leaves the band upwards
+    let over = '';
+    pts.forEach((r, i) => {
+      if (!i || r.brent <= r[kh]) return;
+      const q = pts[i - 1];
+      over += `M${x(q.w).toFixed(1)},${y(q[kh]).toFixed(1)}L${x(q.w).toFixed(1)},${y(Math.max(q.brent, q[kh])).toFixed(1)}L${x(r.w).toFixed(1)},${y(r.brent).toFixed(1)}L${x(r.w).toFixed(1)},${y(r[kh]).toFixed(1)}z`;
+    });
+    el('path', { d: over, fill: css('--prem'), stroke: 'none' }, svg);
   }
   if (o.area) {
     const k = o.area.key, pts = rows.filter(r => r[k] != null);
@@ -149,16 +170,21 @@ function timeChart(fig, rows, o) {
       if (v == null) { pen = false; return; }
       d += (pen ? 'L' : 'M') + x(r.w).toFixed(1) + ',' + y(v).toFixed(1); pen = true;
     });
-    el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-dasharray': s.dash || '' }, svg);
+    el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': s.w || 2, 'stroke-linejoin': 'round', 'stroke-dasharray': s.dash || '' }, svg);
   });
-  (o.marks || []).forEach((m, i) => {
+  (o.marks || []).forEach(m => {
     const mx = x(m.d);
-    el('line', { x1: mx, x2: mx, y1: MT, y2: MT + PH, stroke: css('--text-2'), 'stroke-dasharray': '2 3', 'stroke-width': 1 }, svg);
-    const tt = el('text', { x: mx + 3, y: MT + 10 + (i % 2) * 12 }, svg); tt.textContent = m.t;
+    if (!wide && m.minor) return;
+    const end = m.end || !wide;
+    el('line', { x1: mx, x2: mx, y1: MT - (m.end ? 4 : 18), y2: MT + PH, stroke: css('--text'), 'stroke-dasharray': '1 3', 'stroke-width': 1 }, svg);
+    const tt = el('text', { x: mx + (end ? -5 : 5), y: MT - (m.end ? 0 : 14), 'text-anchor': end ? 'end' : 'start', class: 'lbl' }, svg); tt.textContent = m.t;
+  });
+  if (o.ends && wide) o.ends(rows[rows.length - 1]).forEach(e => {
+    const t = el('text', { x: W - MR + 10, y: y(e.v) + 5, class: e.strong ? 'lbl' : '' }, svg); t.textContent = e.t; t.style.fontSize = '14px';
   });
   const y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1).getUTCFullYear();
   for (let yr = y0 + 1; yr <= y1; yr++) {
-    const t = el('text', { x: x(yr + '-01-01'), y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = yr;
+    const t = el('text', { x: x(yr + '-01-01'), y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = CT.year(yr, W);
   }
   const cross = el('line', { y1: MT, y2: MT + PH, stroke: css('--text-2'), 'stroke-width': 1, visibility: 'hidden' }, svg);
   const dots = o.lines.map(s => ({ s, c: el('circle', { r: 4, fill: s.color, stroke: css('--surface'), 'stroke-width': 2, visibility: 'hidden' }, svg) }));
@@ -229,12 +255,14 @@ fetch('data/risk_premium.json').then(r => r.json()).then(a => {
   const H = ev.hormuz, U = ev.ukraine, RS = ev.redsea, W12 = ev.war12, AB = ev.abqaiq;
   document.getElementById('takeaway').innerHTML = `<b>In one sentence.</b> Fundamentals explain Brent within about ±${fmt(1.96 * M.resid_sd_pct, 0)} % in calm times; the Hormuz closure opened a gap of up to ${fmt(S.crisis_peak_usd, 0)} USD a barrel, larger than the 2022 invasion of Ukraine (${fmt(U.peak_usd, 0)} USD), and the premium is now ${fmt(S.premium_usd, 0)} USD, ${above ? 'just above' : 'back inside'} the noise band. Shocks that left an alternative route or no lasting supply loss (Red Sea 2023, the 12-day war of 2025, Abqaiq 2019) barely registered.`;
 
-  const excl = a.excluded.filter(e => e.id !== 'hormuz').map(e => ({ from: e.from, to: e.to, fill: css('--excl') }));
-  const windows = [...excl, { from: cs, to: S.latest_week, fill: css('--crisis') }];
+  const windows = [...a.excluded.filter(e => e.id !== 'hormuz').map(e => ({ from: e.from, to: e.to })), { from: cs, to: S.latest_week }].map(w => ({ ...w, fill: css('--excl'), foot: true }));
+  const MARK = { abqaiq: ['Abqaiq', 1], ukraine: ['Ukraine'], redsea: ['Red Sea', 1], war12: ['Twelve-day war', 1, 1], hormuz: ['Hormuz shut'] };
+  const marks = a.events.map(e => ({ d: e.date, t: MARK[e.id][0], minor: MARK[e.id][1], end: MARK[e.id][2] }));
+  document.getElementById('lead').textContent = `In the week to ${enDate(S.latest_week)}, ${fmt(S.premium_usd)} dollars a barrel, ${above ? 'above' : 'inside'} the model's noise band. At the peak of the week to ${enDate(S.crisis_peak_week)} it was ${fmt(S.crisis_peak_usd, 0)}. Brent is set against a fair value built from US stocks, the Strategic Petroleum Reserve, US output and the dollar.`;
   timeChart(document.getElementById('f-fair'), rows, {
-    keys: ['brent', 'fair', 'lo', 'hi'], band: ['lo', 'hi'], windows, aria: 'Brent and fundamentals fair value since 2019',
-    legend: [{ name: 'Brent spot', color: css('--brent') }, { name: 'Fair value', color: css('--fair'), dash: '5 3' }, { name: 'Noise band (95 %)', color: css('--band-fair'), sq: true }],
-    lines: [{ key: 'fair', color: css('--fair'), dash: '5 3' }, { key: 'brent', color: css('--brent') }],
+    keys: ['brent', 'fair', 'lo', 'hi'], band: ['lo', 'hi'], windows, marks, ph: 380, ends: r => [{ v: r.brent, t: 'Brent ' + fmt(r.brent, 1), strong: true }, { v: r.fair, t: 'Fair ' + fmt(r.fair, 1) }], aria: 'Brent and fundamentals fair value since 2019',
+    legend: [{ name: 'Brent spot', color: css('--brent') }, { name: 'Fair value', color: css('--fair'), dash: '5 3' }, { name: 'Noise band (95 %)', color: css('--band-fair'), sq: true }, { name: 'Brent above the band', color: css('--prem'), sq: true }, { name: 'Weeks left out of the calibration', color: css('--excl') }],
+    lines: [{ key: 'fair', color: css('--fair'), dash: '4 3', w: 1.4 }, { key: 'brent', color: css('--brent') }],
     tip: r => `Week to ${enDate(r.w)}<br>Brent: <b>${fmt(r.brent, 2)}</b><br>Fair value: <b>${fmt(r.fair, 2)}</b> (${fmt(r.lo, 0)} to ${fmt(r.hi, 0)})<br>Premium: <b>${sgnUsd(r.prem_usd)} USD</b>${r.calib ? '' : '<br><span class="note">not in calibration</span>'}`,
   });
   document.getElementById('txt-fair').innerHTML = `Over the ${M.n_calib} calm weeks the fair value captures the medium-term swings: higher in 2022 and 2023 as the SPR was drawn down, lower from 2023 to 2025 as US production set records and Brent slid from the 80s to the 60s. It misses what US data cannot see: in 2021 Brent recovers with global demand after Covid while the fair value stays flat, which leaves a positive gap already before 2022. Calibration errors have a standard deviation of ${fmt(M.resid_sd_pct, 1)} % and a half-life of about ${fmt(M.half_life_weeks, 0)} weeks: deviations close in a month or two. Two episodes break out of the band. In 2022 Brent runs up to ${fmt(U.peak_usd, 0)} USD above fair value after the invasion of Ukraine. From March 2026 the gap reaches ${fmt(S.crisis_peak_usd, 0)} USD in the week to ${enDate(S.crisis_peak_week)}, while the fair value itself rises by about 10 USD as the SPR falls to its lowest level since 1982: part of the price increase is fundamental, and the model separates the two.`;
@@ -244,7 +272,7 @@ fetch('data/risk_premium.json').then(r => r.json()).then(a => {
     legend: [{ name: 'Premium, USD per barrel', color: css('--prem') }],
     area: { key: 'prem_usd', fill: 'var(--accent-soft)' },
     lines: [{ key: 'prem_usd', color: css('--prem') }],
-    marks: a.events.map(e => ({ d: e.date, t: { abqaiq: 'Abqaiq', ukraine: 'Ukraine', redsea: 'Red Sea', war12: '12-day war', hormuz: 'Hormuz' }[e.id] })),
+    marks,
     tip: r => `Week to ${enDate(r.w)}<br>Premium: <b>${sgnUsd(r.prem_usd)} USD</b> (${sgnUsd(r.prem_pct)} %)`,
   });
   document.getElementById('t-events').innerHTML = '<tr><th>Shock</th><th>Premium before, USD</th><th>after</th><th>peak</th></tr>' +

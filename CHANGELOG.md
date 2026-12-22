@@ -6,6 +6,12 @@ Also on the site: [https://julesvntr.github.io/comtrack/changelog.html](https://
 
 <!-- Generated from docs/data/changelog.json by analysis/changelog.py --md. Edit the JSON, not this file. -->
 
+## 22 December 2026
+
+### Improved
+
+- **[New look, and a home page that shows the closure](https://julesvntr.github.io/comtrack/index.html)**. The home page opens on a chart of the sea where each chokepoint is a ring (tankers in a normal week) with a disc inside (tankers seen in the latest week), then sets the seven chokepoints and Brent on one clock since 2019, week by week. Lanes are drawn from the modelled crude volumes instead of by hand, here and on the flow map. Every page leads with its main chart, magenta is kept for missing tankers and for prices that break out of the noise band, the menus stay visible on phones, and each analysis lists its sources and licences beside the text. The home page no longer says that Brent trades above its fundamentals: the premium is back inside the noise band. No published figure changes.
+
 ## 21 December 2026
 
 ### Improved

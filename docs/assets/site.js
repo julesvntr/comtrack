@@ -22,30 +22,38 @@
   const page = (here.match(/((research|brief)\/)?[^/]*$/) || [''])[0] || 'index.html';
   const isHere = h => h === page || (h.endsWith('/') && page.startsWith(h));
 
-  const LOGO = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="var(--text)" stroke-width="1.6"/><path d="M3.5 14.5c3-1 4.5-4 8.5-4s5.5 2.6 8.5 2.2" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="10.5" r="2.2" fill="var(--accent)"/></svg>';
   const ICON = {
-    gh: '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>',
     sun: '<svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     moon: '<svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>',
-    menu: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   };
 
   function shell() {
-    // The old breadcrumb line is replaced by the shared header.
-    const old = document.querySelector('main > nav:first-child, body > nav:first-child');
-    if (old) old.remove();
-    const nav = NAV.map(([g, links]) => `<div class="grp"><span class="lbl">${g}</span>` +
-      links.map(([h, t]) => `<a href="${base}${h}"${isHere(h) ? ' aria-current="page"' : ''}>${t}</a>`).join('') + '</div>').join('');
+    const item = ([h, t]) => `<li><a href="${base}${h}"${isHere(h) ? ' aria-current="page"' : ''}>${t}</a></li>`;
     const header = document.createElement('header');
     header.className = 'site-header';
-    header.innerHTML = `<div class="bar"><a class="brand" href="${base}">${LOGO}comtrack</a>
-      <nav class="site-nav" aria-label="Site">${nav}</nav>
-      <div class="tools">
-        <a class="icon-btn" href="https://github.com/julesvntr/comtrack" aria-label="Code on GitHub" title="Code on GitHub">${ICON.gh}</a>
-        <button class="icon-btn" type="button" id="theme-btn" aria-label="Switch light or dark theme" title="Light or dark">${ICON.sun}${ICON.moon}</button>
-        <button class="icon-btn menu-btn" type="button" id="menu-btn" aria-label="Menu" aria-expanded="false">${ICON.menu}</button>
-      </div></div>`;
+    header.innerHTML = `<div class="bar"><a class="brand" href="${base}">Comtrack</a>
+      <nav class="site-nav" aria-label="Site">${NAV.map(([g, links]) => `<details class="menu" name="nav"><summary>${g}</summary><ul>${links.map(item).join('')}</ul></details>`).join('')}</nav>
+      <div class="tools"><a href="https://github.com/julesvntr/comtrack">Code</a>
+        <button class="icon-btn" type="button" data-theme-switch aria-label="Switch light or dark theme" title="Light or dark">${ICON.sun}${ICON.moon}</button></div></div>`;
     document.body.prepend(header);
+    // Second bar: the other pages of the same group.
+    const group = NAV.find(([, links]) => links.some(([h]) => isHere(h)));
+    if (group) {
+      const crumb = document.createElement('nav');
+      crumb.className = 'crumb'; crumb.setAttribute('aria-label', group[0]);
+      crumb.innerHTML = `<ul>${group[1].map(item).join('')}</ul>`;
+      header.after(crumb);
+      const on = crumb.querySelector('[aria-current]'), ul = crumb.firstElementChild;
+      if (on && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = on.offsetLeft - ul.offsetLeft - 16;
+    }
+    // Menus: one open at a time, closed by Escape, by a tap elsewhere or when the focus leaves.
+    const menus = [...header.querySelectorAll('.menu')];
+    menus.forEach(m => {
+      m.addEventListener('toggle', () => { if (m.open) menus.forEach(o => { if (o !== m) o.open = false; }); });
+      m.addEventListener('focusout', e => { if (e.relatedTarget && !m.contains(e.relatedTarget)) m.open = false; });
+    });
+    document.addEventListener('pointerdown', e => menus.forEach(m => { if (!m.contains(e.target)) m.open = false; }));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') menus.forEach(m => { if (m.open) { m.open = false; m.querySelector('summary').focus(); } }); });
     // Skip link: the first keyboard stop jumps over the navigation to the page content.
     const main = document.querySelector('main');
     if (main) {
@@ -54,24 +62,27 @@
       skip.className = 'skip'; skip.href = '#' + main.id; skip.textContent = 'Skip to content';
       document.body.prepend(skip);
     }
-    header.querySelector('#theme-btn').onclick = () => {
-      const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem('theme', t); } catch (e) {}
-      apply(t);
-    };
-    const mb = header.querySelector('#menu-btn');
-    mb.onclick = () => { const o = root.classList.toggle('nav-open'); mb.setAttribute('aria-expanded', o); };
-    header.querySelectorAll('.site-nav a').forEach(a => a.addEventListener('click', () => root.classList.remove('nav-open')));
-
 
     if (!document.body.dataset.nofooter) {
       const f = document.createElement('footer');
       f.className = 'site-footer';
-      f.innerHTML = `<div class="in"><div><a class="brand" href="${base}">${LOGO}comtrack</a><div>World oil flows through the seven maritime chokepoints, rebuilt every week from free public data. Research project by Jules Ventre, not investment advice.</div>
-        <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 18px"><a href="${base}methodology.html">How every figure is built</a><a href="${base}data.html">Open data (CSV, JSON)</a><a href="${base}status.html">Data status</a><a href="${base}changelog.html">Changelog</a><a href="https://github.com/julesvntr/comtrack">Code on GitHub</a></div></div>
-        <div class="src">Sources: UN Global Platform and IMF PortWatch; U.S. Energy Information Administration; Board of Governors of the Federal Reserve System (H.10); GDELT Project; Global Fishing Watch; contains modified Copernicus Sentinel data, scenes via Microsoft Planetary Computer; traffic estimates from Kpler, Vortexa and IEA as cited on each page. Map tiles © Esri, HERE, Garmin, OpenStreetMap contributors.</div></div>`;
+      f.innerHTML = `<div class="in"><div><p>Oil flows through seven maritime chokepoints, rebuilt every week from free public data. Research project by Jules Ventre, not investment advice.</p>
+        <nav aria-label="About"><a href="${base}methodology.html">Methods</a><a href="${base}data.html">Open data</a><a href="${base}status.html">Data status</a><a href="${base}changelog.html">Changelog</a><a href="https://github.com/julesvntr/comtrack">Code</a><button type="button" data-theme-switch>Light or dark theme</button></nav></div>
+        <p>Sources: UN Global Platform and IMF PortWatch; U.S. Energy Information Administration; Board of Governors of the Federal Reserve System (H.10); GDELT Project; Global Fishing Watch; CEPII BACI; contains modified Copernicus Sentinel data, scenes via Microsoft Planetary Computer; traffic estimates from Kpler, Vortexa and IEA as cited on each page. Map tiles © Esri, HERE, Garmin, OpenStreetMap contributors.</p></div>`;
       document.body.append(f);
     }
+    document.querySelectorAll('[data-theme-switch]').forEach(b => { b.onclick = () => {
+      const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', t); } catch (e) {}
+      apply(t);
+    }; });
+
+    // Source and method column: <aside class="side" data-sources="eia,portwatch" data-method="risk_premium">, read from the register.
+    document.querySelectorAll('.side[data-sources]').forEach(side => load('sources.json').then(({ sources }) => {
+      side.insertAdjacentHTML('beforeend', `<div><h3>Sources and licences</h3><ul>${side.dataset.sources.split(',').map(k => sources[k]).filter(Boolean)
+        .map(s => `<li><a href="${esc(s.url)}">${esc(s.short)}</a>: ${esc(s.licence)}</li>`).join('')}</ul></div>
+        <div><h3>Method</h3><p><a href="${base}methodology.html#${esc(side.dataset.method)}">Full method, limits and code</a></p></div>`);
+    }).catch(() => {}));
 
     // Wide tables scroll sideways on phones instead of pushing the page.
     document.querySelectorAll('main table').forEach(t => {
@@ -184,19 +195,27 @@
     swatch(color, dash, w = 2) {
       return `<svg class="sw" width="24" height="10" viewBox="0 0 24 10" aria-hidden="true"><line x1="1" y1="5" x2="23" y2="5" style="stroke:${color}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''}/></svg>`;
     },
-    // Drawing width for an SVG chart: the design width on desktop, the real width on a phone so text stays legible.
+    // Drawing width for an SVG chart: the width it has on the page, so its text keeps its size at every width.
     width(node, design) {
       const w = (node && node.clientWidth) || design;
-      return w >= 640 ? design : Math.max(320, Math.round(w - 4));
+      return w >= 640 ? Math.round(w) : Math.max(320, Math.round(w - 4));
     },
     // Leaflet basemap that follows the theme (Esri light or dark gray canvas, no key needed).
+    // The grey tiles are recoloured to the sea and land of the charts by a two-tone filter (comtrack.css).
     basemap(map) {
+      if (!document.getElementById('sea-light')) {
+        const tone = (id, r, g, b) => `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer>${[['R', r], ['G', g], ['B', b]]
+          .map(([c, [k, m]]) => `<feFunc${c} type="linear" slope="${k}" intercept="${m}"/>`).join('')}</feComponentTransfer></filter>`;
+        document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${tone('sea-light', [1.041, -0.0225], [0.587, 0.415], [0.421, 0.57])}${tone('sea-dark', [0.657, -0.013], [0.435, 0.1275], [0.398, 0.1687])}</svg>`);
+      }
       const url = t => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${t === 'dark' ? 'Dark' : 'Light'}_Gray_Base/MapServer/tile/{z}/{y}/{x}`;
       const layer = L.tileLayer(url(root.dataset.theme), { maxZoom: 16,
         attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors' }).addTo(map);
       document.addEventListener('themechange', e => layer.setUrl(url(e.detail)));
       return layer;
     },
+    // Year on a time axis, shortened when the chart is narrow.
+    year(y, W) { return W < 560 ? "'" + String(y).slice(2) : String(y); },
     // Hover on desktop, tap and drag on touch screens.
     hover(node, move) {
       node.addEventListener('pointermove', move);

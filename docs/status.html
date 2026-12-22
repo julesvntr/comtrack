@@ -24,16 +24,13 @@
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <style>
-  .st { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; border-radius: 4px; padding: 2px 9px; white-space: nowrap; }
-  .st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .st.ok { color: var(--pos); background: color-mix(in srgb, var(--pos) 12%, transparent); }
-  .st.late { color: var(--warn); background: var(--warn-soft); }
-  :root:not([data-theme="dark"]) .st.ok { color: #166534; }
-  :root:not([data-theme="dark"]) .st.late { color: #92400e; }
-  .st.failed { color: var(--neg); background: var(--neg-soft); }
-  .st.unknown { color: var(--text-3); background: var(--surface-2); }
+  .st { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; white-space: nowrap; }
+  .st.ok { color: var(--pos); }
+  .st.late { color: var(--warn); text-decoration: underline; }
+  .st.failed { color: var(--neg); text-decoration: underline; }
+  .st.unknown { color: var(--text-3); }
   .runs { display: inline-flex; gap: 3px; vertical-align: middle; align-items: flex-end; }
-  .runs i { width: 9px; height: 8px; border-radius: 2px; background: var(--surface-2); border: 1px solid var(--border); }
+  .runs i { width: 9px; height: 8px; background: var(--surface-2); border: 1px solid var(--border); }
   .runs i.success { background: var(--pos); border-color: transparent; opacity: .8; }
   .runs i.failure { background: var(--neg); border-color: transparent; height: 18px; }
   .runs i.skipped, .runs i.cancelled { background: var(--text-3); border-color: transparent; opacity: .45; height: 4px; }
@@ -41,30 +38,39 @@
   #t-src td:nth-child(4), #t-src td:nth-child(5), #t-src td:nth-child(6), #t-mod td:nth-child(4), #t-runs td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
   td .sub { display: block; font-size: 12px; color: var(--text-3); margin-top: 2px; }
   td code { font-size: 12px; }
-  .warnbox { background: var(--neg-soft); }
   .warnbox b:first-child { color: var(--neg); }
-  .tile.bad { border-top-color: var(--neg); } .tile.late { border-top-color: var(--warn); } .tile.good { border-top-color: var(--pos); }
+  .tile.bad .v { color: var(--neg); } .tile.late .v { color: var(--warn); }
 </style>
 </head>
 <body>
 <main>
-  <h1>Data status</h1>
-  <p class="lead">Comtrack rebuilds itself every Monday from free public sources. This page shows, for each source and each model, whether the last run worked, how recent the data is and when it last updated. Nothing here is edited by hand: the weekly job writes it.</p>
-  <div class="stamp" id="stamp">Loading...</div>
+  <div class="hd">
+    <h1>Data status</h1>
+    <div><p class="lead">Comtrack rebuilds itself every Monday from free public sources. This page shows, for each source and each model, whether the last run worked, how recent the data is and when it last updated. Nothing here is edited by hand: the weekly job writes it.</p>
+    <div class="stamp" id="stamp">Loading...</div></div>
+  </div>
+
   <div id="overdue"></div>
   <div class="tiles" id="tiles"></div>
 
+  <section>
   <h2>Sources</h2>
   <p>One line per collector. <b>Latest observation</b> is read from the data file itself, not from the date of the run, so a source that answers but stops publishing new values shows up as late.</p>
   <div class="tbl"><table id="t-src"></table></div>
+  </section>
 
+  <section>
   <h2>Models and derived files</h2>
   <p>They read the committed data only. A model that fails keeps last week's output, so its page still shows the previous values.</p>
   <div class="tbl"><table id="t-mod"></table></div>
+  </section>
 
+  <section>
   <h2>Recent runs</h2>
   <div class="tbl"><table id="t-runs"></table></div>
+  </section>
 
+  <section>
   <h2>How the status is set</h2>
   <ul>
     <li><span class="st failed">failed</span> the step failed in its latest run. Every step is isolated: the run goes on, the previous file is kept and the pages show the last good values with their own date.</li>
@@ -72,6 +78,7 @@
     <li><span class="st ok">ok</span> the latest run worked and the data is as recent as the source allows. Sources publish with a lag: the EIA weekly report covers the week to the previous Friday, PortWatch updates on Tuesdays, BACI releases each January with a two-year lag.</li>
   </ul>
   <p>Ages are recomputed in your browser against today's date, so the page also turns late if the weekly job itself stops running. Built by <a href="https://github.com/julesvntr/comtrack/blob/main/analysis/data_status.py">analysis/data_status.py</a> from the outcome of each step of <a href="https://github.com/julesvntr/comtrack/blob/main/.github/workflows/weekly.yml">weekly.yml</a> and <a href="https://github.com/julesvntr/comtrack/blob/main/.github/workflows/trade.yml">trade.yml</a>; full logs are on <a href="https://github.com/julesvntr/comtrack/actions">GitHub Actions</a>. What changed in the code and the methods: <a href="changelog.html">changelog</a>.</p>
+  </section>
 </main>
 <script>
 const $ = id => document.getElementById(id);

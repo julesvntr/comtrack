@@ -26,390 +26,255 @@
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <style>
-  .hero { background: var(--bg); color: var(--text); position: relative; overflow: hidden; border-bottom: 1px solid var(--border); }
-  .hero-copy { position: relative; padding-top: 56px; }
-  .hero h1 { font-family: var(--serif); font-weight: 620; font-size: clamp(32px, 5.2vw, 56px); line-height: 1.04; letter-spacing: -.02em; margin: 0 0 18px; max-width: 920px; }
-  .hero .lead { max-width: 760px; }
-  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
-  .hero .btn:not(.primary) { background: transparent; }
-  .asof { margin-top: 18px; }
-  .worldmap { position: relative; max-width: 1240px; margin: 10px auto 0; padding: 0 10px; }
-  .worldmap .frame { position: relative; aspect-ratio: 1200 / 550; }
-  .worldmap .land { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; pointer-events: none; }
-  .worldmap svg.ov { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .worldmap .route { fill: none; stroke-linecap: round; }
-  /* Three cycles (4.2 s) to show the direction of flow, then still: nothing moves for more than 5 s (WCAG 2.2.2). */
-  .worldmap .route.flow { stroke-dasharray: 1.5 7; animation: lane 1.4s linear 3 forwards; }
-  /* Each lane state has its own pattern, so colour is never the only cue (WCAG 1.4.1); periods divide 17 so the stop is seamless. */
-  .worldmap .route.flow.disrupted { stroke-dasharray: 5 3.5; animation-duration: 4.2s; animation-iteration-count: 1; }
-  .worldmap .route.flow.diversion { stroke-dasharray: none; }
-  .worldmap .route.base { opacity: .2; }
-  @keyframes lane { to { stroke-dashoffset: -17; } }
-  .worldmap .cp { cursor: pointer; }
-  .worldmap .cp circle.core { stroke: var(--bg); stroke-width: 2.5; }
-  .worldmap .cp:hover circle.core, .worldmap .cp.on circle.core { stroke: var(--text); }
-  .worldmap .cp text { font: 650 14px var(--font); fill: var(--text); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
-  .worldmap .cp text.sub { font-weight: 500; font-size: 12px; fill: var(--text-2); }
-  .worldmap .ring { fill: none; stroke: var(--neg); stroke-width: 2; transform-box: fill-box; transform-origin: center; opacity: .7; }
-  @media (prefers-reduced-motion: reduce) { .worldmap .route.flow { animation: none; } }
-  .worldmap .tip { min-width: 220px; max-width: 280px; white-space: normal; }
-  .maplegend { position: absolute; left: 24px; bottom: 4px; font-size: 12px; color: var(--text-3); display: flex; gap: 16px; flex-wrap: wrap; }
-  .maplegend i { display: inline-block; width: 18px; height: 0; border-top: 3px dotted; vertical-align: 3px; margin-right: 6px; }
-  .maplegend i.dash { border-top-style: dashed; } .maplegend i.solid { border-top-style: solid; }
-  .board { position: relative; max-width: 1240px; margin: 0 auto; padding: 16px 22px 34px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
-  .chip { border-top: 2px solid var(--border-2); padding: 8px 2px 4px; color: var(--text); transition: border-color .15s; cursor: pointer; }
-  .chip:hover, .chip.on { border-top-color: var(--text); }
-  .chip .nm { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 640; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .chip .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-  .chip .vv { font-size: 20px; font-weight: 680; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 4px; line-height: 1.1; }
-  .chip .ss { font-size: 11.5px; color: var(--text-3); margin-top: 3px; line-height: 1.35; }
-  .vv.neg { color: var(--neg); } .vv.pos { color: var(--pos); } .vv.warn { color: var(--warn); }
-
-  .home main { padding-top: 10px; }
-  section.blk { padding: 46px 0 0; }
-  .sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 18px; border-top: 1px solid var(--border); padding-top: 22px; }
-  .sec-h h2 { font-family: var(--serif); font-size: clamp(23px, 2.8vw, 30px); font-weight: 600; letter-spacing: -.01em; margin: 0; padding: 0; border: 0; }
-  .sec-h p { margin: 0; color: var(--text-2); font-size: 14.5px; max-width: 560px; }
-  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 32px; }
-  .kpi { position: relative; border-top: 1px solid var(--border-2); padding: 14px 2px 4px; display: flex; flex-direction: column; }
-  .kpi .k { font-size: 13px; font-weight: 600; color: var(--text-2); }
-  .kpi .v { font-size: clamp(38px, 5vw, 50px); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.03em; margin: 10px 0 8px; line-height: 1; }
-  .kpi .v small { font-size: .42em; font-weight: 600; color: var(--text-3); letter-spacing: 0; }
-  .kpi .s { font-size: 13px; line-height: 1.55; color: var(--text-2); flex: 1; }
-  .kpi .more { margin-top: 14px; font-size: 13.5px; font-weight: 600; }
-  .kpi .more a { text-decoration: none; }
-  .csi { display: grid; grid-template-columns: 300px 1fr; gap: 26px; align-items: center; border-top: 1px solid var(--border-2); padding: 16px 2px 4px; text-decoration: none; color: inherit; transition: border-color .15s; }
-  .csi:hover { border-top-color: var(--text); }
-  .csi .k { font-size: 13px; font-weight: 600; color: var(--text-2); }
-  .csi .v { font-size: 58px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; margin: 10px 0; display: flex; align-items: center; gap: 12px; }
-  .csi .s { font-size: 13px; line-height: 1.55; color: var(--text-2); }
-  ol.story { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 32px; max-width: none; }
-  ol.story li { border-top: 1px solid var(--border-2); padding: 14px 2px 4px; font-size: 14.5px; line-height: 1.6; color: var(--text-2); }
-  ol.story b { display: block; font-size: 17px; color: var(--text); margin-bottom: 4px; }
-  ol.story .go { font-weight: 600; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; }
-  .card { border-top: 1px solid var(--border); padding: 14px 2px 18px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; }
-  .card:hover .t { color: var(--accent); }
-  .card .t { font-size: 16px; font-weight: 650; margin-bottom: 6px; line-height: 1.3; }
-  .card .d { font-size: 13.5px; line-height: 1.55; color: var(--text-2); flex: 1; }
-  .card.feature { grid-column: span 3; flex-direction: row; gap: 28px; align-items: center; padding: 18px 2px 22px; border-top: 1px solid var(--border-2); }
-  .card.feature .t { font-family: var(--serif); font-size: 25px; margin-bottom: 6px; font-weight: 600; letter-spacing: -.01em; }
-  .card.feature .body { flex: 1; }
-  .card.feature .nums { display: flex; gap: 28px; flex-wrap: wrap; }
-  .card.feature .nums div { font-size: 12.5px; color: var(--text-2); max-width: 150px; }
-  .card.feature .nums b { display: block; font-size: 34px; font-weight: 700; letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; }
-  .pipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 32px; }
-  .pipe > div { padding: 14px 2px 4px; border-top: 1px solid var(--border-2); }
-  .pipe b { display: block; font-size: 15px; margin: 6px 0 4px; }
-  .pipe p { font-size: 13px; line-height: 1.55; color: var(--text-2); margin: 0; }
-  @media (max-width: 980px) {
-    .board { grid-template-columns: repeat(4, 1fr); }
-    .kpis, .grid { grid-template-columns: 1fr 1fr; }
-    .card.feature { grid-column: span 2; }
-    .pipe { grid-template-columns: 1fr 1fr; }
-  }
-  @media (max-width: 680px) {
-    .hero-copy { padding-top: 30px; }
-    .hero .lead { font-size: 16px; }
-    .worldmap { margin-top: 8px; padding: 0; overflow: hidden; }
-    .worldmap .frame { width: 165%; margin-left: -50%; }
-    .worldmap .cp text.sub, .maplegend { display: none; }
-    .board { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 16px 24px; scrollbar-width: none; }
-    .chip { flex: 0 0 140px; scroll-snap-align: start; }
-    .kpis, .grid, ol.story, .pipe { grid-template-columns: 1fr; }
-    .card.feature { grid-column: auto; flex-direction: column; align-items: flex-start; gap: 16px; }
-    .csi { grid-template-columns: 1fr; padding: 14px 2px 4px; gap: 12px; }
-    .csi .v { font-size: 46px; }
-    section.blk { padding-top: 34px; }
+  .hero { background: var(--sea); display: grid; grid-template-columns: 392px minmax(0, 1fr); border-bottom: 1px solid var(--rule); overflow: hidden; }
+  .say { padding: 40px 12px 28px 32px; display: flex; flex-direction: column; }
+  .say h1 { font: 620 42px/1.08 var(--serif); letter-spacing: -.018em; margin: 0; }
+  .say p { margin: 18px 0 0; font-size: 16px; line-height: 1.55; color: var(--text-2); max-width: 42ch; }
+  .say .go { margin-top: 18px; font-weight: 600; font-size: 15px; padding: 6px 0; }
+  .key { margin-top: auto; padding-top: 26px; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+  .key div { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; margin-top: 12px; }
+  .key .mi { background: var(--sea); }
+  #map { min-height: 540px; }
+  #map svg { overflow: hidden; }
+  .sea-name { font: italic 400 15px Georgia, serif; fill: var(--text-2); letter-spacing: .06em; }
+  .cp text { paint-order: stroke; stroke: var(--sea); stroke-width: 4px; stroke-linejoin: round; font-size: 13px; fill: var(--text); }
+  .cp text.n { font-size: 14px; font-weight: 650; }
+  .cp a { outline-offset: 4px; }
+  .cp:hover .rim, .cp a:focus-visible .rim { stroke-width: 3.5; }
+  .home h2 { max-width: 24em; margin-bottom: 0; }
+  .home main > section { display: block; padding-top: 64px; }
+  .sub { margin: 10px 0 0; color: var(--text-2); font-size: 15.5px; }
+  #led { border-top: 1px solid var(--rule); margin-top: 26px; min-height: 644px; padding-top: 6px; }
+  .ctl { display: flex; gap: 18px; align-items: center; padding: 12px 0 0; font-size: 13px; color: var(--text-2); flex-wrap: wrap; }
+  .ctl input { flex: 1; min-width: 200px; accent-color: var(--text); height: 28px; }
+  .ctl output { font-weight: 650; color: var(--text); min-width: 150px; font-variant-numeric: tabular-nums; }
+  .lg { gap: 6px 20px; }
+  .lg i { display: inline-block; width: 12px; height: 12px; vertical-align: -2px; margin-right: 6px; }
+  .two { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 64px; }
+  .home main .two > div { grid-column: auto; }
+  main ul.cnt { list-style: none; padding: 0; margin: 26px 0 0; max-width: none; min-height: 300px; }
+  .cnt li { padding: 12px 0; margin: 0; border-top: 1px solid var(--border); font-size: 15px; line-height: 1.45; }
+  .cnt .t { display: flex; justify-content: space-between; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cnt .bar { height: 12px; border: 1.5px solid var(--text); margin: 7px 0 6px; }
+  .cnt .bar i { display: block; height: 100%; background: var(--text); }
+  .cnt li:first-child .bar i { background: var(--sig); }
+  .cnt small { font-size: 13px; color: var(--text-2); }
+  #sc { margin-top: 26px; min-height: 212px; }
+  .idx { display: grid; grid-template-columns: 200px minmax(0, 1fr); margin-top: 26px; border-top: 1px solid var(--rule); }
+  .idx > * { border-bottom: 1px solid var(--border); }
+  .idx h3 { font-size: 15px; font-weight: 650; padding: 16px 0; margin: 0; }
+  main .idx ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; padding: 8px 0; margin: 0; max-width: none; }
+  .idx li { padding: 8px 0; margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+  .idx li a { font-weight: 600; font-size: 15.5px; }
+  .stamp { margin-top: 16px; }
+  @media (min-width: 761px) { .key.mob { display: none; } }
+  @media (min-width: 761px) and (max-width: 1100px) { .hero { grid-template-columns: 300px minmax(0, 1fr); } .say h1 { font-size: 33px; } .say { padding-left: 24px; } }
+  @media (max-width: 760px) {
+    .hero { display: block; }
+    .say { padding: 26px 16px 12px; }
+    .say h1 { font-size: 33px; }
+    .key { display: none; }
+    .key.mob { display: block; padding: 4px 16px 20px; }
+    #map { min-height: 460px; }
+    .home main > section { padding-top: 48px; }
+    .two, .idx { display: block !important; }
+    .two > div + div { margin-top: 48px; }
+    main .idx ul { grid-template-columns: 1fr; }
+    .idx h3 { border: 0; padding-bottom: 0; }
   }
 </style>
 </head>
 <body class="home">
-<section class="hero theme-dark">
-  <div class="wrap hero-copy">
-    <h1>Seven straits carry the world's seaborne oil, and one of them has gone dark.</h1>
-    <p class="lead">Comtrack follows oil tankers through the seven maritime chokepoints, from Malacca to Panama, every week: transits, radar satellites, incidents, prices and stocks. The case in point is Hormuz: since the strikes of 28 February 2026 its visible tanker traffic has all but vanished, radar still sees ships, and Brent trades above what fundamentals justify.</p>
-    <div class="cta">
-      <a class="btn primary" href="map.html">Open the flow map</a>
-      <a class="btn" href="research/hormuz-note.html">Hormuz research note</a>
-    </div>
-    <div class="stamp asof" id="asof">Loading the latest data...</div>
+<section class="hero">
+  <div class="say">
+    <h1 id="h1">Tankers through Hormuz and the other oil chokepoints, week by week.</h1>
+    <p>Hormuz has been shut to visible traffic since March 2026. Ships with their transponder off are missing from this count. Comtrack follows seven oil chokepoints every week from free public data.</p>
+    <a class="go" href="research/hormuz-note.html">Read the Hormuz research note</a>
+    <div class="key" data-key></div>
   </div>
-  <div class="worldmap" id="worldmap" aria-label="Map of the main tanker lanes and the seven oil chokepoints">
-    <div class="frame"><img class="land" src="assets/world.svg" alt=""><svg class="ov" id="ov" viewBox="0 0 1200 550" role="img" aria-label="Tanker lanes and chokepoints"></svg></div>
-    <div class="maplegend"><span><i style="border-color:var(--c1)"></i>tanker lane</span><span><i class="dash" style="border-color:var(--neg)"></i>through a disrupted strait</span><span><i class="solid" style="border-color:var(--warn)"></i>diversion route</span><span data-metric="oil_flow_2023">circle size: oil carried, 2023 (EIA)</span><span data-metric="transits_vs_normal">figures: tankers last week vs normal</span></div>
-  </div>
-  <div class="board" id="board"></div>
+  <div id="map"></div>
+  <div class="key mob" data-key></div>
 </section>
 
-<main class="wrap">
-  <section class="blk">
-    <div class="sec-h"><h2>Focus: the Strait of Hormuz</h2><p>A fifth of world oil consumption, with no sea route around it. Three numbers on what changed in 2026.</p></div>
-    <div class="kpis">
-      <div class="kpi" data-metric="crisis_transits_yoy">
-        <div class="k">Visible tanker traffic at Hormuz</div>
-        <div class="v" id="k1">...</div>
-        <div class="s" id="k1s">AIS-visible tanker transits since March 2026 against the year before (IMF PortWatch).</div>
-        <div class="more"><a href="analyse.html">Transits against Brent</a></div>
-      </div>
-      <div class="kpi" data-metric="sar_dark_share">
-        <div class="k">Radar ships with no AIS signal</div>
-        <div class="v" id="k2">...</div>
-        <div class="s" id="k2s">Share of Sentinel-1 vessel detections around Hormuz matched to no AIS signal (Global Fishing Watch).</div>
-        <div class="more"><a href="dark.html">Dark tankers method</a></div>
-      </div>
-      <div class="kpi" data-metric="risk_premium">
-        <div class="k">Geopolitical premium in Brent</div>
-        <div class="v" id="k3">...</div>
-        <div class="s" id="k3s">Brent against a fair value built from inventories, SPR, US output and the dollar, calibrated on calm weeks.</div>
-        <div class="more"><a href="premium.html">Risk premium model</a></div>
-      </div>
+<main>
+  <section>
+    <h2>When a strait has a detour, Brent barely moves. Hormuz has none.</h2>
+    <p class="sub">Weekly tankers at each chokepoint against its own normal since 2019, above the price of Brent on the same clock.</p>
+    <div id="led"></div>
+    <div class="ctl"><label for="wk">Read a week</label><input id="wk" type="range" min="0" max="1" value="1"><output id="wo" for="wk"></output></div>
+    <div class="ctl lg" id="lg" hidden>
+      <span data-metric="transits_vs_normal"><i style="background:var(--sig)"></i>below the line: tankers missing against normal</span>
+      <span data-metric="cape_diversion"><i style="background:var(--up)"></i>above the line: extra tankers, cut at +100%</span>
+      <span data-metric="risk_premium"><i style="background:var(--noise)"></i>Brent fair value and its noise band, filled in where the price breaks out above</span>
+      <span data-metric="event_study">Six-week moves: average Brent after the event against before</span>
+      <span data-metric="oil_flow_2023">mb/d: oil carried in 2023 (EIA)</span>
+    </div>
+    <div class="stamp" id="asof">Loading the latest data...</div>
+  </section>
+
+  <section class="two">
+    <div>
+      <h2>How much traffic is left depends on who is counting</h2>
+      <p class="sub">What each instrument still sees at Hormuz, as a share of its own earlier level. They do not measure the same thing: crossings, barrels, and for radar the ships present at one moment, moored ones included.</p>
+      <ul class="cnt" id="cnt"></ul>
+    </div>
+    <div>
+      <h2>Futures sit at the low end of a managed closure</h2>
+      <p class="sub"><span data-metric="scenario_brent">Brent average for the first quarter of 2027, dollars a barrel.</span> <a href="research/hormuz-note.html">Research note</a> of 13 December 2026, futures of 11 December.</p>
+      <div id="sc"></div>
     </div>
   </section>
 
-  <section class="blk">
-    <div class="sec-h"><h2>Chokepoint Stress Index</h2><p>All six oil chokepoints in one weekly number, since 2019.</p></div>
-    <a class="csi" href="stress.html">
-      <div>
-        <div class="k" data-metric="csi">Six chokepoints, weighted by the oil they carry</div>
-        <div class="v"><span id="csi-v">...</span><span class="pill" id="csi-r"></span></div>
-        <div class="s" id="csi-s">Transits against their own normal, plus incident pressure from the world press. Weekly since 2019, no look-ahead.</div>
-      </div>
-      <div class="csi-chart" id="csi-chart"></div>
-    </a>
-  </section>
-
-  <section class="blk">
-    <div class="sec-h"><h2>From counting ships to a price call</h2><p>How the argument is built, page by page.</p></div>
-    <ol class="story">
-      <li><b>Count the ships.</b><span id="st1">Daily tanker transits through seven chokepoints since 2019, from IMF PortWatch. At Hormuz the count collapsed in March 2026; in the Red Sea in 2024 traffic was rerouted round the Cape instead.</span> See the <a class="go" href="map.html">flow map</a>, <a class="go" href="flows.html">trade flows</a> and <a class="go" href="analyse.html">Hormuz vs Brent</a>.</li>
-      <li><b data-metric="radar_ships">Question the count.</b><span id="st2">An AIS count is not a volume. Published estimates (Kpler, Vortexa, IEA) and two independent radar sources show far more traffic than the AIS count: tankers keep crossing with transponders off, though far fewer than before the war.</span> See <a class="go" href="dark.html">dark tankers</a> and the <a class="go" href="radar.html">radar view</a>.</li>
-      <li><b>Price the risk.</b><span id="st3">A fundamentals fair value for Brent isolates the geopolitical premium: what the market pays above inventories, supply and the dollar.</span> See the <a class="go" href="premium.html">risk premium</a>.</li>
-      <li><b>Monitor and make a call.</b><span id="st4">A weekly stress index tracks the six oil chokepoints at once; the research note turns it into reopening scenarios to end Q1 2027 with a probability-weighted Brent against the futures.</span> See the <a class="go" href="stress.html">stress index</a> and the <a class="go" href="research/hormuz-note.html">research note</a>.</li>
-    </ol>
-  </section>
-
-  <section class="blk" id="models">
-    <div class="sec-h"><h2>Research and models</h2><p>Every page recomputes from the latest collected data.</p></div>
-    <div class="grid">
-      <a class="card feature" href="research/hormuz-note.html">
-        <div class="body">
-          <div class="t">Hormuz: the market has priced the reopening before the ships</div>
-          <div class="d">Commodities-desk style note of 13 December 2026: residual premium in Brent, reopening, status quo and escalation with probabilities and price ranges, impact on the Brent-WTI spread, indicators to watch. HTML and PDF.</div>
-        </div>
-        <div class="nums">
-          <div data-metric="scenario_brent"><b>88.4</b>Probability-weighted Brent, USD</div>
-          <div><b>84.8</b>Brent February futures, 11 Dec</div>
-        </div>
-      </a>
-      <a class="card" href="brief/"><div class="t">Weekly brief</div><div class="d">A short desk note every Monday after the collection: transits against normal, stress index, incidents, Brent and WTI, US stocks, risk premium. Written from the data by fixed rules, with an archive and an RSS feed.</div></a>
-      <a class="card" href="premium.html"><div class="t">Geopolitical risk premium</div><div class="d">Log Brent on US stocks, SPR, production and the broad dollar, fitted on calm weeks only. Event study from Abqaiq to Hormuz, robustness across specifications, out-of-sample check.</div></a>
-      <a class="card" href="stress.html"><div class="t">Chokepoint Stress Index</div><div class="d">Transit gaps against a baseline that does not reset in a crisis, GDELT incidents by severity, weighted by EIA oil flows. It has been checked against seven disruption episodes since 2019.</div></a>
-      <a class="card" href="backtest.html"><div class="t">Do the signals anticipate Brent?</div><div class="d">Stress index and risk premium against Brent, the Brent-WTI spread and volatility: out-of-sample forecasts, Granger tests, long/flat strategies with costs and placebos. The result is null, and the page says so.</div></a>
-      <a class="card" href="dark.html"><div class="t">Dark tankers</div><div class="d">Every published estimate of the traffic that crosses, converted to one unit and set against what AIS sees. Cross-checked with Global Fishing Watch radar detections.</div></a>
-      <a class="card" href="radar.html"><div class="t">Radar view of Hormuz and Bab el-Mandeb</div><div class="d">Ships counted on raw Copernicus Sentinel-1 images with an in-house detector, AIS on or off, using open data that needs no key or account.</div></a>
-      <a class="card" href="analyse.html"><div class="t">Hormuz transits against Brent</div><div class="d">Lagged correlations since 2019, four disruption episodes compared, Brent-WTI spread, redistribution of traffic across routes.</div></a>
-      <a class="card" href="flows.html"><div class="t">World crude trade flows</div><div class="d">Every country-to-country crude flow since 2019 (CEPII BACI, UN Comtrade monthly), routed over sea lanes and pipelines and animated year by year or month by month. Russia's turn to Asia, the Red Sea detour, Hormuz in 2026.</div></a>
-      <a class="card" href="map.html"><div class="t">World oil flow map</div><div class="d">Seven chokepoints with tankers per day, one-year trend, incidents and EIA fundamentals on one screen.</div></a>
-    </div>
-  </section>
-
-  <section class="blk">
-    <div class="sec-h"><h2>How it is built</h2><p>The whole pipeline runs on free services, and every number on the site is read from the latest data.</p></div>
-    <div class="pipe">
-      <div><b>Collect with Python</b><p>IMF PortWatch, EIA, the Federal Reserve Board, GDELT, Global Fishing Watch, Sentinel-1 radar scenes. Each source is independent, so one failure never stops the rest.</p></div>
-      <div><b>Schedule on GitHub Actions</b><p>Runs every Monday, tests the code, recomputes the models and commits the results to the repository.</p></div>
-      <div><b>Model with open methods</b><p>Stress index, Brent fair value, dark-traffic estimates and backtests, each with its code and its limits stated.</p></div>
-      <div><b>Publish a static site</b><p>GitHub Pages reads the data files. Aggregate counts only: no individual ship position is published.</p></div>
-    </div>
+  <section>
+    <h2>Everything on the site</h2>
+    <div class="idx" id="idx"></div>
   </section>
 </main>
 
-<script src="assets/flows.js"></script>
+<script src="assets/ledger.js"></script>
 <script>
-const getJson = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
-const getCsv = url => fetch(url).then(r => r.ok ? r.text() : '').then(t => {
-  if (!t) return [];
-  const [h, ...rows] = t.trim().split(/\r?\n/); const k = h.split(',');
-  return rows.filter(Boolean).map(r => Object.fromEntries(r.split(',').map((v, i) => [k[i], v])));
-}).catch(() => []);
 const $ = id => document.getElementById(id);
+const getJson = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
+const getText = url => fetch(url).then(r => r.ok ? r.text() : '').catch(() => '');
 const fmt = (x, d = 0) => x == null || isNaN(x) ? 'n/a' : Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-const signed = (x, d = 0) => (x > 0 ? '+' : x < 0 ? '−' : '') + fmt(Math.abs(x), d);
-const day = d => d ? new Date(d.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : 'n/a';
-const pctOf = x => fmt(100 * x, 0) + '%';
-const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const signed = (x, d = 0) => (x > 0 ? '+' : x < 0 ? '\u2212' : '') + fmt(Math.abs(x), d);
+const T = s => Date.parse(s + 'T00:00:00Z');
+const day = (s, o = { day: 'numeric', month: 'short', year: 'numeric' }) => new Date(T(s)).toLocaleDateString('en-GB', { ...o, timeZone: 'UTC' });
+const span = (a, b) => day(a, a.slice(0, 7) === b.slice(0, 7) ? { day: 'numeric' } : { day: 'numeric', month: 'long' }) + ' to ' + day(b, { day: 'numeric', month: 'long', year: 'numeric' });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 const WAR = '2026-02-28';
+const NAMES = { hormuz: 'Hormuz', bab_el_mandeb: 'Bab el-Mandeb', suez: 'Suez Canal', malacca: 'Malacca', bosporus: 'Bosporus', panama: 'Panama Canal', cape_good_hope: 'Cape of Good Hope' };
 
-// Hero map: lanes and chokepoints on an equirectangular frame (lon -100..140, lat 62..-48, 5 px a degree, as assets/world.svg).
-const PX = ([lat, lon]) => [(lon + 100) * 5, (62 - lat) * 5];
-const SHORT = { hormuz: 'Hormuz', bab_el_mandeb: 'Bab el-Mandeb', suez: 'Suez', malacca: 'Malacca', bosporus: 'Bosporus', panama: 'Panama', cape_good_hope: 'Cape of Good Hope' };
-const CENTER = { hormuz: [26.4, 56.3], bab_el_mandeb: [12.7, 43.4], suez: [30.4, 32.5], malacca: [1.3, 103.9], bosporus: [41.1, 29.05], panama: [9.1, -79.7], cape_good_hope: [-34.6, 18.5] };
-const LABEL = { hormuz: [14, -12, 'start'], bab_el_mandeb: [-14, 22, 'end'], suez: [-14, -6, 'end'], malacca: [14, 18, 'start'], bosporus: [-14, -8, 'end'], panama: [-14, 4, 'end'], cape_good_hope: [14, 18, 'start'] };
-const smooth = pts => {
-  const p = pts.map(PX);
-  let d = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
-  for (let i = 0; i < p.length - 1; i++) {
-    const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
-    const c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
-    d += `C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}`;
+// ---------------------------------------------------------------- the chart of the sea
+// Ring: tankers in a normal week. Disc: tankers of the latest week. Areas follow the counts.
+let hero = null;
+const isMob = () => innerWidth <= 760;
+function gauge(x, y, now, normal, R) {
+  const r = R(normal), q = R(now), c = now < 0.5 * normal ? 'var(--sig)' : 'var(--text)';
+  return `<circle class="rim" cx="${x}" cy="${y}" r="${r}" fill="var(--bg)" stroke="${c}" stroke-width="2"/>` + (q > r
+    ? `<circle cx="${x}" cy="${y}" r="${q}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--bg)" stroke-width="2"/>`
+    : `<circle cx="${x}" cy="${y}" r="${q}" fill="${c}"/>`);
+}
+function drawMap() {
+  if (!hero) return;
+  const { land, lanes, latest } = hero, mob = isMob();
+  const lon0 = mob ? -3 : -19, lon1 = mob ? 123 : 139.6, lat0 = mob ? 48 : 57, lat1 = mob ? -47 : -42;
+  const W = mob ? 390 : 1048, k = W / (lon1 - lon0), ky = k * 1.13, H = (lat0 - lat1) * ky, R = n => Math.sqrt(n) * (mob ? 0.95 : 1.62);
+  const P = (lat, lon) => [(lon - lon0) * k, (lat0 - lat) * ky];
+  // assets/world.svg is drawn at 5 px a degree from 62 N, 100 W
+  const outline = proj => land.map(d => d.replace(/([ML]?)(-?[\d.]+),(-?[\d.]+)/g, (m, c, a, b) => { const p = proj(62 - b / 5, a / 5 - 100); return c + p[0].toFixed(1) + ',' + p[1].toFixed(1); })).join('');
+  const w = v => Math.max(0.8, v / 13300 * (mob ? 10 : 21));
+  const ln = lanes.map(([v, h, pts]) => [v, h, pts.map((p, i) => (i && Math.abs(p[1] - pts[i - 1][1]) < 90 ? 'L' : 'M') + P(p[0], p[1]).map(z => z.toFixed(1))).join('')]);
+  const hz = ln.filter(l => l[1] > 250), coast = outline(P);
+  const at = { hormuz: [26.4, 56.3], bab_el_mandeb: [12.7, 43.4], suez: [30.4, 32.5], malacca: [1.8, 102.6], bosporus: [41.1, 29.05], cape_good_hope: [-35.4, 18.5] };
+  const lab = mob
+    ? { hormuz: [26, -8, 'start'], bab_el_mandeb: [-18, 24, 'end'], suez: [-16, 6, 'end'], malacca: [-6, 44, 'middle'], bosporus: [18, -2, 'start'], cape_good_hope: [14, 20, 'start'] }
+    : { hormuz: [42, -22, 'start'], bab_el_mandeb: [-30, 24, 'end'], suez: [-26, 2, 'end'], malacca: [-44, 24, 'end'], bosporus: [-28, -4, 'end'], cape_good_hope: [24, 26, 'start'] };
+  const label = (id, x, y, anchor) => { const s = latest[id]; return `<text class="n" x="${x}" y="${y}" text-anchor="${anchor}">${mob ? NAMES[id].replace(' of Good Hope', '') : NAMES[id]}</text><text x="${x}" y="${y + 17}" text-anchor="${anchor}">${s.now} of ${fmt(s.normal)}</text>`; };
+  const link = (id, inner) => `<g class="cp"><a href="map.html" aria-label="${NAMES[id]}: ${latest[id].now} tankers in the latest week, ${fmt(latest[id].normal)} in a normal one">${inner}</a></g>`;
+  const points = Object.entries(at).filter(([id]) => latest[id]).map(([id, c]) => { const [x, y] = P(...c), [dx, dy, a] = lab[id]; return link(id, gauge(x, y, latest[id].now, latest[id].normal, R) + label(id, x + dx, y + dy, a)); }).join('');
+  let inset = '';
+  if (!mob && latest.panama) {
+    const x0 = 16, y0 = H - 176, q = (lat, lon) => [x0 + (lon + 90) * 8, y0 + (19 - lat) * 9], g = q(9.1, -79.7);
+    inset = `<clipPath id="ic"><rect x="${x0}" y="${y0}" width="160" height="160"/></clipPath><g clip-path="url(#ic)"><rect x="${x0}" y="${y0}" width="160" height="160" fill="var(--sea)"/><path d="${outline(q)}" fill="var(--land)" stroke="var(--coast)" stroke-width=".8"/></g>`
+      + `<rect x="${x0}" y="${y0}" width="160" height="160" fill="none" stroke="var(--rule)"/>` + link('panama', gauge(g[0], g[1], latest.panama.now, latest.panama.normal, R) + label('panama', x0 + 10, y0 + 22, 'start'));
   }
-  return d;
-};
-const STC = { disrupted: 'var(--neg)', diversion: 'var(--warn)', strained: 'var(--warn)', normal: 'var(--c1)' };
-
-function heroMap(si) {
-  const L = si && si.latest, ov = $('ov'), box = $('worldmap');
-  const byId = Object.fromEntries(((L && L.chokepoints) || []).map(c => [c.id, c]));
-  let s = '';
-  FLOWS.routes.forEach(r => {
-    const st = FLOWS.routeStatus(r, L), d = smooth(r.pts), w = 1.6 + Math.max(...r.via.map(cp => FLOWS.mbd[cp] || 6)) / 7;
-    s += `<path class="route base" d="${d}" stroke="${STC[st]}" stroke-width="${w + 2}"/><path class="route flow ${st}" d="${d}" stroke="${STC[st]}" stroke-width="${w}"/>`;
-  });
-  Object.keys(CENTER).forEach(id => {
-    const [x, y] = PX(CENTER[id]), st = FLOWS.status(id, L), mbd = FLOWS.mbd[id], r = mbd ? 5 + Math.sqrt(mbd) * 2.2 : 7;
-    const c = byId[id], [dx, dy, anchor] = LABEL[id];
-    const sub = id === 'cape_good_hope' ? (L ? signed(L.cape_diversion_pct, 0) + '% transits vs normal' : '') : c ? signed(c.transits_vs_normal_pct, 0) + '% vs normal' : '';
-    s += `<g class="cp" data-id="${id}" tabindex="0">${st === 'disrupted' ? `<circle class="ring" cx="${x}" cy="${y}" r="${r + 5}"/>` : ''}`
-      + `<circle class="core" cx="${x}" cy="${y}" r="${r}" fill="${st === 'normal' ? 'var(--pos)' : STC[st]}"/>`
-      + `<text x="${x + dx}" y="${y + dy}" text-anchor="${anchor}">${SHORT[id]}</text>`
-      + `<text class="sub" x="${x + dx}" y="${y + dy + 15}" text-anchor="${anchor}">${sub}</text></g>`;
-  });
-  ov.innerHTML = s;
-  const tip = document.createElement('div'); tip.className = 'tip'; box.appendChild(tip);
-  const show = (id, ev) => {
-    const c = byId[id], mbd = FLOWS.mbd[id];
-    tip.innerHTML = `<b>${SHORT[id]}</b><br>` + (mbd ? `${fmt(mbd, 1)} million barrels a day in 2023 (EIA)<br>` : 'Bypass route around Africa<br>')
-      + (c ? `Tankers last week: <b>${fmt(c.transits, 0)}</b> against a normal of ${fmt(c.normal, 0)} (${signed(c.transits_vs_normal_pct, 0)}%)<br>Stress score ${fmt(c.S, 1)} of 100` : L ? `Transits ${signed(L.cape_diversion_pct, 0)}% against their normal: ships diverted round Africa` : '');
-    tip.style.display = 'block';
-    const b = box.getBoundingClientRect(), g = ov.querySelector(`[data-id="${id}"] .core`).getBoundingClientRect();
-    let left = g.left - b.left + g.width + 10; if (left > b.width - 290) left = g.left - b.left - 290;
-    tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(0, g.top - b.top - 20) + 'px';
-    ov.querySelectorAll('.cp').forEach(n => n.classList.toggle('on', n.dataset.id === id));
-    document.querySelectorAll('.chip').forEach(n => n.classList.toggle('on', n.dataset.id === id));
-  };
-  const hide = () => { tip.style.display = 'none'; document.querySelectorAll('.cp.on, .chip.on').forEach(n => n.classList.remove('on')); };
-  ov.querySelectorAll('.cp').forEach(g => {
-    g.addEventListener('pointerenter', e => show(g.dataset.id, e));
-    g.addEventListener('pointerdown', e => show(g.dataset.id, e));
-    g.addEventListener('focus', e => show(g.dataset.id, e));
-    g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
-  });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('.cp, .chip')) hide(); });
-
-  // Live board under the map, one chip per chokepoint, biggest oil flow first.
-  const order = ['malacca', 'hormuz', 'bab_el_mandeb', 'suez', 'bosporus', 'panama', 'cape_good_hope'];
-  $('board').innerHTML = order.map(id => {
-    const c = byId[id], st = FLOWS.status(id, L), mbd = FLOWS.mbd[id];
-    const v = id === 'cape_good_hope' ? (L ? L.cape_diversion_pct : null) : c ? c.transits_vs_normal_pct : null;
-    const cls = st === 'disrupted' ? 'neg' : st === 'diversion' || st === 'strained' ? 'warn' : '';
-    const dot = st === 'disrupted' ? 'var(--neg)' : cls ? 'var(--warn)' : 'var(--pos)';
-    return `<div class="chip" tabindex="0" role="button" data-id="${id}"${id === 'cape_good_hope' ? ' data-metric="cape_diversion"' : ''}><div class="nm"><span class="dot" style="background:${dot}"></span>${SHORT[id]}</div>`
-      + `<div class="vv ${cls}">${v == null ? 'n/a' : signed(v, 0) + '%'}</div><div class="ss">tankers vs normal${mbd ? ', ' + fmt(mbd, 1) + ' mb/d' : ', bypass'}</div></div>`;
-  }).join('');
-  document.querySelectorAll('.chip').forEach(n => {
-    n.addEventListener('click', e => show(n.dataset.id, e));
-    n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(n.dataset.id, { target: n, clientX: n.getBoundingClientRect().left, clientY: n.getBoundingClientRect().top }); } });
+  const [sx, sy] = P(-30, 66);
+  $('map').innerHTML = `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="group" aria-label="Chart of the oil chokepoints: tankers of the latest week against a normal week">
+    <path d="${coast}" fill="none" stroke="var(--shoal)" stroke-width="${mob ? 8 : 16}" stroke-linejoin="round" opacity=".55"/><path d="${coast}" fill="none" stroke="var(--shoal)" stroke-width="${mob ? 4 : 8}" stroke-linejoin="round"/>
+    <path d="${coast}" fill="var(--land)" stroke="var(--coast)" stroke-width=".8"/><text class="sea-name" x="${sx}" y="${sy}">Indian Ocean</text>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="var(--lane)" opacity=".75">${ln.map(l => l[0] - l[1] > 40 ? `<path d="${l[2]}" stroke-width="${w(l[0] - l[1]).toFixed(1)}"/>` : '').join('')}</g>
+    <g stroke="var(--sig)">${hz.map(l => `<path d="${l[2]}" stroke-width="${(w(l[1]) + 1.6).toFixed(1)}"/>`).join('')}</g><g stroke="var(--sea)">${hz.filter(l => w(l[1]) > 1.4).map(l => `<path d="${l[2]}" stroke-width="${(w(l[1]) - 1).toFixed(1)}"/>`).join('')}</g></g>${points}${inset}</svg>`;
+}
+function drawKey(week, year) {
+  const panama = hero.latest.panama;
+  document.querySelectorAll('[data-key]').forEach(n => {
+    n.innerHTML = `<div><svg width="60" height="44" viewBox="0 0 60 44" aria-hidden="true"><circle cx="30" cy="22" r="20" fill="var(--bg)" stroke="var(--text)" stroke-width="2"/><circle cx="30" cy="22" r="12" fill="var(--text)"/></svg><span data-metric="transits_vs_normal">Ring: tankers in a normal week. Disc: tankers seen in the week of ${day(week)}. Magenta: more than half are missing.</span></div>
+      <div><svg width="60" height="16" aria-hidden="true"><path d="M4 8H56" stroke="var(--sig)" stroke-width="10"/><path d="M4 8H56" stroke="var(--sea)" stroke-width="7"/></svg><span data-metric="sea_lane_volume">Hollow magenta lane: crude that came through Hormuz in ${year}, before the closure. Width follows volume.</span></div>
+      <div><svg width="60" height="16" aria-hidden="true"><path d="M4 8H56" stroke="var(--lane)" stroke-width="7"/></svg><span>Solid lane: other seaborne crude, ${year} (model on CEPII BACI trade).</span></div>`
+      + (n.classList.contains('mob') && panama ? `<div><b style="color:var(--text)">Panama</b><span>${panama.now} of ${fmt(panama.normal)}, outside this frame.</span></div>` : '');
   });
 }
 
-
+// ---------------------------------------------------------------- what each instrument counts
 // Radar: ships present per pass, last six weeks against before the war, same orbit tracks (as on radar.html).
-function radarChange(hist) {
-  const all = hist.filter(r => r.chokepoint === 'hormuz');
+function radarChange(text) {
+  if (!text) return null;
+  const [h, ...rows] = text.trim().split(/\r?\n/), k = h.split(',');
+  const all = rows.map(r => Object.fromEntries(r.split(',').map((v, i) => [k[i], v]))).filter(r => r.chokepoint === 'hormuz');
   if (!all.length) return null;
-  const trackOf = p => { const [h, m] = p.time_utc.split(':').map(Number); return Math.round((h * 60 + m) / 15); };
-  const by = {}; all.forEach(p => (by[trackOf(p)] = by[trackOf(p)] || []).push(p));
-  const cut = new Date(Date.parse(all[all.length - 1].date) - 42 * 864e5).toISOString().slice(0, 10);
-  const rows = Object.values(by).map(ps => {
-    const pre = ps.filter(p => p.date < WAR), now = ps.filter(p => p.date > cut);
-    return { n: pre.length, v0: mean(pre.map(p => +p.vessels)), v1: mean(now.map(p => +p.vessels)), ok: pre.length && now.length };
-  }).filter(r => r.ok);
-  if (!rows.length) return null;
-  const w = rows.reduce((a, r) => a + r.n, 0);
-  const v0 = rows.reduce((a, r) => a + r.v0 * r.n, 0) / w, v1 = rows.reduce((a, r) => a + r.v1 * r.n, 0) / w;
-  return 100 * (v1 / v0 - 1);
+  const by = {}, cut = new Date(T(all[all.length - 1].date) - 42 * 864e5).toISOString().slice(0, 10);
+  all.forEach(p => { const [hh, mm] = p.time_utc.split(':').map(Number), t = Math.round((hh * 60 + mm) / 15); (by[t] = by[t] || []).push(p); });
+  const tr = Object.values(by).map(ps => [ps.filter(p => p.date < WAR), ps.filter(p => p.date > cut)]).filter(([a, b]) => a.length && b.length)
+    .map(([a, b]) => ({ n: a.length, v0: mean(a.map(p => +p.vessels)), v1: mean(b.map(p => +p.vessels)) }));
+  if (!tr.length) return null;
+  return 100 * (tr.reduce((s, r) => s + r.v1 * r.n, 0) / tr.reduce((s, r) => s + r.v0 * r.n, 0) - 1);
+}
+function counts(an, dk, sar) {
+  const est = dk && dk.chokepoints.hormuz.estimates || [], latest = metric => est.filter(e => e.source === 'Kpler' && e.metric === metric).pop();
+  const yoy = an && an.crisis_yoy_pct && an.crisis_yoy_pct.hormuz, cross = latest('tanker_transits_per_day'), oil = latest('oil_mbd'), radar = radarChange(sar);
+  const rows = [];
+  if (yoy != null) rows.push(['Tankers seen on AIS', 100 + yoy, 'IMF PortWatch, since mid-March 2026 against the same weeks a year earlier', 'crisis_transits_yoy']);
+  if (cross) rows.push(['Tanker crossings, dark ships included', 100 * cross.estimated_share, `Kpler, ${span(cross.period_start, cross.period_end)}, against its pre-war level`, 'dark_estimates']);
+  if (oil) rows.push(['Barrels', 100 * oil.estimated_share, `Kpler, ${span(oil.period_start, oil.period_end)}, ship-to-ship transfers in the Gulf of Oman included`]);
+  if (radar != null) rows.push(['Ships present on radar, all types', 100 + radar, 'Sentinel-1, last six weeks against January and February 2026', 'radar_ships']);
+  $('cnt').innerHTML = rows.map(([t, v, s, m]) => `<li><div class="t"><span${m ? ` data-metric="${m}"` : ''}>${t}</span><span>${fmt(v)}%</span></div><div class="bar"><i style="width:${Math.min(100, v).toFixed(1)}%"></i></div><small>${s}</small></li>`).join('');
 }
 
-function csiChart(series, ref, max) {
-  const W = 720, H = 170, m = { l: 30, r: 10, t: 10, b: 22 };
-  const pts = series.filter(p => p.csi != null);
-  if (pts.length < 2) return '';
-  const t0 = Date.parse(pts[0].w), t1 = Date.parse(pts[pts.length - 1].w);
-  const ymax = Math.max(10, ...pts.map(p => p.csi)) * 1.08;
-  const x = d => m.l + (Date.parse(d) - t0) / (t1 - t0) * (W - m.l - m.r);
-  const y = v => H - m.b - v / ymax * (H - m.t - m.b);
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Chokepoint Stress Index, weekly since ${pts[0].w.slice(0, 4)}">`;
-  [0, 20, 40].filter(v => v < ymax).forEach(v => s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`);
-  for (let yr = +pts[0].w.slice(0, 4) + 1; yr <= +pts[pts.length - 1].w.slice(0, 4); yr++) {
-    const xx = x(yr + '-01-01'); s += `<text x="${xx}" y="${H - 6}" text-anchor="middle">${yr}</text>`;
-  }
-  if (ref != null) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--text-3)" stroke-dasharray="3 3"/><text x="${W - m.r - 4}" y="${y(ref) - 4}" text-anchor="end">typical week before Nov 2023: ${fmt(ref, 1)}</text>`;
-  const d = pts.map((p, i) => (i ? 'L' : 'M') + x(p.w).toFixed(1) + ' ' + y(p.csi).toFixed(1)).join(' ');
-  s += `<path d="${d} L${x(pts[pts.length - 1].w).toFixed(1)} ${y(0)} L${x(pts[0].w).toFixed(1)} ${y(0)} Z" fill="var(--accent)" opacity=".08"/>`;
-  s += `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.6"/>`;
-  const last = pts[pts.length - 1];
-  s += `<circle cx="${x(last.w)}" cy="${y(last.csi)}" r="3.5" fill="var(--accent)"/>`;
-  if (max) s += `<text x="${x(max.week) - 6}" y="${y(max.csi) - 6}" text-anchor="end">record ${fmt(max.csi, 1)}</text>`;
-  return s + '</svg>';
+// ---------------------------------------------------------------- scenarios of the dated research note
+const NOTE = { futures: 84.77, weighted: 88.4, scenarios: [['Negotiated reopening', 35, 68, 75], ['Managed closure', 45, 82, 95], ['Escalation', 20, 105, 130]] };
+function scenarios() {
+  const mob = isMob(), W = Math.round($('sc').clientWidth) || 536, H = mob ? 236 : 212, l = mob ? 0 : 168, x = v => l + (v - 60) / 75 * (W - l - 10);
+  let s = '';
+  [60, 80, 100, 120].forEach(v => { s += `<line x1="${x(v)}" x2="${x(v)}" y1="20" y2="${H - 26}" stroke="var(--border)"/><text x="${x(v)}" y="${H - 8}" text-anchor="${v === 60 ? 'start' : 'middle'}">${v}</text>`; });
+  s += `<line x1="${x(NOTE.futures)}" x2="${x(NOTE.futures)}" y1="16" y2="${H - 26}" stroke="var(--sig)" stroke-width="2"/><text x="${x(NOTE.futures) - 6}" y="12" text-anchor="end" style="font-size:13px;font-weight:600;fill:var(--sig)">Futures ${fmt(NOTE.futures, 1)}</text>`
+    + `<line x1="${x(NOTE.weighted)}" x2="${x(NOTE.weighted)}" y1="16" y2="${H - 26}" stroke="var(--text)" stroke-width="2" stroke-dasharray="4 3"/><text x="${x(NOTE.weighted) + 6}" y="12" style="font-size:13px;font-weight:600;fill:var(--text)">Our weighted value ${fmt(NOTE.weighted, 1)}</text>`;
+  NOTE.scenarios.forEach(([t, p, a, b], i) => {
+    const y = (mob ? 44 : 34) + i * (mob ? 60 : 50), h = 8 + p * 0.4, f = NOTE.futures;
+    s += `<text x="0" y="${mob ? y - 8 : y + 12}" style="font-size:14.5px;font-weight:650;fill:var(--text)" stroke="var(--bg)" stroke-width="5" paint-order="stroke">${t}</text><text x="${mob ? W : 0}" y="${mob ? y - 8 : y + 29}" text-anchor="${mob ? 'end' : 'start'}" style="font-size:13px" stroke="var(--bg)" stroke-width="5" paint-order="stroke">${p}%, ${a} to ${b}</text>`
+      + `<rect x="${x(a)}" y="${y}" width="${x(b) - x(a)}" height="${h}" fill="var(--text)"/>` + (a < f && b > f ? `<line x1="${x(f)}" x2="${x(f)}" y1="${y}" y2="${y + h}" stroke="var(--sig)" stroke-width="2"/>` : '');
+  });
+  $('sc').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Brent in the first quarter of 2027: negotiated reopening 68 to 75 dollars, 35%; managed closure 82 to 95, 45%; escalation 105 to 130, 20%. Futures 84.8, weighted value 88.4.">${s}</svg>`;
 }
 
-Promise.all([
-  getJson('data/analysis.json'), getJson('data/dark_traffic.json'), getJson('data/risk_premium.json'),
-  getJson('data/stress_index.json'), getCsv('data/sar_history.csv')
-]).then(([an, dk, rp, si, sar]) => {
-  heroMap(si);
-  const stamps = [];
+// ---------------------------------------------------------------- index of the site
+function index({ si, rp, briefs, pkg }) {
+  const L = si && si.latest, sm = rp && rp.summary, brief = briefs && (briefs.briefs || briefs)[0];
+  const inside = sm && sm.brent <= sm.band_usd[1] && sm.brent >= sm.band_usd[0];
+  const groups = {
+    Monitor: [['map.html', 'Flow map', 'each strait, with incidents and the oil market'], ['flows.html', 'Trade flows', 'country-to-country crude since 2019'],
+      ['stress.html', 'Stress index', L ? `<span data-metric="csi">${fmt(L.csi, 1)} of 100 in the latest week, record ${fmt(si.max.csi, 1)}</span>` : 'six chokepoints in one weekly number'],
+      ['radar.html', 'Radar', 'ships counted on Sentinel-1 images'], ['dark.html', 'Dark tankers', 'published estimates against AIS']],
+    Analysis: [['analyse.html', 'Hormuz vs Brent', 'when transits move the price'], ['premium.html', 'Risk premium', sm ? `${signed(sm.premium_usd, 1)} dollars, ${inside ? 'inside' : 'outside'} the noise band` : 'Brent against a fair value'],
+      ['refined.html', 'Refined products', 'crack spreads and stocks'], ['backtest.html', 'Backtest', 'no edge found in either signal'], ['simulator.html', 'Simulator', 'close a strait, follow the barrels']],
+    Research: [['research/hormuz-note.html', 'Research note', 'scenarios to the end of March 2027'], ['brief/', 'Weekly brief', brief ? esc(brief.title) : 'every Monday'],
+      ['methodology.html', 'Methods', 'one entry per figure'], ['data.html', 'Open data', pkg ? `${pkg.resources.length} datasets, CSV and JSON` : 'CSV and JSON']],
+  };
+  $('idx').innerHTML = Object.entries(groups).map(([g, l]) => `<h3>${g}</h3><ul>${l.map(([h, t, d]) => `<li><a href="${h}">${t}</a><br>${d}</li>`).join('')}</ul>`).join('');
+}
 
-  // 1. Visible traffic at Hormuz
-  const yoy = an && an.crisis_yoy_pct && an.crisis_yoy_pct.hormuz;
-  const hz = dk && dk.chokepoints && dk.chokepoints.hormuz;
-  if (yoy != null) {
-    $('k1').textContent = signed(yoy, 0) + '%';
-    let s = 'AIS-visible tanker transits since March 2026 against the same weeks a year earlier (IMF PortWatch).';
-    const tr = hz && hz.summary && hz.summary.latest && hz.summary.latest['transit estimate'];
-    if (tr) s += ` Visible is not barrels: ${tr.source} still counted about ${fmt(tr.value, 0)} crossings a day in mid-${new Date(tr.period_end + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' })}, against ${fmt(tr.visible_per_day, 1)} visible.`;
-    $('k1s').textContent = s;
-    if (an.regimes && an.regimes.crisis) stamps.push('transits ' + day(an.regimes.crisis.to));
-  } else $('k1').textContent = 'n/a';
-
-  // 2. Dark share on radar
-  const ss = dk && dk.sar_summary && dk.sar_summary.hormuz;
-  if (ss && ss.baseline_dark_share != null && ss.recent_dark_share != null) {
-    $('k2').innerHTML = pctOf(ss.baseline_dark_share) + ' <small>to</small> ' + pctOf(ss.recent_dark_share);
-    const mo = ss.recent_months || [];
-    const mname = m => new Date(m + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
-    $('k2s').textContent = `Share of Sentinel-1 vessel detections around Hormuz matched to no AIS signal, ${ss.baseline_months} months before the war against ${mo.length ? mname(mo[0]) + ' to ' + mname(mo[mo.length - 1]) + ' ' + mo[mo.length - 1].slice(0, 4) : 'the last months'}. Unmatched detections went from ${fmt(ss.baseline_unmatched_per_month)} to ${fmt(ss.recent_unmatched_per_month)} a month (Global Fishing Watch).`;
-  } else $('k2').textContent = 'n/a';
-
-  // 3. Risk premium
-  const sm = rp && rp.summary;
-  if (sm) {
-    $('k3').innerHTML = signed(sm.premium_usd, 0) + ' <small>USD/bbl</small>';
-    $('k3s').textContent = `Brent at ${fmt(sm.brent, 2)} against a fundamentals fair value of ${fmt(sm.fair, 2)}, week of ${day(sm.latest_week)}. Crisis peak ${signed(sm.crisis_peak_usd, 0)} USD (${day(sm.crisis_peak_week)}); the fair value uses inventories, SPR, US output and the dollar, fitted on calm weeks only.`;
-    stamps.push('Brent ' + day(sm.latest_week));
-  } else $('k3').textContent = 'n/a';
-
-  // Stress index
-  if (si && si.latest) {
-    const L = si.latest, ref = si.pre_2024_reference;
-    $('csi-v').textContent = fmt(L.csi, 1);
-    $('csi-r').textContent = L.regime || '';
-    if (/sever|high/i.test(L.regime || '')) $('csi-r').classList.add('hot');
-    $('csi-s').textContent = `Week of ${day(L.week)}: ${fmt(L.percentile_since_start, 0)}th percentile since 2019, against ${ref ? fmt(ref.median, 1) : 'n/a'} in a typical week before November 2023`
-      + (si.max ? ` and a record ${fmt(si.max.csi, 1)} (${day(si.max.week)})` : '') + `. Transits against their own normal plus incident pressure from the press, weighted by the oil each chokepoint carries.`;
-    $('csi-chart').innerHTML = csiChart(si.series || [], ref && ref.median, si.max);
-    stamps.push('stress index ' + day(L.week));
-  } else $('csi-v').textContent = 'n/a';
-
-  // Story lines with live figures
-  if (yoy != null) $('st1').textContent = `Daily tanker transits through seven chokepoints since 2019, from IMF PortWatch. At Hormuz the AIS-visible count fell ${fmt(Math.abs(yoy), 0)}% from March 2026; in the Red Sea in 2024 traffic was rerouted round the Cape instead, with little effect on price.`;
-  const rc = radarChange(sar);
-  if (rc != null && ss) $('st2').textContent = `An AIS count is not a volume. Our own Sentinel-1 detector counts ${fmt(Math.abs(rc), 0)}% ${rc < 0 ? 'fewer' : 'more'} ships in the strait per radar pass than in January-February 2026, where AIS shows ${fmt(Math.abs(yoy), 0)}% fewer, and Global Fishing Watch's matched detections show the share without AIS rising to ${pctOf(ss.recent_dark_share)}. Tankers keep crossing with transponders off: far fewer than before the war, but far more than the AIS count shows.`;
-  if (sm) $('st3').textContent = `A fundamentals fair value for Brent isolates the geopolitical premium: ${signed(sm.premium_usd, 0)} USD a barrel today, ${signed(sm.crisis_peak_usd, 0)} at the April peak, above the Ukraine shock of 2022. Its link with transits is a regime switch, not a slope.`;
-
-  $('asof').textContent = stamps.length ? 'Latest data: ' + stamps.join(', ') + ', refreshed every Monday.' : 'Data unavailable for now.';
-});
+Promise.all([getJson('data/transits_weekly.json'), getJson('data/sea_lanes.json'), getText('assets/world.svg'), getJson('data/risk_premium.json'), getJson('data/analysis.json'),
+  getJson('data/dark_traffic.json'), getText('data/sar_history.csv'), getJson('data/stress_index.json'), getJson('data/briefs/index.json'), getJson('data/v1/datapackage.json')])
+  .then(([tw, sl, world, rp, an, dk, sar, si, briefs, pkg]) => {
+    index({ si, rp, briefs, pkg });
+    counts(an, dk, sar);
+    scenarios();
+    if (!tw) { $('asof').textContent = 'Transit data unavailable for now.'; return; }
+    const n = tw.weeks.length - 1, week = tw.weeks[n];
+    const latest = Object.fromEntries(Object.entries(tw.chokepoints).filter(([, c]) => c.normal[n]).map(([id, c]) => [id, { now: c.transits[n], normal: c.normal[n] }]));
+    if (latest.hormuz) $('h1').textContent = `AIS saw ${latest.hormuz.now} tankers cross Hormuz in the week of ${day(week, { day: 'numeric', month: 'long' })}. A normal week is ${fmt(latest.hormuz.normal)}.`;
+    hero = { land: [...world.matchAll(/ d="([^"]+)"/g)].map(m => m[1]), lanes: sl ? sl.lanes : [], latest };
+    drawMap(); drawKey(week, sl ? sl.year : 'the latest year');
+    if (rp) {
+      const oil = si ? si.params.weights_mbd : {};
+      ledger({ host: $('led'), slider: $('wk'), output: $('wo'), legend: $('lg'), transits: tw, premium: rp.series, events: an && an.events, names: NAMES, oil });
+      $('asof').textContent = `Transits to the week of ${day(week)}, Brent to the week ending ${day(rp.summary.latest_week)}, collected every Monday.`;
+    }
+    let mob = isMob();
+    addEventListener('resize', () => { if (isMob() !== mob) { mob = isMob(); drawMap(); } });
+    addEventListener('resize', scenarios);
+  });
 </script>
 </body>
 </html>

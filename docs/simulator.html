@@ -27,26 +27,26 @@
 <script src="assets/simulator-model.js"></script>
 <script src="assets/vendor/leaflet/leaflet.js" defer></script>
 <style>
-  @media (min-width: 900px) { #tiles { grid-template-columns: repeat(3, 1fr); } }
-  :root { --piped: var(--c3); --rerouted: var(--c1); --offset: var(--c4); --lost: var(--neg); }
-  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin: 22px 0 8px; }
+  @media (min-width: 1000px) { #tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px 24px; } }
+  :root { --piped: var(--c1); --rerouted: var(--c3); --offset: var(--lane); --lost: var(--sig); }
+  .panel { background: var(--surface-2); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 20px 22px; margin: 0; }
+  .panel + .tiles { border-top: 0; }
   .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 16px; }
-  .seg button { font: inherit; font-size: 13.5px; font-weight: 560; padding: 7px 12px; border-radius: 4px; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); cursor: pointer; }
-  .seg button:hover { border-color: var(--text-3); }
-  .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-  :root[data-theme="dark"] .seg button[aria-pressed="true"] { color: #1a0b03; }
+  .seg button { font: inherit; font-size: 13.5px; font-weight: 560; padding: 7px 12px; border: 1px solid var(--border-ui); background: var(--surface); color: var(--text); cursor: pointer; }
+  .seg button:hover { border-color: var(--text); }
+  .seg button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
   .ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 26px; }
   .ctl label, .adv label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
   .ctl output { float: right; font-variant-numeric: tabular-nums; color: var(--text); font-weight: 650; }
-  input[type=range] { width: 100%; accent-color: var(--accent); margin: 8px 0 0; }
+  input[type=range] { width: 100%; accent-color: var(--text); margin: 8px 0 0; }
   .radio { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 13.5px; }
   .radio label { font-weight: 500; color: var(--text); font-size: 13.5px; }
   details.adv { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
   details.adv summary { cursor: pointer; font-size: 13.5px; font-weight: 620; }
   .adv .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 20px; margin-top: 12px; }
-  .adv input, .adv select { width: 100%; font: inherit; font-size: 14px; padding: 7px 9px; margin-top: 5px; border-radius: 8px; border: 1px solid var(--border-ui); background: var(--surface-2); color: var(--text); font-variant-numeric: tabular-nums; }
+  .adv input, .adv select { width: 100%; font: inherit; font-size: 14px; padding: 7px 9px; margin-top: 5px; border: 1px solid var(--border-ui); background: var(--surface); color: var(--text); font-variant-numeric: tabular-nums; }
   .adv .hint { font-size: 11.5px; color: var(--text-3); font-weight: 400; line-height: 1.4; margin-top: 3px; }
-  .adv input.changed { border-color: var(--accent); }
+  .adv input.changed { border-color: var(--sig); border-width: 2px; }
   .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
   .acts .btn { padding: 7px 13px; font-size: 13px; cursor: pointer; font-family: inherit; }
   .warn { color: var(--warn); }
@@ -54,24 +54,21 @@
   #t-all tr.sel td { background: var(--accent-soft); }
   td.l, th.l { text-align: left; }
   #f-brent:has(.empty) { min-height: 0; }
-  #lane-map { height: 380px; border-radius: 8px; overflow: hidden; background: var(--bg); }
-  .leaflet-container { font-family: var(--font); background: var(--bg); }
-  .leaflet-tooltip { background: var(--raise); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 12.5px; line-height: 1.45; }
-  .leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent) !important; color: var(--text-3); }
-  .leaflet-control-attribution a { color: var(--text-2); }
-  .leaflet-bar a { background: var(--surface); color: var(--text); border-color: var(--border) !important; }
+  #lane-map { height: 420px; overflow: hidden; background: var(--sea); }
   .scen { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
-  .scen button { font: inherit; font-size: 12.5px; padding: 5px 11px; border-radius: 8px; border: 1px dashed var(--border-2); background: transparent; color: var(--text-2); cursor: pointer; }
-  .scen button:hover, .scen button[aria-pressed="true"] { border-style: solid; border-color: var(--accent); color: var(--text); }
+  .scen button { font: inherit; font-size: 12.5px; padding: 5px 11px; border: 1px dashed var(--border-ui); background: transparent; color: var(--text-2); cursor: pointer; }
+  .scen button:hover, .scen button[aria-pressed="true"] { border-style: solid; border-color: var(--text); color: var(--text); }
   #scen-note { font-size: 12.5px; color: var(--text-2); margin: 4px 0 14px; min-height: 1.2em; }
   @media (max-width: 640px) { #lane-map { height: 300px; } }
 </style>
 </head>
 <body>
 <main>
-  <h1>What if a chokepoint closes? An order-of-magnitude simulator</h1>
-  <p class="lead">Pick one of the seven maritime chokepoints, close it or cut its traffic for a number of weeks, and follow the barrels: how many are affected, how many can take a pipeline or a longer sea route, how many tankers the detour ties up, what it costs per barrel, and how far Brent could move. Every input comes from a free public source and can be changed. It is a model for orders of magnitude, not a forecast.</p>
-  <div class="stamp" id="stamp">Loading...</div>
+  <div class="hd">
+    <h1>What if a chokepoint closes? An order-of-magnitude simulator</h1>
+    <div><p class="lead">Pick one of seven chokepoints, cut its traffic for a number of weeks and follow the barrels: pipelines, detours, tankers tied up, cost per barrel and how far Brent could move. Every input is sourced and can be changed. Orders of magnitude, not a forecast.</p>
+    <div class="stamp" id="stamp">Loading...</div></div>
+  </div>
 
   <div class="panel no-print" id="panel">
     <label class="lbl-cp" style="font-size:12.5px;font-weight:600;color:var(--text-2)">Chokepoint</label>
@@ -94,14 +91,18 @@
       <button class="btn" type="button" id="share">Copy a link to this scenario</button>
     </div>
   </div>
-
   <div class="tiles" id="tiles"></div>
-  <div class="callout" id="takeaway"></div>
 
+  <div class="body">
+    <div><div class="callout" id="takeaway"></div></div>
+    <aside class="side" data-sources="eia,literature,marnet,cepii_baci,iea" data-method="sim_net_loss"></aside>
+  </div>
+
+  <section>
   <h2>Where the affected barrels go</h2>
   <div class="fig" id="f-flow">
     <div class="title" id="f-flow-title">Affected oil flow, million barrels per day</div>
-    <div class="cap">Green: spare pipeline capacity around the chokepoint. Blue: rerouted by sea, delivered late. Grey: offset by emergency stocks or spare capacity outside the area (set in the assumptions). Red: net loss to the market, the part that moves the price.</div>
+    <div class="cap">Piped: spare pipeline capacity around the chokepoint. Rerouted: by sea, delivered late. Offset: covered by emergency stocks or spare capacity outside the area (set in the assumptions). Net loss, in magenta: what the market does without, the part that moves the price.</div>
   </div>
   <p id="txt-flow"></p>
   <div class="fig" id="f-map">
@@ -112,29 +113,39 @@
   <h3 id="exp-title">Who sends and who receives the crude</h3>
   <div class="tbl"><table id="t-exp"></table></div>
   <p class="note" id="exp-note"></p>
+  </section>
 
+  <section>
   <h2>How far Brent could move</h2>
   <div class="fig" id="f-brent">
     <div class="title">Brent during the disruption, USD per barrel, under three sets of elasticities</div>
     <div class="cap">The net loss as a share of world supply, divided by the sum of the short-run supply and demand elasticities, gives the percentage move. The marks are the price before the shock and the three estimates; the band is the range.</div>
   </div>
   <p id="txt-brent"></p>
+  </section>
 
+  <section>
   <h2>The seven chokepoints side by side</h2>
   <p>The same cut and duration applied to each chokepoint with its own sourced defaults. Click a row to load it above.</p>
   <div class="tbl"><table id="t-all"></table></div>
   <p class="note">Brent: central estimate, with the elastic and inelastic cases in brackets. Extra days: one-way detour of a laden tanker at the assumed speed. Changes made in the assumptions panel apply to the selected chokepoint only.</p>
+  </section>
 
+  <section>
   <h2 data-metric="sim_episodes">Does the model match what happened?</h2>
   <p>Two episodes, run with the defaults above and the observed fall in flows. Prices are monthly averages of daily Brent closes (EIA) over the windows shown.</p>
   <div class="tbl"><table id="t-ep"></table></div>
   <p id="txt-ep"></p>
+  </section>
 
+  <section>
   <h2>Assumptions and sources</h2>
   <div class="tbl"><table id="t-src"></table></div>
+  </section>
 
+  <section>
   <h2>Limits, to state before they are asked</h2>
-  <ul>
+  <ul class="wide">
     <li><b>Static, first-order.</b> The model takes one average cut over the whole period. It ignores the ramp-up of pipelines and detours, the backlog of ships already at sea, and the way traders anticipate a reopening.</li>
     <li><b>Linear price response.</b> Elasticities are local measures: a loss of 10 % of world supply is far outside the range they were estimated on. Markets ration through price spikes and demand destruction that a constant elasticity misses. The Hormuz check above shows the central case undershooting May 2026.</li>
     <li><b>Duration and inventories.</b> Short-run elasticities describe roughly a month to a year. For closures of a few weeks commercial inventories absorb much of the shock and the price move should be smaller; the simulator flags durations under four weeks.</li>
@@ -143,9 +154,12 @@
     <li><b>Price, not spread.</b> The output is the Brent flat price. Regional spreads (Dubai against Brent, freight-driven arbitrage), product cracks and the time spreads (backwardation) react differently and often more.</li>
     <li><b>EIA flows are annual averages</b> of crude and products; a closure in a given month hits that month's flows, which can differ. Bab el-Mandeb and Suez flows in 2025 are already halved by the Red Sea attacks: use the 2023 baseline to simulate a closure from normal conditions.</li>
   </ul>
+  </section>
 
+  <section>
   <h2>Method</h2>
   <p class="note" id="method">affected = flow &times; cut; piped = min(affected, spare pipeline capacity); rerouted = (affected &minus; piped) &times; share with a sea alternative; stranded = the rest; net loss = stranded &minus; offsets, where offsets cannot exceed the IEA public stocks spread over the period. Extra round-trip days = 2 &times; extra distance / (speed &times; 24); barrels on water = rerouted flow &times; extra round-trip days; tanker share = barrels on water / 7.33 barrels per tonne / world oil tanker deadweight; freight = extra round-trip days &times; daily cost / cargo. &Delta;Brent = Brent &times; (net loss / world supply) / (supply elasticity + |demand elasticity|). The page runs <a href="https://github.com/julesvntr/comtrack/blob/main/docs/assets/simulator-model.js">simulator-model.js</a>; <a href="https://github.com/julesvntr/comtrack/blob/main/analysis/simulator.py">analysis/simulator.py</a> holds the same formulas, runs the historical checks every week, and a test makes sure both give identical numbers. Detour distances: <a href="https://github.com/julesvntr/comtrack/blob/main/analysis/simulator_routes.py">analysis/simulator_routes.py</a>. Inputs: <a href="data/simulator_config.json">simulator_config.json</a>.</p>
+  </section>
 </main>
 
 <script>

@@ -24,30 +24,38 @@
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <style>
-  :root { --bar-2: #7d8795; --diesel: var(--c1); --jet: var(--c2); --gasoline: var(--c3); --nyh: var(--c5); --fit: var(--text-2);
-         --band-fair: color-mix(in srgb, var(--text-3) 18%, transparent); --crisis: var(--band);
-         --excl: color-mix(in srgb, var(--text-3) 9%, transparent); }
-  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  :root { --bar-2: var(--lane); --diesel: var(--text); --jet: var(--c1); --gasoline: var(--c3); --nyh: var(--c5); --fit: var(--text-2);
+         --band-fair: var(--noise); --crisis: var(--band);
+         --excl: var(--surface-2); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 40px; }
   .grid3 .fig { margin: 0; }
+  .grid3 { margin-bottom: 20px; }
   @media (max-width: 860px) { .grid3 { grid-template-columns: 1fr; } }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Refined products: what the chokepoints do to refining margins</h1>
-  <p class="lead">Crude is only half the oil market. Ships carry diesel, jet fuel and gasoline too, and the chokepoints cut those flows as well. This page tracks the price of each product over crude (the crack spread, a refiner's gross margin), US product stocks against their normal range, and how much of the diesel margin inventories cannot explain. Free EIA data, recomputed every week.</p>
-  <div class="stamp" id="stamp">Loading...</div>
+  <div class="hd">
+    <h1>Refined products: what the chokepoints do to refining margins</h1>
+    <div><p class="lead">Crude is only half the oil market. This page tracks the price of each product over crude (the crack spread, a refiner's gross margin), US product stocks against their normal range, and how much of the diesel margin inventories cannot explain.</p>
+    <div class="stamp" id="stamp">Loading...</div></div>
+  </div>
 
-  <div class="tiles" id="tiles"></div>
-  <div class="callout" id="takeaway"></div>
-
-  <h2>Crack spreads since 2019</h2>
   <div class="fig" id="f-cracks">
     <div class="title" data-metric="crack_gasoline">Product cracks against Brent, USD per barrel, weekly average of daily spot prices</div>
-    <div class="cap">Diesel: ultra-low-sulfur diesel, New York Harbor. Jet: kerosene-type jet fuel, US Gulf Coast. Gasoline: conventional regular, New York Harbor. Red shading: Hormuz closure since 1 March 2026. The last week can be incomplete (see tooltip).</div>
+    <div class="cap">Diesel: ultra-low-sulfur diesel, New York Harbor. Jet: kerosene-type jet fuel, US Gulf Coast. Gasoline: conventional regular, New York Harbor. Shaded: Hormuz closure since 1 March 2026. The last week can be incomplete (see tooltip).</div>
   </div>
-  <p id="txt-cracks"></p>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="body">
+    <div><div class="callout" id="takeaway"></div>
+    <p id="txt-cracks"></p></div>
+    <aside class="side" data-sources="eia,portwatch" data-method="crack_diesel"></aside>
+  </div>
+
+  <section>
+  <h2>The 3-2-1 margin, and where each spread stands today</h2>
 
   <div class="fig" id="f-321">
     <div class="title">3-2-1 crack spread, USD per barrel: three barrels of crude into two of gasoline and one of diesel</div>
@@ -56,57 +64,72 @@
   <p id="txt-321"></p>
   <div class="tbl"><table id="t-snap"></table></div>
   <p class="note">Latest daily spot close. Propane is a ratio to WTI, in percent, not a crack. Percentile: share of trading days since January 2019 with a lower crack. Jet minus diesel (the "regrade") is positive when jet is the scarcer middle distillate.</p>
+  </section>
 
+  <section>
   <h2>Why chokepoints move product margins more than crude</h2>
   <p id="txt-why"></p>
   <div class="tbl"><table id="t-events"></table></div>
   <p class="note">Mean weekly crack over the 4 weeks before each shock and the 8 weeks after; peak: highest weekly average in the 8 weeks after. Same shock dates as the <a href="premium.html">crude risk premium</a>.</p>
   <p id="txt-events"></p>
+  </section>
 
+  <section>
   <h2 data-metric="product_stocks">US product stocks against their five-year range</h2>
   <div class="grid3">
     <div class="fig" id="f-st-distillate"><div class="title">Distillate stocks, million barrels</div></div>
     <div class="fig" id="f-st-gasoline"><div class="title">Gasoline stocks, million barrels</div></div>
     <div class="fig" id="f-st-jet"><div class="title">Jet fuel stocks, million barrels</div></div>
   </div>
-  <p class="note">Grey band: lowest to highest level for the same week over the five previous years (EIA convention); dashed line: their average. Weekly Petroleum Status Report, since January 2024 for legibility.</p>
+  <p class="note">Pale band: lowest to highest level for the same week over the five previous years (EIA convention); dashed line: their average. Weekly Petroleum Status Report, since January 2024 for legibility.</p>
   <div class="tbl"><table id="t-stocks"></table></div>
   <p id="txt-stocks"></p>
+  </section>
 
+  <section>
   <h2>How much of the diesel margin do inventories explain?</h2>
   <div class="fig" id="f-model">
     <div class="title" data-metric="diesel_inventory_model">Diesel crack against its inventory-implied level, USD per barrel</div>
-    <div class="cap">Inventory-implied level: regression of the weekly diesel crack on the gap between US distillate stocks and their five-year average, calibrated on calm weeks from 2015 (grey shading: weeks left out). The red shading marks the Hormuz closure.</div>
+    <div class="cap">Inventory-implied level: regression of the weekly diesel crack on the gap between US distillate stocks and their five-year average, calibrated on calm weeks from 2015 (blue-grey shading: weeks left out). The pink shading marks the Hormuz closure.</div>
   </div>
   <p id="txt-model"></p>
+  </section>
 
+  <section>
   <h2>Does the unexplained margin follow the chokepoints?</h2>
   <div class="fig" id="f-scatter">
     <div class="title" data-metric="diesel_chokepoint_link">Unexplained diesel crack against the year-on-year change in visible tanker transits at Hormuz</div>
-    <div class="cap">One dot per week since 2020, Covid weeks (March to December 2020) left out: residual of the inventory model above, USD per barrel, against the 4-week average of PortWatch transits compared with the same weeks a year earlier. Orange: weeks since the closure.</div>
+    <div class="cap">One dot per week since 2020, Covid weeks (March to December 2020) left out: residual of the inventory model above, USD per barrel, against the 4-week average of PortWatch transits compared with the same weeks a year earlier. Magenta: weeks since the closure.</div>
   </div>
   <div class="tbl"><table id="t-link"></table></div>
   <p class="note">OLS of the unexplained diesel crack (USD per barrel) on transit gaps (percent), Newey-West standard errors with 8 lags. A coefficient of -0.3 means a 10 % drop in visible transits goes with 3 USD more of unexplained margin.</p>
   <p id="txt-link"></p>
+  </section>
 
+  <section>
   <h2>LPG: the Gulf product the US replaces</h2>
   <div class="fig" id="f-lpg">
     <div class="title" data-metric="propane_ratio">Propane at Mont Belvieu as a share of WTI, percent, weekly</div>
-    <div class="cap">Propane price per barrel divided by WTI. LPG is priced against crude this way because its value swings between fuel and petrochemical feedstock. The red shading marks the Hormuz closure.</div>
+    <div class="cap">Propane price per barrel divided by WTI. LPG is priced against crude this way because its value swings between fuel and petrochemical feedstock. The pink shading marks the Hormuz closure.</div>
   </div>
   <p id="txt-lpg"></p>
+  </section>
 
+  <section>
   <h2>Limits, to state before they are asked</h2>
-  <ul>
+  <ul class="wide">
     <li><b>US hubs only.</b> The benchmarks that matter most for the chokepoints are Northwest Europe (ICE low-sulfur gasoil, Platts jet CIF) and Singapore (gasoil, jet, naphtha). They are licensed and cannot be republished; the EIA stopped publishing free Rotterdam and Singapore spot prices. New York Harbor is the free proxy: it is the end of the transatlantic diesel arbitrage, so it moves with Europe, but it is not Europe, and the page has no free naphtha price, the product most exposed to Hormuz.</li>
     <li><b>Cracks, not refinery margins.</b> A crack is product minus crude. It ignores yields, operating costs, natural gas and hydrogen, credits for blending biofuels (RINs) and freight. The 3-2-1 is the usual shorthand for a US refinery; a European or Asian refinery with a different crude slate and yield earns something else.</li>
     <li><b>Gasoline grades.</b> The gasoline cracks use conventional regular gasoline, not RBOB futures, and summer and winter grades switch in spring and autumn, which adds seasonal jumps that are not market news.</li>
     <li><b>A one-factor inventory model.</b> US distillate stocks are a decent but partial gauge of the global middle distillate balance. The residual mixes chokepoint risk with everything the model leaves out: export curbs by Russia and China, refinery outages, freight, weather. As for crude, calling it a chokepoint effect is a reading checked against event dates, not a measurement.</li>
     <li><b>Daily spot, weekly averages.</b> EIA spot prices are assessments of physical trades published with a lag of a few days, not exchange settlements. The charts average them by week to remove noise; the tiles show the latest daily close.</li>
   </ul>
+  </section>
 
+  <section>
   <h2>Method and sources</h2>
   <p class="note" id="method"></p>
+  </section>
 </main>
 
 <script>
@@ -183,7 +206,7 @@ function timeChart(fig, rows, o) {
   });
   const y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1).getUTCFullYear();
   for (let yr = y0 + 1; yr <= y1; yr++) {
-    const t = el('text', { x: x(yr + '-01-01'), y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = o.small ? "'" + String(yr).slice(2) : yr;
+    const t = el('text', { x: x(yr + '-01-01'), y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = CT.year(yr, W);
   }
   const cross = el('line', { y1: MT, y2: MT + PH, stroke: css('--text-2'), 'stroke-width': 1, visibility: 'hidden' }, svg);
   const dots = o.lines.map(s => ({ s, c: el('circle', { r: 4, fill: s.color, stroke: css('--surface'), 'stroke-width': 2, visibility: 'hidden' }, svg) }));
@@ -327,7 +350,7 @@ fetch('data/refined.json').then(r => r.json()).then(a => {
     document.getElementById('t-link').innerHTML = '<tr><th>Sample</th><th class="num">Hormuz transits</th><th class="num">Bab el-Mandeb transits</th><th class="num">R²</th><th class="num">Weeks</th></tr>' +
       specs.map(([n, m]) => m ? `<tr><td>${n}</td><td class="num">${cell(m, 'hormuz_gap')}</td><td class="num">${cell(m, 'redsea_gap')}</td><td class="num">${fmt(m.r2, 2)}</td><td class="num">${m.n}</td></tr>` : '').join('');
     const h = CL.hormuz.coefs[1], pre = CL.pre_crisis_hormuz_redsea, ph = pre && pre.coefs[1], pr = pre && pre.coefs[2];
-    document.getElementById('txt-link').innerHTML = `Across all weeks, a 10 % drop in visible Hormuz transits goes with ${fmt(-h.coef * 10, 1)} USD a barrel more of diesel margin than US stocks justify (t = ${fmt(h.t, 1)}). As for the crude premium, this is a step between two regimes, not a slope: before the closure the Hormuz coefficient is ${fmt(ph.coef, 2)} (t = ${fmt(ph.t, 1)}), indistinguishable from zero, and the orange cloud sits apart from the grey one. Bab el-Mandeb has the wrong sign for a scarcity story: before the closure, fewer Red Sea transits went with a <i>smaller</i> unexplained margin (${fmt(pr.coef, 2)}, t = ${fmt(pr.t, 1)}). Transits collapsed in 2024 as tankers went round the Cape, while diesel margins fell back from their 2022-23 highs; the cargoes still arrived, later and at a higher freight cost, which a New York price does not register. The chokepoint that removes barrels shows in the margin, the one that reroutes them does not.`;
+    document.getElementById('txt-link').innerHTML = `Across all weeks, a 10 % drop in visible Hormuz transits goes with ${fmt(-h.coef * 10, 1)} USD a barrel more of diesel margin than US stocks justify (t = ${fmt(h.t, 1)}). As for the crude premium, this is a step between two regimes, not a slope: before the closure the Hormuz coefficient is ${fmt(ph.coef, 2)} (t = ${fmt(ph.t, 1)}), indistinguishable from zero, and the magenta cloud sits apart from the grey one. Bab el-Mandeb has the wrong sign for a scarcity story: before the closure, fewer Red Sea transits went with a <i>smaller</i> unexplained margin (${fmt(pr.coef, 2)}, t = ${fmt(pr.t, 1)}). Transits collapsed in 2024 as tankers went round the Cape, while diesel margins fell back from their 2022-23 highs; the cargoes still arrived, later and at a higher freight cost, which a New York price does not register. The chokepoint that removes barrels shows in the margin, the one that reroutes them does not.`;
   }
   const P = S.propane_wti, pev = Object.fromEntries(a.events.map(e => [e.id, e.cracks.propane_wti]));
   if (P) {

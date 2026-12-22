@@ -24,41 +24,47 @@
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <style>
+  #groups h2 { margin-top: 52px; }
   .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 6px; }
-  .toc a { font-size: 13px; font-weight: 600; text-decoration: none; padding: 6px 11px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--text-2); }
-  .toc a:hover { color: var(--text); border-color: var(--border-2); }
-  .filter { width: 100%; max-width: 420px; font: inherit; font-size: 14.5px; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border-ui); background: var(--surface); color: var(--text); margin: 10px 0 0; }
+  .toc a { font-size: 15px; font-weight: 600; padding: 5px 0; margin-right: 14px; }
+  .filter { width: 100%; max-width: 420px; font: inherit; font-size: 14.5px; padding: 10px 13px; border: 1px solid var(--border-ui); background: var(--surface); color: var(--text); margin: 10px 0 0; }
   .metric { border-top: 1px solid var(--border-2); padding: 16px 2px 10px; margin: 14px 0; scroll-margin-top: 76px; }
-  .metric:target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
+  .metric:target { border-top: 3px solid var(--sig); }
   .metric h3 { margin: 0; font-size: 17px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .metric h3 a.anchor { color: var(--text-3); text-decoration: none; font-weight: 500; font-size: 14px; }
   .metric .unit { font-size: 12.5px; font-weight: 500; color: var(--text-3); }
   .metric .def { margin: 6px 0 12px; color: var(--text-2); max-width: 72ch; }
   .metric dl { display: grid; grid-template-columns: 150px 1fr; gap: 8px 18px; margin: 0; font-size: 14px; line-height: 1.6; }
-  .metric dt { color: var(--text-3); font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; padding-top: 2px; }
+  .metric dt { color: var(--text-2); font-weight: 600; }
   .metric dd { margin: 0; }
   .metric dd ul { margin: 0; padding-left: 18px; }
   .metric dd li { font-size: 14px; }
   .metric .on { font-size: 13px; color: var(--text-3); margin-top: 12px; }
-  .red { display: inline-block; font-size: 11px; font-weight: 650; padding: 1px 8px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); white-space: nowrap; }
+  .red { display: inline-block; font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
   .red.open { color: var(--pos); } .red.non_commercial, .red.link_only { color: var(--warn); }
-  @media (max-width: 640px) { .metric { padding: 15px 15px 13px; } .metric dl { grid-template-columns: 1fr; gap: 2px; } .metric dd { margin-bottom: 8px; } }
+  @media (max-width: 640px) { .metric dl { grid-template-columns: 1fr; gap: 2px; } .metric dd { margin-bottom: 8px; } }
 </style>
 </head>
 <body>
 <main>
-  <h1>How every figure is built</h1>
-  <p class="lead">Each number on this site has an entry here: what it measures, where the data comes from and under which licence, when it was last updated, how it is computed, how uncertain it is and what it cannot tell you. The small <span class="mi" aria-hidden="true">i</span> buttons next to the figures open the same entries.</p>
-  <div class="stamp" id="stamp">Loading the register...</div>
+  <div class="hd">
+    <h1>How every figure is built</h1>
+    <div><p class="lead">Each number on this site has an entry here: what it measures, where the data comes from and under which licence, when it was last updated, how it is computed, how uncertain it is and what it cannot tell you. The small <span class="mi" aria-hidden="true">i</span> buttons next to the figures open the same entries.</p>
+    <div class="stamp" id="stamp">Loading the register...</div></div>
+  </div>
+
   <nav class="toc" id="toc" aria-label="Groups of figures"></nav>
   <input class="filter" id="filter" type="search" placeholder="Filter: a figure, a source, a page..." aria-label="Filter the figures">
   <div id="groups"></div>
 
+  <section>
   <h2 id="sources">Sources and licences</h2>
   <p>One register for the whole repository (<a href="data/sources.json">data/sources.json</a>). Only free public data is used, and only in the way its terms allow: aggregate counts, credited, and nothing republished where the terms forbid it.</p>
   <div class="tbl"><table id="t-sources"></table></div>
   <p class="note"><b>Redistribution</b>: open, any reuse with credit; attribution, reuse with the credit line; non-commercial, reuse with credit and no commercial use; link only, figures are cited and linked, the data itself is not republished.</p>
+  </section>
 
+  <section>
   <h2>Conventions</h2>
   <ul>
     <li><b>Latest data</b> is read from the data files when the page opens: it is the date of the most recent observation, not the date of the run.</li>
@@ -67,6 +73,7 @@
     <li><b>Aggregates only.</b> No individual ship position, track or identity is published.</li>
     <li>The register is <a href="data/metrics.json">data/metrics.json</a>; a test in the repository fails if a figure on a page has no entry, or an entry names a file, a source or a value that does not exist.</li>
   </ul>
+  </section>
 </main>
 <script>
 const REPO = 'https://github.com/julesvntr/comtrack/blob/main/';

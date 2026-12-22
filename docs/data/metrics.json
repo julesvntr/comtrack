@@ -77,7 +77,8 @@
         "analysis/stress_index.py"
       ],
       "data": [
-        "docs/data/stress_index.json"
+        "docs/data/stress_index.json",
+        "docs/data/transits_weekly.json"
       ]
     },
     {
@@ -509,6 +510,7 @@
       "name": "Disruption episodes: transits and Brent",
       "unit": "% change",
       "pages": [
+        "index.html",
         "analyse.html"
       ],
       "definition": "Change in transits and in Brent over the 6 weeks after four disruption dates since 2019, against the 6 weeks before; peak is the highest weekly Brent in the following 6 weeks.",
@@ -636,6 +638,7 @@
       "name": "Estimated crossings including AIS-dark tankers",
       "unit": "tanker crossings per day",
       "pages": [
+        "index.html",
         "map.html",
         "dark.html"
       ],
@@ -702,7 +705,6 @@
       "name": "Radar detections with no AIS match",
       "unit": "% of detections",
       "pages": [
-        "index.html",
         "dark.html"
       ],
       "definition": "Share of Sentinel-1 radar vessel detections in the Hormuz box that Global Fishing Watch could not match to any AIS track, 12 months before the war against the last three months.",
@@ -1339,6 +1341,42 @@
       "data": [
         "docs/data/crude_flows.json",
         "docs/data/crude_terminals.json"
+      ]
+    },
+    {
+      "id": "sea_lane_volume",
+      "group": "Flows",
+      "name": "Crude per stretch of sea lane (model)",
+      "unit": "thousand barrels per day (kb/d)",
+      "pages": [
+        "index.html",
+        "map.html"
+      ],
+      "definition": "Seaborne crude that has to sail along each stretch of lane in the latest year of trade data, and the part of it whose route also crosses Hormuz. Drawn as the lane widths of the home page and of the flow map.",
+      "sources": [
+        "cepii_baci",
+        "marnet",
+        "portwatch",
+        "eia"
+      ],
+      "source_detail": "Same flows and routes as the trade flows page: CEPII BACI trade, U.S. imports from the EIA, routes on the Eurostat MARNET network, Red Sea share from IMF PortWatch.",
+      "frequency": "Annual, rebuilt with each BACI release.",
+      "as_of": {
+        "file": "crude_flows.json",
+        "path": "generated_at"
+      },
+      "method": "For each stretch, sum of the modelled flows of the year whose route uses it; the Hormuz part sums the routes that also cross the strait. Stretches under {{sea_lanes.json:min_kbd|0}} kb/d are left out.",
+      "uncertainty": "The same as the chokepoint volumes of the trade flows page: from 15 % below to 17 % above the EIA 2023 estimates depending on the passage. The lanes show the latest year of trade data, before the closure of Hormuz, not the traffic of today.",
+      "limitations": [
+        "A model of where declared trade has to sail, not tracked cargoes.",
+        "Crude only: refined products are not drawn."
+      ],
+      "code": [
+        "analysis/crude_flows.py"
+      ],
+      "data": [
+        "docs/data/sea_lanes.json",
+        "docs/data/crude_flows.json"
       ]
     },
     {

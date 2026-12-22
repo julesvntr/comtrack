@@ -24,38 +24,46 @@
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <style>
-  :root { --brent: var(--c1); --flows: var(--c2); --wti: var(--c3); --crisis: var(--band); }
+  :root { --brent: var(--text); --flows: var(--sig); --wti: var(--c1); --crisis: var(--band); }
 </style>
 </head>
 <body>
 <main>
-  <h1>Hormuz vs Brent: what tanker transits tell you, and what they don't</h1>
-  <p class="lead">Weekly tanker transits through Hormuz and the six other chokepoints (IMF PortWatch, since 2019) set against the Brent spot price (EIA). Recomputed every week with the map data.</p>
-  <div class="stamp" id="stamp">Loading...</div>
+  <div class="hd">
+    <h1>Hormuz vs Brent: what tanker transits tell you, and what they don't</h1>
+    <div><p class="lead">Weekly tanker transits through Hormuz and the six other chokepoints (IMF PortWatch, since 2019) set against the Brent spot price (EIA). Recomputed every week with the map data.</p>
+    <div class="stamp" id="stamp">Loading...</div></div>
+  </div>
 
-  <div class="tiles" id="tiles"></div>
-
-  <div class="callout" id="takeaway"></div>
-
-  <h2>Seven years of transits and prices</h2>
   <div class="fig" id="f-long">
     <div class="title" data-metric="brent_spot">Tankers per day through Hormuz and Brent, weekly averages</div>
     <div class="cap">Two panels, one axis each, same time scale. Shaded area: strait closed since 1 March 2026.</div>
   </div>
-  <p id="txt-long"></p>
+  <div class="tiles" id="tiles"></div>
 
+  <div class="body">
+    <div><div class="callout" id="takeaway"></div>
+    <p id="txt-long"></p></div>
+    <aside class="side" data-sources="portwatch,eia" data-method="hormuz_regimes"></aside>
+  </div>
+
+  <section>
   <h2>No link in normal times</h2>
   <div class="fig" id="f-xcorr">
     <div class="title" data-metric="transit_brent_xcorr">Correlation between weekly changes in Hormuz transits and changes in Brent, by lag</div>
     <div class="cap">Correlations use pre-crisis weeks only. Positive lag: transits lead price. Dashed lines: 95% significance threshold (±1.96/√n).</div>
   </div>
   <p id="txt-xcorr"></p>
+  </section>
 
+  <section>
   <h2>A non-linear link: it all depends on whether a fallback route exists</h2>
   <div class="tbl"><table id="t-events"></table></div>
   <p class="note">Averages over the 6 weeks before and after the disruption date; peak: highest weekly Brent in the following 6 weeks, relative to the prior average.</p>
   <p id="txt-events"></p>
+  </section>
 
+  <section>
   <h2>Since the closure: the counter is at zero, the price has a life of its own</h2>
   <div class="fig" id="f-zoom">
     <div class="title">Hormuz and Brent since July 2025, with the main events</div>
@@ -68,13 +76,17 @@
     <div class="cap">Brent prices seaborne crude; WTI prices landlocked crude at Cushing (Oklahoma).</div>
   </div>
   <p id="txt-spread"></p>
+  </section>
 
+  <section>
   <h2 data-metric="crisis_transits_yoy">Where did the tankers go</h2>
   <div class="tbl"><table id="t-yoy"></table></div>
   <p id="txt-yoy"></p>
+  </section>
 
+  <section>
   <h2>Limitations, stated before anyone asks</h2>
-  <ul id="limits">
+  <ul class="wide" id="limits">
     <li><b>An AIS count is not a volume.</b> PortWatch counts ships whose AIS transponder is visible. In wartime, many cross with the transponder off. In mid-November 2026, Kpler estimated about 9 tanker crossings per day and 8.6 million barrels per day through Hormuz (half the pre-war level), Vortexa 10.2 million, while PortWatch saw less than one tanker per day. The 96% drop measures the collapse of <i>visible</i> traffic, that is insured and declared, not of barrels. Sources: <a href="https://www.marketcalls.in/commodities/strait-of-hormuz-november-2026.html">Kpler and Vortexa summary</a>, <a href="https://globalmaritimeinsider.substack.com/p/satellite-imagery-shows-hormuz-oil">AIS vs satellite gap</a>.</li>
     <li><b>Ships, not barrels.</b> A VLCC carries 2 million barrels, a small product tanker 300,000; the count does not distinguish size, direction or ships in ballast.</li>
     <li><b>Few episodes.</b> Four disruptions in seven years: comparing episodes illustrates a mechanism, it does not estimate it.</li>
@@ -83,9 +95,12 @@
     <li><b>Seasonality.</b> Visible transits through Hormuz dip every winter (November to February): comparisons are made year on year or over short windows.</li>
     <li><b>Frequency and lag.</b> Spot prices as weekly averages (no futures, no curve); PortWatch publishes with a lag of a few days.</li>
   </ul>
+  </section>
 
+  <section>
   <h2>Method</h2>
   <p class="note">Weeks ending on Friday, like EIA weekly prices (averages of daily prices). Transits: daily average of tankers over the week, complete weeks only. Correlations on weekly changes (transits in differences, Brent in log differences) to avoid spurious correlation between series in levels. Code: <a href="https://github.com/julesvntr/comtrack/blob/main/analysis/hormuz_brent.py">analysis/hormuz_brent.py</a>, results in <a href="data/analysis.json">data/analysis.json</a>. Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org); U.S. Energy Information Administration. Timeline: press and Wikipedia (2026 Strait of Hormuz crisis).</p>
+  </section>
 </main>
 
 <script>
@@ -159,7 +174,7 @@ function stacked(fig, rows, panels, opts = {}) {
     }
   } else {
     for (let y = y0 + 1; y <= y1; y++) {
-      const xx = x(y + '-01-01'); const t = el('text', { x: xx, y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = y;
+      const xx = x(y + '-01-01'); const t = el('text', { x: xx, y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = CT.year(y, W);
     }
   }
   // crosshair and tooltip

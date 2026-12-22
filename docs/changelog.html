@@ -29,13 +29,13 @@
   .entry:first-of-type { border-top: 0; }
   .entry h3 { margin: 0; font-size: 16px; }
   .entry p { margin: 4px 0 0; color: var(--text-2); max-width: 72ch; }
-  .ty { align-self: start; justify-self: start; font-size: 11.5px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; border-radius: 4px; padding: 2px 7px; border: 1px solid currentColor; margin-top: 2px; }
+  .ty { align-self: start; justify-self: start; font-size: 13.5px; font-weight: 600; margin-top: 2px; }
   .ty.new { color: var(--pos); } .ty.improved { color: var(--c1); } .ty.fixed { color: var(--warn); }
   .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 4px; }
-  .filters button { font: inherit; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 4px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); cursor: pointer; }
-  .filters button[aria-pressed="true"] { color: var(--text); border-color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
-  .log { list-style: none; padding: 0; margin: 8px 0; font-size: 14px; }
-  .log li { padding: 6px 0; border-top: 1px solid var(--border); display: grid; grid-template-columns: 96px 70px 1fr; gap: 10px; }
+  .filters button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 13px; border: 1px solid var(--border-ui); background: var(--surface); color: var(--text); cursor: pointer; }
+  .filters button[aria-pressed="true"] { color: var(--bg); background: var(--text); border-color: var(--text); }
+  main .log { list-style: none; padding: 0; margin: 8px 0; max-width: none; }
+  .log li { font-size: 14.5px; margin: 0; padding: 7px 0; border-top: 1px solid var(--border); display: grid; grid-template-columns: 96px 70px 1fr; gap: 10px; }
   .log code { font-size: 12px; }
   .log .d { color: var(--text-3); font-variant-numeric: tabular-nums; }
   @media (max-width: 640px) { .entry { grid-template-columns: 1fr; } .log li { grid-template-columns: 70px 1fr; } .log .d { grid-column: 1 / -1; } }
@@ -43,20 +43,27 @@
 </head>
 <body>
 <main>
-  <h1>Changelog</h1>
-  <p class="lead">What changed in comtrack: new modules, method changes, and corrections that move a published figure. Routine weekly data updates are not listed here: each run is on the <a href="status.html">data status</a> page.</p>
-  <div class="stamp" id="stamp">Loading...</div>
+  <div class="hd">
+    <h1>Changelog</h1>
+    <div><p class="lead">What changed in comtrack: new modules, method changes, and corrections that move a published figure. Routine weekly data updates are not listed here: each run is on the <a href="status.html">data status</a> page.</p>
+    <div class="stamp" id="stamp">Loading...</div></div>
+  </div>
+
   <div class="filters" id="filters" role="group" aria-label="Filter by type"></div>
   <div id="entries"></div>
 
+  <section>
   <h2>Commit log</h2>
   <p>Every change to the code and the pages, newest first (the latest 100, weekly data commits left out). Full history on <a href="https://github.com/julesvntr/comtrack/commits/main">GitHub</a>.</p>
   <ul class="log" id="log"></ul>
+  </section>
 
+  <section>
   <h2>Data snapshots</h2>
   <p>A dated copy of the open data catalogue is published after every weekly collection, so a result can be rebuilt on the data of a given week. See <a href="data.html">open data</a>.</p>
   <ul class="log" id="snaps"></ul>
   <p class="note">This page reads <a href="https://github.com/julesvntr/comtrack/blob/main/docs/data/changelog.json">changelog.json</a>, also rendered as <a href="https://github.com/julesvntr/comtrack/blob/main/CHANGELOG.md">CHANGELOG.md</a> in the repository; the commit log and snapshots are read from git when the site is deployed.</p>
+  </section>
 </main>
 <script>
 const $ = id => document.getElementById(id);

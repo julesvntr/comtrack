@@ -28,12 +28,12 @@
   .ds h3 { margin: 0 0 4px; font-size: 17px; }
   .ds .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-2); margin: 8px 0; font-variant-numeric: tabular-nums; }
   .ds .dl { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
-  .ds .dl a { font-size: 13px; font-weight: 600; border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; text-decoration: none; background: var(--surface-2); }
+  .ds .dl a { font-size: 14px; font-weight: 600; padding: 4px 14px 4px 0; }
   .ds details { margin-top: 8px; }
   .ds summary { cursor: pointer; font-size: 13px; color: var(--text-2); }
-  .terms { white-space: nowrap; font-size: 11.5px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; border-radius: 4px; padding: 2px 7px; border: 1px solid currentColor; }
+  .terms { white-space: nowrap; font-size: 13px; font-weight: 600; }
   .terms.open { color: var(--pos); } .terms.attribution { color: var(--c1); } .terms.non_commercial { color: var(--neg); }
-  pre { font-family: var(--mono); font-size: 13px; line-height: 1.55; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; overflow-x: auto; }
+  pre { font-family: var(--mono); font-size: 13px; line-height: 1.55; background: var(--surface-2); padding: 14px 16px; overflow-x: auto; }
   pre code { background: none; border: 0; padding: 0; font-size: inherit; }
   .fields td:first-child { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
   .fields td:nth-child(2), .fields td:nth-child(3) { white-space: nowrap; }
@@ -45,16 +45,22 @@
 </head>
 <body>
 <main>
-  <h1>Open data</h1>
-  <p class="lead">Every number on this site comes from free public sources, and the files behind it are yours to reuse: stable CSV and JSON files with a documented schema, updated every Monday, with dated snapshots. Aggregates only: no vessel position or identity is published.</p>
-  <div class="stamp" id="stamp">Loading...</div>
+  <div class="hd">
+    <h1>Open data</h1>
+    <div><p class="lead">Every number on this site comes from free public sources, and the files behind it are yours to reuse: stable CSV and JSON files with a documented schema, updated every Monday, with dated snapshots. Aggregates only: no vessel position or identity is published.</p>
+    <div class="stamp" id="stamp">Loading...</div></div>
+  </div>
+
   <div class="tiles" id="tiles"></div>
 
+  <section>
   <h2>Datasets</h2>
   <p>Base URL: <code>https://julesvntr.github.io/comtrack/data/v1/</code>. Each dataset comes as <code>&lt;name&gt;.csv</code> (one header row, ISO dates, empty cell = no value) and <code>&lt;name&gt;.json</code> (metadata, field list, then one record per row). The full catalogue, machine-readable, is <a href="data/v1/datapackage.json">datapackage.json</a> (<a href="https://specs.frictionlessdata.io/data-package/">Frictionless Data Package</a>: field types, units, primary keys, sources, terms).</p>
   <div class="tbl"><table id="t-index"></table></div>
   <div id="catalogue"></div>
+  </section>
 
+  <section>
   <h2>Quick start</h2>
   <p><b>Shell.</b></p>
   <pre><code>curl -sO https://julesvntr.github.io/comtrack/data/v1/chokepoint_transits_daily.csv
@@ -85,7 +91,9 @@ for r in pkg["resources"]:
   <pre><code>const r = await fetch("https://julesvntr.github.io/comtrack/data/v1/chokepoint_stress_index_weekly.json");
 const { data, credit } = await r.json();
 console.log(data.at(-1), credit);</code></pre>
+  </section>
 
+  <section>
   <h2>Versions and snapshots</h2>
   <ul>
     <li><b>Stable layout.</b> Files under <code>/data/v1/</code> never lose a column and never change a unit or a meaning. New columns may be appended at the end, so read columns by name. A breaking change would go to <code>/data/v2/</code>, with v1 kept alongside.</li>
@@ -93,7 +101,9 @@ console.log(data.at(-1), credit);</code></pre>
     <li><b>Point-in-time copies.</b> Every weekly collection is published as a <a href="https://github.com/julesvntr/comtrack/releases">GitHub release</a> (tag <code>data-YYYY-MM-DD</code>) with a zip of this folder, so a result can be reproduced on the data of a given week. The git history of <a href="https://github.com/julesvntr/comtrack/tree/main/docs/data/v1">docs/data/v1</a> also keeps every change.</li>
     <li><b>Built by code.</b> <a href="https://github.com/julesvntr/comtrack/blob/main/analysis/open_data.py">analysis/open_data.py</a> writes the folder at the end of each weekly run from the working files of the site; <code>tests/test_open_data.py</code> checks schemas, unique keys and that no vessel identity or position slips in.</li>
   </ul>
+  </section>
 
+  <section>
   <h2>Terms of reuse</h2>
   <p>A dataset keeps the terms of the strictest source whose values it contains, listed in <a href="https://github.com/julesvntr/comtrack/blob/main/docs/data/sources.json">sources.json</a>. Comtrack's own derived values (indices, model outputs, counts from its radar detector) are offered under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> within those terms. Always keep the credit line given with each dataset.</p>
   <div class="tbl"><table id="t-terms"><tr><th>Label</th><th>What you may do</th></tr>
@@ -104,12 +114,15 @@ console.log(data.at(-1), credit);</code></pre>
 
   <h3>Not published, and why</h3>
   <div id="notpub"></div>
+  </section>
 
+  <section>
   <h2>How to cite</h2>
   <pre><code>Ventre, J. (2026). Comtrack open data: seaborne oil chokepoints, prices and risk (v1).
 https://julesvntr.github.io/comtrack/data.html, accessed YYYY-MM-DD.
 + the credit line of each dataset used.</code></pre>
   <p class="note">Data are provided as is, without warranty. Counts from AIS measure what transmits, not what sails: during the 2026 Hormuz closure most tankers crossed dark (see <a href="dark.html">dark tankers</a>). Each model has its method and limits on its own page.</p>
+  </section>
 </main>
 <script>
 const $ = id => document.getElementById(id);

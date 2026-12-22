@@ -25,19 +25,22 @@
 <link rel="stylesheet" href="../assets/comtrack.css">
 <script src="../assets/site.js"></script>
 <style>
-  main { max-width: 860px; }
-  .brief { background: var(--surface-2); border-radius: var(--radius); padding: 8px 24px; margin: 20px 0; }
-  .brief li { margin: 12px 0; max-width: 70ch; }
-  .archive { list-style: none; padding: 0; max-width: none; }
+  main { max-width: 824px; padding-top: 44px; }
+  main h2 { margin-top: 52px; }
+  main h1 + .stamp { margin-top: 14px; }
+  .brief { border-top: 1px solid var(--rule); padding: 8px 0 0; margin: 24px 0; }
+  main .brief ul { list-style: none; padding: 0; margin: 0; }
+  .brief li { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .brief li:first-child { font-size: 17.5px; }
+  main .archive { list-style: none; padding: 0; max-width: none; border-top: 1px solid var(--rule); }
   .archive li { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); margin: 0; }
   .archive .d { color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; min-width: 150px; }
-  .sparks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0 0 8px; }
-  .spark { margin: 0; border-top: 1px solid var(--border-2); padding: 10px 2px 6px; }
-  .spark figcaption { font-size: 12px; color: var(--text-2); }
-  .spark svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .spark text { font-size: 10px; fill: var(--text-3); font-family: var(--font); }
+  .sparks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px; margin: 0 0 8px; }
+  .spark { margin: 0; border-top: 1px solid var(--rule); padding: 12px 0 6px; }
+  .spark figcaption { font-size: 14px; font-weight: 600; }
+  .spark text { font-size: 10.5px; }
   .spark text.v { font-size: 12px; font-weight: 650; fill: var(--text); }
-  @media (max-width: 560px) { .brief { padding: 4px 14px; } .brief ul { padding-left: 16px; } }
+  @media (max-width: 760px) { main { padding-top: 26px; } }
   .pager { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-top: 28px; }
 </style>
 </head>

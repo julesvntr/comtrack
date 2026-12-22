@@ -24,32 +24,31 @@
 <link rel="stylesheet" href="../assets/comtrack.css">
 <script src="../assets/site.js"></script>
 <style>
-  main { max-width: 860px; }
-  .paper { background: var(--surface); border: 1px solid var(--border); padding: 34px 44px 40px; }
-  .masthead { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; align-items: baseline; border-bottom: 3px solid var(--accent); padding-bottom: 8px; font-size: 12.5px; color: var(--text-2); font-weight: 500; }
+  main { max-width: 824px; padding-top: 28px; }
+  .masthead { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--rule); padding-bottom: 8px; font-size: 13px; color: var(--text-2); font-weight: 500; }
   .masthead b { color: var(--text); }
-  main h1 { font-size: clamp(28px, 4.2vw, 38px); margin: 20px 0 10px; }
+  main h1 { font-size: clamp(30px, 4.2vw, 44px); margin: 20px 0 10px; }
   .sub { font-family: var(--serif); font-size: 19px; line-height: 1.5; color: var(--text-2); margin: 0 0 16px; }
   .meta { font-size: 12.5px; color: var(--text-3); border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; }
-  main h2 { font-family: var(--serif); font-size: 20px; font-weight: 620; margin: 30px 0 8px; padding-top: 0; border-top: 0; color: var(--text); }
+  main h2 { font-family: var(--serif); font-size: 24px; font-weight: 620; margin: 38px 0 10px; padding-top: 0; border-top: 0; color: var(--text); }
   p, li { font-size: 15.5px; line-height: 1.65; max-width: 70ch; }
   p { margin: 8px 0; }
   ul { margin: 8px 0; padding-left: 22px; }
   li { margin: 4px 0; }
-  .keypoints { background: var(--accent-soft); border-radius: var(--radius); padding: 12px 18px 12px 16px; margin: 14px 0 6px; }
+  .keypoints { background: var(--surface-2); padding: 16px 22px 12px; margin: 14px 0 6px; }
   .keypoints h2 { margin-top: 4px; }
   table { font-size: 13px; margin: 10px 0; }
   th { border-bottom: 1.5px solid var(--text-3); }
   td.l, th.l { text-align: left; }
   tr.hl td { background: var(--warn-soft); font-weight: 600; }
   figure { margin: 18px 0; }
-  figure img { width: 100%; display: block; background: #fff; border-radius: 8px; padding: 8px; border: 1px solid var(--border); }
+  figure img { width: 100%; display: block; background: #fff; padding: 8px; border: 1px solid var(--border); }
   figcaption { font-size: 12.5px; color: var(--text-2); line-height: 1.5; margin-top: 6px; }
   .fig-title { font-size: 14px; font-weight: 640; margin-bottom: 6px; }
   .small { font-size: 12.5px; color: var(--text-2); line-height: 1.55; }
   .disclaimer { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 10px; }
   .dl { margin: 0 0 14px; }
-  @media (max-width: 640px) { .paper { padding: 20px 16px 26px; margin: 0 -6px; } .sub { font-size: 17px; } }
+  @media (max-width: 640px) { .sub { font-size: 17px; } }
   @page { size: A4; margin: 14mm 14mm 14mm 14mm; }
   @media print {
     main { max-width: none; padding: 0; }

@@ -19,15 +19,14 @@ W, H, S = 1200, 630, 2  # drawn at 2x, then downsampled for smooth lines
 CRISIS = date(2026, 3, 1)
 START = date(2025, 1, 1)
 
-BG = (14, 22, 33)
-PANEL = (22, 33, 48)
-GRID = (44, 58, 76)
-TEXT = (236, 240, 245)
-MUTED = (150, 163, 180)
-ORANGE = (240, 128, 60)
-BLUE = (88, 160, 245)
-RED = (232, 84, 74)
-SHADE = (60, 30, 36)
+# Same colours as the site (docs/assets/comtrack.css): sea, ink, and magenta for the missing tankers
+BG = (211, 228, 233)
+PANEL = (255, 255, 255)
+GRID = (219, 230, 234)
+TEXT = (16, 38, 46)
+MUTED = (63, 89, 98)
+SIGNAL = (163, 21, 91)
+SHADE = (247, 236, 242)
 
 FONT_DIRS = ["/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/dejavu", "/Library/Fonts", "/System/Library/Fonts/Supplemental"]
 
@@ -131,6 +130,14 @@ def draw_panel(dr, box, series, color, label, unit_fmt, t0, t1):
     dr.text((x0, y0 - 12 * S), label, fill=color, font=font(16, True), anchor="ls")
 
 
+def headline():
+    """Two lines from the latest week of transits, or a plain description when the file is missing."""
+    c = ((read_json("transits_weekly.json") or {}).get("chokepoints") or {}).get("hormuz") or {}
+    if c.get("transits") and c.get("normal") and c["normal"][-1]:
+        return [f"AIS saw {c['transits'][-1]} tankers cross Hormuz", f"in a week. A normal one is {c['normal'][-1]:.0f}."]
+    return ["Tankers through the world's", "oil chokepoints, week by week"]
+
+
 def main():
     hz_daily, brent_daily = hormuz_series(), brent_series()
     hz, brent = weekly(hz_daily), weekly(brent_daily)
@@ -142,9 +149,9 @@ def main():
     dr = ImageDraw.Draw(img)
     M = 56 * S
 
-    dr.text((M, 52 * S), "COMTRACK  ·  OIL CHOKEPOINT MONITOR", fill=MUTED, font=font(18, True), anchor="ls")
-    dr.text((M, 112 * S), "Hormuz went dark.", fill=TEXT, font=font(50, True), anchor="ls")
-    dr.text((M, 170 * S), "Brent priced it.", fill=TEXT, font=font(50, True), anchor="ls")
+    dr.text((M, 54 * S), "Comtrack, weekly monitor of the oil chokepoints", fill=MUTED, font=font(19), anchor="ls")
+    for i, line in enumerate(headline()):
+        dr.text((M, (112 + 54 * i) * S), line, fill=TEXT, font=font(44, True), anchor="ls")
 
     # Chart: two stacked panels sharing a time axis, crisis shaded
     cx0, cx1 = M + 52 * S, 760 * S
@@ -156,10 +163,10 @@ def main():
     dr.rectangle([cx0 - 10 * S, top - 40 * S, cx1 + 14 * S, bot + 30 * S], fill=PANEL)
     sx = cx0 + max(0, (CRISIS - t0).days) / span * (cx1 - cx0)
     dr.rectangle([sx, top - 6 * S, cx1, bot + 4 * S], fill=SHADE)
-    dr.text((sx + 8 * S, bot - 6 * S), "Hormuz closed, 1 Mar 2026", fill=(220, 150, 150), font=font(13), anchor="ls")
-    draw_panel(dr, (cx0, top, cx1, mid - 34 * S), hz, ORANGE, "Hormuz: AIS-visible tankers per day (weekly)",
+    dr.text((sx + 8 * S, bot - 6 * S), "Hormuz closed, 1 Mar 2026", fill=SIGNAL, font=font(13), anchor="ls")
+    draw_panel(dr, (cx0, top, cx1, mid - 34 * S), hz, SIGNAL, "Hormuz: AIS-visible tankers per day (weekly)",
                lambda v: f"{v:.0f}", t0, t1)
-    draw_panel(dr, (cx0, mid + 10 * S, cx1, bot), brent, BLUE, "Brent, USD per barrel (weekly)",
+    draw_panel(dr, (cx0, mid + 10 * S, cx1, bot), brent, TEXT, "Brent, USD per barrel (weekly)",
                lambda v: f"{v:.0f}", t0, t1)
     for y in range(t0.year, t1.year + 1):
         d = date(y, 1, 1)
@@ -171,24 +178,25 @@ def main():
     kx, ky = 810 * S, 236 * S
     figures = []
     if yoy is not None:
-        figures.append((f"{yoy:+.0f}%".replace("-", "−"), "visible tankers at Hormuz", "since the closure, vs a year earlier", ORANGE))
+        figures.append((f"{yoy:+.0f}%".replace("-", "−"), "visible tankers at Hormuz", "since the closure, vs a year earlier", SIGNAL))
     if premium.get("premium_usd") is not None:
         p = premium["premium_usd"]
-        figures.append((f"{p:+.0f} USD".replace("-", "−"), "geopolitical premium in Brent", "above a fundamentals fair value", BLUE))
+        lo, hi = premium.get("band_usd") or (None, None)
+        inside = lo is not None and lo <= premium.get("brent", 0) <= hi
+        figures.append((f"{p:+.0f} USD".replace("-", "−"), "Brent against its fair value", f"{'inside' if inside else 'outside'} the model's noise band", TEXT))
     latest = stress.get("latest") or {}
     if latest.get("csi") is not None:
-        figures.append((f"{latest['csi']:.1f}", "chokepoint stress index", f"out of 100 · {latest.get('regime') or ''}".rstrip(" ·"), RED))
+        figures.append((f"{latest['csi']:.1f}", "chokepoint stress index", f"out of 100, {latest.get('regime') or ''}".rstrip(", "), TEXT))
     for i, (big, l1, l2, col) in enumerate(figures[:3]):
         y = ky + i * 112 * S
-        dr.rectangle([kx - 18 * S, y - 40 * S, kx - 13 * S, y + 52 * S], fill=col)
-        dr.text((kx, y), big, fill=TEXT, font=font(42, True), anchor="ls")
+        dr.text((kx, y), big, fill=col, font=font(42, True), anchor="ls")
         dr.text((kx, y + 26 * S), l1, fill=TEXT, font=font(17), anchor="ls")
         dr.text((kx, y + 48 * S), l2, fill=MUTED, font=font(14), anchor="ls")
 
     last_days = [s[-1][0] for s in (hz_daily, brent_daily) if s]
     stamp = f"Data to {fmt_day(min(last_days))}" if last_days else ""
     dr.text((M, (H - 34) * S), "julesvntr.github.io/comtrack", fill=TEXT, font=font(17, True), anchor="ls")
-    dr.text(((W - 56) * S, (H - 34) * S), f"Free public data, updated weekly  ·  {stamp}".rstrip(" ·"),
+    dr.text(((W - 56) * S, (H - 34) * S), f"Free public data, updated weekly. {stamp}".strip(),
             fill=MUTED, font=font(15), anchor="rs")
 
     # 192-colour palette: same look on a flat design, a third of the bytes

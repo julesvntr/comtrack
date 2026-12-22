@@ -90,3 +90,15 @@ def test_info_buttons_match_the_register():
     assert set(shown) <= ids, f"unknown ids in pages: {set(shown) - ids}"
     for m in metrics:
         assert set(m["pages"]) == shown.get(m["id"], set()), f"{m['id']}: register says {m['pages']}, pages show {sorted(shown.get(m['id'], []))}"
+
+
+def test_source_columns_match_the_registers():
+    """The source and method column of a page (site.js) names entries that exist."""
+    sources, ids = load("sources.json")["sources"], {m["id"] for m in load("metrics.json")["metrics"]}
+    found = 0
+    for page in SITE.glob("*.html"):
+        for src, method in re.findall(r'class="side" data-sources="([^"]+)" data-method="([^"]+)"', page.read_text(encoding="utf-8")):
+            found += 1
+            assert set(src.split(",")) <= set(sources), page.name
+            assert method in ids, page.name
+    assert found >= 8

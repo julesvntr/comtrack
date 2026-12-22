@@ -12,8 +12,8 @@ OUT = ROOT / "docs" / "research"
 CUTOFF = "2026-12-04"
 START = "2025-01-01"
 
-BRENT, FLOWS, SPREAD = "#257de0", "#f47230", "#0f8a6c"
-TEXT, TEXT2, GRID = "#1c2430", "#5b6675", "#e6e9ee"
+BRENT, FLOWS, SPREAD = "#10262e", "#a3155b", "#2b7288"
+TEXT, TEXT2, GRID = "#10262e", "#3f5962", "#dbe6ea"
 FONT = "font-family:system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif"
 
 
@@ -25,7 +25,7 @@ def _panel(rows, key, color, y0, h, x0, w, ymin, ymax, ticks, title, fmt, crisis
         y = sy(t)
         out.append(f'<line x1="{x0}" x2="{x0 + w}" y1="{y:.1f}" y2="{y:.1f}" stroke="{GRID}"/>')
         out.append(f'<text x="{x0 - 6}" y="{y + 4:.1f}" text-anchor="end" style="font-size:10px;fill:{TEXT2}">{fmt(t)}</text>')
-    out.append(f'<rect x="{crisis_x:.1f}" y="{y0}" width="{x0 + w - crisis_x:.1f}" height="{h}" fill="rgba(236,70,71,.07)"/>')
+    out.append(f'<rect x="{crisis_x:.1f}" y="{y0}" width="{x0 + w - crisis_x:.1f}" height="{h}" fill="rgba(163,21,91,.08)"/>')
     pts, n = [], len(rows)
     for i, r in enumerate(rows):
         v = r[key]
@@ -54,7 +54,7 @@ def market_figure(rows):
     for lab, d in [("Jan 25", "2025-01-01"), ("Jul 25", "2025-07-01"), ("Jan 26", "2026-01-01"),
                    ("Mar 26: closure", "2026-03-01"), ("Jul 26", "2026-07-01"), ("Dec 26", "2026-12-01")]:
         x = xi(d)
-        parts.append(f'<text x="{x:.1f}" y="450" text-anchor="middle" style="font-size:10px;fill:{TEXT2}">{lab}</text>')
+        parts.append(f'<text x="{x:.1f}" y="450" text-anchor="{"end" if x > W - 20 else "middle"}" style="font-size:10px;fill:{TEXT2}">{lab}</text>')
     parts.append("</svg>")
     return "\n".join(parts)
 
@@ -68,7 +68,7 @@ FUT, EV = 84.8, round(sum(p * m for _, p, _, _, m in SCEN) / 100, 1)
 
 
 def scenario_figure():
-    W, x0, w, lo, hi = 720, 230, 460, 60, 135
+    W, x0, w, lo, hi = 720, 230, 430, 60, 135
     sx = lambda v: x0 + (v - lo) / (hi - lo) * w
     p = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} 210" style="{FONT}">',
          f'<rect width="{W}" height="210" fill="#fff"/>']
@@ -80,7 +80,7 @@ def scenario_figure():
         y = 34 + i * 44
         p.append(f'<text x="{x0 - 10}" y="{y + 4}" text-anchor="end" style="font-size:12px;fill:{TEXT};font-weight:600">{lab}</text>')
         p.append(f'<text x="{x0 - 10}" y="{y + 18}" text-anchor="end" style="font-size:11px;fill:{TEXT2}">probability {pr}%</text>')
-        p.append(f'<rect x="{sx(a):.1f}" y="{y - 6}" width="{sx(b) - sx(a):.1f}" height="14" rx="4" fill="{BRENT}" fill-opacity="{0.35 + pr / 100:.2f}"/>')
+        p.append(f'<rect x="{sx(a):.1f}" y="{y - 6}" width="{sx(b) - sx(a):.1f}" height="14" fill="{BRENT}" fill-opacity="{0.35 + pr / 100:.2f}"/>')
         p.append(f'<circle cx="{sx(m):.1f}" cy="{y + 1}" r="4.5" fill="#fff" stroke="{TEXT}" stroke-width="2"/>')
         p.append(f'<text x="{sx(b) + 8:.1f}" y="{y + 5}" style="font-size:11px;fill:{TEXT}">{a} to {b}</text>')
     for v, dash in [(FUT, "4 3"), (EV, "")]:

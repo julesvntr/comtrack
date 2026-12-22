@@ -24,49 +24,61 @@
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <style>
-  :root { --csi: var(--c1); --brent: var(--text-2); --episode: color-mix(in srgb, var(--c1) 8%, transparent); }
+  :root { --csi: var(--sig); --brent: var(--text); --episode: var(--surface-2); }
   .scale { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); margin: 4px 0; }
-  :root:not([data-theme="dark"]) { --ramp-0: #c4d5ee; --ramp-1: #a9c3ea; --ramp-2: #8bacE4; --ramp-3: #6c93dc; --ramp-4: #4d86e3; --ramp-5: #2b66cf; --ramp-6: #1b4ea6; --ramp-7: #10357a; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .scale span.sw { width: 22px; height: 10px; border-radius: 2px; display: inline-block; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Chokepoint Stress Index</h1>
-  <p class="lead">One weekly number for how strained seaborne oil supply is. It combines tanker transits against their own normal, incident pressure from the world press, and the share of world oil that crosses each chokepoint. Computed every week since 2019, with no look-ahead.</p>
-  <div class="stamp" id="stamp">Loading...</div>
+  <div class="hd">
+    <h1>Chokepoint Stress Index</h1>
+    <div><p class="lead">One weekly number for how strained seaborne oil supply is: tankers against their own normal, incident pressure in the world press, and the share of world oil that crosses each chokepoint. Computed every week since 2019, with no look-ahead.</p>
+    <div class="stamp" id="stamp">Loading...</div></div>
+  </div>
 
-  <div class="tiles" id="tiles"></div>
-  <div class="callout" id="takeaway"></div>
-
-  <h2>The index since 2019</h2>
   <div class="fig" id="f-csi">
     <div class="title" data-metric="brent_spot">Chokepoint Stress Index (0 to 100) and Brent spot price</div>
     <div class="cap">Weekly. Shaded bands are the reference episodes listed under validation, below. Two panels, two scales: the index is not plotted against the price on a shared axis.</div>
   </div>
+  <div class="tiles" id="tiles"></div>
 
+  <div class="body">
+    <div><div class="callout" id="takeaway"></div></div>
+    <aside class="side" data-sources="portwatch,gdelt,eia" data-method="csi"></aside>
+  </div>
+
+  <section>
   <h2 data-metric="transits_vs_normal">Where the stress comes from</h2>
   <div class="tbl"><table id="t-latest"></table></div>
   <p class="note">Score <span class="f">S = 100 x (2/3 F + 1/3 I)</span>. F: shortfall of tanker transits against the chokepoint's calm-weeks normal. I: incident pressure (0 to 1). Contribution: S times the chokepoint's weight, so contributions add up to the index.</p>
   <div class="fig" id="f-heat">
     <div class="title">Score by chokepoint, week by week</div>
-    <div class="cap">Darker means more stress. The Cape of Good Hope row is the diversion gauge: extra transits on the bypass route, not stress.</div>
+    <div class="cap">The more a cell stands out from the background, the higher its score. The Cape of Good Hope row is the diversion gauge: extra transits on the bypass route, not stress.</div>
   </div>
+  </section>
 
+  <section>
   <h2 data-metric="csi_brent_link">Link with Brent</h2>
   <p class="note">Does the index anticipate prices? See the out-of-sample <a href="backtest.html">backtest</a>.</p>
   <div id="brent-text"></div>
   <div class="tbl"><table id="t-brent"></table></div>
+  </section>
 
+  <section>
   <h2>Validation on known episodes</h2>
   <p>Does the index light up when it should, and stay quiet when nothing physical happens? The seven episodes were chosen before looking at the index.</p>
   <div class="tbl"><table id="t-episodes"></table></div>
+  </section>
 
+  <section>
   <h2>Robustness</h2>
   <p>The weights and thresholds are choices, not estimates. The table recomputes the whole history under alternatives: a high correlation means the story does not hinge on the choice.</p>
   <div class="tbl"><table id="t-sens"></table></div>
+  </section>
 
+  <section>
   <h2>Methodology</h2>
   <h3>Flow shortfall F</h3>
   <p>For each chokepoint and week (Monday to Sunday), <span class="f">F = max(0, 1 - X / B)</span>, where X is the number of tankers that crossed (IMF PortWatch, AIS-based) and B the median of the last 52 <i>calm</i> weeks, a week being calm when transits are within 25 % of the normal of the time. The normal is not updated during a disruption: a closed strait stays stressed until traffic comes back, instead of becoming the new normal. Ship counts are used rather than deadweight tonnage because they are about half as noisy week to week.</p>
@@ -77,13 +89,14 @@
   <h3>No look-ahead</h3>
   <p>Every weekly value uses only data available that week: rolling medians, no full-sample normalisation, fixed weights. The history is what the index would have printed live, which is what makes the episode table meaningful.</p>
   <h3>Limits</h3>
-  <ul>
+  <ul class="wide">
     <li>PortWatch only sees ships with AIS switched on. A strait crossed by dark-fleet tankers looks emptier than it is: at Hormuz in 2026 the AIS count fell near zero while commercial estimates still counted several crossings a day (see <a href="dark.html">dark tankers</a>). F measures visible traffic, not barrels.</li>
     <li>Incident classification is automatic, so false positives remain; the log ratio against each chokepoint's own normal limits their weight.</li>
     <li>Weights are frozen on 2023 flows; the 2/3 to 1/3 split and the thresholds are set by judgement and tested under robustness, above. This is a monitoring indicator, not a forecasting model.</li>
     <li>PortWatch publishes with a lag of a few days, so the latest week is usually last week.</li>
   </ul>
   <p class="note" id="sources">Sources: IMF PortWatch (portwatch.imf.org), UN Global Platform. GDELT Project (gdeltproject.org). U.S. Energy Information Administration (World Oil Transit Chokepoints; Brent spot price). Code and data: <a href="https://github.com/julesvntr/comtrack">github.com/julesvntr/comtrack</a>, file <code>analysis/stress_index.py</code>, output <code>docs/data/stress_index.json</code>.</p>
+  </section>
 </main>
 <script>
 const NAME = { hormuz: 'Hormuz', bab_el_mandeb: 'Bab el-Mandeb', suez: 'Suez', malacca: 'Malacca',
@@ -128,7 +141,7 @@ function lines(fig, rows, panels, episodes) {
     el('path', { d, fill: 'none', stroke: p.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
   });
   const y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1).getUTCFullYear();
-  for (let y = y0 + 1; y <= y1; y++) { const t = el('text', { x: x(y + '-01-01'), y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = y; }
+  for (let y = y0 + 1; y <= y1; y++) { const t = el('text', { x: x(y + '-01-01'), y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = CT.year(y, W); }
   const cross = el('line', { y1: MT, y2: H - 24, stroke: css('--text-2'), 'stroke-width': 1, visibility: 'hidden' }, svg);
   const dots = panels.map(p => el('circle', { r: 4, fill: p.color, stroke: css('--surface'), 'stroke-width': 2, visibility: 'hidden' }, svg));
   const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
@@ -164,13 +177,13 @@ function heat(fig, rows, keys) {
   const y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1).getUTCFullYear();
   for (let y = y0 + 1; y <= y1; y++) {
     const xx = ML + (Date.parse(y + '-01-01') - t0) / (t1 - t0) * (W - ML - MR);
-    const t = el('text', { x: xx, y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = y;
+    const t = el('text', { x: xx, y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = CT.year(y, W);
   }
   const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
-  const tb = document.createElement('table'); tb.className = 'sr-only';
+  const tw = document.createElement('div'), tb = tw.appendChild(document.createElement('table')); tw.className = 'sr-only'; // a table ignores the 1 px box, its wrapper does not
   tb.innerHTML = '<caption>Stress score by chokepoint and week (Cape of Good Hope: transits vs normal, %)</caption><tr><th>Week</th>' + keys.map(k => '<th>' + esc(NAME[k]) + '</th>').join('') + '</tr>'
     + rows.map(r => '<tr><th>' + dt(r.w) + '</th>' + keys.map(k => '<td>' + (r[k] == null ? 'n.a.' : fmt(r[k])) + '</td>').join('') + '</tr>').join('');
-  fig.appendChild(tb);
+  fig.appendChild(tw);
   CT.hover(svg, ev => {
     const b = svg.getBoundingClientRect(), sx = (ev.clientX - b.left) / b.width * W, sy = (ev.clientY - b.top) / b.height * H;
     const j = Math.floor((sx - ML) / cw), i = Math.floor((sy - MT) / (RH + 2));

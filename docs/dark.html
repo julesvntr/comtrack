@@ -24,19 +24,18 @@
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <style>
-  :root { --vol: var(--c1); --vis: var(--c2); --trn: var(--c3); --oth: var(--c4); --crisis: var(--band); }
+  :root { --vol: var(--c1); --vis: var(--sig); --trn: var(--text); --oth: var(--c4); --crisis: var(--band); }
   #t-est td:nth-child(2), #t-est th:nth-child(2), #t-est td:nth-child(3), #t-est th:nth-child(3) { text-align: left; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Dark tankers: how much Hormuz traffic the AIS count misses</h1>
-  <p class="lead">Tankers seen crossing on AIS (IMF PortWatch) set against every published estimate of what crosses (Kpler, Vortexa, IEA, EIA, Windward), converted into the same unit. Only aggregates: no vessel position or identity is published.</p>
-  <div class="stamp" id="stamp">Loading...</div>
-  <div class="tiles" id="tiles"></div>
-  <div class="callout" id="takeaway"></div>
+  <div class="hd">
+    <h1>Dark tankers: how much Hormuz traffic the AIS count misses</h1>
+    <div><p class="lead">Tankers seen crossing on AIS (IMF PortWatch) set against every published estimate of what crosses (Kpler, Vortexa, IEA, EIA, Windward), converted into the same unit. Only aggregates: no vessel position or identity is published.</p>
+    <div class="stamp" id="stamp">Loading...</div></div>
+  </div>
 
-  <h2>Visible transits against published estimates</h2>
   <div class="fig" id="f-main">
     <div class="title">Strait of Hormuz, tanker transits per day</div>
     <div class="cap">Line: monthly mean of tankers seen on AIS (PortWatch). Markers: each published estimate converted into PortWatch transits per day (share of pre-war traffic x PortWatch pre-war mean), drawn over the period it covers. Dashed line: pre-war mean.</div>
@@ -47,26 +46,41 @@
       <span><i style="border:2px solid var(--oth);height:5px;width:5px;background:none"></i>Other AIS tracker</span>
     </div>
   </div>
+  <div class="tiles" id="tiles"></div>
 
+  <div class="body">
+    <div><div class="callout" id="takeaway"></div></div>
+    <aside class="side" data-sources="portwatch,published_estimates,gfw" data-method="dark_estimates"></aside>
+  </div>
+
+  <section>
   <h2>Every estimate, side by side</h2>
   <div class="tbl"><table id="t-est"></table></div>
   <p class="note">Implied = published share of pre-war traffic x PortWatch pre-war mean. Visible = PortWatch mean over the same days. Dark share = 1 - visible / implied. A blank visible cell means PortWatch has not yet published those days.</p>
+  </section>
 
+  <section>
   <h2>Why the estimates disagree by a factor of four</h2>
   <ul>
     <li><b>Volume and transits are different things.</b> Kpler counted about 9 tanker crossings a day in mid-November (18% of pre-war) but about 8.6 mb/d of oil (50% of pre-war). Fewer, fuller ships, and ship-to-ship transfers in the Gulf of Oman (2.6 mb/d of the 8.3 mb/d in the week to 11 November), move more oil per crossing. Converting volumes into transits therefore overstates the number of ships: read the volume markers as an upper bound on transits, the transit estimate as the best count.</li>
     <li><b>Scopes differ.</b> Crude only or crude and products, Iran included or not, transfers in the Gulf of Oman counted or not. The table keeps each source's own scope and pre-war level, so each share is internally consistent.</li>
     <li><b>Not all of the gap is dark ships.</b> Another AIS tracker (hormuz.now) counted 6 tankers a day in early December against PortWatch's 0.4: counting lines and satellite AIS coverage differ. PortWatch is a floor, not a census.</li>
   </ul>
+  </section>
 
+  <section>
   <h2>Red Sea: diverted, not hidden</h2>
   <div id="redsea"></div>
+  </section>
 
+  <section>
   <h2>Independent check: satellite radar</h2>
   <div id="sar"></div>
+  </section>
 
+  <section>
   <h2>Method and limits</h2>
-  <ul>
+  <ul class="wide">
     <li><b>Visible.</b> IMF PortWatch daily tanker transits, computed by the IMF from satellite and terrestrial AIS. A tanker with its transponder off is not counted.</li>
     <li><b>Estimates.</b> Hand-curated in <a href="https://github.com/julesvntr/comtrack/blob/main/docs/data/dark_estimates.csv">dark_estimates.csv</a>, one row per published figure, with period, scope, the source's own pre-war level and the article that reported it. Commercial trackers combine satellite AIS, radar and optical imagery, port and customs data; their methods are proprietary and preliminary weeks are often revised up.</li>
     <li><b>Conversion.</b> Share of pre-war traffic (same source, same scope) x PortWatch pre-war mean (12 months before the strikes of 28 February 2026). When a source publishes no pre-war level, the EIA level of 20.9 mb/d (H1 2025) is used and the row is flagged.</li>
@@ -74,6 +88,7 @@
     <li><b>Not a forecast, not real time.</b> Estimates arrive irregularly; the series is as dense as public reporting allows. Recomputed weekly with the rest of the site by <code>analysis/dark_traffic.py</code>.</li>
   </ul>
   <p class="note" id="credits">Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org). Estimates as published by Kpler, Vortexa, IEA, U.S. EIA, Windward and S&P Global Commodities at Sea, via the articles linked in the table. Satellite radar: Global Fishing Watch, Copernicus Sentinel-1 (CC BY-NC 4.0).</p>
+  </section>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -112,7 +127,7 @@ function mainChart(fig, h) {
   h.monthly_visible.forEach(([mo]) => { if (mo.endsWith('-01') || mo.endsWith('-07')) el('text', { x: x(mo), y: H - 8, 'text-anchor': 'middle' }, svg).textContent = MON[+mo.slice(5) - 1] + ' ' + mo.slice(0, 4); });
   el('rect', { x: x('2026-03-01'), y: m.t, width: W - m.r - x('2026-03-01'), height: H - m.t - m.b, fill: 'var(--crisis)' }, svg);
   el('line', { x1: m.l, x2: W - m.r, y1: y(h.baseline_per_day), y2: y(h.baseline_per_day), stroke: 'var(--text-2)', 'stroke-dasharray': '4 4' }, svg);
-  el('text', { x: m.l + 4, y: y(h.baseline_per_day) - 5, class: 'lbl' }, svg).textContent = 'Pre-war mean ' + fmt(h.baseline_per_day, 0) + '/day';
+  el('text', { x: W - m.r - 4, y: y(h.baseline_per_day) - 6, 'text-anchor': 'end', class: 'lbl' }, svg).textContent = 'Pre-war mean ' + fmt(h.baseline_per_day, 0) + '/day';
   const d = h.monthly_visible.map((r, i) => (i ? 'L' : 'M') + x(r[0]).toFixed(1) + ' ' + y(r[1]).toFixed(1)).join(' ');
   el('path', { d, fill: 'none', stroke: 'var(--vis)', 'stroke-width': 2 }, svg);
   const last = h.monthly_visible[h.monthly_visible.length - 1];
@@ -137,7 +152,7 @@ function mainChart(fig, h) {
 }
 
 function sarChart(fig, months) {
-  const W = CT.width(fig, 920), H = 260, m = { l: 44, r: 120, t: 12, b: 28 };
+  const W = CT.width(fig, 920), H = 260, m = { l: 44, r: 134, t: 12, b: 28 };
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Radar vessel detections per month at Hormuz, matched and not matched to AIS' }, fig);
   const n = months.length, ymax = Math.ceil(Math.max(...months.map(r => Math.max(r.matched, r.unmatched))) / 500) * 500;
   const x = i => m.l + i * (W - m.l - m.r) / (n - 1), y = v => H - m.b - v / ymax * (H - m.t - m.b);

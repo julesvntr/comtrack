@@ -38,7 +38,7 @@ flowchart LR
 | `analysis/` | Models and derived outputs. They read `docs/data/` only and never call the network. |
 | `analysis/series.py` | Shared calendar, weekly transit aggregation and small statistics helpers. |
 | `docs/` | The site (one HTML page per model, no build step) and its data. |
-| `docs/assets/` | Shared look of the site: `comtrack.css` (design tokens, light and dark themes), `site.js` (header, footer, theme switch, chart helpers; add a page to its `NAV` list), `flows.js` (schematic tanker lanes for the maps), self-hosted fonts (SIL OFL) and Leaflet (BSD-2). |
+| `docs/assets/` | Shared look of the site: `comtrack.css` (design tokens, light and dark themes), `site.js` (header, footer, theme switch, chart helpers; add a page to its `NAV` list), `ledger.js` (the seven chokepoints and Brent on one clock, home page), `flows.js` (oil weights and status words of the chokepoints), self-hosted fonts (SIL OFL) and Leaflet (BSD-2). |
 | `docs/data/` | Every input and output, committed: the history is the git log. |
 | `docs/data/v1/` | Open data catalogue: stable CSV and JSON per dataset and `datapackage.json`, rebuilt by `analysis/open_data.py`; never edit by hand. Shown on `docs/data.html`. |
 | `docs/data/sources.json` | Single register of sources: licence, credit line, redistribution level (open, attribution, non_commercial, link_only). |
@@ -67,14 +67,14 @@ matters only where a model reads another model's output.
 | 9 | `collectors/sentinel1.py` | Sentinel-1 GRD scenes, last 6 weeks | `sar.json`, `sar_history.csv` |
 | 10 | `collectors/gfw_sar.py` | GFW 4Wings API (if `GFW_API_TOKEN`) | `gfw_sar.json` |
 | 11 | `analysis/hormuz_brent.py` | `portwatch.csv`, `eia.json` | `analysis.json` |
-| 12 | `analysis/stress_index.py` | `portwatch.csv`, `gdelt_daily_history.csv`, `eia.json`, `stress_config.json` | `stress_index.json` |
+| 12 | `analysis/stress_index.py` | `portwatch.csv`, `gdelt_daily_history.csv`, `eia.json`, `stress_config.json` | `stress_index.json`, `transits_weekly.json` (weekly tankers and their normal, home page) |
 | 13 | `analysis/risk_premium.py` | `eia.json`, `usd_broad.json`, `portwatch.csv`, `gdelt_daily_history.csv` | `risk_premium.json` |
 | 13b | `analysis/refined_margins.py` | `refined_daily.csv`, `refined_weekly.csv` | `refined.json` |
 | 14 | `analysis/backtest.py` | `prices_daily.csv`, `stress_index.json`, `eia.json`, `usd_broad.json` | `backtest.json` |
 | 15 | `analysis/dark_traffic.py` | `portwatch.csv`, `dark_estimates.csv`, `gfw_sar.json` | `dark_traffic.json` |
 | 15b | `analysis/simulator.py` | `simulator_config.json`, `portwatch.csv`, `prices_daily.csv`, `risk_premium.json` | `simulator.json` |
 | 16 | `analysis/weekly_brief.py` | the model outputs above | `briefs/`, `docs/brief/` (pages and RSS) |
-| 17 | `analysis/og_image.py` | `portwatch.csv`, `prices_daily.csv`, `risk_premium.json`, `stress_index.json` | `docs/og.png` |
+| 17 | `analysis/og_image.py` | `portwatch.csv`, `prices_daily.csv`, `risk_premium.json`, `stress_index.json`, `transits_weekly.json` | `docs/og.png` |
 | 18 | `analysis/site_data.py` | `portwatch.csv` | `portwatch_recent.csv` |
 | 19 | `analysis/open_data.py` | the files above, `sources.json` | `v1/` (open data catalogue: CSV, JSON, `datapackage.json`) |
 | 20 | `analysis/data_status.py` | outcome of every step above (`toJSON(steps)`), the data files | `status/weekly.json` (runs even if earlier steps failed) |
@@ -100,7 +100,7 @@ trade comes from yearly releases, so it has its own workflow and its own concurr
 |---|---|---|---|
 | 1 | `collectors/baci.py` | CEPII page (version check), then the BACI HS17 archive (about 1 GB) only for a new release | `crude_trade.csv`, `crude_trade_meta.json` |
 | 2 | `collectors/comtrade.py` | UN Comtrade API, monthly imports by origin since 2023 (if `COMTRADE_API_KEY`) | `crude_trade_monthly.csv`, `crude_trade_monthly_meta.json` |
-| 3 | `analysis/crude_flows.py` | `crude_trade.csv`, `crude_trade_monthly.csv`, `crude_terminals.json`, `portwatch.csv` | `crude_flows.json`, `crude_flows_monthly.json` (about 30 s with `searoute`) |
+| 3 | `analysis/crude_flows.py` | `crude_trade.csv`, `crude_trade_monthly.csv`, `crude_terminals.json`, `portwatch.csv` | `crude_flows.json`, `crude_flows_monthly.json`, `sea_lanes.json` (volumes per stretch of lane, home page and flow map) (about 30 s with `searoute`) |
 | 4 | `analysis/simulator.py`, `analysis/open_data.py` | `crude_flows.json` and the files above | `simulator.json` (crude exposure per chokepoint), `v1/` |
 
 `crude_flows.json` keeps each route's geometry once: segments shared by the same set of routes are

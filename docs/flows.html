@@ -26,69 +26,61 @@
 <script src="assets/site.js"></script>
 <style>
   body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-  #wrap { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 410px; }
+  #wrap { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 420px; }
   #mapwrap { position: relative; min-height: 0; }
-  #map { height: 100%; background: var(--bg); }
-  #side { overflow-y: auto; border-left: 1px solid var(--border); background: var(--bg); padding: 22px 20px 30px; }
-  #side h1 { font-family: var(--serif); font-size: 26px; font-weight: 620; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 6px; }
-  #side h2 { font-size: 14.5px; font-weight: 650; color: var(--text-2); margin: 26px 0 10px; }
-  .intro { font-size: 14px; color: var(--text-2); line-height: 1.55; margin: 6px 0 12px; }
+  #map { height: 100%; background: var(--sea); }
+  #side { overflow-y: auto; border-left: 1px solid var(--rule); background: var(--bg); padding: 24px 24px 32px; }
+  #side h1 { font: 620 30px/1.12 var(--serif); letter-spacing: -.015em; margin: 0 0 8px; }
+  #side h2 { font: 620 19px/1.2 var(--serif); margin: 30px 0 10px; }
+  .intro { font-size: 15px; color: var(--text-2); line-height: 1.55; margin: 0 0 10px; }
   .card { border-top: 1px solid var(--border); padding: 12px 2px; }
-  .meta { font-size: 12px; color: var(--text-2); line-height: 1.45; }
+  .meta { font-size: 13px; color: var(--text-2); line-height: 1.45; }
   .n { font-size: 24px; font-weight: 680; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .kpis .card { margin: 0; }
-  .up { color: var(--pos); } .down { color: var(--neg); }
-  table.t { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-  table.t th { text-align: left; font-weight: 600; color: var(--text-3); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 0 4px 6px; }
+
+  table.t { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  table.t th { text-align: left; font-weight: 550; color: var(--text-2); font-size: 13px; padding: 0 4px 6px; background: none; border: 0; }
   table.t td { padding: 5px 4px; border-top: 1px solid var(--border); vertical-align: middle; }
   table.t td.r, table.t th.r { text-align: right; }
   table.t tr.click { cursor: pointer; } table.t tr.click:focus-visible { outline-offset: -2px; } table.t tr.click:hover td { background: var(--surface-2); }
   table.t tr.on td { background: var(--accent-soft); }
-  .hbar { display: block; height: 5px; border-radius: 3px; background: var(--c1); opacity: .75; }
-  .event { font-size: 13.5px; line-height: 1.5; color: var(--text-2); min-height: 60px; }
+  .hbar { display: block; height: 5px; background: var(--lane); }
+  .event { font-size: 14.5px; line-height: 1.5; color: var(--text-2); min-height: 60px; }
   .event b { color: var(--text); }
   .sel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-  .sel-head button { font: inherit; font-size: 12px; color: var(--text-2); background: none; border: 1px solid var(--border); border-radius: 4px; padding: 5px 10px; cursor: pointer; }
-  .via { font-size: 11px; color: var(--text-3); }
+  .sel-head button { font: inherit; font-size: 13px; color: var(--text); background: none; border: 1px solid var(--border-ui); padding: 5px 10px; cursor: pointer; }
+  .via { font-size: 12.5px; color: var(--text-3); }
   svg.mini { display: block; width: 100%; height: auto; overflow: visible; }
-  svg.mini text { font-size: 10px; fill: var(--text-3); font-family: var(--font); }
-  #note { font-size: 11.5px; color: var(--text-3); margin-top: 18px; line-height: 1.55; }
+  svg.mini text { font-size: 11px; }
+  #note { font-size: 13px; color: var(--text-2); margin-top: 22px; line-height: 1.55; }
   #note a, .meta a { color: var(--text-2); }
   .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; box-sizing: border-box; }
-  .legend-dot.ring { background: transparent !important; border: 2px solid var(--c1); }
+  .legend-dot.ring { background: transparent !important; border: 2px solid var(--text); }
   /* Timeline on the map */
-  .timeline { position: absolute; left: 50%; transform: translateX(-50%); bottom: 22px; z-index: 600; display: flex; align-items: center; gap: 12px;
-    background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 12px;
-    padding: 9px 14px; box-shadow: var(--shadow); width: min(680px, calc(100% - 28px)); }
-  #play { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; cursor: pointer; display: grid; place-items: center; }
-  :root[data-theme="dark"] #play { color: #1a0b03; }
+  .timeline { position: absolute; left: 0; right: 0; bottom: 0; z-index: 600; display: flex; align-items: center; gap: 18px; background: var(--bg); border-top: 1px solid var(--rule); padding: 10px 24px; }
+  #play { flex: none; width: 44px; height: 44px; border: 0; background: var(--text); color: var(--bg); cursor: pointer; display: grid; place-items: center; }
   .timeline .yr { font-family: var(--serif); font-size: 24px; font-weight: 640; font-variant-numeric: tabular-nums; min-width: 96px; white-space: nowrap; }
-  .timeline .mode { display: flex; flex: none; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-  .timeline .mode button { width: auto; height: 28px; border-radius: 0; background: none; color: var(--text-2); font: inherit; font-size: 12px; font-weight: 600; padding: 0 10px; }
-  .timeline .mode button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+  .timeline .mode { display: flex; flex: none; }
+  .timeline .mode button { width: auto; height: 32px; border: 1px solid var(--border-ui); background: none; color: var(--text-2); font: inherit; font-size: 12px; font-weight: 600; padding: 0 10px; }
+  .timeline .mode .mi { width: 17px; height: 17px; border-radius: 50%; border: 1px solid var(--border-ui); padding: 0; margin: 0 0 0 8px; font: 600 11px/1 var(--serif); align-self: center; }
+  .timeline .mode button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
   .timeline .track { flex: 1; min-width: 0; }
-  .timeline input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
-  .timeline .ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-3); font-variant-numeric: tabular-nums; padding: 0 2px; }
-  .map-legend { position: absolute; left: 14px; top: 14px; z-index: 500; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(8px);
-    border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 11.5px; color: var(--text-2); line-height: 1.7; box-shadow: var(--shadow); max-width: 230px; }
-  .map-legend b { display: block; color: var(--text); font-size: 12px; margin-bottom: 2px; }
+  .timeline input[type=range] { width: 100%; accent-color: var(--text); margin: 0; }
+  .timeline .ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; padding: 0 2px; }
+  .map-legend { position: absolute; left: 0; bottom: 65px; z-index: 500; background: var(--bg); border-top: 1px solid var(--rule); border-right: 1px solid var(--rule); padding: 12px 16px; font-size: 13px; color: var(--text-2); line-height: 1.6; max-width: 250px; }
+  .map-legend b { display: block; color: var(--text); font-size: 13.5px; margin-bottom: 2px; }
   .map-legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: 3px; margin-right: 7px; border-radius: 2px; }
   .map-legend i.dash { border-top-style: dashed; }
-  .leaflet-container { font-family: var(--font); background: var(--bg); }
-  .leaflet-tooltip { background: var(--raise); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 12.5px; line-height: 1.45; }
-  .leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent) !important; color: var(--text-3); }
-  .leaflet-control-attribution a { color: var(--text-2); }
-  .leaflet-bar a { background: var(--surface); color: var(--text); border-color: var(--border) !important; }
-  .cp-label { background: none; border: 0; box-shadow: none; color: var(--text); font-weight: 650; font-size: 11.5px; text-shadow: 0 0 3px var(--bg), 0 0 6px var(--bg); padding: 0; }
-  .cp-label::before { display: none; }
+  .leaflet-tooltip.cp-label { background: none; border: 0; font-weight: 650; padding: 0; }
+  @media (min-width: 861px) { .leaflet-bottom { bottom: 65px; } }
   @media (max-width: 860px) {
     body { height: auto; overflow: visible; display: block; }
     #wrap { display: block; }
     #map { height: 62vh; min-height: 380px; }
     #side { border-left: 0; padding: 18px 16px 30px; }
     .map-legend { display: none; }
-    .timeline { position: static; transform: none; width: auto; margin: 10px 12px 0; gap: 8px; padding: 7px 10px; box-shadow: none; }
+    .timeline { position: static; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--rule); }
     .timeline .yr { font-size: 18px; min-width: 74px; }
     .timeline { flex-wrap: wrap; } .timeline .track { flex-basis: 100%; }
   }
@@ -98,8 +90,8 @@
 <div id="wrap">
   <div id="mapwrap">
   <div id="map">
-    <div class="map-legend"><b>Crude oil trade, kb/d</b><span><i style="border-color:var(--c1)"></i>sea lane (width: volume)</span><br><span><i class="dash" style="border-color:var(--c3)"></i>pipeline or overland</span><br>
-      <span><span class="legend-dot" style="background:var(--c2)"></span>net exporter (filled dot)</span> <span><span class="legend-dot ring"></span>net importer (hollow ring)</span><br><span style="color:var(--text-3)">Click a country to see its partners.</span></div>
+    <div class="map-legend"><b>Crude oil trade, kb/d</b><span><i style="border-color:var(--lane)"></i>sea lane (width: volume)</span><br><span><i class="dash" style="border-color:var(--c3)"></i>pipeline or overland</span><br>
+      <span><span class="legend-dot" style="background:var(--text)"></span>net exporter (filled dot)</span> <span><span class="legend-dot ring"></span>net importer (hollow ring)</span><br><span style="color:var(--text-3)">Click a country to see its partners.</span></div>
   </div>
     <div class="timeline" id="timeline">
       <button type="button" id="play" aria-label="Play the years"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path id="play-icon" d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg></button>
@@ -202,10 +194,10 @@ function countryTotals(y) {
 
 function drawLanes() {
   lanes.clearLayers(); chainLines = [];
-  const c1 = ink('--c1'), c3 = ink('--c3');
+  const c1 = ink('--lane'), c3 = ink('--c3');
   D.chains.forEach((pts, c) => {
     const kind = D.chainKind[c];
-    const lines = unwrap(pts).map(p => L.polyline(p, { color: kind === 'sea' ? c1 : c3, weight: 0, opacity: kind === 'sea' ? 0.55 : 0.7,
+    const lines = unwrap(pts).map(p => L.polyline(p, { color: kind === 'sea' ? c1 : c3, weight: 0, opacity: kind === 'sea' ? 0.75 : 0.8,
       dashArray: kind === 'sea' ? null : '5 6', lineCap: 'round', lineJoin: 'round', interactive: true }).addTo(lanes));
     lines.forEach(l => l.on('mouseover', e => l.bindTooltip(laneTip(c), { sticky: true }).openTooltip(e.latlng)));
     chainLines.push(lines);
@@ -218,11 +210,11 @@ function laneTip(c) {
 }
 function paintLanes(arr) {
   shown = arr;
-  chainLines.forEach((lines, c) => { const w = width(arr[c]); lines.forEach(l => l.setStyle({ weight: w, opacity: w ? (D.chainKind[c] === 'sea' ? 0.55 : 0.7) : 0 })); });
+  chainLines.forEach((lines, c) => { const w = width(arr[c]); lines.forEach(l => l.setStyle({ weight: w, opacity: w ? (D.chainKind[c] === 'sea' ? 0.75 : 0.8) : 0 })); });
 }
 
 function drawCountries(y) {
-  const t = countryTotals(y), c1 = ink('--c1'), c2 = ink('--c2'), bg = ink('--bg');
+  const t = countryTotals(y), c1 = ink('--text'), c2 = ink('--text'), bg = ink('--bg');
   Object.entries(D.countries).forEach(([iso, c]) => {
     const v = t[iso] || { exp: 0, imp: 0 };
     const big = Math.max(v.exp, v.imp);
@@ -275,7 +267,7 @@ function lineChart(series, opts = {}) {
 function spark(values, k) {
   const W = 70, H = 20, hi = Math.max(...values) || 1;
   const x = i => 2 + i * (W - 4) / (values.length - 1), y = v => H - 2 - v / hi * (H - 4);
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--c1)" stroke-width="1.5"/><circle cx="${x(k)}" cy="${y(values[k])}" r="2.5" fill="var(--accent)"/></svg>`;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--text)" stroke-width="1.5"/><circle cx="${x(k)}" cy="${y(values[k])}" r="2.5" fill="var(--text)"/></svg>`;
 }
 
 function panel() {
@@ -297,11 +289,11 @@ function panel() {
   // Russia and the Red Sea
   const ru = D.years.map(yy => { const o = { eu: 0, asia: 0, other: 0 }; for (const [e, i, kbd] of D.flows[yy]) if (e === 'RUS') { if (EU27.has(i)) o.eu += kbd; else if (['IND', 'CHN', 'TUR'].includes(i)) o.asia += kbd; else o.other += kbd; } return o; });
   document.getElementById('ch-russia').innerHTML = lineChart([
-    { label: 'India, China, Turkey', values: ru.map(o => o.asia), color: 'var(--c2)' },
+    { label: 'India, China, Turkey', values: ru.map(o => o.asia), color: 'var(--text)' },
     { label: 'European Union', values: ru.map(o => o.eu), color: 'var(--c1)' }]);
   document.getElementById('ch-redsea').innerHTML = lineChart([
-    { label: 'Cape of Good Hope', values: D.years.map(yy => D.chokepoints[yy].cape_good_hope || 0), color: 'var(--c2)' },
-    { label: 'Bab el-Mandeb', values: D.years.map(yy => D.chokepoints[yy].bab_el_mandeb || 0), color: 'var(--c1)' }]);
+    { label: 'Cape of Good Hope', values: D.years.map(yy => D.chokepoints[yy].cape_good_hope || 0), color: 'var(--c1)' },
+    { label: 'Bab el-Mandeb', values: D.years.map(yy => D.chokepoints[yy].bab_el_mandeb || 0), color: 'var(--sig)' }]);
   // Top lists
   const tot = countryTotals(y), tot0 = ref != null ? countryTotals(ref) : {};
   const top = (key, label) => {
@@ -451,7 +443,7 @@ Promise.all([fetch('data/crude_flows.json').then(r => r.json()), fetch('data/cho
   }
   render(false);
   document.addEventListener('themechange', () => setTimeout(() => {
-    const c1 = ink('--c1'), c3 = ink('--c3');
+    const c1 = ink('--lane'), c3 = ink('--c3');
     chainLines.forEach((lines, c) => lines.forEach(l => l.setStyle({ color: D.chainKind[c] === 'sea' ? c1 : c3 })));
     drawCountries(year);
   }, 0));

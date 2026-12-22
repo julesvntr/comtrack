@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <style>
-  :root { --s1: var(--c1); --s2: var(--c5); --s3: var(--c2); --bench: var(--text); --bench-2: var(--text-3); --ahead: var(--neg);
+  :root { --s1: var(--c1); --s2: var(--c5); --s3: var(--c3); --bench: var(--text); --bench-2: var(--text-3); --ahead: var(--neg);
          --pass: color-mix(in srgb, var(--pos) 13%, transparent); --pass-b: var(--pos); --crisis: var(--band); }
   td.pass { background: var(--pass); color: var(--pass-b); font-weight: 600; }
   tr.ahead td { color: var(--text-2); font-style: italic; }
@@ -32,36 +32,52 @@
 </head>
 <body>
 <main>
-  <h1>Do the stress index and the risk premium anticipate oil prices?</h1>
-  <p class="lead">A deliberately minimal backtest. With only the information available at the time, does the Chokepoint Stress Index or the geopolitical risk premium help forecast Brent returns, the Brent-WTI spread or Brent volatility over 1 to 4 weeks, better than naive benchmarks? A null result is a result.</p>
-  <div class="stamp" id="stamp">Loading...</div>
+  <div class="hd">
+    <h1>Do the stress index and the risk premium anticipate oil prices?</h1>
+    <div><p class="lead">A deliberately minimal backtest. With only the information available at the time, does the Chokepoint Stress Index or the geopolitical risk premium help forecast Brent returns, the Brent-WTI spread or Brent volatility over 1 to 4 weeks, better than naive benchmarks? A null result is a result.</p>
+    <div class="stamp" id="stamp">Loading...</div></div>
+  </div>
 
-  <div class="tiles" id="tiles"></div>
-  <div class="callout" id="verdict"></div>
-
-  <h2>Trading on the signals</h2>
-  <p>Each rule is written before looking at the outcome and never tuned: long Brent or flat, decided at the Friday close, held one week, <span id="cost"></span> of cost per switch. Benchmarks: buy-and-hold and 12-week momentum. The <i>placebo p</i> shifts the timing of the positions at random (2,000 times, same exposure and persistence) and counts how often luck does as well.</p>
   <div class="fig" id="f-eq">
     <div class="title">Growth of 100 invested, weekly, after costs</div>
     <div class="cap" id="eq-cap"></div>
     <div class="legend" id="eq-legend"></div>
   </div>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="body">
+    <div><div class="callout" id="verdict"></div></div>
+    <aside class="side" data-sources="eia,portwatch,gdelt,fed_h10" data-method="backtest_oos"></aside>
+  </div>
+
+  <section>
+  <h2>Trading on the signals</h2>
+  <p>Each rule is written before looking at the outcome and never tuned: long Brent or flat, decided at the Friday close, held one week, <span id="cost"></span> of cost per switch. Benchmarks: buy-and-hold and 12-week momentum. The <i>placebo p</i> shifts the timing of the positions at random (2,000 times, same exposure and persistence) and counts how often luck does as well.</p>
+  
   <div class="tbl"><table id="t-strat"></table></div>
   <p class="note">Sharpe ratios with a zero risk-free rate, from weekly log returns on spot Brent. Pre-crisis: decisions before 1 March 2026. Crisis: from 1 March 2026 (Hormuz closure). The look-ahead row applies the same rule to the published premium, fitted on the whole sample: it is shown to measure how much a leak of future information flatters a backtest, not as a strategy.</p>
+  </section>
 
+  <section>
   <h2>Out-of-sample forecasts</h2>
   <p>For every week, a regression is estimated on the past only (expanding window, at least two years of history, only outcomes already known at the forecast date), then used to forecast the next 1, 2 or 4 weeks. The benchmark is the same model without the signal: the historical mean for returns and spread changes, the volatility of the past 4 weeks for volatility. <b>OOS R2</b> above zero means the signal reduced forecast errors; the <b>Clark-West p</b> says whether the gain could be chance. Green cells pass both (OOS R2 &gt; 0 and p &lt; 5 %).</p>
   <div class="tbl"><table id="t-oos"></table></div>
   <p class="note" id="mt-note"></p>
+  </section>
 
+  <section>
   <h2>In-sample predictive regressions</h2>
   <p>The full-sample view, for reference only: it uses the whole history to fit the coefficient, so it says whether a link exists, not whether it could have been exploited. Newey-West standard errors for overlapping horizons. Volatility regressions include the past 4-week volatility, so the coefficient is the signal's extra contribution and the R2 is mostly persistence.</p>
   <div class="tbl"><table id="t-reg"></table></div>
+  </section>
 
+  <section>
   <h2>Granger causality</h2>
   <p>Weekly Brent returns against weekly changes in the stress index, each regressed on its own lags and the other's lags (heteroskedasticity-robust Wald test). The reverse direction checks whether prices lead the index rather than the other way round. This test ignores publication delays: it is a statistical lead-lag check, not a tradable signal.</p>
   <div class="tbl"><table id="t-granger"></table></div>
+  </section>
 
+  <section>
   <h2>Timing and method</h2>
   <ul id="timing"></ul>
   <h3>Why these choices</h3>
@@ -72,8 +88,9 @@
     <li><b>Subsamples and delays.</b> A signal that only works during the 2026 Hormuz crisis, or that disappears when used one week later, rests on one episode or on precise timing: not a robust edge.</li>
   </ul>
   <h3>Limits</h3>
-  <ul id="caveats"></ul>
+  <ul class="wide" id="caveats"></ul>
   <p class="note">Sources: daily Brent (RBRTE) and WTI (RWTC) spot prices, U.S. Energy Information Administration. Stress index and premium: this repository (<a href="stress.html">stress index</a>, <a href="premium.html">risk premium</a>). Code and data: <a href="https://github.com/julesvntr/comtrack">github.com/julesvntr/comtrack</a>, file <code>analysis/backtest.py</code>, output <code>docs/data/backtest.json</code>.</p>
+  </section>
 </main>
 <script>
 const fmt = (v, k = 1) => v == null ? 'n.a.' : Number(v).toLocaleString('en-GB', { minimumFractionDigits: k, maximumFractionDigits: k });
@@ -100,7 +117,7 @@ const TARG = { ret: 'Brent return', spread: 'Brent-WTI spread', vol: 'Brent vola
 const pass = s => s && s.r2_oos > 0 && s.cw_p < 0.05;
 
 function equity(fig, curves, ids, crisis) {
-  const W = CT.width(fig, 960), ML = 44, MR = 112, MT = 10, H = 300, PB = 24;
+  const W = CT.width(fig, 960), ML = 44, MR = 128, MT = 10, H = 300, PB = 24;
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Growth of 100 for each strategy' }, fig);
   const all = ids.flatMap(id => curves[id] || []);
   if (!all.length) return;
@@ -126,7 +143,7 @@ function equity(fig, curves, ids, crisis) {
   ends.forEach((e, i) => { if (i && e.y < ends[i - 1].y + 12) e.y = ends[i - 1].y + 12; });
   ends.forEach(e => { const t = el('text', { x: e.x + 5, y: e.y + 4 }, svg); t.style.fill = css(STYLE[e.id].color); t.style.fontWeight = '600'; t.textContent = END[e.id]; });
   const y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1).getUTCFullYear();
-  for (let yy = y0 + 1; yy <= y1; yy++) { const t = el('text', { x: x(yy + '-01-01'), y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = yy; }
+  for (let yy = y0 + 1; yy <= y1; yy++) { const t = el('text', { x: x(yy + '-01-01'), y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = CT.year(yy, W); }
   const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
   const cross = el('line', { y1: MT, y2: H - PB, stroke: css('--text-2'), 'stroke-width': 1, visibility: 'hidden' }, svg);
   const hit = el('rect', { x: ML, y: 0, width: W - ML - MR, height: H, fill: 'transparent' }, svg);
