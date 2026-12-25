@@ -1289,7 +1289,7 @@
       "frequency": "Annual. BACI is released each January with data up to two years earlier (the January 2026 release ends in 2024). The Trade flows workflow checks the CEPII page on the 3rd of each month and downloads a new release only.",
       "as_of": {
         "file": "crude_trade_meta.json",
-        "path": "version"
+        "path": "years.-1"
       },
       "method": "Tonnes times 7.33 barrels per tonne (Energy Institute average for crude), divided by the days of the year. A missing quantity, or one whose unit value is more than four times below or above the median USD per tonne of the year, is replaced by the value divided by that median. Self-trade is dropped; Taiwan appears in BACI as Other Asia, nes.",
       "uncertainty": "The barrels per tonne factor varies with crude density, from about 6.9 for heavy Canadian or Venezuelan grades to 7.6 for light condensate, so a single flow can be off by 5 to 8 percent. Declared quantities carry errors of their own: for that reason U.S. imports use EIA figures (BACI read 2.8 mb/d for Canada to the United States in 2019, the EIA 3.8), and the 2023 UAE to Thailand flow is declared at 64 USD a tonne (rebuilt from its value).",

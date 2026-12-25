@@ -127,7 +127,7 @@ function transitPause(t, now) {
     if (!r.ok) throw new Error(f);
     return f.endsWith('.json') ? r.json() : r.text();
   }));
-  const dig = (doc, path) => path.split('.').reduce((o, k) => o == null ? null : o[k], doc);
+  const dig = (doc, path) => path.split('.').reduce((o, k) => o == null ? null : Array.isArray(o) ? o.at(+k) : o[k], doc);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (v, f) => v == null || isNaN(v) ? 'n/a' : f === 'pct'
     ? (100 * v).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '%'

@@ -2,6 +2,7 @@
 import csv
 import json
 import re
+from datetime import date
 
 from series import DATA
 
@@ -57,11 +58,15 @@ def test_metrics_are_complete_and_resolve():
             assert (SITE.parent / path).is_file(), f"{m['id']}: {path} not found"
         a = m["as_of"]
         if "path" in a:
-            assert resolve(load(a["file"]), a["path"]), m["id"]
+            when = resolve(load(a["file"]), a["path"])
         elif "column" in a:
-            assert last_value(a["file"], a["column"]), m["id"]
+            when = last_value(a["file"], a["column"])
         else:
-            assert a["value"], m["id"]
+            when = a["value"]
+        # site.js shows a year as it is and reads anything else as a date: "202601" printed "Invalid Date"
+        if not re.fullmatch(r"(19|20)\d\d", str(when)):
+            date.fromisoformat(str(when)[:10])
+            assert str(when)[4] == "-", f"{m['id']}: {when} is not a date"
         for field in ("method", "uncertainty", *m["limitations"]):
             text = m[field] if field in m else field
             for name, path, fmt in TEMPLATE.findall(text):
