@@ -222,7 +222,7 @@ def test_card_dates_its_week_and_says_when_transits_stop(tmp_path, monkeypatch):
     monkeypatch.setattr(og_image, "DATA", tmp_path)
     monkeypatch.setattr(og_image, "OUT", tmp_path / "og.png")
     monkeypatch.setattr(og_image, "ROOT", tmp_path)
-    assert og_image.headline() == ["AIS saw 12 tankers cross Hormuz", "in the week of 28 December. Normal: 224."]
+    assert og_image.headline() == "AIS saw 12 tankers cross Hormuz in the week of 28 December. A normal week is 224."
     drawn = []
     text = og_image.ImageDraw.ImageDraw.text
     monkeypatch.setattr(og_image.ImageDraw.ImageDraw, "text", lambda self, xy, t, **k: drawn.append(t) or text(self, xy, t, **k))

@@ -677,7 +677,7 @@ def page(title, desc, body, canonical, brief_link=True):
 <meta property="og:image" content="{SITE}/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Hormuz tanker transits against Brent since 2025, with the latest chokepoint figures">
+<meta property="og:image:alt" content="Map of the oil chokepoints: tankers seen on AIS in the latest week against a normal week">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="Jules Ventre">
 <link rel="icon" href="../favicon.ico" sizes="any">

@@ -74,7 +74,7 @@ matters only where a model reads another model's output.
 | 15 | `analysis/dark_traffic.py` | `portwatch.csv`, `dark_estimates.csv`, `gfw_sar.json` | `dark_traffic.json` |
 | 15b | `analysis/simulator.py` | `simulator_config.json`, `portwatch.csv`, `prices_daily.csv`, `risk_premium.json` | `simulator.json` |
 | 16 | `analysis/weekly_brief.py` | the model outputs above | `briefs/`, `docs/brief/` (pages and RSS) |
-| 17 | `analysis/og_image.py` | `portwatch.csv`, `prices_daily.csv`, `risk_premium.json`, `stress_index.json`, `transits_weekly.json` | `docs/og.png` |
+| 17 | `analysis/og_image.py` | `transits_weekly.json`, `sea_lanes.json`, `portwatch.csv` (date of the last count), map and fonts of `docs/assets` | `docs/og.png` |
 | 18 | `analysis/site_data.py` | `portwatch.csv` | `portwatch_recent.csv` |
 | 19 | `analysis/open_data.py` | the files above, `sources.json` | `v1/` (open data catalogue: CSV, JSON, `datapackage.json`) |
 | 20 | `analysis/data_status.py` | outcome of every step above (`toJSON(steps)`), the data files | `status/weekly.json` (runs even if earlier steps failed) |

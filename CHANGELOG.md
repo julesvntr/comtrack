@@ -6,6 +6,16 @@ Also on the site: [https://julesvntr.github.io/comtrack/changelog.html](https://
 
 <!-- Generated from docs/data/changelog.json by analysis/changelog.py --md. Edit the JSON, not this file. -->
 
+## 25 December 2026
+
+### Improved
+
+- **[Share card drawn from the home page map](https://julesvntr.github.io/comtrack/index.html)**. The image shown when a page is shared is now the chart of the sea that opens the home page: a ring for a normal week at each chokepoint, a disc for the tankers seen on AIS in the latest one, and the crude lanes. It replaces two small charts and three figures that were hard to read at the size of a link preview. It is still redrawn every Monday.
+
+### Fixed
+
+- **[Date of the crude trade data on the Methods page](https://julesvntr.github.io/comtrack/methodology.html)**. The entry on cross-border crude oil trade printed Invalid Date as its latest data, because the number of the BACI release was read as a date. It now gives the last year covered, 2024. No published figure changes.
+
 ## 23 December 2026
 
 ### Improved
