@@ -81,6 +81,13 @@
     #map svg { height: auto; }
   }
   @media (min-width: 761px) and (max-width: 1100px) { .hero { grid-template-columns: 300px minmax(0, 1fr); } .say h1 { font-size: 28px; } .say { padding-left: 24px; } }
+  /* Too narrow for a readable chart beside the text: the chart goes below, at full width */
+  @media (min-width: 761px) and (max-width: 959px) {
+    .hero { display: block; }
+    .say { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; padding: 32px 32px 16px; }
+    .say h1 { grid-column: 1 / -1; font-size: 35px; }
+    .key { grid-column: 2; grid-row: 2 / span 3; margin: 0; padding-top: 6px; }
+  }
   @media (max-width: 760px) {
     .hero { display: block; }
     .say { padding: 26px 16px 12px; }
@@ -174,8 +181,16 @@ function drawMap() {
   const { land, lanes, latest } = hero, mob = isMob();
   // On a wide screen the chart runs under the text and to both edges; it is scaled, not widened, past 100 W where the outline stops.
   const full = innerWidth >= 1320, wide = full ? Math.min(innerWidth, 1580) : 1048;
-  const lon1 = mob ? 123 : 139.6, lon0 = mob ? -3 : lon1 - wide * 158.6 / 1048, lat0 = mob ? 48 : 57, lat1 = mob ? -47 : full ? -45 : -42;
-  const W = mob ? 390 : wide, k = W / (lon1 - lon0), ky = k * 1.13, H = (lat0 - lat1) * ky, R = n => Math.sqrt(n) * (mob ? 0.95 : 1.62);
+  let lon1 = mob ? 123 : 139.6, lon0 = mob ? -3 : lon1 - wide * 158.6 / 1048, lat0 = mob ? 48 : 57, lat1 = mob ? -47 : -45, W = mob ? 390 : wide;
+  if (!mob && !full) {
+    // In between, the chart fills the height of the text beside it, at the size of the screen so its labels stay readable.
+    $('map').innerHTML = '';
+    W = $('map').clientWidth;
+    let span = 164.6;  // chart below the text (under 960 px)
+    if (innerWidth >= 960) { lat0 = 60; lat1 = -47.5; span = Math.max(117, W * 1.13 * (lat0 - lat1) / $('map').clientHeight); }
+    lon1 = Math.min(139.6, 8 + span); lon0 = lon1 - span;
+  }
+  const k = W / (lon1 - lon0), ky = k * 1.13, H = (lat0 - lat1) * ky, R = n => Math.sqrt(n) * (mob ? 0.95 : 1.62);
   const P = (lat, lon) => [(lon - lon0) * k, (lat0 - lat) * ky];
   // assets/world.svg is drawn at 5 px a degree from 62 N, 100 W
   const outline = proj => land.map(d => d.replace(/([ML]?)(-?[\d.]+),(-?[\d.]+)/g, (m, c, a, b) => { const p = proj(62 - b / 5, a / 5 - 100); return c + p[0].toFixed(1) + ',' + p[1].toFixed(1); })).join('');
@@ -191,7 +206,7 @@ function drawMap() {
   const points = Object.entries(at).filter(([id]) => latest[id]).map(([id, c]) => { const [x, y] = P(...c), [dx, dy, a] = lab[id]; return link(id, gauge(x, y, latest[id].now, latest[id].normal, R) + label(id, x + dx, y + dy, a)); }).join('');
   let inset = '';
   if (!mob && latest.panama) {
-    const x0 = full ? W - 192 : 16, y0 = H - (full ? 192 : 176), q = (lat, lon) => [x0 + (lon + 90) * 8, y0 + (19 - lat) * 9], g = q(9.1, -79.7);
+    const x0 = W - (full ? 192 : 176), y0 = H - (full ? 192 : 176), q = (lat, lon) => [x0 + (lon + 90) * 8, y0 + (19 - lat) * 9], g = q(9.1, -79.7);
     inset = `<clipPath id="ic"><rect x="${x0}" y="${y0}" width="160" height="160"/></clipPath><g clip-path="url(#ic)"><rect x="${x0}" y="${y0}" width="160" height="160" fill="var(--sea)"/><path d="${outline(q)}" fill="var(--land)" stroke="var(--coast)" stroke-width=".8"/></g>`
       + `<rect x="${x0}" y="${y0}" width="160" height="160" fill="none" stroke="var(--rule)"/>` + link('panama', gauge(g[0], g[1], latest.panama.now, latest.panama.normal, R) + label('panama', x0 + 10, y0 + 22, 'start'));
   }
@@ -280,14 +295,15 @@ Promise.all([getJson('data/transits_weekly.json'), getJson('data/sea_lanes.json'
     const latest = Object.fromEntries(Object.entries(tw.chokepoints).filter(([, c]) => c.normal[n]).map(([id, c]) => [id, { now: c.transits[n], normal: c.normal[n] }]));
     if (latest.hormuz) $('h1').textContent = `AIS saw ${latest.hormuz.now} tankers cross Hormuz in the week of ${day(week, { day: 'numeric', month: 'long' })}. A normal week is ${fmt(latest.hormuz.normal)}.`;
     hero = { land: [...world.matchAll(/ d="([^"]+)"/g)].map(m => m[1]), lanes: sl ? sl.lanes : [], latest, week };
-    drawMap(); drawKey(week, sl ? sl.year : 'the latest year');
+    drawKey(week, sl ? sl.year : 'the latest year'); drawMap();
+    document.fonts.ready.then(drawMap);
     if (rp) {
       const oil = si ? si.params.weights_mbd : {};
       ledger({ host: $('led'), slider: $('wk'), output: $('wo'), legend: $('lg'), transits: tw, premium: rp.series, events: an && an.events, names: NAMES, oil });
       $('asof').textContent = `Transits to the week of ${day(week)}, Brent to the week ending ${day(rp.series.filter(r => T(r.w) < T(week) + 7 * 864e5).at(-1).w)}, collected every Monday.`;
     }
-    let mob = isMob();
-    addEventListener('resize', () => { if (isMob() !== mob) { mob = isMob(); drawMap(); } });
+    let seen = innerWidth;
+    addEventListener('resize', () => { if (innerWidth !== seen) { seen = innerWidth; drawMap(); } });
     addEventListener('resize', scenarios);
   });
 </script>

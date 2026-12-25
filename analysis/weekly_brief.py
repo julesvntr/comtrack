@@ -646,11 +646,11 @@ CSS = """
   main .archive { list-style: none; padding: 0; max-width: none; }
   .archive li { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); margin: 0; }
   .archive .d { color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; min-width: 150px; }
-  .sparks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px; margin: 0 0 8px; }
+  .sparks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 24px 40px; margin: 0 0 8px; }
   .spark { margin: 0; padding: 0 0 6px; }
   .spark figcaption { font-size: 14px; font-weight: 600; }
-  .spark text { font-size: 10.5px; }
-  .spark text.v { font-size: 12px; font-weight: 650; fill: var(--text); }
+  .spark text { font-size: 12px; }
+  .spark text.v { font-size: 13px; font-weight: 650; fill: var(--text); }
   .pager { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin: 28px 0 36px; }
 """
 
@@ -714,11 +714,11 @@ def spark_svg(points, key, label, unit_fmt, color):
     pts = [(i, p[key]) for i, p in enumerate(points) if p.get(key) is not None]
     if len(pts) < 2:
         return ""
-    W, H, pad = 360, 92, 6
+    W, H, pad = 360, 100, 6
     lo, hi = min(v for _, v in pts), max(v for _, v in pts)
     span = (hi - lo) or 1
     n = max(len(points) - 1, 1)
-    xy = [(pad + (W - 2 * pad - 70) * i / n, pad + 14 + (H - 2 * pad - 28) * (1 - (v - lo) / span)) for i, v in pts]
+    xy = [(pad + (W - 2 * pad - 70) * i / n, pad + 20 + (H - 2 * pad - 36) * (1 - (v - lo) / span)) for i, v in pts]
     path = " ".join(f"{'M' if k == 0 else 'L'}{x:.1f},{y:.1f}" for k, (x, y) in enumerate(xy))
     x1, y1 = xy[-1]
     first, last = points[pts[0][0]]["w"], points[pts[-1][0]]["w"]
@@ -729,7 +729,7 @@ def spark_svg(points, key, label, unit_fmt, color):
             f'<text x="{x1 + 8:.1f}" y="{y1 + 4:.1f}" class="v">{E(unit_fmt(pts[-1][1]))}</text>'
             f'<text x="{pad}" y="{H - 2}" class="a">{E(fmt_day(date.fromisoformat(first))[:-5])}</text>'
             f'<text x="{W - 70 - pad}" y="{H - 2}" class="a" text-anchor="end">{E(fmt_day(date.fromisoformat(last))[:-5])}</text>'
-            f'<text x="{W - 4}" y="{pad + 10}" class="a" text-anchor="end">high {E(unit_fmt(hi))}</text>'
+            f'<text x="{W - 4}" y="{pad + 5}" class="a" text-anchor="end">high {E(unit_fmt(hi))}</text>'
             f'<text x="{W - 4}" y="{H - 2}" class="a" text-anchor="end">low {E(unit_fmt(lo))}</text>'
             "</svg></figure>")
 

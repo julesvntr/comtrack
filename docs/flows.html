@@ -135,7 +135,7 @@
 <script>
 const map = L.map('map', { worldCopyJump: true, zoomSnap: 0.25, minZoom: 1.5, preferCanvas: true, zoomControl: false });
 L.control.zoom({ position: 'topright' }).addTo(map);
-map.fitBounds([[-42, -125], [62, 148]]);
+map.fitBounds(innerWidth < 640 ? [[-40, -22], [60, 122]] : [[-42, -125], [62, 148]]); // a phone opens on the Gulf, Europe and Asia; the Americas are one swipe away
 CT.basemap(map);
 const ink = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -235,9 +235,12 @@ function drawCountries(y) {
 }
 
 function drawChokepoints(cfg) {
+  // Side of the point that is clear of the producers' bubbles
+  const SIDE = { panama: 'left', cape_good_hope: innerWidth < 640 ? 'bottom' : 'left', suez: 'left', hormuz: 'top', malacca: innerWidth < 1000 ? 'bottom' : 'right' };
   cfg.chokepoints.forEach(c => {
+    const side = SIDE[c.id] || 'right';
     const m = L.circleMarker(c.center, { radius: 5, weight: 2, color: ink('--text'), fillColor: ink('--bg'), fillOpacity: 1 }).addTo(map)
-      .bindTooltip(c.name.replace(/^(Strait of|Strait|The) /, ''), { permanent: true, direction: c.center[1] < 0 || c.id === 'cape_good_hope' ? 'left' : 'right', offset: [c.center[1] < 0 ? -8 : 8, 0], className: 'cp-label' });
+      .bindTooltip(c.name.replace(/^(Strait of|Strait|The) /, '').replace(innerWidth < 640 ? ' / Singapore' : '', ''), { permanent: true, direction: side, offset: { left: [-8, 0], right: [8, 0], top: [0, -8], bottom: [0, 8] }[side], className: 'cp-label' });
     m.on('click', () => {
       const s = D.years.map(y => fmt(D.chokepoints[y][c.id] || 0, 0)).join(', ');
       m.bindPopup('<b>' + esc(c.name) + '</b><br>Crude routed through it, kb/d (model)<br>' + D.years.join(', ') + ':<br>' + s).openPopup();

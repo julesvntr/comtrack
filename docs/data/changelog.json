@@ -2,6 +2,8 @@
  "version": 1,
  "note": "Public changelog of comtrack, newest first: modules added, method changes and corrections that move a published figure. Edited by hand; CHANGELOG.md at the repository root is generated from this file (python analysis/changelog.py --md) and tests/test_changelog.py checks the two agree. Routine weekly data commits are not listed: docs/status.html shows each run. type: new, improved, fixed. link: page of the site, relative to docs/.",
  "entries": [
+  {"date": "2026-12-25", "type": "improved", "title": "Maps and charts easier to read on phones and small screens", "link": "index.html",
+   "text": "On screens between a phone and a laptop, the home page chart now fills the space beside or below the text and its labels keep a readable size. On phones, the trade flow map opens on the Gulf, Europe and Asia, map labels carry an outline and sit clear of the bubbles, and the dates under two charts no longer run into each other. The two axes of the scatter charts are set apart, and the small charts of the weekly brief use larger text. No published figure changes."},
   {"date": "2026-12-25", "type": "improved", "title": "Share card drawn from the home page map", "link": "index.html",
    "text": "The image shown when a page is shared is now the chart of the sea that opens the home page: a ring for a normal week at each chokepoint, a disc for the tankers seen on AIS in the latest one, and the crude lanes. It replaces two small charts and three figures that were hard to read at the size of a link preview. It is still redrawn every Monday."},
   {"date": "2026-12-25", "type": "fixed", "title": "Date of the crude trade data on the Methods page", "link": "methodology.html",

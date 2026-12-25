@@ -111,7 +111,8 @@
 <script src="assets/vendor/leaflet/leaflet.js"></script>
 <script src="assets/flows.js"></script>
 <script>
-const map = L.map('map', { worldCopyJump: true, zoomSnap: 0.25, minZoom: 2 });
+const map = L.map('map', { worldCopyJump: true, zoomSnap: 0.25, minZoom: 2, zoomControl: false });
+L.control.zoom({ position: innerWidth < 860 ? 'bottomright' : 'topleft' }).addTo(map); // on a phone the top left corner belongs to the Bosporus
 map.fitBounds(innerWidth < 860 ? [[-36, 5], [44, 110]] : [[-40, -112], [52, 135]]);
 CT.basemap(map);
 const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -228,7 +228,7 @@ td .note { font-size: 12.5px; }
 .leaflet-popup-content { font-size: 13.5px; line-height: 1.5; margin: 12px 14px; }
 .leaflet-container .leaflet-popup-content a { color: var(--text); }
 .cp-label { background: none; border: 0; box-shadow: none; color: var(--text); font-weight: 650; font-size: 13px; padding: 0;
-  text-shadow: 0 0 2px var(--bg), 0 0 3px var(--bg), 0 0 5px var(--bg); }
+  text-shadow: 2px 0 var(--sea), -2px 0 var(--sea), 0 2px var(--sea), 0 -2px var(--sea), 1.5px 1.5px var(--sea), -1.5px 1.5px var(--sea), 1.5px -1.5px var(--sea), -1.5px -1.5px var(--sea), 0 0 4px var(--sea); }
 
 /* Footer */
 .site-footer { margin-top: 40px; background: var(--sea); }

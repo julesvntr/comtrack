@@ -230,7 +230,7 @@ function timeChart(fig, rows, o) {
 }
 
 function scatter(fig, pts, crisisStart) {
-  const W = CT.width(fig, 940), H = 300, ML = 46, MR = 14, MT = 10, MB = 34;
+  const W = CT.width(fig, 940), H = 308, ML = 46, MR = 14, MT = 10, MB = 42;
   const leg = document.createElement('div'); leg.className = 'legend';
   leg.innerHTML = `<span><i class="sq" style="background:var(--bar-2)"></i>Before the closure</span><span><i class="sq" style="background:var(--c2)"></i>Since 1 March 2026</span>`;
   fig.appendChild(leg);
@@ -246,7 +246,7 @@ function scatter(fig, pts, crisisStart) {
   }
   for (let v = xlo; v <= xhi; v += 25) {
     el('line', { x1: x(v), x2: x(v), y1: MT, y2: H - MB, stroke: v === 0 ? css('--text-2') : css('--grid') }, svg);
-    const t = el('text', { x: x(v), y: H - MB + 14, 'text-anchor': 'middle' }, svg); t.textContent = (v > 0 ? '+' : '') + v + '%';
+    const t = el('text', { x: x(v), y: H - MB + 20, 'text-anchor': 'middle' }, svg); t.textContent = (v > 0 ? '+' : '') + v + '%';
   }
   const t = el('text', { x: W - MR, y: H - 2, 'text-anchor': 'end' }, svg); t.textContent = 'visible Hormuz transits, change on a year earlier';
   const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);

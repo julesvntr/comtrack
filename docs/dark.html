@@ -163,7 +163,8 @@ function sarChart(fig, months) {
     el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)' }, svg);
     el('text', { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end' }, svg).textContent = fmt(v, 0);
   }
-  months.forEach((r, i) => { if (r.month.endsWith('-01') || r.month.endsWith('-07')) el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, svg).textContent = MON[+r.month.slice(5) - 1] + ' ' + r.month.slice(0, 4); });
+  const half = 6 * (x(1) - x(0)) > 66;  // room for a July label between two Januaries
+  months.forEach((r, i) => { if (r.month.endsWith('-01') || (half && r.month.endsWith('-07'))) el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, svg).textContent = MON[+r.month.slice(5) - 1] + ' ' + r.month.slice(0, 4); });
   const iw = months.findIndex(r => r.month >= '2026-03');
   if (iw >= 0) el('rect', { x: x(iw) - (x(1) - x(0)) / 2, y: m.t, width: W - m.r - x(iw) + (x(1) - x(0)) / 2, height: H - m.t - m.b, fill: 'var(--crisis)' }, svg);
   [['unmatched', 'var(--neg)', 'Not matched'], ['matched', 'var(--oth)', 'Matched']].forEach(([k, c, lab]) => {

@@ -10,6 +10,7 @@ Also on the site: [https://julesvntr.github.io/comtrack/changelog.html](https://
 
 ### Improved
 
+- **[Maps and charts easier to read on phones and small screens](https://julesvntr.github.io/comtrack/index.html)**. On screens between a phone and a laptop, the home page chart now fills the space beside or below the text and its labels keep a readable size. On phones, the trade flow map opens on the Gulf, Europe and Asia, map labels carry an outline and sit clear of the bubbles, and the dates under two charts no longer run into each other. The two axes of the scatter charts are set apart, and the small charts of the weekly brief use larger text. No published figure changes.
 - **[Share card drawn from the home page map](https://julesvntr.github.io/comtrack/index.html)**. The image shown when a page is shared is now the chart of the sea that opens the home page: a ring for a normal week at each chokepoint, a disc for the tankers seen on AIS in the latest one, and the crude lanes. It replaces two small charts and three figures that were hard to read at the size of a link preview. It is still redrawn every Monday.
 
 ### Fixed
