@@ -635,23 +635,23 @@ def build_brief(inp, w):
 
 # Brief-specific rules; the shared look comes from docs/assets/comtrack.css and the header from docs/assets/site.js.
 CSS = """
-  main { max-width: 824px; padding-top: 44px; }
-  main h2 { margin-top: 52px; }
-  main h1 + .stamp { margin-top: 14px; }
-  .brief { border-top: 1px solid var(--rule); padding: 8px 0 0; margin: 24px 0; }
-  main .brief ul { list-style: none; padding: 0; margin: 0; }
-  .brief li { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  main { max-width: 824px; }
+  main h2 { margin-top: 64px; }
+  .hd > div { display: block; }
+  .brief { margin: 0 0 40px; }
+  main .brief ul { list-style: none; padding: 0; margin: 0; max-width: none; }
+  .brief li { margin: 0; padding: 14px max(0px, calc(100% - 58ch)) 14px 0; border-bottom: 1px solid var(--border); }
+  .brief li:first-child { padding-top: 0; }
   .brief li:first-child { font-size: 17.5px; }
-  main .archive { list-style: none; padding: 0; max-width: none; border-top: 1px solid var(--rule); }
+  main .archive { list-style: none; padding: 0; max-width: none; }
   .archive li { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); margin: 0; }
   .archive .d { color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; min-width: 150px; }
   .sparks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px; margin: 0 0 8px; }
-  .spark { margin: 0; border-top: 1px solid var(--rule); padding: 12px 0 6px; }
+  .spark { margin: 0; padding: 0 0 6px; }
   .spark figcaption { font-size: 14px; font-weight: 600; }
   .spark text { font-size: 10.5px; }
   .spark text.v { font-size: 12px; font-weight: 650; fill: var(--text); }
-  @media (max-width: 760px) { main { padding-top: 26px; } }
-  .pager { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-top: 28px; }
+  .pager { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin: 28px 0 36px; }
 """
 
 E = html.escape
@@ -740,8 +740,8 @@ PAUSE_NOTICE = '  <p class="lead" data-pause="No new brief is published until tr
 
 def brief_body(b, notice=False):
     w = date.fromisoformat(b["week"])
-    out = [f"  <h1>{E(b['title'])}</h1>",
-           f'  <div class="stamp">Weekly brief for the week of {E(fmt_span(w))}. Published {E(fmt_day(date.fromisoformat(b["published"])))}. Data to {E(fmt_day(date.fromisoformat(b["week_end"])))}.</div>',
+    out = [f"  <div class=\"hd\">\n    <h1>{E(b['title'])}</h1>",
+           f'    <div><div class="stamp">Weekly brief for the week of {E(fmt_span(w))}. Published {E(fmt_day(date.fromisoformat(b["published"])))}. Data to {E(fmt_day(date.fromisoformat(b["week_end"])))}.</div></div>\n  </div>',
            *([PAUSE_NOTICE] if notice else []),
            '  <div class="brief"><ul>']
     out += [f"    <li>{E(x['text'])}</li>" for x in b["bullets"]]

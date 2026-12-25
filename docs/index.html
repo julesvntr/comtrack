@@ -26,14 +26,14 @@
 <link rel="stylesheet" href="assets/comtrack.css">
 <script src="assets/site.js"></script>
 <style>
-  .hero { background: var(--sea); display: grid; grid-template-columns: 392px minmax(0, 1fr); border-bottom: 1px solid var(--rule); overflow: hidden; }
+  .hero { background: var(--sea); display: grid; grid-template-columns: 392px minmax(0, 1fr); overflow: hidden; }
   .say { padding: 40px 12px 28px 32px; display: flex; flex-direction: column; }
-  .say h1 { font: 620 42px/1.08 var(--serif); letter-spacing: -.018em; margin: 0; }
+  .say h1 { font: 400 42px/1.05 var(--display); letter-spacing: -.035em; margin: 0; }
   .say p { margin: 18px 0 0; font-size: 16px; line-height: 1.55; color: var(--text-2); max-width: 42ch; }
   .say .go { margin-top: 18px; font-weight: 600; font-size: 15px; padding: 6px 0; }
   .key { margin-top: auto; padding-top: 26px; font-size: 13px; line-height: 1.45; color: var(--text-2); }
   .key div { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; margin-top: 12px; }
-  .key .mi { background: var(--sea); }
+  .key .mi { background: transparent; }
   #map { min-height: 540px; }
   #map svg { overflow: hidden; }
   .sea-name { font: italic 400 15px Georgia, serif; fill: var(--text-2); letter-spacing: .06em; }
@@ -42,9 +42,9 @@
   .cp a { outline-offset: 4px; }
   .cp:hover .rim, .cp a:focus-visible .rim { stroke-width: 3.5; }
   .home h2 { max-width: 24em; margin-bottom: 0; }
-  .home main > section { display: block; padding-top: 64px; }
+  .home main > section { display: block; padding-top: 88px; }
   .sub { margin: 10px 0 0; color: var(--text-2); font-size: 15.5px; }
-  #led { border-top: 1px solid var(--rule); margin-top: 26px; min-height: 644px; padding-top: 6px; }
+  #led { margin-top: 26px; min-height: 644px; padding-top: 6px; }
   .ctl { display: flex; gap: 18px; align-items: center; padding: 12px 0 0; font-size: 13px; color: var(--text-2); flex-wrap: wrap; }
   .ctl input { flex: 1; min-width: 200px; accent-color: var(--text); height: 28px; }
   .ctl output { font-weight: 650; color: var(--text); min-width: 150px; font-variant-numeric: tabular-nums; }
@@ -60,7 +60,7 @@
   .cnt li:first-child .bar i { background: var(--sig); }
   .cnt small { font-size: 13px; color: var(--text-2); }
   #sc { margin-top: 26px; min-height: 212px; }
-  .idx { display: grid; grid-template-columns: 200px minmax(0, 1fr); margin-top: 26px; border-top: 1px solid var(--rule); }
+  .idx { display: grid; grid-template-columns: 200px minmax(0, 1fr); margin-top: 26px; }
   .idx > * { border-bottom: 1px solid var(--border); }
   .idx h3 { font-size: 15px; font-weight: 650; padding: 16px 0; margin: 0; }
   main .idx ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; padding: 8px 0; margin: 0; max-width: none; }
@@ -68,14 +68,26 @@
   .idx li a { font-weight: 600; font-size: 15.5px; }
   .stamp { margin-top: 16px; }
   @media (min-width: 761px) { .key.mob { display: none; } }
-  @media (min-width: 761px) and (max-width: 1100px) { .hero { grid-template-columns: 300px minmax(0, 1fr); } .say h1 { font-size: 33px; } .say { padding-left: 24px; } }
+  @media (min-width: 761px) and (max-width: 1319px) { .say h1 { font-size: 35px; } }
+  @media (min-width: 1320px) {
+    .hero { display: block; position: relative; margin-top: -60px; padding-top: 60px; min-height: 800px; }
+    .say { position: absolute; z-index: 1; left: 32px; top: 78px; width: 392px; padding: 24px 24px 20px; border-radius: 18px;
+      background: color-mix(in srgb, var(--sea) 88%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 26%, transparent), inset 0 1px 0 color-mix(in srgb, var(--text) 50%, transparent), 0 10px 30px rgba(3, 10, 14, .16); }
+    .say h1 { font-size: 37px; }
+    .say p { max-width: none; margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--text); }
+    .say .go { margin-top: 10px; }
+    .key { margin-top: 10px; padding-top: 0; }
+    #map svg { height: auto; }
+  }
+  @media (min-width: 761px) and (max-width: 1100px) { .hero { grid-template-columns: 300px minmax(0, 1fr); } .say h1 { font-size: 28px; } .say { padding-left: 24px; } }
   @media (max-width: 760px) {
     .hero { display: block; }
     .say { padding: 26px 16px 12px; }
     .say h1 { font-size: 33px; }
     .key { display: none; }
     .key.mob { display: block; padding: 4px 16px 20px; }
-    #map { min-height: 460px; }
+    #map { min-height: 330px; }
     .home main > section { padding-top: 48px; }
     .two, .idx { display: block !important; }
     .two > div + div { margin-top: 48px; }
@@ -160,8 +172,10 @@ function gauge(x, y, now, normal, R) {
 function drawMap() {
   if (!hero) return;
   const { land, lanes, latest } = hero, mob = isMob();
-  const lon0 = mob ? -3 : -19, lon1 = mob ? 123 : 139.6, lat0 = mob ? 48 : 57, lat1 = mob ? -47 : -42;
-  const W = mob ? 390 : 1048, k = W / (lon1 - lon0), ky = k * 1.13, H = (lat0 - lat1) * ky, R = n => Math.sqrt(n) * (mob ? 0.95 : 1.62);
+  // On a wide screen the chart runs under the text and to both edges; it is scaled, not widened, past 100 W where the outline stops.
+  const full = innerWidth >= 1320, wide = full ? Math.min(innerWidth, 1580) : 1048;
+  const lon1 = mob ? 123 : 139.6, lon0 = mob ? -3 : lon1 - wide * 158.6 / 1048, lat0 = mob ? 48 : 57, lat1 = mob ? -47 : full ? -45 : -42;
+  const W = mob ? 390 : wide, k = W / (lon1 - lon0), ky = k * 1.13, H = (lat0 - lat1) * ky, R = n => Math.sqrt(n) * (mob ? 0.95 : 1.62);
   const P = (lat, lon) => [(lon - lon0) * k, (lat0 - lat) * ky];
   // assets/world.svg is drawn at 5 px a degree from 62 N, 100 W
   const outline = proj => land.map(d => d.replace(/([ML]?)(-?[\d.]+),(-?[\d.]+)/g, (m, c, a, b) => { const p = proj(62 - b / 5, a / 5 - 100); return c + p[0].toFixed(1) + ',' + p[1].toFixed(1); })).join('');
@@ -177,7 +191,7 @@ function drawMap() {
   const points = Object.entries(at).filter(([id]) => latest[id]).map(([id, c]) => { const [x, y] = P(...c), [dx, dy, a] = lab[id]; return link(id, gauge(x, y, latest[id].now, latest[id].normal, R) + label(id, x + dx, y + dy, a)); }).join('');
   let inset = '';
   if (!mob && latest.panama) {
-    const x0 = 16, y0 = H - 176, q = (lat, lon) => [x0 + (lon + 90) * 8, y0 + (19 - lat) * 9], g = q(9.1, -79.7);
+    const x0 = full ? W - 192 : 16, y0 = H - (full ? 192 : 176), q = (lat, lon) => [x0 + (lon + 90) * 8, y0 + (19 - lat) * 9], g = q(9.1, -79.7);
     inset = `<clipPath id="ic"><rect x="${x0}" y="${y0}" width="160" height="160"/></clipPath><g clip-path="url(#ic)"><rect x="${x0}" y="${y0}" width="160" height="160" fill="var(--sea)"/><path d="${outline(q)}" fill="var(--land)" stroke="var(--coast)" stroke-width=".8"/></g>`
       + `<rect x="${x0}" y="${y0}" width="160" height="160" fill="none" stroke="var(--rule)"/>` + link('panama', gauge(g[0], g[1], latest.panama.now, latest.panama.normal, R) + label('panama', x0 + 10, y0 + 22, 'start'));
   }

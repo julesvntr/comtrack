@@ -30,8 +30,8 @@
   #mapwrap { position: relative; min-height: 0; }
   #map { height: 100%; background: var(--sea); }
   #side { overflow-y: auto; border-left: 1px solid var(--rule); background: var(--bg); padding: 24px 24px 32px; }
-  #side h1 { font: 620 30px/1.12 var(--serif); letter-spacing: -.015em; margin: 0 0 8px; }
-  #side h2 { font: 620 19px/1.2 var(--serif); margin: 30px 0 10px; }
+  #side h1 { font: 400 34px/1.08 var(--display); letter-spacing: -.03em; margin: 0 0 8px; }
+  #side h2 { font: 400 23px/1.2 var(--display); letter-spacing: -.02em; margin: 30px 0 10px; }
   .sub { font-size: 13px; color: var(--text-2); margin-bottom: 10px; line-height: 1.5; }
   .intro { font-size: 15px; color: var(--text-2); line-height: 1.55; margin: 0 0 10px; }
   .card { border-top: 1px solid var(--border); padding: 12px 2px; transition: border-color .15s; }
@@ -61,7 +61,7 @@
   #note a { color: var(--text-2); }
 
   /* Map overlay legend and labels */
-  .flow-legend { position: absolute; left: 0; bottom: 0; z-index: 500; background: var(--bg); border-top: 1px solid var(--rule); border-right: 1px solid var(--rule); padding: 12px 16px; font-size: 13px; color: var(--text-2); line-height: 1.45; max-width: 290px; }
+  .flow-legend { position: absolute; left: 16px; bottom: 16px; z-index: 500; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 16px; box-shadow: 0 0 0 1px var(--border-2), 0 10px 30px rgba(3, 10, 14, .12); padding: 12px 16px; font-size: 13px; color: var(--text-2); line-height: 1.45; max-width: 290px; }
   .flow-legend > div { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; margin: 4px 0; }
   .leaflet-tooltip.cp-label { background: none; border: 0; font-weight: 650; padding: 0; }
   @media (max-width: 860px) {
@@ -69,7 +69,7 @@
     #wrap { display: block; }
     #map { height: 58vh; min-height: 340px; }
     #side { border-left: 0; padding: 18px 16px 30px; }
-    .flow-legend { position: static; max-width: none; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .flow-legend { position: static; max-width: none; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--rule); }
     #map { height: 58vh; }
   }
 </style>

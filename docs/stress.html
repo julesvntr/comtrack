@@ -244,7 +244,7 @@ fetch('data/stress_index.json').then(r => r.json()).then(d => {
   document.getElementById('t-brent').innerHTML = '<tr><th>Brent change measured</th><th>Correlation with weekly index change</th><th>Weeks</th></tr>'
     + l0.map(r => '<tr><td>' + (r.lag_weeks === 0 ? 'Same week' : r.lag_weeks + (r.lag_weeks === 1 ? ' week' : ' weeks') + ' later') + '</td><td>' + fmt(r.r, 3) + '</td><td>' + r.n + '</td></tr>').join('');
 
-  document.getElementById('t-episodes').innerHTML = '<tr><th>Episode</th><th>Type</th><th>Index before</th><th>Index peak</th><th>Chokepoint peak score</th><th>Transits at peak vs normal</th><th>Brent peak vs month before</th></tr>'
+  document.getElementById('t-episodes').innerHTML = '<tr><th>Episode</th><th style="text-align:left">Type</th><th>Index before</th><th>Index peak</th><th>Chokepoint peak score</th><th>Transits at peak vs normal</th><th>Brent peak vs month before</th></tr>'
     + d.episodes.map(e => {
       if (!e.covered) return '<tr><td>' + esc(e.label) + '</td><td colspan="6">before the start of the index</td></tr>';
       const det = Object.entries(e.chokepoints_detail || {});

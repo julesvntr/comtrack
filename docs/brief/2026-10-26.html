@@ -25,29 +25,31 @@
 <link rel="stylesheet" href="../assets/comtrack.css">
 <script src="../assets/site.js"></script>
 <style>
-  main { max-width: 824px; padding-top: 44px; }
-  main h2 { margin-top: 52px; }
-  main h1 + .stamp { margin-top: 14px; }
-  .brief { border-top: 1px solid var(--rule); padding: 8px 0 0; margin: 24px 0; }
-  main .brief ul { list-style: none; padding: 0; margin: 0; }
-  .brief li { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  main { max-width: 824px; }
+  main h2 { margin-top: 64px; }
+  .hd > div { display: block; }
+  .brief { margin: 0 0 40px; }
+  main .brief ul { list-style: none; padding: 0; margin: 0; max-width: none; }
+  .brief li { margin: 0; padding: 14px max(0px, calc(100% - 58ch)) 14px 0; border-bottom: 1px solid var(--border); }
+  .brief li:first-child { padding-top: 0; }
   .brief li:first-child { font-size: 17.5px; }
-  main .archive { list-style: none; padding: 0; max-width: none; border-top: 1px solid var(--rule); }
+  main .archive { list-style: none; padding: 0; max-width: none; }
   .archive li { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); margin: 0; }
   .archive .d { color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; min-width: 150px; }
   .sparks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px; margin: 0 0 8px; }
-  .spark { margin: 0; border-top: 1px solid var(--rule); padding: 12px 0 6px; }
+  .spark { margin: 0; padding: 0 0 6px; }
   .spark figcaption { font-size: 14px; font-weight: 600; }
   .spark text { font-size: 10.5px; }
   .spark text.v { font-size: 12px; font-weight: 650; fill: var(--text); }
-  @media (max-width: 760px) { main { padding-top: 26px; } }
-  .pager { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-top: 28px; }
+  .pager { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin: 28px 0 36px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Brent slides 6.4% to $120.15 with Hormuz still shut</h1>
-  <div class="stamp">Weekly brief for the week of 26 October to 1 November 2026. Published 2 November 2026. Data to 1 November 2026.</div>
+  <div class="hd">
+    <h1>Brent slides 6.4% to $120.15 with Hormuz still shut</h1>
+    <div><div class="stamp">Weekly brief for the week of 26 October to 1 November 2026. Published 2 November 2026. Data to 1 November 2026.</div></div>
+  </div>
   <div class="brief"><ul>
     <li>The Chokepoint Stress Index fell 0.5 points to 40.0 (severe), higher than 95% of weeks since 2019; Hormuz accounts for 77% of the reading.</li>
     <li>Brent fell $8.15 (-6.4%) to close the week at $120.15; WTI $107.56 (-2.0%), so the Brent-WTI spread is $12.59 (-5.99 on the week). On the weekly average Brent of $121.17, the fundamentals model puts fair value at $80.56: a geopolitical premium of +40.6 USD, which held on the week.</li>
