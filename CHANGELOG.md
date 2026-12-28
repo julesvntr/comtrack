@@ -6,6 +6,12 @@ Also on the site: [https://julesvntr.github.io/comtrack/changelog.html](https://
 
 <!-- Generated from docs/data/changelog.json by analysis/changelog.py --md. Edit the JSON, not this file. -->
 
+## 28 December 2026
+
+### Fixed
+
+- **[Weekly brief: real publication dates](https://julesvntr.github.io/comtrack/brief/index.html)**. The brief and its RSS feed gave the day after the end of the week as the publication date, whatever the day it went online. They now give the first day online: 21 December for the week of 7 December and 28 December for the week of 14 December, and the date no longer moves when a brief is written again. The eight earlier briefs were written together on 13 December from the data then available, so they no longer carry a publication date. No other figure changes.
+
 ## 25 December 2026
 
 ### Improved

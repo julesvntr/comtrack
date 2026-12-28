@@ -132,3 +132,29 @@ def test_week_margins_reads_only_the_week_and_before():
     assert m["diesel"]["chg"] == round(0.5 * 42, 1)
     assert m["diesel"]["avg_2019_2025"] == round(2.0 * 42 - 60, 1)
     assert "rose" in wb.margins_bullet(m)
+
+
+def test_publication_date_is_the_first_day_online_and_never_moves(tmp_path, monkeypatch):
+    monkeypatch.setattr(wb, "OUT_JSON", tmp_path)
+    w = date(2026, 12, 14)
+    assert wb.first_published(w, date(2026, 12, 28)) == "2026-12-28"
+    wb.write_brief({"week": "2026-12-14", "published": "2026-12-28"})
+    assert wb.first_published(w, date(2027, 1, 4)) == "2026-12-28"  # the same brief written again a week later
+
+
+def test_brief_written_after_the_fact_has_no_publication_date(tmp_path, monkeypatch):
+    monkeypatch.setattr(wb, "OUT_JSON", tmp_path)
+    w = date(2026, 10, 12)
+    assert wb.first_published(w, date(2026, 12, 13)) is None
+    wb.write_brief({"week": "2026-10-12", "published": None})
+    assert wb.first_published(w, date(2026, 10, 19)) is None
+    brief = {"week": "2026-10-12", "week_end": "2026-10-18", "published": None, "title": "T", "bullets": []}
+    assert "<pubDate>" not in wb.rss([brief])
+
+
+def test_new_brief_keeps_the_date_of_the_one_on_disk(tmp_path, monkeypatch):
+    inp = wb.load_inputs()
+    w = max(inp["csi"])
+    monkeypatch.setattr(wb, "OUT_JSON", tmp_path)
+    wb.write_brief({**wb.build_brief(inp, w), "published": "2026-01-01"})
+    assert wb.build_brief(inp, w)["published"] == "2026-01-01"

@@ -2,7 +2,7 @@
  {
   "week": "2026-12-14",
   "week_end": "2026-12-20",
-  "published": "2026-12-21",
+  "published": "2026-12-28",
   "title": "Brent jumps 7.1% to $90.39 with Hormuz still shut",
   "bullets": [
    "The Chokepoint Stress Index rose 0.7 points to 42.5 (severe), higher than 97% of weeks since 2019; Hormuz accounts for 73% of the reading.",
@@ -16,7 +16,7 @@
  {
   "week": "2026-12-07",
   "week_end": "2026-12-13",
-  "published": "2026-12-14",
+  "published": "2026-12-21",
   "title": "Brent slides 12.9% to $84.37 with Hormuz still shut",
   "bullets": [
    "The Chokepoint Stress Index rose 0.8 points to 41.8 (severe), higher than 96% of weeks since 2019; Hormuz accounts for 73% of the reading.",
@@ -30,7 +30,7 @@
  {
   "week": "2026-11-30",
   "week_end": "2026-12-06",
-  "published": "2026-12-07",
+  "published": null,
   "title": "Stress index eases to 41.0, Brent -3.0% at $96.89",
   "bullets": [
    "The Chokepoint Stress Index fell 4.1 points to 41.0 (severe), higher than 96% of weeks since 2019; Hormuz accounts for 76% of the reading.",
@@ -44,7 +44,7 @@
  {
   "week": "2026-11-23",
   "week_end": "2026-11-29",
-  "published": "2026-11-30",
+  "published": null,
   "title": "Brent jumps 7.7% to $99.91 with Hormuz still shut",
   "bullets": [
    "The Chokepoint Stress Index rose 4.0 points to 45.1 (severe), higher than 99% of weeks since 2019; Hormuz accounts for 69% of the reading.",
@@ -58,7 +58,7 @@
  {
   "week": "2026-11-16",
   "week_end": "2026-11-22",
-  "published": "2026-11-23",
+  "published": null,
   "title": "Hormuz still shut, Brent -2.5% at $92.76",
   "bullets": [
    "The Chokepoint Stress Index held at 41.1 (severe), higher than 96% of weeks since 2019; Hormuz accounts for 76% of the reading.",
@@ -72,7 +72,7 @@
  {
   "week": "2026-11-09",
   "week_end": "2026-11-15",
-  "published": "2026-11-16",
+  "published": null,
   "title": "Hormuz still shut, Brent -2.7% at $95.17",
   "bullets": [
    "The Chokepoint Stress Index held at 40.9 (severe), higher than 96% of weeks since 2019; Hormuz accounts for 76% of the reading.",
@@ -86,7 +86,7 @@
  {
   "week": "2026-11-02",
   "week_end": "2026-11-08",
-  "published": "2026-11-09",
+  "published": null,
   "title": "Brent slides 18.6% to $97.83 with Hormuz still shut",
   "bullets": [
    "The Chokepoint Stress Index rose 1.0 points to 41.0 (severe), higher than 96% of weeks since 2019; Hormuz accounts for 75% of the reading.",
@@ -100,7 +100,7 @@
  {
   "week": "2026-10-26",
   "week_end": "2026-11-01",
-  "published": "2026-11-02",
+  "published": null,
   "title": "Brent slides 6.4% to $120.15 with Hormuz still shut",
   "bullets": [
    "The Chokepoint Stress Index fell 0.5 points to 40.0 (severe), higher than 95% of weeks since 2019; Hormuz accounts for 77% of the reading.",
@@ -114,7 +114,7 @@
  {
   "week": "2026-10-19",
   "week_end": "2026-10-25",
-  "published": "2026-10-26",
+  "published": null,
   "title": "Brent jumps 7.5% to $128.30 with Hormuz still shut",
   "bullets": [
    "The Chokepoint Stress Index fell 2.2 points to 40.5 (severe), higher than 96% of weeks since 2019; Hormuz accounts for 76% of the reading.",
@@ -128,7 +128,7 @@
  {
   "week": "2026-10-12",
   "week_end": "2026-10-18",
-  "published": "2026-10-19",
+  "published": null,
   "title": "Brent slides 8.2% to $119.33 with Hormuz still shut",
   "bullets": [
    "The Chokepoint Stress Index held at 42.8 (severe), higher than 97% of weeks since 2019; Hormuz accounts for 73% of the reading.",

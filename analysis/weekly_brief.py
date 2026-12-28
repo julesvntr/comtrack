@@ -607,6 +607,16 @@ def published_ids(w):
     return {x["id"] for x in b["bullets"] if "id" in x}
 
 
+def first_published(w, today):
+    """Day the brief of week w first went online: set by the run that first writes it, then never changed.
+
+    None for a brief written after the fact (--backfill), which was not published in its own time."""
+    f = OUT_JSON / f"{w.isoformat()}.json"
+    if f.exists():
+        return json.loads(f.read_text(encoding="utf-8")).get("published")
+    return today.isoformat() if (today - w).days <= 6 + 14 else None
+
+
 def build_brief(inp, w):
     if w not in inp["csi"]:
         return None
@@ -623,7 +633,7 @@ def build_brief(inp, w):
         bullets.insert(1, {"kind": "prices", "text": price_bullet(px, ctx["premium"])})
     bullets = bullets[:5]
     end = w + timedelta(days=6)
-    return {"week": w.isoformat(), "week_end": end.isoformat(), "published": (end + timedelta(days=1)).isoformat(),
+    return {"week": w.isoformat(), "week_end": end.isoformat(), "published": first_published(w, datetime.now(UTC).date()),
             "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "title": title_for(c, px, ctx["flows"]), "bullets": bullets,
             "csi": c, "chokepoints": ctx["flows"], "cape_vs_normal_pct": rnd(ctx["cape"], 0),
@@ -740,8 +750,9 @@ PAUSE_NOTICE = '  <p class="lead" data-pause="No new brief is published until tr
 
 def brief_body(b, notice=False):
     w = date.fromisoformat(b["week"])
+    published = f' Published {E(fmt_day(date.fromisoformat(b["published"])))}.' if b["published"] else ""
     out = [f"  <div class=\"hd\">\n    <h1>{E(b['title'])}</h1>",
-           f'    <div><div class="stamp">Weekly brief for the week of {E(fmt_span(w))}. Published {E(fmt_day(date.fromisoformat(b["published"])))}. Data to {E(fmt_day(date.fromisoformat(b["week_end"])))}.</div></div>\n  </div>',
+           f'    <div><div class="stamp">Weekly brief for the week of {E(fmt_span(w))}.{published} Data to {E(fmt_day(date.fromisoformat(b["week_end"])))}.</div></div>\n  </div>',
            *([PAUSE_NOTICE] if notice else []),
            '  <div class="brief"><ul>']
     out += [f"    <li>{E(x['text'])}</li>" for x in b["bullets"]]
@@ -804,17 +815,17 @@ def brief_body(b, notice=False):
 def rss(briefs):
     items = []
     for b in briefs[:20]:
-        pub = datetime.combine(date.fromisoformat(b["published"]), time(6, 0), tzinfo=UTC)
+        pub = (f"\n    <pubDate>{format_datetime(datetime.combine(date.fromisoformat(b['published']), time(6, 0), tzinfo=UTC))}</pubDate>"
+               if b["published"] else "")
         link = f"{SITE}/brief/{b['week']}.html"
         desc = "<ul>" + "".join(f"<li>{E(x['text'])}</li>" for x in b["bullets"]) + "</ul>"
         items.append(f"""  <item>
     <title>{E(b['title'])}</title>
     <link>{link}</link>
-    <guid isPermaLink="true">{link}</guid>
-    <pubDate>{format_datetime(pub)}</pubDate>
+    <guid isPermaLink="true">{link}</guid>{pub}
     <description>{E(desc)}</description>
   </item>""")
-    last = briefs[0]["published"] if briefs else date.today().isoformat()
+    last = max((b["published"] for b in briefs if b["published"]), default=date.today().isoformat())
     built = format_datetime(datetime.combine(date.fromisoformat(last), time(6, 0), tzinfo=UTC))
     return f"""<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
