@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T10:38:52Z",
+ "generated_at": "2026-12-28T15:49:52Z",
  "question": "Do the Chokepoint Stress Index and the geopolitical risk premium anticipate Brent, the Brent-WTI spread or Brent volatility, with only the information available at the time?",
  "timing": {
   "decision": "Friday close, daily EIA spot closes (RBRTE, RWTC)",
@@ -13,9 +13,9 @@
  },
  "coverage": {
   "first_decision": "2019-01-11",
-  "last_decision": "2026-12-11",
+  "last_decision": "2026-12-18",
   "strategy_start": "2021-01-08",
-  "prices_last": "2026-12-15"
+  "prices_last": "2026-12-22"
  },
  "multiple_testing": {
   "oos_tests": 27,
@@ -26,10 +26,10 @@
   "4 of 27 out-of-sample tests beat their naive benchmark at 5 %, where about 1.4 would by chance alone: 4-week change of the stress index for Brent returns at 2 week(s), OOS R2 +0.6 %; real-time premium for Brent returns at 4 week(s), OOS R2 +2.5 %; real-time premium for the Brent-WTI spread at 2 week(s), OOS R2 +2.0 %; real-time premium for the Brent-WTI spread at 4 week(s), OOS R2 +4.8 %.",
   "The premium's 3 hit(s) come from the 2026 crisis only (negative before it): after each spike, a Brent price far above fair value tended to fall back. One episode of mean reversion, not a rule.",
   "The 4-week change of the stress index hit (Brent returns, 2 weeks) disappears when the signal is used one week later. Its sign is negative: Brent tended to fall after stress rose, the opposite of the intuitive rule, consistent with an overreaction that retraces.",
-  "Long when the stress index rose over 4 weeks: Sharpe -0.25 against 0.16 for buy-and-hold (placebo p 0.816): worse than buy-and-hold.",
-  "Long when the stress index is above its past-year median: Sharpe -0.37 against 0.16 for buy-and-hold (placebo p 0.958): worse than buy-and-hold.",
-  "Long when the real-time premium is negative (Brent cheap): Sharpe 0.20 against 0.16 for buy-and-hold (placebo p 0.348): better, but within what random timing produces.",
-  "The same premium rule on the published, full-sample premium shows a Sharpe of 0.71 (placebo p 0.005): the gap with the real-time version is the cost of look-ahead bias.",
+  "Long when the stress index rose over 4 weeks: Sharpe -0.25 against 0.19 for buy-and-hold (placebo p 0.808): worse than buy-and-hold.",
+  "Long when the stress index is above its past-year median: Sharpe -0.34 against 0.19 for buy-and-hold (placebo p 0.941): worse than buy-and-hold.",
+  "Long when the real-time premium is negative (Brent cheap): Sharpe 0.20 against 0.19 for buy-and-hold (placebo p 0.426): better, but within what random timing produces.",
+  "The same premium rule on the published, full-sample premium shows a Sharpe of 0.71 (placebo p 0.015): the gap with the real-time version is the cost of look-ahead bias.",
   "Granger: weekly changes in the stress index lead Brent returns in 3 of 6 specifications at 5 %."
  ],
  "regressions": [
@@ -37,209 +37,209 @@
    "predictor": "csi",
    "target": "ret",
    "h": 1,
-   "n": 400,
-   "beta": -0.0347,
-   "t": -0.88,
-   "p": 0.378,
-   "r2": 0.004
+   "n": 401,
+   "beta": -0.0304,
+   "t": -0.79,
+   "p": 0.427,
+   "r2": 0.003
   },
   {
    "predictor": "csi",
    "target": "ret",
    "h": 2,
-   "n": 399,
-   "beta": -0.0408,
-   "t": -0.55,
-   "p": 0.579,
-   "r2": 0.002
+   "n": 400,
+   "beta": -0.0444,
+   "t": -0.61,
+   "p": 0.539,
+   "r2": 0.003
   },
   {
    "predictor": "csi",
    "target": "ret",
    "h": 4,
-   "n": 397,
-   "beta": -0.0303,
-   "t": -0.22,
-   "p": 0.826,
-   "r2": 0.001
-  },
-  {
-   "predictor": "csi",
-   "target": "spread",
-   "h": 1,
-   "n": 400,
-   "beta": -0.0048,
+   "n": 398,
+   "beta": -0.0314,
    "t": -0.23,
-   "p": 0.819,
+   "p": 0.817,
+   "r2": 0.001
+  },
+  {
+   "predictor": "csi",
+   "target": "spread",
+   "h": 1,
+   "n": 401,
+   "beta": -0.004,
+   "t": -0.19,
+   "p": 0.847,
    "r2": 0.0
   },
   {
    "predictor": "csi",
    "target": "spread",
    "h": 2,
-   "n": 399,
-   "beta": -0.0052,
-   "t": -0.13,
-   "p": 0.895,
-   "r2": 0.0
+   "n": 400,
+   "beta": -0.0083,
+   "t": -0.21,
+   "p": 0.83,
+   "r2": 0.001
   },
   {
    "predictor": "csi",
    "target": "spread",
    "h": 4,
-   "n": 397,
-   "beta": -0.0131,
-   "t": -0.19,
-   "p": 0.85,
+   "n": 398,
+   "beta": -0.0119,
+   "t": -0.18,
+   "p": 0.86,
    "r2": 0.001
   },
   {
    "predictor": "csi",
    "target": "vol",
    "h": 1,
-   "n": 395,
-   "beta": 0.1663,
-   "t": 0.75,
-   "p": 0.455,
-   "r2": 0.279
+   "n": 396,
+   "beta": 0.1739,
+   "t": 0.79,
+   "p": 0.43,
+   "r2": 0.28
   },
   {
    "predictor": "csi",
    "target": "vol",
    "h": 2,
-   "n": 399,
-   "beta": 0.1006,
-   "t": 0.38,
-   "p": 0.703,
+   "n": 400,
+   "beta": 0.1228,
+   "t": 0.48,
+   "p": 0.634,
    "r2": 0.352
   },
   {
    "predictor": "csi",
    "target": "vol",
    "h": 4,
-   "n": 397,
-   "beta": 0.1393,
-   "t": 0.52,
-   "p": 0.602,
-   "r2": 0.316
+   "n": 398,
+   "beta": 0.1358,
+   "t": 0.51,
+   "p": 0.613,
+   "r2": 0.317
   },
   {
    "predictor": "dcsi4",
    "target": "ret",
    "h": 1,
-   "n": 396,
-   "beta": -0.084,
+   "n": 397,
+   "beta": -0.0842,
    "t": -1.8,
-   "p": 0.073,
+   "p": 0.072,
    "r2": 0.006
   },
   {
    "predictor": "dcsi4",
    "target": "ret",
    "h": 2,
-   "n": 395,
-   "beta": -0.1824,
-   "t": -2.89,
+   "n": 396,
+   "beta": -0.1842,
+   "t": -2.91,
    "p": 0.004,
-   "r2": 0.013
+   "r2": 0.014
   },
   {
    "predictor": "dcsi4",
    "target": "ret",
    "h": 4,
-   "n": 393,
-   "beta": -0.0551,
+   "n": 394,
+   "beta": -0.0546,
    "t": -0.53,
-   "p": 0.595,
+   "p": 0.598,
    "r2": 0.001
   },
   {
    "predictor": "dcsi4",
    "target": "spread",
    "h": 1,
-   "n": 396,
-   "beta": -0.0004,
+   "n": 397,
+   "beta": -0.0005,
    "t": -0.02,
-   "p": 0.986,
+   "p": 0.985,
    "r2": 0.0
   },
   {
    "predictor": "dcsi4",
    "target": "spread",
    "h": 2,
-   "n": 395,
-   "beta": -0.0125,
-   "t": -0.64,
-   "p": 0.519,
+   "n": 396,
+   "beta": -0.014,
+   "t": -0.71,
+   "p": 0.476,
    "r2": 0.001
   },
   {
    "predictor": "dcsi4",
    "target": "spread",
    "h": 4,
-   "n": 393,
-   "beta": -0.0183,
-   "t": -0.68,
-   "p": 0.497,
+   "n": 394,
+   "beta": -0.0185,
+   "t": -0.69,
+   "p": 0.492,
    "r2": 0.001
   },
   {
    "predictor": "dcsi4",
    "target": "vol",
    "h": 1,
-   "n": 391,
-   "beta": 0.2454,
+   "n": 392,
+   "beta": 0.2447,
    "t": 1.08,
-   "p": 0.278,
+   "p": 0.279,
    "r2": 0.279
   },
   {
    "predictor": "dcsi4",
    "target": "vol",
    "h": 2,
-   "n": 395,
-   "beta": 0.015,
-   "t": 0.06,
-   "p": 0.948,
-   "r2": 0.352
+   "n": 396,
+   "beta": 0.0261,
+   "t": 0.11,
+   "p": 0.91,
+   "r2": 0.351
   },
   {
    "predictor": "dcsi4",
    "target": "vol",
    "h": 4,
-   "n": 393,
-   "beta": -0.0328,
+   "n": 394,
+   "beta": -0.0325,
    "t": -0.15,
-   "p": 0.882,
-   "r2": 0.314
+   "p": 0.883,
+   "r2": 0.315
   },
   {
    "predictor": "prem_rt",
    "target": "ret",
    "h": 1,
-   "n": 309,
-   "beta": -0.013,
+   "n": 310,
+   "beta": -0.0129,
    "t": -0.9,
-   "p": 0.366,
+   "p": 0.371,
    "r2": 0.002
   },
   {
    "predictor": "prem_rt",
    "target": "ret",
    "h": 2,
-   "n": 308,
-   "beta": -0.0391,
-   "t": -1.6,
-   "p": 0.111,
+   "n": 309,
+   "beta": -0.0389,
+   "t": -1.59,
+   "p": 0.112,
    "r2": 0.01
   },
   {
    "predictor": "prem_rt",
    "target": "ret",
    "h": 4,
-   "n": 306,
-   "beta": -0.0917,
-   "t": -2.16,
+   "n": 307,
+   "beta": -0.0913,
+   "t": -2.15,
    "p": 0.031,
    "r2": 0.029
   },
@@ -247,87 +247,87 @@
    "predictor": "prem_rt",
    "target": "spread",
    "h": 1,
-   "n": 309,
+   "n": 310,
    "beta": -0.011,
-   "t": -1.75,
-   "p": 0.081,
+   "t": -1.74,
+   "p": 0.082,
    "r2": 0.007
   },
   {
    "predictor": "prem_rt",
    "target": "spread",
    "h": 2,
-   "n": 308,
-   "beta": -0.0247,
-   "t": -2.32,
-   "p": 0.02,
+   "n": 309,
+   "beta": -0.0245,
+   "t": -2.31,
+   "p": 0.021,
    "r2": 0.022
   },
   {
    "predictor": "prem_rt",
    "target": "spread",
    "h": 4,
-   "n": 306,
-   "beta": -0.0523,
-   "t": -2.71,
+   "n": 307,
+   "beta": -0.0524,
+   "t": -2.72,
    "p": 0.007,
-   "r2": 0.059
+   "r2": 0.06
   },
   {
    "predictor": "prem_rt",
    "target": "vol",
    "h": 1,
-   "n": 304,
-   "beta": 0.0655,
-   "t": 0.89,
-   "p": 0.375,
-   "r2": 0.311
+   "n": 305,
+   "beta": 0.065,
+   "t": 0.88,
+   "p": 0.377,
+   "r2": 0.312
   },
   {
    "predictor": "prem_rt",
    "target": "vol",
    "h": 2,
-   "n": 308,
-   "beta": 0.053,
-   "t": 0.76,
-   "p": 0.45,
-   "r2": 0.381
+   "n": 309,
+   "beta": 0.0513,
+   "t": 0.73,
+   "p": 0.463,
+   "r2": 0.378
   },
   {
    "predictor": "prem_rt",
    "target": "vol",
    "h": 4,
-   "n": 306,
-   "beta": 0.037,
+   "n": 307,
+   "beta": 0.0372,
    "t": 0.5,
-   "p": 0.618,
-   "r2": 0.36
+   "p": 0.614,
+   "r2": 0.363
   },
   {
    "predictor": "prem_pub",
    "target": "ret",
    "h": 1,
-   "n": 413,
-   "beta": -0.0353,
-   "t": -1.53,
-   "p": 0.126,
-   "r2": 0.024
+   "n": 414,
+   "beta": -0.0348,
+   "t": -1.51,
+   "p": 0.131,
+   "r2": 0.023
   },
   {
    "predictor": "prem_pub",
    "target": "ret",
    "h": 2,
-   "n": 412,
-   "beta": -0.0733,
-   "t": -1.73,
-   "p": 0.084,
-   "r2": 0.045
+   "n": 413,
+   "beta": -0.0736,
+   "t": -1.74,
+   "p": 0.083,
+   "r2": 0.046
   },
   {
    "predictor": "prem_pub",
    "target": "ret",
    "h": 4,
-   "n": 410,
+   "n": 411,
    "beta": -0.159,
    "t": -2.53,
    "p": 0.012,
@@ -337,58 +337,58 @@
    "predictor": "prem_pub",
    "target": "spread",
    "h": 1,
-   "n": 413,
-   "beta": -0.0031,
-   "t": -0.64,
-   "p": 0.525,
+   "n": 414,
+   "beta": -0.003,
+   "t": -0.62,
+   "p": 0.536,
    "r2": 0.001
   },
   {
    "predictor": "prem_pub",
    "target": "spread",
    "h": 2,
-   "n": 412,
-   "beta": -0.0074,
-   "t": -0.89,
-   "p": 0.371,
+   "n": 413,
+   "beta": -0.0076,
+   "t": -0.93,
+   "p": 0.355,
    "r2": 0.004
   },
   {
    "predictor": "prem_pub",
    "target": "spread",
    "h": 4,
-   "n": 410,
-   "beta": -0.0185,
-   "t": -1.39,
-   "p": 0.165,
+   "n": 411,
+   "beta": -0.0184,
+   "t": -1.38,
+   "p": 0.166,
    "r2": 0.016
   },
   {
    "predictor": "prem_pub",
    "target": "vol",
    "h": 1,
-   "n": 405,
-   "beta": 0.0028,
-   "t": 0.02,
-   "p": 0.984,
+   "n": 406,
+   "beta": 0.0044,
+   "t": 0.03,
+   "p": 0.975,
    "r2": 0.28
   },
   {
    "predictor": "prem_pub",
    "target": "vol",
    "h": 2,
-   "n": 409,
-   "beta": -0.0265,
-   "t": -0.16,
-   "p": 0.872,
-   "r2": 0.354
+   "n": 410,
+   "beta": -0.0242,
+   "t": -0.15,
+   "p": 0.883,
+   "r2": 0.353
   },
   {
    "predictor": "prem_pub",
    "target": "vol",
    "h": 4,
-   "n": 407,
-   "beta": -0.0177,
+   "n": 408,
+   "beta": -0.0178,
    "t": -0.11,
    "p": 0.913,
    "r2": 0.318
@@ -402,11 +402,11 @@
    "target_label": "Brent return (%)",
    "h": 1,
    "all": {
-    "n": 296,
+    "n": 297,
     "first": "2021-04-09",
-    "r2_oos": -2.71,
-    "cw_t": 0.38,
-    "cw_p": 0.352
+    "r2_oos": -2.84,
+    "cw_t": 0.32,
+    "cw_p": 0.375
    },
    "pre": {
     "n": 256,
@@ -416,11 +416,11 @@
     "cw_p": 0.118
    },
    "crisis": {
-    "n": 40,
+    "n": 41,
     "first": "2026-03-06",
-    "r2_oos": -3.49,
-    "cw_t": -0.47,
-    "cw_p": 0.682
+    "r2_oos": -3.83,
+    "cw_t": -0.56,
+    "cw_p": 0.714
    }
   },
   {
@@ -430,11 +430,11 @@
    "target_label": "Brent return (%)",
    "h": 2,
    "all": {
-    "n": 294,
+    "n": 295,
     "first": "2021-04-16",
-    "r2_oos": -3.96,
-    "cw_t": -0.46,
-    "cw_p": 0.678
+    "r2_oos": -3.89,
+    "cw_t": -0.43,
+    "cw_p": 0.667
    },
    "pre": {
     "n": 255,
@@ -444,11 +444,11 @@
     "cw_p": 0.382
    },
    "crisis": {
-    "n": 39,
+    "n": 40,
     "first": "2026-03-06",
-    "r2_oos": -4.98,
-    "cw_t": -0.86,
-    "cw_p": 0.806
+    "r2_oos": -4.78,
+    "cw_t": -0.82,
+    "cw_p": 0.793
    }
   },
   {
@@ -458,10 +458,10 @@
    "target_label": "Brent return (%)",
    "h": 4,
    "all": {
-    "n": 290,
+    "n": 291,
     "first": "2021-04-30",
     "r2_oos": -6.17,
-    "cw_t": -2.38,
+    "cw_t": -2.37,
     "cw_p": 0.991
    },
    "pre": {
@@ -472,10 +472,10 @@
     "cw_p": 0.694
    },
    "crisis": {
-    "n": 37,
+    "n": 38,
     "first": "2026-03-06",
-    "r2_oos": -12.98,
-    "cw_t": -4.75,
+    "r2_oos": -12.96,
+    "cw_t": -4.62,
     "cw_p": 1.0
    }
   },
@@ -486,11 +486,11 @@
    "target_label": "Brent-WTI spread change (USD)",
    "h": 1,
    "all": {
-    "n": 296,
+    "n": 297,
     "first": "2021-04-09",
-    "r2_oos": -2.67,
-    "cw_t": -1.42,
-    "cw_p": 0.922
+    "r2_oos": -2.68,
+    "cw_t": -1.43,
+    "cw_p": 0.924
    },
    "pre": {
     "n": 256,
@@ -500,10 +500,10 @@
     "cw_p": 0.07
    },
    "crisis": {
-    "n": 40,
+    "n": 41,
     "first": "2026-03-06",
-    "r2_oos": -3.52,
-    "cw_t": -2.28,
+    "r2_oos": -3.54,
+    "cw_t": -2.29,
     "cw_p": 0.989
    }
   },
@@ -514,11 +514,11 @@
    "target_label": "Brent-WTI spread change (USD)",
    "h": 2,
    "all": {
-    "n": 294,
+    "n": 295,
     "first": "2021-04-16",
-    "r2_oos": -4.27,
-    "cw_t": -1.75,
-    "cw_p": 0.96
+    "r2_oos": -4.26,
+    "cw_t": -1.76,
+    "cw_p": 0.961
    },
    "pre": {
     "n": 255,
@@ -528,9 +528,9 @@
     "cw_p": 0.744
    },
    "crisis": {
-    "n": 39,
+    "n": 40,
     "first": "2026-03-06",
-    "r2_oos": -4.96,
+    "r2_oos": -4.93,
     "cw_t": -2.04,
     "cw_p": 0.979
    }
@@ -542,11 +542,11 @@
    "target_label": "Brent-WTI spread change (USD)",
    "h": 4,
    "all": {
-    "n": 290,
+    "n": 291,
     "first": "2021-04-30",
-    "r2_oos": -8.58,
+    "r2_oos": -8.61,
     "cw_t": -2.04,
-    "cw_p": 0.979
+    "cw_p": 0.98
    },
    "pre": {
     "n": 253,
@@ -556,10 +556,10 @@
     "cw_p": 0.707
    },
    "crisis": {
-    "n": 37,
+    "n": 38,
     "first": "2026-03-06",
-    "r2_oos": -10.59,
-    "cw_t": -2.76,
+    "r2_oos": -10.63,
+    "cw_t": -2.75,
     "cw_p": 0.997
    }
   },
@@ -570,11 +570,11 @@
    "target_label": "Brent realized volatility (% a year)",
    "h": 1,
    "all": {
-    "n": 291,
+    "n": 292,
     "first": "2021-04-09",
-    "r2_oos": -0.7,
-    "cw_t": 0.2,
-    "cw_p": 0.422
+    "r2_oos": -0.56,
+    "cw_t": 0.3,
+    "cw_p": 0.384
    },
    "pre": {
     "n": 251,
@@ -584,11 +584,11 @@
     "cw_p": 0.085
    },
    "crisis": {
-    "n": 40,
+    "n": 41,
     "first": "2026-03-06",
-    "r2_oos": -2.6,
-    "cw_t": -0.35,
-    "cw_p": 0.637
+    "r2_oos": -2.26,
+    "cw_t": -0.24,
+    "cw_p": 0.594
    }
   },
   {
@@ -598,11 +598,11 @@
    "target_label": "Brent realized volatility (% a year)",
    "h": 2,
    "all": {
-    "n": 294,
+    "n": 295,
     "first": "2021-04-16",
-    "r2_oos": -5.04,
-    "cw_t": -0.53,
-    "cw_p": 0.702
+    "r2_oos": -4.65,
+    "cw_t": -0.45,
+    "cw_p": 0.675
    },
    "pre": {
     "n": 255,
@@ -612,11 +612,11 @@
     "cw_p": 0.13
    },
    "crisis": {
-    "n": 39,
+    "n": 40,
     "first": "2026-03-06",
-    "r2_oos": -12.41,
-    "cw_t": -1.42,
-    "cw_p": 0.923
+    "r2_oos": -11.13,
+    "cw_t": -1.31,
+    "cw_p": 0.906
    }
   },
   {
@@ -626,11 +626,11 @@
    "target_label": "Brent realized volatility (% a year)",
    "h": 4,
    "all": {
-    "n": 290,
+    "n": 291,
     "first": "2021-04-30",
-    "r2_oos": -8.56,
-    "cw_t": -0.67,
-    "cw_p": 0.749
+    "r2_oos": -8.61,
+    "cw_t": -0.68,
+    "cw_p": 0.75
    },
    "pre": {
     "n": 253,
@@ -640,11 +640,11 @@
     "cw_p": 0.269
    },
    "crisis": {
-    "n": 37,
+    "n": 38,
     "first": "2026-03-06",
-    "r2_oos": -22.26,
-    "cw_t": -1.24,
-    "cw_p": 0.893
+    "r2_oos": -22.41,
+    "cw_t": -1.25,
+    "cw_p": 0.894
    }
   },
   {
@@ -654,11 +654,11 @@
    "target_label": "Brent return (%)",
    "h": 1,
    "all": {
-    "n": 292,
+    "n": 293,
     "first": "2021-05-07",
     "r2_oos": -0.12,
-    "cw_t": 1.12,
-    "cw_p": 0.131
+    "cw_t": 1.13,
+    "cw_p": 0.13
    },
    "pre": {
     "n": 252,
@@ -668,11 +668,11 @@
     "cw_p": 0.038
    },
    "crisis": {
-    "n": 40,
+    "n": 41,
     "first": "2026-03-06",
-    "r2_oos": -1.22,
+    "r2_oos": -1.2,
     "cw_t": -0.42,
-    "cw_p": 0.664
+    "cw_p": 0.662
    }
   },
   {
@@ -682,11 +682,11 @@
    "target_label": "Brent return (%)",
    "h": 2,
    "all": {
-    "n": 290,
+    "n": 291,
     "first": "2021-05-14",
-    "r2_oos": 0.55,
-    "cw_t": 2.09,
-    "cw_p": 0.018
+    "r2_oos": 0.61,
+    "cw_t": 2.12,
+    "cw_p": 0.017
    },
    "pre": {
     "n": 251,
@@ -696,14 +696,14 @@
     "cw_p": 0.015
    },
    "crisis": {
-    "n": 39,
+    "n": 40,
     "first": "2026-03-06",
-    "r2_oos": 0.27,
-    "cw_t": 0.5,
-    "cw_p": 0.307
+    "r2_oos": 0.4,
+    "cw_t": 0.57,
+    "cw_p": 0.285
    },
    "one_week_later": {
-    "n": 289,
+    "n": 290,
     "first": "2021-05-21",
     "r2_oos": -0.25,
     "cw_t": 0.92,
@@ -717,11 +717,11 @@
    "target_label": "Brent return (%)",
    "h": 4,
    "all": {
-    "n": 286,
+    "n": 287,
     "first": "2021-05-28",
     "r2_oos": -0.43,
     "cw_t": 0.46,
-    "cw_p": 0.322
+    "cw_p": 0.323
    },
    "pre": {
     "n": 249,
@@ -731,11 +731,11 @@
     "cw_p": 0.266
    },
    "crisis": {
-    "n": 37,
+    "n": 38,
     "first": "2026-03-06",
-    "r2_oos": -0.36,
+    "r2_oos": -0.37,
     "cw_t": -0.29,
-    "cw_p": 0.612
+    "cw_p": 0.615
    }
   },
   {
@@ -745,9 +745,9 @@
    "target_label": "Brent-WTI spread change (USD)",
    "h": 1,
    "all": {
-    "n": 292,
+    "n": 293,
     "first": "2021-05-07",
-    "r2_oos": -0.78,
+    "r2_oos": -0.77,
     "cw_t": -0.68,
     "cw_p": 0.753
    },
@@ -759,7 +759,7 @@
     "cw_p": 0.046
    },
    "crisis": {
-    "n": 40,
+    "n": 41,
     "first": "2026-03-06",
     "r2_oos": -1.19,
     "cw_t": -1.27,
@@ -773,11 +773,11 @@
    "target_label": "Brent-WTI spread change (USD)",
    "h": 2,
    "all": {
-    "n": 290,
+    "n": 291,
     "first": "2021-05-14",
-    "r2_oos": -0.21,
-    "cw_t": -0.47,
-    "cw_p": 0.679
+    "r2_oos": -0.19,
+    "cw_t": -0.4,
+    "cw_p": 0.655
    },
    "pre": {
     "n": 251,
@@ -787,11 +787,11 @@
     "cw_p": 0.604
    },
    "crisis": {
-    "n": 39,
+    "n": 40,
     "first": "2026-03-06",
-    "r2_oos": -0.1,
-    "cw_t": -0.38,
-    "cw_p": 0.65
+    "r2_oos": -0.08,
+    "cw_t": -0.3,
+    "cw_p": 0.619
    }
   },
   {
@@ -801,11 +801,11 @@
    "target_label": "Brent-WTI spread change (USD)",
    "h": 4,
    "all": {
-    "n": 286,
+    "n": 287,
     "first": "2021-05-28",
-    "r2_oos": -0.2,
+    "r2_oos": -0.19,
     "cw_t": -0.06,
-    "cw_p": 0.524
+    "cw_p": 0.522
    },
    "pre": {
     "n": 249,
@@ -815,11 +815,11 @@
     "cw_p": 0.42
    },
    "crisis": {
-    "n": 37,
+    "n": 38,
     "first": "2026-03-06",
     "r2_oos": -0.09,
-    "cw_t": -0.18,
-    "cw_p": 0.571
+    "cw_t": -0.17,
+    "cw_p": 0.569
    }
   },
   {
@@ -829,11 +829,11 @@
    "target_label": "Brent realized volatility (% a year)",
    "h": 1,
    "all": {
-    "n": 287,
+    "n": 288,
     "first": "2021-05-07",
     "r2_oos": -1.43,
     "cw_t": 0.23,
-    "cw_p": 0.41
+    "cw_p": 0.411
    },
    "pre": {
     "n": 247,
@@ -843,11 +843,11 @@
     "cw_p": 0.528
    },
    "crisis": {
-    "n": 40,
+    "n": 41,
     "first": "2026-03-06",
-    "r2_oos": 1.06,
+    "r2_oos": 1.04,
     "cw_t": 0.58,
-    "cw_p": 0.28
+    "cw_p": 0.281
    }
   },
   {
@@ -857,11 +857,11 @@
    "target_label": "Brent realized volatility (% a year)",
    "h": 2,
    "all": {
-    "n": 290,
+    "n": 291,
     "first": "2021-05-14",
-    "r2_oos": -1.53,
+    "r2_oos": -1.49,
     "cw_t": -1.02,
-    "cw_p": 0.847
+    "cw_p": 0.846
    },
    "pre": {
     "n": 251,
@@ -871,11 +871,11 @@
     "cw_p": 0.651
    },
    "crisis": {
-    "n": 39,
+    "n": 40,
     "first": "2026-03-06",
-    "r2_oos": -2.07,
-    "cw_t": -1.76,
-    "cw_p": 0.96
+    "r2_oos": -1.97,
+    "cw_t": -1.73,
+    "cw_p": 0.958
    }
   },
   {
@@ -885,7 +885,7 @@
    "target_label": "Brent realized volatility (% a year)",
    "h": 4,
    "all": {
-    "n": 286,
+    "n": 287,
     "first": "2021-05-28",
     "r2_oos": -2.27,
     "cw_t": -1.1,
@@ -899,10 +899,10 @@
     "cw_p": 0.672
    },
    "crisis": {
-    "n": 37,
+    "n": 38,
     "first": "2026-03-06",
     "r2_oos": -3.65,
-    "cw_t": -1.43,
+    "cw_t": -1.42,
     "cw_p": 0.923
    }
   },
@@ -913,11 +913,11 @@
    "target_label": "Brent return (%)",
    "h": 1,
    "all": {
-    "n": 205,
+    "n": 206,
     "first": "2023-01-06",
     "r2_oos": -1.07,
     "cw_t": -1.39,
-    "cw_p": 0.917
+    "cw_p": 0.918
    },
    "pre": {
     "n": 165,
@@ -927,11 +927,11 @@
     "cw_p": 0.933
    },
    "crisis": {
-    "n": 40,
+    "n": 41,
     "first": "2026-03-06",
     "r2_oos": -0.62,
-    "cw_t": -0.57,
-    "cw_p": 0.714
+    "cw_t": -0.58,
+    "cw_p": 0.718
    }
   },
   {
@@ -941,11 +941,11 @@
    "target_label": "Brent return (%)",
    "h": 2,
    "all": {
-    "n": 203,
+    "n": 204,
     "first": "2023-01-13",
-    "r2_oos": 0.46,
-    "cw_t": 0.83,
-    "cw_p": 0.202
+    "r2_oos": 0.45,
+    "cw_t": 0.81,
+    "cw_p": 0.208
    },
    "pre": {
     "n": 164,
@@ -955,11 +955,11 @@
     "cw_p": 0.868
    },
    "crisis": {
-    "n": 39,
+    "n": 40,
     "first": "2026-03-06",
-    "r2_oos": 1.42,
-    "cw_t": 1.37,
-    "cw_p": 0.085
+    "r2_oos": 1.39,
+    "cw_t": 1.34,
+    "cw_p": 0.09
    }
   },
   {
@@ -969,11 +969,11 @@
    "target_label": "Brent return (%)",
    "h": 4,
    "all": {
-    "n": 199,
+    "n": 200,
     "first": "2023-01-27",
-    "r2_oos": 2.5,
-    "cw_t": 1.93,
-    "cw_p": 0.027
+    "r2_oos": 2.47,
+    "cw_t": 1.92,
+    "cw_p": 0.028
    },
    "pre": {
     "n": 162,
@@ -983,17 +983,17 @@
     "cw_p": 0.872
    },
    "crisis": {
-    "n": 37,
+    "n": 38,
     "first": "2026-03-06",
-    "r2_oos": 6.23,
-    "cw_t": 4.18,
+    "r2_oos": 6.17,
+    "cw_t": 4.0,
     "cw_p": 0.0
    },
    "one_week_later": {
-    "n": 198,
+    "n": 199,
     "first": "2023-02-03",
-    "r2_oos": 3.14,
-    "cw_t": 2.17,
+    "r2_oos": 3.12,
+    "cw_t": 2.16,
     "cw_p": 0.015
    }
   },
@@ -1004,11 +1004,11 @@
    "target_label": "Brent-WTI spread change (USD)",
    "h": 1,
    "all": {
-    "n": 205,
+    "n": 206,
     "first": "2023-01-06",
     "r2_oos": 0.22,
     "cw_t": 0.53,
-    "cw_p": 0.297
+    "cw_p": 0.299
    },
    "pre": {
     "n": 165,
@@ -1018,11 +1018,11 @@
     "cw_p": 0.937
    },
    "crisis": {
-    "n": 40,
+    "n": 41,
     "first": "2026-03-06",
-    "r2_oos": 0.37,
+    "r2_oos": 0.36,
     "cw_t": 0.75,
-    "cw_p": 0.225
+    "cw_p": 0.228
    }
   },
   {
@@ -1032,11 +1032,11 @@
    "target_label": "Brent-WTI spread change (USD)",
    "h": 2,
    "all": {
-    "n": 203,
+    "n": 204,
     "first": "2023-01-13",
-    "r2_oos": 2.01,
-    "cw_t": 2.13,
-    "cw_p": 0.017
+    "r2_oos": 1.96,
+    "cw_t": 2.1,
+    "cw_p": 0.018
    },
    "pre": {
     "n": 164,
@@ -1046,18 +1046,18 @@
     "cw_p": 0.885
    },
    "crisis": {
-    "n": 39,
+    "n": 40,
     "first": "2026-03-06",
-    "r2_oos": 2.25,
-    "cw_t": 3.23,
+    "r2_oos": 2.2,
+    "cw_t": 3.1,
     "cw_p": 0.001
    },
    "one_week_later": {
-    "n": 202,
+    "n": 203,
     "first": "2023-01-20",
-    "r2_oos": 2.68,
-    "cw_t": 1.88,
-    "cw_p": 0.03
+    "r2_oos": 2.58,
+    "cw_t": 1.81,
+    "cw_p": 0.035
    }
   },
   {
@@ -1067,11 +1067,11 @@
    "target_label": "Brent-WTI spread change (USD)",
    "h": 4,
    "all": {
-    "n": 199,
+    "n": 200,
     "first": "2023-01-27",
-    "r2_oos": 4.8,
-    "cw_t": 2.21,
-    "cw_p": 0.014
+    "r2_oos": 4.83,
+    "cw_t": 2.23,
+    "cw_p": 0.013
    },
    "pre": {
     "n": 162,
@@ -1081,17 +1081,17 @@
     "cw_p": 0.645
    },
    "crisis": {
-    "n": 37,
+    "n": 38,
     "first": "2026-03-06",
-    "r2_oos": 5.61,
-    "cw_t": 3.4,
+    "r2_oos": 5.63,
+    "cw_t": 3.36,
     "cw_p": 0.0
    },
    "one_week_later": {
-    "n": 198,
+    "n": 199,
     "first": "2023-02-03",
-    "r2_oos": 4.87,
-    "cw_t": 2.36,
+    "r2_oos": 4.88,
+    "cw_t": 2.37,
     "cw_p": 0.009
    }
   },
@@ -1102,11 +1102,11 @@
    "target_label": "Brent realized volatility (% a year)",
    "h": 1,
    "all": {
-    "n": 200,
+    "n": 201,
     "first": "2023-01-20",
-    "r2_oos": -0.18,
-    "cw_t": 0.24,
-    "cw_p": 0.407
+    "r2_oos": -0.19,
+    "cw_t": 0.23,
+    "cw_p": 0.409
    },
    "pre": {
     "n": 160,
@@ -1116,11 +1116,11 @@
     "cw_p": 0.286
    },
    "crisis": {
-    "n": 40,
+    "n": 41,
     "first": "2026-03-06",
-    "r2_oos": -0.25,
-    "cw_t": 0.07,
-    "cw_p": 0.473
+    "r2_oos": -0.27,
+    "cw_t": 0.06,
+    "cw_p": 0.475
    }
   },
   {
@@ -1130,11 +1130,11 @@
    "target_label": "Brent realized volatility (% a year)",
    "h": 2,
    "all": {
-    "n": 203,
+    "n": 204,
     "first": "2023-01-13",
-    "r2_oos": -0.7,
-    "cw_t": 0.03,
-    "cw_p": 0.489
+    "r2_oos": -0.73,
+    "cw_t": 0.01,
+    "cw_p": 0.496
    },
    "pre": {
     "n": 164,
@@ -1144,11 +1144,11 @@
     "cw_p": 0.237
    },
    "crisis": {
-    "n": 39,
+    "n": 40,
     "first": "2026-03-06",
-    "r2_oos": -1.33,
-    "cw_t": -0.21,
-    "cw_p": 0.582
+    "r2_oos": -1.34,
+    "cw_t": -0.23,
+    "cw_p": 0.589
    }
   },
   {
@@ -1158,11 +1158,11 @@
    "target_label": "Brent realized volatility (% a year)",
    "h": 4,
    "all": {
-    "n": 199,
+    "n": 200,
     "first": "2023-01-27",
-    "r2_oos": -1.81,
+    "r2_oos": -1.8,
     "cw_t": -0.14,
-    "cw_p": 0.557
+    "cw_p": 0.556
    },
    "pre": {
     "n": 162,
@@ -1172,11 +1172,11 @@
     "cw_p": 0.3
    },
    "crisis": {
-    "n": 37,
+    "n": 38,
     "first": "2026-03-06",
-    "r2_oos": -2.98,
+    "r2_oos": -2.96,
     "cw_t": -0.37,
-    "cw_p": 0.646
+    "cw_p": 0.645
    }
   },
   {
@@ -1186,11 +1186,11 @@
    "target_label": "Brent return (%)",
    "h": 1,
    "all": {
-    "n": 309,
+    "n": 310,
     "first": "2021-01-08",
-    "r2_oos": -0.71,
-    "cw_t": 0.81,
-    "cw_p": 0.208
+    "r2_oos": -0.8,
+    "cw_t": 0.77,
+    "cw_p": 0.222
    },
    "pre": {
     "n": 269,
@@ -1200,11 +1200,11 @@
     "cw_p": 0.454
    },
    "crisis": {
-    "n": 40,
+    "n": 41,
     "first": "2026-03-06",
-    "r2_oos": 2.22,
-    "cw_t": 1.14,
-    "cw_p": 0.127
+    "r2_oos": 1.94,
+    "cw_t": 1.06,
+    "cw_p": 0.144
    }
   },
   {
@@ -1214,11 +1214,11 @@
    "target_label": "Brent return (%)",
    "h": 2,
    "all": {
-    "n": 307,
+    "n": 308,
     "first": "2021-01-15",
-    "r2_oos": -1.27,
-    "cw_t": 1.02,
-    "cw_p": 0.155
+    "r2_oos": -1.19,
+    "cw_t": 1.04,
+    "cw_p": 0.15
    },
    "pre": {
     "n": 268,
@@ -1228,11 +1228,11 @@
     "cw_p": 0.418
    },
    "crisis": {
-    "n": 39,
+    "n": 40,
     "first": "2026-03-06",
-    "r2_oos": 4.96,
-    "cw_t": 1.41,
-    "cw_p": 0.08
+    "r2_oos": 5.11,
+    "cw_t": 1.44,
+    "cw_p": 0.075
    }
   },
   {
@@ -1242,11 +1242,11 @@
    "target_label": "Brent return (%)",
    "h": 4,
    "all": {
-    "n": 303,
+    "n": 304,
     "first": "2021-01-29",
-    "r2_oos": -3.35,
+    "r2_oos": -3.33,
     "cw_t": 1.28,
-    "cw_p": 0.101
+    "cw_p": 0.1
    },
    "pre": {
     "n": 266,
@@ -1256,11 +1256,11 @@
     "cw_p": 0.373
    },
    "crisis": {
-    "n": 37,
+    "n": 38,
     "first": "2026-03-06",
-    "r2_oos": 13.29,
+    "r2_oos": 13.34,
     "cw_t": 1.76,
-    "cw_p": 0.04
+    "cw_p": 0.039
    }
   },
   {
@@ -1270,11 +1270,11 @@
    "target_label": "Brent-WTI spread change (USD)",
    "h": 1,
    "all": {
-    "n": 309,
+    "n": 310,
     "first": "2021-01-08",
-    "r2_oos": -0.37,
-    "cw_t": -2.0,
-    "cw_p": 0.977
+    "r2_oos": -0.38,
+    "cw_t": -2.04,
+    "cw_p": 0.979
    },
    "pre": {
     "n": 269,
@@ -1284,11 +1284,11 @@
     "cw_p": 0.978
    },
    "crisis": {
-    "n": 40,
+    "n": 41,
     "first": "2026-03-06",
-    "r2_oos": -0.31,
-    "cw_t": -1.41,
-    "cw_p": 0.92
+    "r2_oos": -0.32,
+    "cw_t": -1.46,
+    "cw_p": 0.927
    }
   },
   {
@@ -1298,11 +1298,11 @@
    "target_label": "Brent-WTI spread change (USD)",
    "h": 2,
    "all": {
-    "n": 307,
+    "n": 308,
     "first": "2021-01-15",
-    "r2_oos": -0.25,
-    "cw_t": -0.55,
-    "cw_p": 0.71
+    "r2_oos": -0.22,
+    "cw_t": -0.49,
+    "cw_p": 0.686
    },
    "pre": {
     "n": 268,
@@ -1312,11 +1312,11 @@
     "cw_p": 0.983
    },
    "crisis": {
-    "n": 39,
+    "n": 40,
     "first": "2026-03-06",
-    "r2_oos": -0.13,
-    "cw_t": -0.22,
-    "cw_p": 0.585
+    "r2_oos": -0.09,
+    "cw_t": -0.15,
+    "cw_p": 0.558
    }
   },
   {
@@ -1326,11 +1326,11 @@
    "target_label": "Brent-WTI spread change (USD)",
    "h": 4,
    "all": {
-    "n": 303,
+    "n": 304,
     "first": "2021-01-29",
-    "r2_oos": 0.1,
-    "cw_t": 0.2,
-    "cw_p": 0.422
+    "r2_oos": 0.08,
+    "cw_t": 0.18,
+    "cw_p": 0.427
    },
    "pre": {
     "n": 266,
@@ -1340,11 +1340,11 @@
     "cw_p": 0.939
    },
    "crisis": {
-    "n": 37,
+    "n": 38,
     "first": "2026-03-06",
-    "r2_oos": 0.67,
-    "cw_t": 0.55,
-    "cw_p": 0.291
+    "r2_oos": 0.65,
+    "cw_t": 0.53,
+    "cw_p": 0.297
    }
   },
   {
@@ -1354,9 +1354,9 @@
    "target_label": "Brent realized volatility (% a year)",
    "h": 1,
    "all": {
-    "n": 301,
+    "n": 302,
     "first": "2021-01-29",
-    "r2_oos": -4.11,
+    "r2_oos": -4.1,
     "cw_t": -0.7,
     "cw_p": 0.757
    },
@@ -1368,11 +1368,11 @@
     "cw_p": 0.577
    },
    "crisis": {
-    "n": 40,
+    "n": 41,
     "first": "2026-03-06",
-    "r2_oos": -3.58,
-    "cw_t": -1.57,
-    "cw_p": 0.942
+    "r2_oos": -3.55,
+    "cw_t": -1.56,
+    "cw_p": 0.941
    }
   },
   {
@@ -1382,11 +1382,11 @@
    "target_label": "Brent realized volatility (% a year)",
    "h": 2,
    "all": {
-    "n": 304,
+    "n": 305,
     "first": "2021-02-05",
-    "r2_oos": -8.08,
+    "r2_oos": -7.99,
     "cw_t": -0.6,
-    "cw_p": 0.724
+    "cw_p": 0.727
    },
    "pre": {
     "n": 265,
@@ -1396,11 +1396,11 @@
     "cw_p": 0.518
    },
    "crisis": {
-    "n": 39,
+    "n": 40,
     "first": "2026-03-06",
-    "r2_oos": -8.34,
-    "cw_t": -1.38,
-    "cw_p": 0.916
+    "r2_oos": -8.08,
+    "cw_t": -1.4,
+    "cw_p": 0.919
    }
   },
   {
@@ -1410,7 +1410,7 @@
    "target_label": "Brent realized volatility (% a year)",
    "h": 4,
    "all": {
-    "n": 300,
+    "n": 301,
     "first": "2021-02-19",
     "r2_oos": -5.52,
     "cw_t": -0.35,
@@ -1424,11 +1424,11 @@
     "cw_p": 0.396
    },
    "crisis": {
-    "n": 37,
+    "n": 38,
     "first": "2026-03-06",
-    "r2_oos": -10.24,
+    "r2_oos": -10.23,
     "cw_t": -1.37,
-    "cw_p": 0.915
+    "cw_p": 0.914
    }
   }
  ],
@@ -1438,9 +1438,9 @@
    "direction": "index_to_brent",
    "test": {
     "lags": 1,
-    "n": 400,
-    "wald": 3.94,
-    "p": 0.047
+    "n": 401,
+    "wald": 4.04,
+    "p": 0.045
    }
   },
   {
@@ -1448,9 +1448,9 @@
    "direction": "brent_to_index",
    "test": {
     "lags": 1,
-    "n": 400,
+    "n": 401,
     "wald": 0.0,
-    "p": 0.999
+    "p": 0.982
    }
   },
   {
@@ -1458,9 +1458,9 @@
    "direction": "index_to_brent",
    "test": {
     "lags": 2,
-    "n": 399,
-    "wald": 5.7,
-    "p": 0.058
+    "n": 400,
+    "wald": 5.86,
+    "p": 0.053
    }
   },
   {
@@ -1468,9 +1468,9 @@
    "direction": "brent_to_index",
    "test": {
     "lags": 2,
-    "n": 399,
-    "wald": 0.99,
-    "p": 0.611
+    "n": 400,
+    "wald": 0.98,
+    "p": 0.612
    }
   },
   {
@@ -1478,9 +1478,9 @@
    "direction": "index_to_brent",
    "test": {
     "lags": 4,
-    "n": 397,
-    "wald": 9.84,
-    "p": 0.043
+    "n": 398,
+    "wald": 9.91,
+    "p": 0.042
    }
   },
   {
@@ -1488,9 +1488,9 @@
    "direction": "brent_to_index",
    "test": {
     "lags": 4,
-    "n": 397,
-    "wald": 5.59,
-    "p": 0.232
+    "n": 398,
+    "wald": 5.61,
+    "p": 0.23
    }
   },
   {
@@ -1560,13 +1560,13 @@
    "label": "Long when the stress index rose over 4 weeks",
    "kind": "signal",
    "all": {
-    "weeks": 309,
+    "weeks": 310,
     "ann_return_pct": -7.2,
-    "ann_vol_pct": 29.7,
+    "ann_vol_pct": 29.6,
     "sharpe": -0.25,
     "max_drawdown_pct": -64.0,
     "exposure_pct": 51.0,
-    "trades": 146
+    "trades": 147
    },
    "pre": {
     "weeks": 269,
@@ -1578,26 +1578,26 @@
     "trades": 126
    },
    "crisis": {
-    "weeks": 40,
-    "ann_return_pct": -1.7,
-    "ann_vol_pct": 45.1,
+    "weeks": 41,
+    "ann_return_pct": -1.8,
+    "ann_vol_pct": 44.5,
     "sharpe": -0.04,
-    "max_drawdown_pct": -34.8,
-    "exposure_pct": 50.0,
-    "trades": 19
+    "max_drawdown_pct": -34.9,
+    "exposure_pct": 49.0,
+    "trades": 20
    },
    "sharpe_high_cost": -0.38,
-   "placebo_p": 0.816
+   "placebo_p": 0.808
   },
   {
    "id": "stress_high",
    "label": "Long when the stress index is above its past-year median",
    "kind": "signal",
    "all": {
-    "weeks": 309,
-    "ann_return_pct": -12.7,
+    "weeks": 310,
+    "ann_return_pct": -11.6,
     "ann_vol_pct": 36.4,
-    "sharpe": -0.37,
+    "sharpe": -0.34,
     "max_drawdown_pct": -70.1,
     "exposure_pct": 56.0,
     "trades": 89
@@ -1612,29 +1612,29 @@
     "trades": 89
    },
    "crisis": {
-    "weeks": 40,
-    "ann_return_pct": -15.2,
-    "ann_vol_pct": 73.2,
-    "sharpe": -0.22,
+    "weeks": 41,
+    "ann_return_pct": -7.0,
+    "ann_vol_pct": 72.7,
+    "sharpe": -0.1,
     "max_drawdown_pct": -46.2,
     "exposure_pct": 100.0,
     "trades": 0
    },
-   "sharpe_high_cost": -0.43,
-   "placebo_p": 0.958
+   "sharpe_high_cost": -0.4,
+   "placebo_p": 0.941
   },
   {
    "id": "premium_cheap",
    "label": "Long when the real-time premium is negative (Brent cheap)",
    "kind": "signal",
    "all": {
-    "weeks": 309,
+    "weeks": 310,
     "ann_return_pct": 6.5,
     "ann_vol_pct": 31.3,
     "sharpe": 0.2,
     "max_drawdown_pct": -36.9,
     "exposure_pct": 57.0,
-    "trades": 18
+    "trades": 19
    },
    "pre": {
     "weeks": 269,
@@ -1646,25 +1646,25 @@
     "trades": 14
    },
    "crisis": {
-    "weeks": 40,
-    "ann_return_pct": 42.5,
-    "ann_vol_pct": 45.6,
-    "sharpe": 0.78,
+    "weeks": 41,
+    "ann_return_pct": 41.1,
+    "ann_vol_pct": 45.0,
+    "sharpe": 0.76,
     "max_drawdown_pct": -15.6,
-    "exposure_pct": 42.0,
-    "trades": 3
+    "exposure_pct": 41.0,
+    "trades": 4
    },
-   "sharpe_high_cost": 0.19,
-   "placebo_p": 0.348
+   "sharpe_high_cost": 0.18,
+   "placebo_p": 0.426
   },
   {
    "id": "premium_pub",
    "label": "Same rule on the published premium (look-ahead, for comparison only)",
    "kind": "lookahead",
    "all": {
-    "weeks": 309,
+    "weeks": 310,
     "ann_return_pct": 16.2,
-    "ann_vol_pct": 21.2,
+    "ann_vol_pct": 21.1,
     "sharpe": 0.71,
     "max_drawdown_pct": -26.8,
     "exposure_pct": 39.0,
@@ -1680,26 +1680,26 @@
     "trades": 27
    },
    "crisis": {
-    "weeks": 40,
-    "ann_return_pct": 63.2,
-    "ann_vol_pct": 25.3,
-    "sharpe": 1.94,
+    "weeks": 41,
+    "ann_return_pct": 61.3,
+    "ann_vol_pct": 25.0,
+    "sharpe": 1.91,
     "max_drawdown_pct": -0.1,
-    "exposure_pct": 8.0,
+    "exposure_pct": 7.0,
     "trades": 2
    },
    "sharpe_high_cost": 0.67,
-   "placebo_p": 0.005
+   "placebo_p": 0.015
   },
   {
    "id": "buy_hold",
    "label": "Buy and hold Brent",
    "kind": "benchmark",
    "all": {
-    "weeks": 309,
-    "ann_return_pct": 7.3,
+    "weeks": 310,
+    "ann_return_pct": 8.5,
     "ann_vol_pct": 42.7,
-    "sharpe": 0.16,
+    "sharpe": 0.19,
     "max_drawdown_pct": -52.0,
     "exposure_pct": 100.0,
     "trades": 0
@@ -1714,15 +1714,15 @@
     "trades": 0
    },
    "crisis": {
-    "weeks": 40,
-    "ann_return_pct": -15.2,
-    "ann_vol_pct": 73.2,
-    "sharpe": -0.22,
+    "weeks": 41,
+    "ann_return_pct": -7.0,
+    "ann_vol_pct": 72.7,
+    "sharpe": -0.1,
     "max_drawdown_pct": -46.2,
     "exposure_pct": 100.0,
     "trades": 0
    },
-   "sharpe_high_cost": 0.16,
+   "sharpe_high_cost": 0.19,
    "placebo_p": null
   },
   {
@@ -1730,7 +1730,7 @@
    "label": "Long when Brent rose over the past 12 weeks",
    "kind": "benchmark",
    "all": {
-    "weeks": 309,
+    "weeks": 310,
     "ann_return_pct": -2.0,
     "ann_vol_pct": 33.2,
     "sharpe": -0.06,
@@ -1748,12 +1748,12 @@
     "trades": 44
    },
    "crisis": {
-    "weeks": 40,
-    "ann_return_pct": -13.5,
-    "ann_vol_pct": 58.5,
+    "weeks": 41,
+    "ann_return_pct": -13.2,
+    "ann_vol_pct": 57.7,
     "sharpe": -0.25,
     "max_drawdown_pct": -37.6,
-    "exposure_pct": 60.0,
+    "exposure_pct": 59.0,
     "trades": 7
    },
    "sharpe_high_cost": -0.1,
@@ -2997,6 +2997,10 @@
    [
     "2026-12-04",
     64.21
+   ],
+   [
+    "2026-12-11",
+    64.15
    ]
   ],
   "stress_high": [
@@ -4235,6 +4239,10 @@
    [
     "2026-12-04",
     44.7
+   ],
+   [
+    "2026-12-11",
+    47.89
    ]
   ],
   "premium_cheap": [
@@ -5473,6 +5481,10 @@
    [
     "2026-12-04",
     145.56
+   ],
+   [
+    "2026-12-11",
+    145.42
    ]
   ],
   "premium_pub": [
@@ -6710,6 +6722,10 @@
    ],
    [
     "2026-12-04",
+    244.17
+   ],
+   [
+    "2026-12-11",
     244.17
    ]
   ],
@@ -7949,6 +7965,10 @@
    [
     "2026-12-04",
     151.84
+   ],
+   [
+    "2026-12-11",
+    162.67
    ]
   ],
   "momentum": [
@@ -9187,11 +9207,15 @@
    [
     "2026-12-04",
     88.54
+   ],
+   [
+    "2026-12-11",
+    88.54
    ]
   ]
  },
  "caveats": [
-  "Small sample: about 400 weeks of signals since 2019, 309 for the trading rules, and a handful of independent shocks (Abqaiq 2019, Covid 2020, Ukraine 2022, Red Sea 2023-24, June 2025, Hormuz 2026). One episode can make or break a result.",
+  "Small sample: about 400 weeks of signals since 2019, 310 for the trading rules, and a handful of independent shocks (Abqaiq 2019, Covid 2020, Ukraine 2022, Red Sea 2023-24, June 2025, Hormuz 2026). One episode can make or break a result.",
   "Many tests: with this many combinations, a few 5 % 'hits' are expected by chance; look for results that survive out of sample and before the 2026 crisis.",
   "The stress index parameters (weights, thresholds) were set in 2026 with the whole history in view, and PortWatch and GDELT history may have been revised: its backtest is more favourable than real time. The real-time premium also uses EIA data as revised since.",
   "Low power: a small edge (an R2 of 1 %) would be missed more often than not with samples this short, so the result reads as no edge detected, not as proof that no link exists.",

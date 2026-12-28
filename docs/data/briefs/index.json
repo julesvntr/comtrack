@@ -1,5 +1,19 @@
 [
  {
+  "week": "2026-12-14",
+  "week_end": "2026-12-20",
+  "published": "2026-12-21",
+  "title": "Brent jumps 7.1% to $90.39 with Hormuz still shut",
+  "bullets": [
+   "The Chokepoint Stress Index rose 0.7 points to 42.5 (severe), higher than 97% of weeks since 2019; Hormuz accounts for 73% of the reading.",
+   "Brent rose $6.02 (+7.1%) to close the week at $90.39; WTI $83.67 (+5.9%), so the Brent-WTI spread is $6.72 (+1.35 on the week). On the weekly average Brent of $87.20, the fundamentals model puts fair value at $84.20: a geopolitical premium of +3.0 USD, which narrowed on the week (-7.6).",
+   "Tanker traffic round the Cape of Good Hope runs +50% against normal, down 17 points on the week: cargoes for Europe and Asia still go round Africa.",
+   "Sentinel-1 radar, which sees ships with transponders off: Hormuz 96 ships per pass, -33% over six weeks against the same orbit tracks before the war; Bab el-Mandeb 15 ships per pass, +34% over six weeks against the same orbit tracks before the war.",
+   "Hormuz: 4 tanker transits (0.6 a day) against a normal of 381, -99%: the strait is still shut to visible traffic."
+  ],
+  "url": "brief/2026-12-14.html"
+ },
+ {
   "week": "2026-12-07",
   "week_end": "2026-12-13",
   "published": "2026-12-14",

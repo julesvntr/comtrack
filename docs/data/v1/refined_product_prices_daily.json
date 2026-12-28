@@ -3,7 +3,7 @@
  "version": "1.3.0",
  "title": "Daily US refined product spot prices (EIA)",
  "first_observation": "2015-01-02",
- "last_observation": "2026-12-15",
+ "last_observation": "2026-12-22",
  "credit": "Source: U.S. Energy Information Administration; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
  "terms": "Free reuse, including commercial, with the credit line.",
  "catalogue": "https://julesvntr.github.io/comtrack/data/v1/datapackage.json",
@@ -3061,6 +3061,11 @@
 {"date":"2026-12-10","gasoline_nyh":2.269,"gasoline_usgc":2.459,"rbob_la":2.794,"heating_oil_nyh":3.244,"ulsd_nyh":3.356,"ulsd_usgc":3.186,"jet_usgc":2.872,"propane_mb":0.964},
 {"date":"2026-12-11","gasoline_nyh":2.145,"gasoline_usgc":2.345,"rbob_la":2.67,"heating_oil_nyh":3.115,"ulsd_nyh":3.228,"ulsd_usgc":3.055,"jet_usgc":2.748,"propane_mb":0.964},
 {"date":"2026-12-14","gasoline_nyh":2.145,"gasoline_usgc":2.345,"rbob_la":2.695,"heating_oil_nyh":3.075,"ulsd_nyh":3.187,"ulsd_usgc":2.992,"jet_usgc":2.74,"propane_mb":0.964},
-{"date":"2026-12-15","gasoline_nyh":2.12,"gasoline_usgc":2.32,"rbob_la":2.65,"heating_oil_nyh":3.051,"ulsd_nyh":3.163,"ulsd_usgc":2.968,"jet_usgc":2.712,"propane_mb":0.935}
+{"date":"2026-12-15","gasoline_nyh":2.12,"gasoline_usgc":2.32,"rbob_la":2.65,"heating_oil_nyh":3.051,"ulsd_nyh":3.163,"ulsd_usgc":2.968,"jet_usgc":2.712,"propane_mb":0.935},
+{"date":"2026-12-16","gasoline_nyh":2.217,"gasoline_usgc":2.417,"rbob_la":2.757,"heating_oil_nyh":3.176,"ulsd_nyh":3.288,"ulsd_usgc":3.118,"jet_usgc":2.816,"propane_mb":0.935},
+{"date":"2026-12-17","gasoline_nyh":2.256,"gasoline_usgc":2.456,"rbob_la":2.796,"heating_oil_nyh":3.257,"ulsd_nyh":3.319,"ulsd_usgc":3.199,"jet_usgc":2.892,"propane_mb":0.935},
+{"date":"2026-12-18","gasoline_nyh":2.261,"gasoline_usgc":2.461,"rbob_la":2.826,"heating_oil_nyh":3.257,"ulsd_nyh":3.319,"ulsd_usgc":3.159,"jet_usgc":2.872,"propane_mb":1.038},
+{"date":"2026-12-21","gasoline_nyh":2.281,"gasoline_usgc":2.481,"rbob_la":2.846,"heating_oil_nyh":3.276,"ulsd_nyh":3.334,"ulsd_usgc":3.179,"jet_usgc":2.902,"propane_mb":1.061},
+{"date":"2026-12-22","gasoline_nyh":2.304,"gasoline_usgc":2.504,"rbob_la":2.869,"heating_oil_nyh":3.33,"ulsd_nyh":3.388,"ulsd_usgc":3.213,"jet_usgc":2.955,"propane_mb":1.13}
  ]
 }
