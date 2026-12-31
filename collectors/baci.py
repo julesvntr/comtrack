@@ -116,13 +116,24 @@ def download(url, dest):
     retrying(fetch, url)
 
 
-def main():
+def published_version(held, get=http_get):
+    """Version to hold: the latest one on the CEPII page, never older than the one already collected.
+
+    When the page cannot be read, say so on the run's page: a new release would go unseen."""
+    known = max(held or "", FALLBACK_VERSION)
     try:
-        version = latest_version(http_get(PAGE).decode("utf-8", "replace")) or FALLBACK_VERSION
+        found = latest_version(get(PAGE).decode("utf-8", "replace"))
+        problem = None if found else "no HS17 archive linked from the page"
     except Exception as e:
-        print(f"[baci] CEPII page unavailable ({e}), trying version {FALLBACK_VERSION}")
-        version = FALLBACK_VERSION
+        found, problem = None, e
+    if problem:
+        print(f"::warning title=CEPII version not checked::{problem}. A newer BACI release would not be seen, version {known} assumed")
+    return max(found or "", known)
+
+
+def main():
     prev = json.loads(META.read_text(encoding="utf-8")) if META.exists() else {}
+    version = published_version(prev.get("version"))
     if prev.get("version") == version and OUT.exists() and not os.environ.get("BACI_FORCE"):
         print(f"[baci] version {version} already collected, nothing to do")
         return

@@ -21,6 +21,22 @@ def test_latest_version_picks_highest():
     assert baci.latest_version("nothing") is None
 
 
+def _refused(url):
+    raise OSError("HTTP Error 403: Forbidden")
+
+
+def test_unreadable_page_never_goes_back_to_an_older_version(capsys):
+    assert baci.published_version("202701", get=_refused) == "202701"
+    assert baci.published_version(None, get=_refused) == baci.FALLBACK_VERSION
+    assert baci.published_version("202701", get=lambda url: b"no link") == "202701"
+    assert capsys.readouterr().out.count("::warning") == 3
+
+
+def test_new_version_is_picked_up_without_a_warning(capsys):
+    assert baci.published_version("202601", get=lambda url: b"BACI_HS17_V202701.zip") == "202701"
+    assert capsys.readouterr().out == ""
+
+
 def test_num_handles_padding_and_na():
     assert baci.num("   12.5") == 12.5
     assert baci.num("        NA") is None
