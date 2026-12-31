@@ -2,7 +2,7 @@
  "source": "UN Comtrade, monthly imports, HS 2709 (crude petroleum oils), reported by the importing country",
  "url": "https://comtrade.un.org/",
  "licence": "UN Comtrade terms of use; credit: Source: UN Comtrade",
- "generated_at": "2026-12-14T13:57:26Z",
+ "generated_at": "2026-12-31T12:37:29Z",
  "periods": [
   "2023-01",
   "2023-02",
@@ -49,7 +49,8 @@
   "2026-07",
   "2026-08",
   "2026-09",
-  "2026-10"
+  "2026-10",
+  "2026-11"
  ],
  "reporters": [
   "AGO",

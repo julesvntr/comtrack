@@ -2,10 +2,10 @@
  "workflow": "trade",
  "schedule": "3rd of each month, 07:00 UTC",
  "overdue_days": 33,
- "generated_at": "2026-12-14T13:57:50+00:00",
+ "generated_at": "2026-12-31T12:37:53+00:00",
  "last_run": {
-  "at": "2026-12-14T13:57:50+00:00",
-  "url": "https://github.com/julesvntr/comtrack/actions/runs/49302618264",
+  "at": "2026-12-31T12:37:53+00:00",
+  "url": "https://github.com/julesvntr/comtrack/actions/runs/52965765200",
   "event": "workflow_dispatch",
   "failed": [],
   "steps": 6
@@ -30,11 +30,12 @@
    "max_age_days": 800,
    "observed": "2024",
    "observed_end": "2024-12-31",
-   "age_days": 713,
-   "last_run": "2026-12-14T13:57:50+00:00",
+   "age_days": 730,
+   "last_run": "2026-12-31T12:37:53+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T13:57:50+00:00",
+   "last_success": "2026-12-31T12:37:53+00:00",
    "history": [
+    "success",
     "success"
    ],
    "status": "ok"
@@ -52,11 +53,12 @@
    "max_age_days": 110,
    "observed": "2026-09",
    "observed_end": "2026-09-30",
-   "age_days": 75,
-   "last_run": "2026-12-14T13:57:50+00:00",
+   "age_days": 92,
+   "last_run": "2026-12-31T12:37:53+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T13:57:50+00:00",
+   "last_success": "2026-12-31T12:37:53+00:00",
    "history": [
+    "success",
     "success"
    ],
    "status": "ok"
@@ -72,13 +74,14 @@
    "output": "crude_trade_monthly.csv",
    "cadence": "monthly, reporters file late",
    "max_age_days": 120,
-   "observed": "2026-10",
-   "observed_end": "2026-10-31",
-   "age_days": 44,
-   "last_run": "2026-12-14T13:57:50+00:00",
+   "observed": "2026-11",
+   "observed_end": "2026-11-30",
+   "age_days": 31,
+   "last_run": "2026-12-31T12:37:53+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T13:57:50+00:00",
+   "last_success": "2026-12-31T12:37:53+00:00",
    "history": [
+    "success",
     "success"
    ],
    "status": "ok"
@@ -95,10 +98,11 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": "2026-12-14T13:57:50+00:00",
+   "last_run": "2026-12-31T12:37:53+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T13:57:50+00:00",
+   "last_success": "2026-12-31T12:37:53+00:00",
    "history": [
+    "success",
     "success"
    ],
    "status": "ok"
@@ -115,10 +119,11 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": "2026-12-14T13:57:50+00:00",
+   "last_run": "2026-12-31T12:37:53+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T13:57:50+00:00",
+   "last_success": "2026-12-31T12:37:53+00:00",
    "history": [
+    "success",
     "success"
    ],
    "status": "ok"
@@ -135,10 +140,11 @@
    "observed": null,
    "observed_end": null,
    "age_days": null,
-   "last_run": "2026-12-14T13:57:50+00:00",
+   "last_run": "2026-12-31T12:37:53+00:00",
    "last_outcome": "success",
-   "last_success": "2026-12-14T13:57:50+00:00",
+   "last_success": "2026-12-31T12:37:53+00:00",
    "history": [
+    "success",
     "success"
    ],
    "status": "ok"
@@ -148,6 +154,13 @@
   {
    "at": "2026-12-14T13:57:50+00:00",
    "url": "https://github.com/julesvntr/comtrack/actions/runs/49302618264",
+   "event": "workflow_dispatch",
+   "failed": [],
+   "steps": 6
+  },
+  {
+   "at": "2026-12-31T12:37:53+00:00",
+   "url": "https://github.com/julesvntr/comtrack/actions/runs/52965765200",
    "event": "workflow_dispatch",
    "failed": [],
    "steps": 6
