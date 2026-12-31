@@ -3,7 +3,7 @@
  "version": "1.3.0",
  "title": "Daily US refined product spot prices (EIA)",
  "first_observation": "2015-01-02",
- "last_observation": "2026-12-22",
+ "last_observation": "2026-12-29",
  "credit": "Source: U.S. Energy Information Administration; Compiled by comtrack (Jules Ventre), github.com/julesvntr/comtrack",
  "terms": "Free reuse, including commercial, with the credit line.",
  "catalogue": "https://julesvntr.github.io/comtrack/data/v1/datapackage.json",
@@ -3066,6 +3066,10 @@
 {"date":"2026-12-17","gasoline_nyh":2.256,"gasoline_usgc":2.456,"rbob_la":2.796,"heating_oil_nyh":3.257,"ulsd_nyh":3.319,"ulsd_usgc":3.199,"jet_usgc":2.892,"propane_mb":0.935},
 {"date":"2026-12-18","gasoline_nyh":2.261,"gasoline_usgc":2.461,"rbob_la":2.826,"heating_oil_nyh":3.257,"ulsd_nyh":3.319,"ulsd_usgc":3.159,"jet_usgc":2.872,"propane_mb":1.038},
 {"date":"2026-12-21","gasoline_nyh":2.281,"gasoline_usgc":2.481,"rbob_la":2.846,"heating_oil_nyh":3.276,"ulsd_nyh":3.334,"ulsd_usgc":3.179,"jet_usgc":2.902,"propane_mb":1.061},
-{"date":"2026-12-22","gasoline_nyh":2.304,"gasoline_usgc":2.504,"rbob_la":2.869,"heating_oil_nyh":3.33,"ulsd_nyh":3.388,"ulsd_usgc":3.213,"jet_usgc":2.955,"propane_mb":1.13}
+{"date":"2026-12-22","gasoline_nyh":2.304,"gasoline_usgc":2.504,"rbob_la":2.869,"heating_oil_nyh":3.33,"ulsd_nyh":3.388,"ulsd_usgc":3.213,"jet_usgc":2.955,"propane_mb":1.13},
+{"date":"2026-12-23","gasoline_nyh":2.27,"gasoline_usgc":2.469,"rbob_la":2.835,"heating_oil_nyh":3.196,"ulsd_nyh":3.099,"ulsd_usgc":3.079,"jet_usgc":2.794,"propane_mb":1.135},
+{"date":"2026-12-24","gasoline_nyh":2.223,"gasoline_usgc":2.423,"rbob_la":2.983,"heating_oil_nyh":3.078,"ulsd_nyh":2.98,"ulsd_usgc":2.95,"jet_usgc":2.668,"propane_mb":1.14},
+{"date":"2026-12-28","gasoline_nyh":2.223,"gasoline_usgc":2.418,"rbob_la":2.978,"heating_oil_nyh":3.071,"ulsd_nyh":3.076,"ulsd_usgc":2.916,"jet_usgc":2.685,"propane_mb":1.083},
+{"date":"2026-12-29","gasoline_nyh":2.225,"gasoline_usgc":2.419,"rbob_la":2.95,"heating_oil_nyh":2.98,"ulsd_nyh":2.985,"ulsd_usgc":2.825,"jet_usgc":2.596,"propane_mb":1.095}
  ]
 }

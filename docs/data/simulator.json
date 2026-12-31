@@ -1,13 +1,13 @@
 {
- "generated_at": "2026-12-31T12:37:53Z",
+ "generated_at": "2026-12-31T12:59:46Z",
  "brent_latest": {
-  "date": "2026-12-22",
-  "usd": 93.05,
+  "date": "2026-12-29",
+  "usd": 88.09,
   "source": "EIA, Europe Brent spot price FOB (RBRTE, daily)"
  },
  "brent_fair": {
-  "usd": 71.61,
-  "week": "2026-12-18",
+  "usd": 71.3,
+  "week": "2026-12-25",
   "spr_held": true,
   "source": "comtrack risk premium model (premium.html)"
  },
@@ -34,43 +34,43 @@
    "1H25": 50.5,
    "2023": 57.2,
    "recent": 0.8,
-   "recent_to": "2026-12-20"
+   "recent_to": "2026-12-27"
   },
   "bab_el_mandeb": {
    "1H25": 11.3,
    "2023": 26.1,
-   "recent": 7.8,
-   "recent_to": "2026-12-20"
+   "recent": 8.1,
+   "recent_to": "2026-12-27"
   },
   "suez": {
    "1H25": 13.9,
    "2023": 25.6,
-   "recent": 13.9,
-   "recent_to": "2026-12-20"
+   "recent": 14.0,
+   "recent_to": "2026-12-27"
   },
   "malacca": {
    "1H25": 80.9,
    "2023": 83.7,
-   "recent": 73.5,
-   "recent_to": "2026-12-20"
+   "recent": 73.2,
+   "recent_to": "2026-12-27"
   },
   "bosporus": {
    "1H25": 23.8,
    "2023": 24.4,
-   "recent": 12.8,
-   "recent_to": "2026-12-20"
+   "recent": 12.5,
+   "recent_to": "2026-12-27"
   },
   "panama": {
    "1H25": 12.4,
    "2023": 12.8,
    "recent": 12.3,
-   "recent_to": "2026-12-20"
+   "recent_to": "2026-12-27"
   },
   "cape_good_hope": {
    "1H25": 16.2,
    "2023": 9.1,
-   "recent": 15.2,
-   "recent_to": "2026-12-20"
+   "recent": 15.5,
+   "recent_to": "2026-12-27"
   }
  },
  "episodes": [

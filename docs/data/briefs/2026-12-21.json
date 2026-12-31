@@ -1,0 +1,362 @@
+{
+ "week": "2026-12-21",
+ "week_end": "2026-12-27",
+ "published": "2026-12-31",
+ "generated_at": "2026-12-31T12:59:46+00:00",
+ "title": "Hormuz still shut, Brent -0.3% at $90.11",
+ "bullets": [
+  {
+   "kind": "csi",
+   "text": "The Chokepoint Stress Index fell 1.3 points to 41.2 (severe), higher than 96% of weeks since 2019; Hormuz accounts for 76% of the reading."
+  },
+  {
+   "kind": "prices",
+   "text": "Brent fell $0.28 (-0.3%) to close the week at $90.11; WTI $83.18 (-0.6%), so the Brent-WTI spread is $6.93. On the weekly average Brent of $91.35, the fundamentals model puts fair value at $84.25: a geopolitical premium of +7.1 USD, which widened on the week (+4.1)."
+  },
+  {
+   "kind": "stocks",
+   "id": "stocks",
+   "text": "US commercial crude stocks built 5.0 mb to 428.3 mb (+5.4 mb on a year); the SPR released 3.7 mb and holds 256 mb (EIA)."
+  },
+  {
+   "kind": "margins",
+   "id": "margins",
+   "text": "Refining margins: the New York Harbor diesel crack fell $6.50 to $43.10 a barrel over Brent on the week's average, 1.6 times its 2019-2025 average, and the Gulf Coast jet crack fell to $27.50 (EIA spot prices)."
+  },
+  {
+   "kind": "radar",
+   "id": "radar",
+   "text": "Sentinel-1 radar, which sees ships with transponders off: Hormuz 105 ships per pass, -32% over six weeks against the same orbit tracks before the war; Bab el-Mandeb 17 ships per pass, +43% over six weeks against the same orbit tracks before the war."
+  }
+ ],
+ "csi": {
+  "value": 41.2,
+  "chg_1w": -1.3,
+  "regime": "severe",
+  "percentile": 96.0,
+  "top": [
+   "hormuz",
+   "bab_el_mandeb",
+   "bosporus"
+  ],
+  "top_share": 76.0
+ },
+ "chokepoints": [
+  {
+   "id": "malacca",
+   "name": "Strait of Malacca / Singapore",
+   "transits": 490,
+   "normal": 513.0,
+   "vs_normal_pct": -4.0,
+   "prev_vs_normal_pct": -2.0,
+   "per_day": 70.0,
+   "S": 3.0,
+   "S_prev": 1.6
+  },
+  {
+   "id": "hormuz",
+   "name": "Strait of Hormuz",
+   "transits": 4,
+   "normal": 381.0,
+   "vs_normal_pct": -99.0,
+   "prev_vs_normal_pct": -99.0,
+   "per_day": 0.6,
+   "S": 99.3,
+   "S_prev": 99.3
+  },
+  {
+   "id": "bab_el_mandeb",
+   "name": "Bab el-Mandeb",
+   "transits": 64,
+   "normal": 151.0,
+   "vs_normal_pct": -57.0,
+   "prev_vs_normal_pct": -69.0,
+   "per_day": 9.1,
+   "S": 49.4,
+   "S_prev": 66.5
+  },
+  {
+   "id": "suez",
+   "name": "Suez Canal",
+   "transits": 103,
+   "normal": 111.0,
+   "vs_normal_pct": -7.0,
+   "prev_vs_normal_pct": -10.0,
+   "per_day": 14.7,
+   "S": 4.8,
+   "S_prev": 6.6
+  },
+  {
+   "id": "bosporus",
+   "name": "Bosporus",
+   "transits": 86,
+   "normal": 157.0,
+   "vs_normal_pct": -45.0,
+   "prev_vs_normal_pct": -30.0,
+   "per_day": 12.3,
+   "S": 30.0,
+   "S_prev": 19.8
+  },
+  {
+   "id": "panama",
+   "name": "Panama Canal",
+   "transits": 79,
+   "normal": 94.0,
+   "vs_normal_pct": -16.0,
+   "prev_vs_normal_pct": -7.0,
+   "per_day": 11.3,
+   "S": 10.3,
+   "S_prev": 4.6
+  }
+ ],
+ "cape_vs_normal_pct": 77.0,
+ "prices": {
+  "date": "2026-12-24",
+  "brent": 90.11,
+  "wti": 83.18,
+  "spread": 6.93,
+  "brent_prev": 90.39,
+  "wti_prev": 83.67,
+  "spread_prev": 6.72,
+  "brent_chg": -0.28,
+  "brent_chg_pct": -0.3,
+  "wti_chg": -0.49,
+  "wti_chg_pct": -0.6,
+  "brent_hi": 93.05,
+  "brent_lo": 90.11,
+  "brent_52w_hi": 138.21,
+  "brent_52w_lo": 61.08,
+  "spread_52w_max": 37.62
+ },
+ "eia": {
+  "stocks": {
+   "level_mb": 428.3,
+   "chg_mb": 5.0,
+   "yoy_mb": 5.4
+  },
+  "spr": {
+   "level_mb": 255.7,
+   "chg_mb": -3.7,
+   "yoy_mb": -157.5
+  }
+ },
+ "premium": {
+  "premium_usd": 7.1,
+  "premium_pct": 8.1,
+  "fair": 84.25,
+  "brent": 91.35,
+  "chg_usd": 4.1,
+  "inside_band": true
+ },
+ "incidents": [
+  {
+   "id": "hormuz",
+   "incidents": 64,
+   "articles": 77,
+   "normal_12w": 53.5,
+   "ratio": 1.19,
+   "top": [
+    [
+     "attacks",
+     48
+    ],
+    [
+     "disruptions",
+     9
+    ]
+   ]
+  },
+  {
+   "id": "bab_el_mandeb",
+   "incidents": 7,
+   "articles": 8,
+   "normal_12w": 13.0,
+   "ratio": 0.57,
+   "top": [
+    [
+     "attacks",
+     6
+    ],
+    [
+     "disruptions",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "panama",
+   "incidents": 2,
+   "articles": 2,
+   "normal_12w": 1.0,
+   "ratio": 1.5,
+   "top": [
+    [
+     "attacks",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "bosporus",
+   "incidents": 1,
+   "articles": 2,
+   "normal_12w": 1.5,
+   "ratio": 0.8,
+   "top": [
+    [
+     "military activity",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "cape_good_hope",
+   "incidents": 0,
+   "articles": 0,
+   "normal_12w": 1.0,
+   "ratio": 0.5,
+   "top": []
+  },
+  {
+   "id": "malacca",
+   "incidents": 0,
+   "articles": 0,
+   "normal_12w": 3.0,
+   "ratio": 0.25,
+   "top": []
+  },
+  {
+   "id": "suez",
+   "incidents": 0,
+   "articles": 4,
+   "normal_12w": 1.5,
+   "ratio": 0.4,
+   "top": []
+  }
+ ],
+ "headlines": [
+  {
+   "chokepoint": "hormuz",
+   "title": "We wont strike now the Trump and eisenkot deal on Iran IRGC bankrupt us military driven out of Hormuz",
+   "url": "https://www.bankingnews.gr/diethni/articles/918831/we-wont-strike-now-the-trump-and-eisenkot-deal-on-iran-irgc-bankrupt-us-military-driven-out-of-hormuz",
+   "domain": "bankingnews.gr",
+   "articles": 16
+  },
+  {
+   "chokepoint": "hormuz",
+   "title": "Oil exports through Hormuz have rebounded at a cost",
+   "url": "https://peakoil.com/production/oil-exports-through-hormuz-have-rebounded-at-a-cost",
+   "domain": "peakoil.com",
+   "articles": 10
+  },
+  {
+   "chokepoint": "hormuz",
+   "title": "Hormuz ship attacks reach new weekly record",
+   "url": "https://www.dailymirror.lk/international/Hormuz-ship-attacks-reach-new-weekly-record/107-357829",
+   "domain": "dailymirror.lk",
+   "articles": 10
+  },
+  {
+   "chokepoint": "hormuz",
+   "title": "Drone strike halts oil pumping in basra as IRGC reports tanker blasts in the Strait of Hormuz",
+   "url": "https://www.hellenicshippingnews.com/drone-strike-halts-oil-pumping-in-basra-as-irgc-reports-tanker-blasts-in-the-strait-of-hormuz/",
+   "domain": "hellenicshippingnews.com",
+   "articles": 10
+  }
+ ],
+ "radar": {
+  "bab_el_mandeb": {
+   "passes": 3,
+   "vessels_mean": 17.0,
+   "window_passes": 17,
+   "vs_prewar_pct": 43.0
+  },
+  "hormuz": {
+   "passes": 5,
+   "vessels_mean": 105.0,
+   "window_passes": 28,
+   "vs_prewar_pct": -32.0
+  }
+ },
+ "dark": {
+  "month": "2026-11",
+  "dark_share_pct": 73.0,
+  "prev_pct": 65.0,
+  "unmatched": 1600,
+  "new": false
+ },
+ "margins": {
+  "diesel": {
+   "crack": 43.1,
+   "chg": -6.5,
+   "avg_2019_2025": 26.4
+  },
+  "jet": {
+   "crack": 27.5,
+   "chg": -3.2,
+   "avg_2019_2025": 19.2
+  }
+ },
+ "spark": [
+  {
+   "w": "2026-10-05",
+   "csi": 43.0,
+   "brent": 130.03
+  },
+  {
+   "w": "2026-10-12",
+   "csi": 42.8,
+   "brent": 119.33
+  },
+  {
+   "w": "2026-10-19",
+   "csi": 40.5,
+   "brent": 128.3
+  },
+  {
+   "w": "2026-10-26",
+   "csi": 40.0,
+   "brent": 120.15
+  },
+  {
+   "w": "2026-11-02",
+   "csi": 41.0,
+   "brent": 97.83
+  },
+  {
+   "w": "2026-11-09",
+   "csi": 40.9,
+   "brent": 95.17
+  },
+  {
+   "w": "2026-11-16",
+   "csi": 41.1,
+   "brent": 92.76
+  },
+  {
+   "w": "2026-11-23",
+   "csi": 45.1,
+   "brent": 99.91
+  },
+  {
+   "w": "2026-11-30",
+   "csi": 41.0,
+   "brent": 96.89
+  },
+  {
+   "w": "2026-12-07",
+   "csi": 41.8,
+   "brent": 84.37
+  },
+  {
+   "w": "2026-12-14",
+   "csi": 42.5,
+   "brent": 90.39
+  },
+  {
+   "w": "2026-12-21",
+   "csi": 41.2,
+   "brent": 90.11
+  }
+ ]
+}

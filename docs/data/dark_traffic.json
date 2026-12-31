@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-28T15:49:53+00:00",
+ "generated_at": "2026-12-31T12:59:46+00:00",
  "common_prewar_mbd": 20.9,
  "chokepoints": {
   "hormuz": {
@@ -11,7 +11,7 @@
    "baseline_label": "12 months before the strikes of 28 February 2026",
    "baseline_per_day": 47.64,
    "baseline_days": 364,
-   "last_date": "2026-12-20",
+   "last_date": "2026-12-27",
    "visible_last7": 0.57,
    "monthly_visible": [
     [
@@ -121,8 +121,8 @@
     ],
     [
      "2026-12",
-     0.9,
-     20
+     0.81,
+     27
     ]
    ],
    "estimates": [
@@ -589,8 +589,8 @@
    "baseline_label": "January to November 2023, before the Houthi attacks",
    "baseline_per_day": 26.17,
    "baseline_days": 334,
-   "last_date": "2026-12-20",
-   "visible_last7": 6.71,
+   "last_date": "2026-12-27",
+   "visible_last7": 9.14,
    "monthly_visible": [
     [
      "2023-01",
@@ -829,8 +829,8 @@
     ],
     [
      "2026-12",
-     7.6,
-     20
+     8.0,
+     27
     ]
    ],
    "estimates": [
@@ -860,7 +860,7 @@
   }
  },
  "sar": {
-  "generated_at": "2026-12-28T15:49:28+00:00",
+  "generated_at": "2026-12-31T12:59:22+00:00",
   "dataset": "public-global-sar-presence:latest",
   "source": "Global Fishing Watch (globalfishingwatch.org), Copernicus Sentinel-1, CC BY-NC 4.0",
   "areas": {
@@ -1017,9 +1017,9 @@
      },
      {
       "month": "2026-12",
-      "matched": 312,
-      "unmatched": 1208,
-      "dark_share": 0.795
+      "matched": 335,
+      "unmatched": 1393,
+      "dark_share": 0.806
      }
     ]
    },
@@ -1176,9 +1176,9 @@
      },
      {
       "month": "2026-12",
-      "matched": 83,
-      "unmatched": 68,
-      "dark_share": 0.45
+      "matched": 97,
+      "unmatched": 92,
+      "dark_share": 0.487
      }
     ]
    }

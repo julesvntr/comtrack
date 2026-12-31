@@ -89,7 +89,7 @@
 {"month":"2026-10","chokepoint":"hormuz","detections_with_ais":811,"detections_without_ais":1487,"share_without_ais":0.647,"month_complete":true},
 {"month":"2026-11","chokepoint":"bab_el_mandeb","detections_with_ais":117,"detections_without_ais":43,"share_without_ais":0.269,"month_complete":true},
 {"month":"2026-11","chokepoint":"hormuz","detections_with_ais":597,"detections_without_ais":1600,"share_without_ais":0.728,"month_complete":true},
-{"month":"2026-12","chokepoint":"bab_el_mandeb","detections_with_ais":83,"detections_without_ais":68,"share_without_ais":0.45,"month_complete":false},
-{"month":"2026-12","chokepoint":"hormuz","detections_with_ais":312,"detections_without_ais":1208,"share_without_ais":0.795,"month_complete":false}
+{"month":"2026-12","chokepoint":"bab_el_mandeb","detections_with_ais":97,"detections_without_ais":92,"share_without_ais":0.487,"month_complete":false},
+{"month":"2026-12","chokepoint":"hormuz","detections_with_ais":335,"detections_without_ais":1393,"share_without_ais":0.806,"month_complete":false}
  ]
 }
