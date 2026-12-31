@@ -17,6 +17,7 @@ Writes docs/data/crude_trade_monthly.csv (period YYYY-MM, importer, exporter as 
 kg, value in USD). On failure the previous file is kept.
 """
 import csv
+import functools
 import json
 import os
 import sys
@@ -39,7 +40,10 @@ def periods(year, today=None):
     return [f"{year}{m:02d}" for m in range(1, last + 1)]
 
 
-def fetch(year, key, get=http_get):
+single_try = functools.partial(http_get, waits=None)  # main() has its own tries
+
+
+def fetch(year, key, get=single_try):
     """One year of monthly imports for every reporter -> raw records."""
     url = URL.format(periods=",".join(periods(year)))
     js = json.loads(get(url, timeout=180, headers={"Ocp-Apim-Subscription-Key": key}))

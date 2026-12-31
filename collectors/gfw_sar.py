@@ -27,7 +27,7 @@ import urllib.request
 from collections import defaultdict
 from datetime import UTC, date, datetime
 
-from common import DATA, UA, load_chokepoints
+from common import DATA, UA, load_chokepoints, retrying
 
 URL = "https://gateway.api.globalfishingwatch.org/v3/4wings/report"
 DATASET = "public-global-sar-presence:latest"
@@ -49,9 +49,13 @@ def fetch_report(token, geom, matched, start, end):
     req = urllib.request.Request(URL + "?" + urllib.parse.urlencode(params), method="POST",
                                  data=json.dumps({"geojson": geom}).encode(),
                                  headers={**UA, "Authorization": f"Bearer {token}", "Content-Type": "application/json"})
-    try:
+
+    def read():
         with urllib.request.urlopen(req, timeout=120) as r:
             return json.loads(r.read())
+
+    try:
+        return retrying(read, URL)
     except urllib.error.HTTPError as e:  # surface the API's explanation in the Actions log
         raise RuntimeError(f"GFW API {e.code}: {e.read().decode(errors='replace')[:500]}") from None
 

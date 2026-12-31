@@ -190,7 +190,7 @@ def fetch_slot(ts, prep, retries=3):
     err = None
     for _ in range(retries):
         try:
-            return match_rows(parse_zip(http_get(url)), prep)
+            return match_rows(parse_zip(http_get(url, waits=None)), prep)
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None

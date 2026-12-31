@@ -85,6 +85,8 @@ the only one with write access, runs no third-party code: it applies the patch t
 commits as `comtrack-bot`, rebases on the latest `main` (this run's data wins a conflict) with three
 retries, and pushes. Trade flows works the same way. A final step of the collection fails the run and
 lists the failed steps if any step failed (PortWatch excepted during its announced pause), so a broken source shows up as a red run and an email.
+Before that, a source that is slow or down (timeout, lost connection, 5xx) gets three tries, 20 then 60 seconds apart
+(`collectors/common.py`); a refusal (401, 403, 404, 429) is final. If it still fails, its last file stays, with its own date on `status.html`.
 When the data commit lands on `main`, a GitHub release tagged `data-YYYY-MM-DD` stores a zip of
 `docs/data/v1/`: the dated snapshots of the open data.
 

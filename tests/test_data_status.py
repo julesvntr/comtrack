@@ -83,3 +83,9 @@ def test_unrun_step_in_context_is_left_alone():
     out = ds.build("weekly", {"eia": {"outcome": "success"}}, None, now=NOW)
     gfw = next(s for s in out["steps"] if s["id"] == "gfw")
     assert gfw["last_run"] is None and gfw["history"] == []
+
+
+def test_a_series_that_stopped_is_not_hidden_by_the_others(monkeypatch):
+    doc = {"series": [{"points": [["2026-12-18", 1]]}, {"points": [["2026-11-20", 1]]}, {"error": "timed out"}]}
+    monkeypatch.setattr(ds, "load", lambda name: doc)
+    assert ds.last_points("eia.json") == "2026-11-20"

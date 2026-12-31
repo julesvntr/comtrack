@@ -26,7 +26,7 @@ import urllib.request
 import zipfile
 from datetime import UTC, datetime
 
-from common import DATA, UA, http_get
+from common import DATA, UA, http_get, retrying
 
 PAGE = "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37"
 ZIP = "https://www.cepii.fr/DATA_DOWNLOAD/baci/data/BACI_HS17_V{version}.zip"
@@ -107,9 +107,13 @@ def write(rows, path=OUT):
 
 def download(url, dest):
     req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=600) as r, open(dest, "wb") as f:
-        while chunk := r.read(1 << 20):
-            f.write(chunk)
+
+    def fetch():
+        with urllib.request.urlopen(req, timeout=600) as r, open(dest, "wb") as f:
+            while chunk := r.read(1 << 20):
+                f.write(chunk)
+
+    retrying(fetch, url)
 
 
 def main():

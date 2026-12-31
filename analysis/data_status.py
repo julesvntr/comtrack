@@ -50,7 +50,8 @@ def load(name):
 
 
 def last_points(name):
-    return max(s["points"][-1][0] for s in load(name)["series"] if s.get("points"))
+    """The oldest of the last points: one series that stopped is not hidden by the others."""
+    return min(s["points"][-1][0] for s in load(name)["series"] if s.get("points"))
 
 
 def last_gfw():

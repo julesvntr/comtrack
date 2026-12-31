@@ -61,7 +61,7 @@ def fetch_day(day, retries=3):
     err = None
     for _ in range(retries):
         try:
-            return day.isoformat(), match_v1(gdelt.parse_zip(http_get(url, timeout=120)), _PREP)
+            return day.isoformat(), match_v1(gdelt.parse_zip(http_get(url, timeout=120, waits=None)), _PREP)
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return day.isoformat(), None
