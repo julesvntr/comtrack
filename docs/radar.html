@@ -177,7 +177,7 @@ Promise.all([getJson('data/sar.json'), getCsv('data/sar_history.csv'), getCsv('d
     }
     const fig = document.createElement('div'); fig.className = 'fig';
     const trk = tracks(passes).map(t => `<span>${swatch(t.shape, t.color)}ships detected, ${t.time} UTC passes (${t.sea.toLocaleString('en-GB')} km² of sea)</span>`).join('');
-    fig.innerHTML = `<div class="title">${NAMES[cp]}</div><div class="cap">Each colour and marker shape is one orbit track: same time of day, same part of the box. Compare points of one shape with each other.</div><div class="legend">${trk}<span><i style="border:1.5px solid var(--sar)"></i>of which tanker-sized (rough size estimate)</span><span><i class="line" style="background:var(--ais)"></i>AIS tanker transits per day (PortWatch)</span></div>`;
+    fig.innerHTML = `<div class="title">${NAMES[cp]}</div><div class="cap">Each colour and marker shape is one orbit track: same time of day, same part of the box. Compare points of one shape with each other.</div><div class="legend">${trk}<span><i style="border:1.5px solid var(--sar)"></i>of which tanker-sized (rough size estimate)</span><span><i class="line" style="color:var(--ais)"></i>AIS tanker transits per day (PortWatch)</span></div>`;
     charts.appendChild(fig);
     chart(fig, cp, passes, transits, dark);
     const c = sar.chokepoints[cp];

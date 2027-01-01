@@ -43,6 +43,7 @@
   .red { display: inline-block; font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
   .red.open { color: var(--pos); } .red.non_commercial, .red.link_only { color: var(--warn); }
   @media (max-width: 640px) { .metric dl { grid-template-columns: 1fr; gap: 2px; } .metric dd { margin-bottom: 8px; } }
+  @media (max-width: 359px) { #t-sources tr > :first-child { position: static; animation: none; } } /* more than 45 % of the smallest phones */
 </style>
 </head>
 <body>

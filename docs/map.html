@@ -219,7 +219,10 @@ Promise.all([getJson('data/chokepoints.json'), getCsv('data/portwatch_recent.csv
     const disc = L.circleMarker(c.center, { radius: R(now), weight: 0, fillOpacity: 1, interactive: false });
     const inner = L.circleMarker(c.center, { radius: R(normal), weight: 1.5, fill: false, interactive: false });
     const mk = ring.addTo(map); disc.addTo(map); if (now > normal) inner.addTo(map);
-    mk      .bindPopup(popup).bindTooltip(c.name.replace(/^(Strait of|Strait|The) /, ''), { permanent: true, direction: LEFT.has(c.id) ? 'left' : 'right', offset: [(LEFT.has(c.id) ? -1 : 1) * (R(Math.max(now, normal)) + 4), 0], className: 'cp-label' });
+    // Against a side of a narrow map, Panama takes the right of its ring and a ring past the right edge pulls its name in
+    const px = map.latLngToContainerPoint(c.center).x, gap = R(Math.max(now, normal)) + 4;
+    const left = LEFT.has(c.id) && !(c.id === 'panama' && px > 0 && px < gap + 100);
+    mk      .bindPopup(popup).bindTooltip(c.name.replace(/^(Strait of|Strait|The) /, ''), { permanent: true, direction: left ? 'left' : 'right', offset: [left ? -Math.max(gap, px - map.getSize().x + 4) : gap, 0], className: 'cp-label' });
     marks.push({ ring, disc, inner, lost: now < 0.5 * normal });
     const el = document.createElement('div');
     el.className = 'card click';

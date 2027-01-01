@@ -42,6 +42,8 @@
   .fields th, #t-terms td, #t-terms th, #t-index td, #t-index th { text-align: left; }
   #t-index td:nth-child(3), #t-index td:nth-child(5) { white-space: nowrap; }
   .ds { scroll-margin-top: 80px; }
+  /* Column names take up to 58 % of a phone: they scroll with the rest */
+  @media (max-width: 760px) { .tbl .fields tr > :first-child:not([colspan]) { position: static; animation: none; } }
 </style>
 </head>
 <body>

@@ -158,6 +158,8 @@ main li { margin: 0 0 8px; }
 svg:not([width]) { display: block; width: 100%; height: auto; overflow: visible; }
 svg text { font: 12px var(--font); fill: var(--text-2); font-variant-numeric: tabular-nums; }
 svg .lbl { fill: var(--text); font-weight: 620; font-size: 13px; }
+/* A label that a line crosses: the line stops at the text. --halo is the colour behind the label. */
+svg text.halo { paint-order: stroke; stroke: var(--halo, var(--bg)); stroke-width: 4px; stroke-linejoin: round; }
 .fig svg { touch-action: pan-y; }
 .tip { position: absolute; pointer-events: none; background: var(--raise); color: var(--text); border-radius: 8px; box-shadow: 0 0 0 1px var(--border-2), 0 8px 24px rgba(6, 20, 26, .16);
   padding: 8px 11px; font-size: 13px; line-height: 1.5; display: none; white-space: nowrap; z-index: 5; }
@@ -268,6 +270,21 @@ td .note { font-size: 12.5px; }
   th, td { padding: 9px 9px; }
 }
 @media (max-width: 385px) { .tools { display: none; } } /* the theme switch stays in the footer */
+
+/* Wide tables on phones, screen only (the research note is printed with this sheet). A shade stays on the right edge until
+   the end of the table: a cover that scrolls with the content hides it there. The first column stays in place. */
+@media screen and (max-width: 760px) {
+  .tbl, .tbl-x { background: linear-gradient(to left, var(--bg) 50%, transparent) right / 32px calc(100% + 2px) no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--text) 22%, transparent), transparent) right / 16px calc(100% - 2px) no-repeat scroll; }
+  :is(.tbl, .tbl-x) tr > :first-child:not([colspan]) { position: sticky; left: 0; z-index: 1;
+    background: linear-gradient(var(--row-tint, transparent), var(--row-tint, transparent)) var(--bg); }
+  :is(.tbl, .tbl-x) tr:hover { --row-tint: var(--surface-2); }
+  /* Once scrolled, a hairline shows where the figures pass under the first column, so a cut number does not read as whole */
+  @supports (animation-timeline: scroll()) {
+    :is(.tbl, .tbl-x) tr > :first-child:not([colspan]) { animation: tbl-edge linear both; animation-timeline: scroll(nearest inline); }
+  }
+}
+@keyframes tbl-edge { from { box-shadow: none; } 1%, to { box-shadow: inset -1px 0 0 var(--border-2); } }
 
 /* Reduced motion: state changes are instant (pages add their own rules for map animations) */
 @media (prefers-reduced-motion: reduce) {

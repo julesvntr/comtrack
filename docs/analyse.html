@@ -25,6 +25,9 @@
 <script src="assets/site.js"></script>
 <style>
   :root { --brent: var(--text); --flows: var(--sig); --wti: var(--c1); --crisis: var(--band); }
+  /* --band laid over the page, as one opaque colour */
+  svg text.on-band { --halo: color-mix(in srgb, var(--sig) 8%, var(--bg)); }
+  :root[data-theme="dark"] svg text.on-band { --halo: color-mix(in srgb, var(--sig) 10%, var(--bg)); }
 </style>
 </head>
 <body>
@@ -129,7 +132,7 @@ function stacked(fig, rows, panels, opts = {}) {
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': opts.aria || '' }, fig);
   const t0 = Date.parse(rows[0].w), t1 = Date.parse(rows[rows.length - 1].w);
   const x = s => ML + (Date.parse(s) - t0) / (t1 - t0) * (W - ML - MR);
-  const grid = css('--grid');
+  const grid = css('--grid'), tags = [];  // texts are drawn last, over the dashed lines
   panels.forEach((p, i) => {
     const top = MT + i * (PH + GAP), bot = top + PH;
     let vals = []; p.series.forEach(s => rows.forEach(r => { if (r[s.key] != null) vals.push(r[s.key]); }));
@@ -145,7 +148,7 @@ function stacked(fig, rows, panels, opts = {}) {
       const t = el('text', { x: ML - 6, y: p.y(v) + 4, 'text-anchor': 'end' }, svg); t.textContent = fmt(v, step < 1 ? 1 : 0);
     }
     if (p.zero) el('line', { x1: ML, x2: W - MR, y1: p.y(0), y2: p.y(0), stroke: css('--text-2'), 'stroke-width': 1 }, svg);
-    const t = el('text', { x: ML, y: top - 2, class: 'lbl' }, svg); t.textContent = p.label;
+    tags.push([{ x: ML, y: top - 2, class: opts.marks ? 'lbl halo' : 'lbl' }, p.label]);
     p.series.forEach(s => {
       let d = '', pen = false;
       rows.forEach(r => {
@@ -159,10 +162,11 @@ function stacked(fig, rows, panels, opts = {}) {
       if (i === 0) {
         const mx = x(m.d);
         el('line', { x1: mx, x2: mx, y1: MT, y2: H - 24, stroke: css('--text-2'), 'stroke-dasharray': '2 3', 'stroke-width': 1 }, svg);
-        const tt = el('text', { x: mx + 3, y: MT + 10 + (m.row || 0) * 12 }, svg); tt.textContent = m.t;
+        tags.push([{ x: mx + 3, y: MT + 10 + (m.row || 0) * 12, class: 'halo on-band' }, m.t]);
       }
     });
   });
+  tags.forEach(([at, text]) => { el('text', at, svg).textContent = text; });
   // time axis
   const y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1).getUTCFullYear();
   const monthly = opts.monthly;
@@ -227,7 +231,9 @@ function xcorrChart(fig, lags, band) {
     const top = Math.min(y(r), y(0)), h = Math.max(1, Math.abs(y(r) - y(0)));
     const out = Math.abs(r) > band;
     el('rect', { x: cx - w / 2, y: top, width: w, height: h, rx: 3, fill: out ? css('--flows') : css('--muted-bar') }, svg);
-    const t = el('text', { x: cx, y: H - 12, 'text-anchor': 'middle' }, svg); t.textContent = (l.lag > 0 ? '+' : '') + l.lag;
+    if (W >= 560 || l.lag % 2 === 0) {  // every second lag on a phone, zero kept
+      const t = el('text', { x: cx, y: H - 12, 'text-anchor': 'middle' }, svg); t.textContent = (l.lag > 0 ? '+' : '') + l.lag;
+    }
     const hit = el('rect', { x: cx - bw / 2, y: MT, width: bw, height: H - MT - MB, fill: 'transparent' }, svg);
     CT.hover(hit, ev => {
       tip.innerHTML = `Lag ${l.lag > 0 ? '+' : ''}${l.lag} week${Math.abs(l.lag) === 1 ? '' : 's'}<br>r = <b>${fmt(l.r, 2)}</b> (n = ${l.n})`;

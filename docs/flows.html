@@ -79,7 +79,9 @@
     #wrap { display: block; }
     #map { height: 62vh; min-height: 380px; }
     #side { border-left: 0; padding: 18px 16px 30px; }
-    .map-legend { display: none; }
+    .map-legend { position: static; display: flex; flex-wrap: wrap; gap: 0 14px; max-width: none; padding: 10px 16px; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--rule); font-size: 12.5px; line-height: 1.55; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .map-legend b { width: 100%; }
+    .map-legend br { display: none; }
     .timeline { position: static; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--rule); }
     .timeline .yr { font-size: 18px; min-width: 74px; }
     .timeline { flex-wrap: wrap; } .timeline .track { flex-basis: 100%; }
@@ -138,6 +140,10 @@ L.control.zoom({ position: 'topright' }).addTo(map);
 map.fitBounds(innerWidth < 640 ? [[-40, -22], [60, 122]] : [[-42, -125], [62, 148]]); // a phone opens on the Gulf, Europe and Asia; the Americas are one swipe away
 CT.basemap(map);
 const ink = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// On a phone the legend leaves the map and follows it in the page
+const legend = document.querySelector('.map-legend'), phone = matchMedia('(max-width: 860px)');
+const placeLegend = () => phone.matches ? map.getContainer().after(legend) : map.getContainer().append(legend);
+phone.addEventListener('change', placeLegend); placeLegend();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (x, d = 0) => x == null || isNaN(x) ? 'n/a' : Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (a, b) => b ? 100 * (a / b - 1) : null;
@@ -238,9 +244,12 @@ function drawChokepoints(cfg) {
   // Side of the point that is clear of the producers' bubbles
   const SIDE = { panama: 'left', cape_good_hope: innerWidth < 640 ? 'bottom' : 'left', suez: 'left', hormuz: 'top', malacca: innerWidth < 1000 ? 'bottom' : 'right' };
   cfg.chokepoints.forEach(c => {
-    const side = SIDE[c.id] || 'right';
+    // Against a side of the map: Panama takes the right of its point, Malacca loses the second half of its name
+    const px = map.latLngToContainerPoint(c.center).x;
+    const side = c.id === 'panama' && px > 0 && px < 104 ? 'right' : SIDE[c.id] || 'right';
+    const short = innerWidth < 640 || px > map.getSize().x - (side === 'right' ? 150 : 70);
     const m = L.circleMarker(c.center, { radius: 5, weight: 2, color: ink('--text'), fillColor: ink('--bg'), fillOpacity: 1 }).addTo(map)
-      .bindTooltip(c.name.replace(/^(Strait of|Strait|The) /, '').replace(innerWidth < 640 ? ' / Singapore' : '', ''), { permanent: true, direction: side, offset: { left: [-8, 0], right: [8, 0], top: [0, -8], bottom: [0, 8] }[side], className: 'cp-label' });
+      .bindTooltip(c.name.replace(/^(Strait of|Strait|The) /, '').replace(short ? ' / Singapore' : '', ''), { permanent: true, direction: side, offset: { left: [-8, 0], right: [8, 0], top: [0, -8], bottom: [0, 8] }[side], className: 'cp-label' });
     m.on('click', () => {
       const s = D.years.map(y => fmt(D.chokepoints[y][c.id] || 0, 0)).join(', ');
       m.bindPopup('<b>' + esc(c.name) + '</b><br>Crude routed through it, kb/d (model)<br>' + D.years.join(', ') + ':<br>' + s).openPopup();
@@ -259,11 +268,18 @@ function lineChart(series, opts = {}) {
   [0, 0.5, 1].forEach(f => { const v = hi / 1.1 * f; g += `<line x1="${pl}" x2="${W - pr}" y1="${yv(v)}" y2="${yv(v)}" stroke="var(--grid)"/><text x="${pl - 5}" y="${yv(v) + 3}" text-anchor="end">${fmt(v / 1000, 1)}</text>`; });
   D.years.forEach((y, k) => { g += `<text x="${x(k)}" y="${H - 5}" text-anchor="middle" style="${k === ky ? 'fill:var(--text);font-weight:650' : ''}">${y}</text>`; });
   if (ky >= 0) g += `<line x1="${x(ky)}" x2="${x(ky)}" y1="${pt}" y2="${H - pb}" stroke="var(--border-2)" stroke-dasharray="3 3"/>`;
+  const step = x(1) - x(0);
+  const at = (values, px) => { const k = Math.max(0, Math.min(values.length - 2, Math.floor((px - pl) / step))); return yv(values[k] + (px - x(k)) / step * (values[k + 1] - values[k])); };
   series.forEach(s => {
     g += `<path d="${s.values.map((v, k) => (k ? 'L' : 'M') + x(k).toFixed(1) + ' ' + yv(v).toFixed(1)).join(' ')}" fill="none" stroke="${s.color}" stroke-width="2"/>`;
     if (ky >= 0) g += `<circle cx="${x(ky)}" cy="${yv(s.values[ky])}" r="3.5" fill="${s.color}"/>`;
     const last = s.values.length - 1;
-    g += `<text x="${x(last) - 2}" y="${yv(s.values[last]) - 7}" text-anchor="end" style="fill:${s.color};font-weight:600">${esc(s.label)}</text>`;
+    // Label where no curve runs: above the end of its line, else under it, else above its own line there
+    const end = yv(s.values[last]), span = [];
+    for (let px = x(last) - 6.5 * s.label.length; px <= x(last); px += 2) span.push(px);
+    const free = b => b >= 9 && b <= H - pb - 2 && series.every(o => span.every(px => at(o.values, px) < b - 10 || at(o.values, px) > b + 4));
+    const ly = [end - 7, end + 16, Math.min(...span.map(px => at(s.values, px))) - 6].find(free) ?? end - 7;
+    g += `<text class="halo" x="${x(last) - 2}" y="${ly}" text-anchor="end" style="fill:${s.color};font-weight:600">${esc(s.label)}</text>`;
   });
   return g + '</svg>';
 }

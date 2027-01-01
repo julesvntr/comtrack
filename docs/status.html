@@ -40,6 +40,8 @@
   td code { font-size: 12px; }
   .warnbox b:first-child { color: var(--neg); }
   .tile.bad .v { color: var(--neg); } .tile.late .v { color: var(--warn); }
+  /* The run date takes half of a phone: it scrolls with the rest */
+  @media (max-width: 760px) { #t-runs tr > :first-child { position: static; animation: none; } }
 </style>
 </head>
 <body>

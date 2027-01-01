@@ -25,7 +25,7 @@
 <script src="assets/site.js"></script>
 <style>
   :root { --s1: var(--c1); --s2: var(--c5); --s3: var(--c3); --bench: var(--text); --bench-2: var(--text-3); --ahead: var(--neg);
-         --pass: color-mix(in srgb, var(--pos) 13%, transparent); --pass-b: var(--pos); --crisis: var(--band); }
+         --pass: color-mix(in srgb, var(--pos) 13%, var(--bg)); --pass-b: var(--pos); --crisis: var(--band); }
   td.pass { background: var(--pass); color: var(--pass-b); font-weight: 600; }
   tr.ahead td { color: var(--text-2); font-style: italic; }
 </style>
@@ -190,9 +190,9 @@ fetch('data/backtest.json').then(r => r.json()).then(d => {
   const order = ['stress_rising', 'stress_high', 'premium_cheap', 'buy_hold', 'momentum', 'premium_pub'];
   document.getElementById('t-strat').innerHTML = '<tr><th>Rule</th><th>Return a year</th><th>Volatility</th><th>Sharpe</th><th>Max drawdown</th><th>Time long</th><th>Switches</th><th>Sharpe, ' + T.cost_bp_high + ' bp cost</th><th>Sharpe pre-crisis</th><th>Sharpe crisis</th><th>Placebo p</th></tr>'
     + order.map(id => S[id]).filter(Boolean).map(s => { const a = s.all || {};
-      return `<tr class="${s.kind === 'lookahead' ? 'ahead' : ''}"><td>${esc(s.label)}</td><td>${sgn(a.ann_return_pct)} %</td><td>${fmt(a.ann_vol_pct)} %</td><td>${fmt(a.sharpe, 2)}</td><td>${fmt(a.max_drawdown_pct)} %</td><td>${fmt(a.exposure_pct, 0)} %</td><td>${a.trades ?? 'n.a.'}</td><td>${fmt(s.sharpe_high_cost, 2)}</td><td>${fmt(s.pre && s.pre.sharpe, 2)}</td><td>${fmt(s.crisis && s.crisis.sharpe, 2)}</td><td>${s.kind === 'benchmark' ? '' : pv(s.placebo_p)}</td></tr>`; }).join('');
+      return `<tr class="${s.kind === 'lookahead' ? 'ahead' : ''}"><td>${esc(s.label)}</td><td>${sgn(a.ann_return_pct)}&nbsp;%</td><td>${fmt(a.ann_vol_pct)}&nbsp;%</td><td>${fmt(a.sharpe, 2)}</td><td>${fmt(a.max_drawdown_pct)}&nbsp;%</td><td>${fmt(a.exposure_pct, 0)}&nbsp;%</td><td>${a.trades ?? 'n.a.'}</td><td>${fmt(s.sharpe_high_cost, 2)}</td><td>${fmt(s.pre && s.pre.sharpe, 2)}</td><td>${fmt(s.crisis && s.crisis.sharpe, 2)}</td><td>${s.kind === 'benchmark' ? '' : pv(s.placebo_p)}</td></tr>`; }).join('');
 
-  const cell = s => s ? `<td class="${pass(s) ? 'pass' : ''}">${sgn(s.r2_oos, 2)} %<br><span class="note">p ${pv(s.cw_p)}</span></td>` : '<td>n.a.</td>';
+  const cell = s => s ? `<td class="${pass(s) ? 'pass' : ''}">${sgn(s.r2_oos, 2)}&nbsp;%<br><span class="note">p ${pv(s.cw_p)}</span></td>` : '<td>n.a.</td>';
   document.getElementById('t-oos').innerHTML = '<tr><th>Signal</th><th>Target</th><th>Weeks</th><th>OOS R2, all</th><th>Pre-crisis</th><th>Crisis</th><th>Signal one week later</th><th>First forecast</th></tr>'
     + d.oos.map(o => `<tr class="${o.predictor === 'prem_pub' ? 'ahead' : ''}"><td>${esc(PRED[o.predictor])}</td><td>${esc(TARG[o.target])}</td><td>${o.h}</td>${cell(o.all)}${cell(o.pre)}${cell(o.crisis)}${o.one_week_later ? cell(o.one_week_later) : '<td></td>'}<td>${o.all ? dt(o.all.first) : ''}</td></tr>`).join('');
   document.getElementById('mt-note').textContent = d.multiple_testing.oos_tests + ' real-time tests (look-ahead rows excluded): at a 5 % threshold, about ' + fmt(d.multiple_testing.expected_false_positives_5pct) + ' would pass by chance even if no signal had any value. The "one week later" column is filled only for tests that pass.';

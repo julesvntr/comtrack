@@ -229,9 +229,9 @@ fetch('data/stress_index.json').then(r => r.json()).then(d => {
   ], d.episodes);
 
   document.getElementById('t-latest').innerHTML = '<tr><th>Chokepoint</th><th>Oil 2023 (Mb/d)</th><th>Weight</th><th>Tankers, week of ' + dt(L.week) + '</th><th>Normal</th><th>vs normal</th><th>Incident pressure I</th><th>Score S</th><th>4 weeks ago</th><th>Contribution</th></tr>'
-    + cps.map(c => '<tr><td>' + esc(NAME[c.id]) + '</td><td>' + fmt(c.oil_mbd_2023) + '</td><td>' + fmt(c.weight_pct, 0) + ' %</td><td>' + fmt(c.transits, 0) + '</td><td>' + fmt(c.normal, 0)
-      + '</td><td>' + sgn(c.transits_vs_normal_pct, 0) + ' %</td><td>' + fmt(c.I, 2) + '</td><td><b>' + fmt(c.S) + '</b></td><td>' + fmt(c.S_4w_ago) + '</td><td>' + fmt(c.contribution) + '</td></tr>').join('')
-    + '<tr><td><b>Index</b></td><td>' + fmt(cps.reduce((a, c) => a + c.oil_mbd_2023, 0)) + '</td><td>100 %</td><td></td><td></td><td></td><td></td><td></td><td></td><td><b>' + fmt(L.csi) + '</b></td></tr>';
+    + cps.map(c => '<tr><td>' + esc(NAME[c.id]) + '</td><td>' + fmt(c.oil_mbd_2023) + '</td><td>' + fmt(c.weight_pct, 0) + '&nbsp;%</td><td>' + fmt(c.transits, 0) + '</td><td>' + fmt(c.normal, 0)
+      + '</td><td>' + sgn(c.transits_vs_normal_pct, 0) + '&nbsp;%</td><td>' + fmt(c.I, 2) + '</td><td><b>' + fmt(c.S) + '</b></td><td>' + fmt(c.S_4w_ago) + '</td><td>' + fmt(c.contribution) + '</td></tr>').join('')
+    + '<tr><td><b>Index</b></td><td>' + fmt(cps.reduce((a, c) => a + c.oil_mbd_2023, 0)) + '</td><td>100&nbsp;%</td><td></td><td></td><td></td><td></td><td></td><td></td><td><b>' + fmt(L.csi) + '</b></td></tr>';
 
   heat(document.getElementById('f-heat'), d.series, ['hormuz', 'bab_el_mandeb', 'suez', 'malacca', 'bosporus', 'panama', 'cape']);
 
@@ -249,7 +249,7 @@ fetch('data/stress_index.json').then(r => r.json()).then(d => {
       if (!e.covered) return '<tr><td>' + esc(e.label) + '</td><td colspan="6">before the start of the index</td></tr>';
       const det = Object.entries(e.chokepoints_detail || {});
       return '<tr><td>' + esc(e.label) + '<br><span class="note">' + dt(e.start) + ' to ' + dt(e.end) + ((e.weeks_without_incident_data || []).length ? ' *' : '') + '</span></td><td style="text-align:left">' + esc(e.kind) + '</td><td>' + fmt(e.csi_before) + '</td><td><b>' + fmt(e.csi_peak) + '</b></td><td>'
-        + det.map(([k, v]) => esc(NAME[k]) + ' ' + fmt(v.peak_S)).join('<br>') + '</td><td>' + det.map(([k, v]) => sgn(v.transits_vs_normal_pct, 0) + ' %').join('<br>') + '</td><td>' + sgn(e.brent_peak_pct) + ' %</td></tr>';
+        + det.map(([k, v]) => esc(NAME[k]) + ' ' + fmt(v.peak_S)).join('<br>') + '</td><td>' + det.map(([k, v]) => sgn(v.transits_vs_normal_pct, 0) + '&nbsp;%').join('<br>') + '</td><td>' + sgn(e.brent_peak_pct) + '&nbsp;%</td></tr>';
     }).join('');
 
   document.getElementById('ep-blind').textContent = d.episodes.filter(e => (e.weeks_without_incident_data || []).length)

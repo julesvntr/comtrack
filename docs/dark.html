@@ -26,6 +26,10 @@
 <style>
   :root { --vol: var(--c1); --vis: var(--sig); --trn: var(--text); --oth: var(--c4); --crisis: var(--band); }
   #t-est td:nth-child(2), #t-est th:nth-child(2), #t-est td:nth-child(3), #t-est th:nth-child(3) { text-align: left; }
+  .hover-only { display: none; }
+  @media (hover: hover) { .hover-only { display: inline; } }
+  /* The footnote spans the whole table: on a phone it keeps the width of the screen */
+  @media screen and (max-width: 760px) { td .foot { position: sticky; left: 0; max-width: calc(100vw - 32px); } }
 </style>
 </head>
 <body>
@@ -117,7 +121,8 @@ function figure(value) {
 }
 
 function mainChart(fig, h) {
-  const W = CT.width(fig, 920), H = 340, m = { l: 40, r: 16, t: 12, b: 28 };
+  // On a narrow chart the curve runs through the label of its last value: the label goes under the zero line
+  const W = CT.width(fig, 920), H = 340, under = W < 800, m = { l: 40, r: 16, t: 12, b: under ? 44 : 28 };
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Visible tanker transits and published estimates, Strait of Hormuz' }, fig);
   const t0 = new Date(h.baseline_period[0] + 'T00:00:00Z').getTime(), t1 = Date.now();
   const ymax = Math.ceil(Math.max(h.baseline_per_day, ...h.monthly_visible.map(r => r[1]), ...h.estimates.map(e => e.implied_per_day || 0)) / 10) * 10;
@@ -134,7 +139,7 @@ function mainChart(fig, h) {
   const d = h.monthly_visible.map((r, i) => (i ? 'L' : 'M') + x(r[0]).toFixed(1) + ' ' + y(r[1]).toFixed(1)).join(' ');
   el('path', { d, fill: 'none', stroke: 'var(--vis)', 'stroke-width': 2 }, svg);
   const last = h.monthly_visible[h.monthly_visible.length - 1];
-  el('text', { x: x(last[0]) - 4, y: y(last[1]) - 8, 'text-anchor': 'end', class: 'lbl' }, svg).textContent = 'Visible, ' + MON[+last[0].slice(5) - 1] + ': ' + fmt(last[1], 1) + '/day';
+  el('text', { x: x(last[0]) - 4, y: under ? y(0) + 15 : y(last[1]) - 8, 'text-anchor': 'end', class: 'lbl' }, svg).textContent = 'Visible, ' + MON[+last[0].slice(5) - 1] + ': ' + fmt(last[1], 1) + '/day';
   const tip = document.createElement('div'); tip.className = 'tip'; fig.appendChild(tip);
   h.estimates.filter(e => e.implied_per_day != null).forEach(e => {
     const cx = (x(e.period_start) + x(e.period_end)) / 2, cy = y(e.implied_per_day), c = COLOR[e.kind];
@@ -192,7 +197,7 @@ function table(t, h) {
       + `<td title="${esc(e.scope + (e.note ? '. ' + e.note : ''))}">${esc(figure(e))}<br><span class="note">${esc(e.scope)}</span></td>`
       + `<td title="${esc(e.prewar_basis)}">${pct(e.estimated_share)}${e.common_reference ? '*' : ''}</td><td>${fmt(e.implied_per_day)}</td>`
       + `<td>${e.visible_per_day == null ? '' : fmt(e.visible_per_day, 2)}</td><td>${e.dark_share == null ? (e.kind === 'other AIS count' ? 'AIS count' : '') : miss(e.dark_share)}</td></tr>`).join('')
-    + '<tr><td colspan="7" class="note">* no pre-war level published by the source: EIA 20.9 mb/d used as common reference. Hover a cell for scope and pre-war basis.</td></tr>';
+    + '<tr><td colspan="7" class="note"><div class="foot">* no pre-war level published by the source: EIA 20.9 mb/d used as common reference. <span class="hover-only">Hover a cell for scope and pre-war basis.</span></div></td></tr>';
 }
 
 fetch('data/dark_traffic.json').then(r => r.json()).then(j => {

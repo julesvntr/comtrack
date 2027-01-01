@@ -27,7 +27,9 @@
 <script src="assets/simulator-model.js"></script>
 <script src="assets/vendor/leaflet/leaflet.js" defer></script>
 <style>
-  @media (min-width: 1000px) { #tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px 24px; } }
+  /* Six columns only where "equivalents" fits in one */
+  @media (min-width: 1000px) { #tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 24px; } }
+  @media (min-width: 1200px) { #tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   :root { --piped: var(--c1); --rerouted: var(--c3); --offset: var(--lane); --lost: var(--sig); }
   .tile { display: block; }  /* one value runs over two lines: each tile keeps its own rows */
   .panel { background: var(--surface-2); border-radius: 16px; padding: 28px 28px 26px; margin: 0; }
@@ -53,6 +55,7 @@
   .warn { color: var(--warn); }
   #t-all tbody tr { cursor: pointer; }
   #t-all tr.sel td { background: var(--accent-soft); }
+  @media (max-width: 760px) { #t-all tr.sel td:first-child { background: linear-gradient(var(--accent-soft), var(--accent-soft)) var(--bg); } }
   td.l, th.l { text-align: left; }
   #f-brent:has(.empty) { min-height: 0; }
   #lane-map { height: 420px; overflow: hidden; background: var(--sea); }
@@ -355,7 +358,7 @@ function drawMap(cp, r) {
 function tableExposure(cp) {
   const E = D.crude_exposure, x = E && E.by_chokepoint[cp];
   if (!x) { $('t-exp').innerHTML = ''; $('exp-note').textContent = 'No country breakdown available for this chokepoint.'; return; }
-  const n = Math.max(x.importers.length, x.exporters.length), cell = c => c ? `<td>${c.name}</td><td>${fmt(c.kbd / 1000, 2)}</td><td>${fmt(100 * c.share, 0)} %</td>` : '<td></td><td></td><td></td>';
+  const n = Math.max(x.importers.length, x.exporters.length), cell = c => c ? `<td>${c.name}</td><td>${fmt(c.kbd / 1000, 2)}</td><td>${fmt(100 * c.share, 0)}&nbsp;%</td>` : '<td></td><td></td><td></td>';
   $('t-exp').innerHTML = `<thead><tr><th>Importer</th><th>mb/d</th><th>Share</th><th class="l">Exporter</th><th>mb/d</th><th>Share</th></tr></thead><tbody>` +
     Array.from({ length: n }, (_, i) => `<tr>${cell(x.importers[i])}${cell(x.exporters[i]).replace('<td>', '<td class="l">')}</tr>`).join('') + '</tbody>';
   $('exp-note').innerHTML = `Crude oil only, ${E.year}: ${fmt(x.total_kbd / 1000, 1)} mb/d routed through ${D.names[cp].startsWith('Bab') ? '' : 'the '}${D.names[cp]} on the <a href="flows.html">crude flow map</a>, from country-to-country trade (${E.source}) assigned to the shortest sea route. Annual trade data, before the 2026 crisis; it misses refined products and relabelled cargoes (Iranian crude declared as Malaysian, for example), so it undercounts Hormuz and Malacca against the EIA totals above. Read it for who is exposed, not for volumes.`;
@@ -452,7 +455,7 @@ function tableSources(cp) {
   const rows = [
     ['Flow through ' + D.names[cp], fmt(c.flow_mbd['1H25']) + ' mb/d (1H25), ' + fmt(c.flow_mbd['2023']) + ' (2023)', link(CFG.flow_source.name, CFG.flow_source.url)],
     ['Spare pipeline capacity', fmt(c.bypass_mbd, 2) + ' mb/d', link(c.bypass_note, c.bypass_source)],
-    ['Sea alternative', fmt(c.reroute_share * 100, 0) + ' %', c.reroute_note],
+    ['Sea alternative', fmt(c.reroute_share * 100, 0) + '&nbsp;%', c.reroute_note],
     ['Extra distance', fmt(D.extra_nm[cp], 0) + ' nm', (CFG.lanes[cp] || []).map(l => `${l.from} to ${l.to}: ${fmt(l.usual_nm, 0)} nm usual, ${fmt(l.detour_nm, 0)} nm without the chokepoint`).join('; ') || 'none', ],
     ['World oil supply', fmt(CFG.world.supply_mbd['1H25']) + ' mb/d (1H25)', CFG.world.supply_mbd.source],
     ...CFG.elasticities.presets.map(p => [`Elasticities, ${p.label.toLowerCase()}`, `supply ${fmt(p.supply, 2)}, demand ${fmt(p.demand, 2)}`, link(p.source, p.url)]),
